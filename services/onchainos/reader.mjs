@@ -92,7 +92,11 @@ const checkReason = error => {
   // One of OUR OWN assertion messages (never a generated one, which could quote provider data), as a slug.
   if (error?.code === 'ERR_ASSERTION' && error.generatedMessage === false && typeof error.message === 'string' && /^[A-Za-z0-9 –-]{1,40}$/.test(error.message))
     return ('check-' + error.message.toLowerCase().replace(/[^a-z0-9]+/g, '-')).slice(0, 48).replace(/-+$/, '')
-  if (error?.code === 'ERR_ASSERTION') return 'malformed-check'
+  if (error?.code === 'ERR_ASSERTION') {
+    // A generated message can quote provider data, so name only the line of our own validator that refused it.
+    const line = /reads\.mjs:(\d{1,4}):/.exec(String(error.stack ?? ''))?.[1]
+    return line ? 'check-reads-line-' + line : 'malformed-check'
+  }
   if (error instanceof TypeError) return 'malformed-shape'
   return 'malformed-provider'
 }
