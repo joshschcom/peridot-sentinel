@@ -89,6 +89,9 @@ const checkReasons = Object.freeze({
 })
 const checkReason = error => {
   if (typeof error?.message === 'string' && Object.hasOwn(checkReasons, error.message)) return checkReasons[error.message]
+  // One of OUR OWN assertion messages (never a generated one, which could quote provider data), as a slug.
+  if (error?.code === 'ERR_ASSERTION' && error.generatedMessage === false && typeof error.message === 'string' && /^[A-Za-z0-9 –-]{1,40}$/.test(error.message))
+    return ('check-' + error.message.toLowerCase().replace(/[^a-z0-9]+/g, '-')).slice(0, 48).replace(/-+$/, '')
   if (error?.code === 'ERR_ASSERTION') return 'malformed-check'
   if (error instanceof TypeError) return 'malformed-shape'
   return 'malformed-provider'
