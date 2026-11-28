@@ -22,9 +22,12 @@ export interface OkxSwitches {
   quote: boolean;
 }
 
+// Turned on by Claude on 2026-11-28 after evidence/session11-okx/hosted-02.json: X Layer, Ethereum and Solana native
+// balances from the deployed routes equal independent RPC reads exactly, and the quote passed. Base stays off: the
+// reader rejects OKX's Base answers (D25/D26).
 const COMMITTED: OkxSwitches = {
-  portfolio: { "196": false, "1": false, "8453": false, "501": false },
-  quote: false,
+  portfolio: { "196": true, "1": true, "8453": false, "501": true },
+  quote: true,
 };
 
 export function okxSwitches(override: string | undefined, committed: OkxSwitches = COMMITTED): OkxSwitches {
