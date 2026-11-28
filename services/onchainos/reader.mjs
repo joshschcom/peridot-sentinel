@@ -87,7 +87,12 @@ const checkReasons = Object.freeze({
   'Amount exceeds uint256':'malformed-integer', 'Invalid EVM address':'malformed-address',
   'Invalid Solana address':'malformed-address', 'Expected 32-byte Solana address':'malformed-address',
 })
-const checkReason = error => (typeof error?.message === 'string' && Object.hasOwn(checkReasons, error.message)) ? checkReasons[error.message] : 'malformed-provider'
+const checkReason = error => {
+  if (typeof error?.message === 'string' && Object.hasOwn(checkReasons, error.message)) return checkReasons[error.message]
+  if (error?.code === 'ERR_ASSERTION') return 'malformed-check'
+  if (error instanceof TypeError) return 'malformed-shape'
+  return 'malformed-provider'
+}
 
 async function readData(reader, plan, requestedAt, subjectBudget) {
   try {

@@ -60,7 +60,7 @@ export function okxCacheControl(kind: OkxRouteKind, status: number, body: unknow
 }
 
 const json = (kind: OkxRouteKind, status: number, body: unknown): Response =>
-  Response.json(body, { status, headers: { "cache-control": okxCacheControl(kind, status, body), "x-content-type-options": "nosniff" } });
+  Response.json(body, { status, headers: { "cache-control": okxCacheControl(kind, status, body), "x-content-type-options": "nosniff", "x-peridot-commit": (process.env.VERCEL_GIT_COMMIT_SHA ?? "local").slice(0, 7) } });
 
 /**
  * The reader's status and body, unchanged, with the caching header. A reader that throws, or returns something that
