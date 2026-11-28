@@ -60,3 +60,29 @@
 - A hosted-URL validation.
 - Public TapeOut IDs before the post-publication verification.
 - Everything on the M10 list.
+
+## Update 2026-11-28 ~14:30 UTC: verified and enabled on the deployed app
+- **Deployed app.** `https://peridot-sentinel.vercel.app`, public and deployed from `main`. Responses carry `x-peridot-commit`; this run was `d4a200f`.
+- **Credentials.** The founder's Vercel variables use OKX's own spellings: `OKX_API_KEY`, `OKX_SECRET_KEY`, `OKX_PASSPHRASE`. The routes accept both spellings and pass the reader only those three values (`387cb2e`). Claude never saw the values.
+- **Authenticated quote: VERIFIED.** 1 WOKB → 82.14 USDC on X Layer 196, through our route.
+- **Portfolio reads** (`evidence/session11-okx/hosted-02.json`): each network's native balance from the deployed route was compared with an independent public RPC.
+
+| Network | Watch address | Result |
+|---|---|---|
+| X Layer 196 | WOKB contract | **VERIFIED**: exact match at block 77103150 (`rpc.xlayer.tech`) |
+| Ethereum 1 | WETH9 | **VERIFIED**: exact match (publicnode). Spam tokens with invalid fields are omitted and flagged `tokens-omitted` |
+| Solana 501 | native mint | **VERIFIED**: exact match at a finalized slot (mainnet-beta). `tokens-omitted` |
+| Base 8453 | WETH predeploy, plus two random addresses | **NOT VERIFIED.** OKX answers, but our validator rejects every Base answer (diagnosis in progress). It stays off |
+
+- **Enabled** (`d4a200f`): the X Layer, Ethereum and Solana switches and the quote. Base stays off.
+- **Checks on the switched-on build:** unit 142/142, `testnet-live` passed, local `hosted-checks` passed. **`hosted-checks` against the live URL passed** (`evidence/claude-hosted/vercel-20261128-okx-on-hosted-checks.json`).
+- **Reader fixes from the live run** (Claude):
+  - a malformed non-native token row (airdropped spam) is omitted and counted instead of hiding the whole wallet; native rows, chain/owner mismatches and duplicates still reject;
+  - the answer cap is now 8 MB;
+  - each failure has a fixed diagnostic code, and no provider text is passed through.
+- **Testnet demo price feeds.** They had expired on Nov 27, breaking swaps and borrows. Claude refreshed them at unchanged values. A daily refresher for a DigitalOcean droplet is ready (D26) and awaits founder setup.
+- **Removed from do-not-claim:** a hosted-URL validation; live OKX quotes; multichain portfolio reads for X Layer, Ethereum and Solana.
+- **Still do-not-claim:**
+  - Base portfolio;
+  - DeFi protocol positions via OKX (not built);
+  - anything about mainnet funds under Sentinel control.
