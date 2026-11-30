@@ -9,9 +9,24 @@ import {pathToFileURL} from 'node:url'
 import {abi as sponsorAbi,binding,mainnet,packet,readJson,stringify,verifyBindings,verifyCalls} from '../../evidence/session6-d8b/checks.mjs'
 
 const cpu=binding.cpu,abi=packet.readOnlyAbi
+const ENTRYPOINT_V07=getAddress('0x0000000071727de22e5e9d8baf0edac6f37da032')
+const userOpAbi=parseAbi(['event UserOperationEvent(bytes32 indexed userOpHash,address indexed sender,address indexed paymaster,uint256 nonce,bool success,uint256 actualGasCost,uint256 actualGasUsed)'])
+const transferSingleAbi=parseAbi(['event TransferSingle(address indexed operator,address indexed from,address indexed to,uint256 id,uint256 value)'])
 // The rehearsed packet named the last two event fields incorrectly. The signature is identical.
 const tapedOutAbi=parseAbi(['event TapedOut(uint256 indexed circuitId,address indexed author,uint32 gateCount,uint32 nState)'])
 const testnet=createPublicClient({transport:http('https://testrpc.xlayer.tech',{retryCount:3,timeout:12000})})
+
+export function resolvePublisher(receipt) {
+  if(receipt.to && getAddress(receipt.to)===ENTRYPOINT_V07){
+    const uo=receipt.logs.filter(l=>getAddress(l.address)===ENTRYPOINT_V07).flatMap(l=>{
+      try{return [decodeEventLog({abi:userOpAbi,eventName:'UserOperationEvent',data:l.data,topics:l.topics,strict:true})]}catch{return []}
+    })
+    assert.equal(uo.length,1,'Expected one EntryPoint v0.7 UserOperationEvent')
+    assert.equal(uo[0].args.success,true,'ERC-4337 UserOperation failed')
+    return {publisher:getAddress(uo[0].args.sender),viaEntryPoint:true}
+  }
+  return {publisher:getAddress(receipt.from),viaEntryPoint:false}
+}
 
 async function readCircuit(client,address,id,blockNumber,fixture) {
   const read=(functionName,args)=>client.readContract({address,abi,functionName,args,blockNumber})
@@ -123,7 +138,7 @@ async function run(options) {
   if(fork)for(const c of config.circuits){c.publishedId=null;c.publicReceipt=null}
   assert.equal(config.chainId,196);assert.equal(getAddress(config.processor),cpu)
   assert.equal(config.circuits.length,3)
-  const sender=getAddress(receipts[0].from)
+  const {publisher:sender}=resolvePublisher(receipts[0])
   const skip=4-hashes.length
   const programs=[]
   for(const [i,receipt] of receipts.entries()){
@@ -138,12 +153,25 @@ async function run(options) {
     const call=calls[i+skip]
     assert.equal(tx.chainId,fork?31337:196);assert.equal(receipt.status,'success')
     assert.equal(receipt.transactionHash.toLowerCase(),hashes[i].toLowerCase())
-    assert.equal(getAddress(receipt.to),getAddress(call.to));assert.equal(getAddress(tx.to),getAddress(call.to))
-    assert.equal(getAddress(tx.from),sender);assert.equal(getAddress(receipt.from),sender)
-    assert.equal(tx.input,call.data);assert.equal(tx.value,BigInt(call.value))
-    assert.equal(tx.type,'eip1559');assert.equal(tx.gas,BigInt(call.gas))
-    assert.equal(tx.maxFeePerGas,BigInt(call.maxFeePerGas));assert.equal(tx.maxPriorityFeePerGas,BigInt(call.maxPriorityFeePerGas))
-    assert.deepEqual(tx.accessList,[])
+    const {publisher:rowSender,viaEntryPoint}=resolvePublisher(receipt)
+    assert.equal(rowSender,sender,'Publisher mismatch across receipts')
+    if(viaEntryPoint){
+      assert.equal(getAddress(receipt.to),ENTRYPOINT_V07);assert.equal(getAddress(tx.to),ENTRYPOINT_V07)
+      assert(tx.input.toLowerCase().includes(call.data.slice(2).toLowerCase()),'ERC-4337 handleOps input missing exact reviewed calldata')
+      if(i+skip===0){
+        const mints=receipt.logs.filter(l=>getAddress(l.address)===getAddress(call.to)).flatMap(l=>{
+          try{return [decodeEventLog({abi:transferSingleAbi,eventName:'TransferSingle',data:l.data,topics:l.topics,strict:true})]}catch{return []}
+        })
+        assert(mints.some(m=>getAddress(m.args.to)===sender && m.args.id===0n && m.args.value===209n),'Missing 209 NAND TransferSingle log to publisher')
+      }
+    } else {
+      assert.equal(getAddress(receipt.to),getAddress(call.to));assert.equal(getAddress(tx.to),getAddress(call.to))
+      assert.equal(getAddress(tx.from),sender);assert.equal(getAddress(receipt.from),sender)
+      assert.equal(tx.input,call.data);assert.equal(tx.value,BigInt(call.value))
+      assert.equal(tx.type,'eip1559');assert.equal(tx.gas,BigInt(call.gas))
+      assert.equal(tx.maxFeePerGas,BigInt(call.maxFeePerGas));assert.equal(tx.maxPriorityFeePerGas,BigInt(call.maxPriorityFeePerGas))
+      assert.deepEqual(tx.accessList,[])
+    }
     assert.equal(receipt.blockHash,(await client.getBlock({blockNumber:receipt.blockNumber})).hash)
     if(i) assert(receipt.blockNumber>receipts[i-1].blockNumber ||
       (receipt.blockNumber===receipts[i-1].blockNumber && receipt.transactionIndex>receipts[i-1].transactionIndex),'Receipt order differs')

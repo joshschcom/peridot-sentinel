@@ -4,6 +4,7 @@ import {parseArgs} from 'node:util'
 import {loadData} from './publication-io.mjs'
 import {encodeDeployData,formatEther,getAddress,keccak256,size,toHex} from 'viem'
 import {abi,mainnet,packet,stringify,verifyBindings} from '../../../../evidence/session6-d8b/checks.mjs'
+import {resolvePublisher} from '../../../../docs/coordination/D8b-postpublish.mjs'
 import {artifact,config,inputMode} from './fork.mjs'
 
 const pin=inputMode('--published')
@@ -22,8 +23,9 @@ const now=BigInt(Math.floor(Date.now()/1000))
 assert(now>=head.timestamp-15n && now-head.timestamp<=120n,'Stale public head')
 await verifyBindings(head.number)
 const receipt=await mainnet.getTransactionReceipt({hash:config.circuits[2].publicReceipt})
-const sender=getAddress(positionals[0]??receipt.from)
-assert(!await mainnet.getCode({address:sender,blockNumber:head.number}),'Expected an ordinary EOA sender')
+const sender=getAddress(positionals[0]??resolvePublisher(receipt).publisher)
+const senderCode=await mainnet.getCode({address:sender,blockNumber:head.number})
+assert(!senderCode || /^0xef0100[0-9a-f]{40}$/i.test(senderCode),'Expected an ordinary or EIP-7702 EOA sender')
 const gasEstimate=await mainnet.estimateGas({account:sender,data,value:0n,blockNumber:head.number})
 const gas=gasEstimate+(gasEstimate+3n)/4n+30000n
 const maxFeePerGas=50_000_000n

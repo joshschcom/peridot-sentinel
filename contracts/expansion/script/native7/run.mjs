@@ -5,7 +5,7 @@ import {parseArgs} from 'node:util'
 import {checkedPath,configPath,forkReader,forkUrl,loadData,publicationFork,publicUrl,saveData} from './publication-io.mjs'
 import {formatEther,getAddress,encodeFunctionData,keccak256,size,toHex,zeroHash} from 'viem'
 import {abi as sponsor,mainnet,packet,stringify,verifyBindings,verifyCalls} from '../../../../evidence/session6-d8b/checks.mjs'
-import {receiptEvent} from '../../../../docs/coordination/D8b-postpublish.mjs'
+import {receiptEvent,resolvePublisher} from '../../../../docs/coordination/D8b-postpublish.mjs'
 import {artifact,cpu,inputMode,loggedEvent,programs,withFork} from './fork.mjs'
 import {financialChecks} from './settlement.mjs'
 
@@ -43,10 +43,11 @@ await withFork(pin,async ctx=>{
     const receipt=pin.published ? await upstream.getTransactionReceipt({hash:c.publicReceipt}) :
       await send('FORK fabricate '+c.kind,{to:tx.to,data:tx.data,value:BigInt(tx.value)})
     assert.equal(receipt.status,'success')
-    assert.equal(getAddress(receipt.to),cpu)
-    const id=receiptEvent(receipt,receipt.from,c.gates)
-    if(publisher)assert.equal(getAddress(receipt.from),publisher)
-    publisher=getAddress(receipt.from)
+    const {publisher:rowPublisher,viaEntryPoint}=resolvePublisher(receipt)
+    if(!viaEntryPoint)assert.equal(getAddress(receipt.to),cpu)
+    const id=receiptEvent(receipt,rowPublisher,c.gates)
+    if(publisher)assert.equal(rowPublisher,publisher)
+    publisher=rowPublisher
     if(previousReceipt)assert(receipt.blockNumber>previousReceipt.blockNumber ||
       (receipt.blockNumber===previousReceipt.blockNumber && receipt.transactionIndex>previousReceipt.transactionIndex))
     previousReceipt=receipt
@@ -56,8 +57,12 @@ await withFork(pin,async ctx=>{
       if(i===2)assert.equal(receipt.blockNumber,pin.number)
       assert.equal(receipt.blockHash,(await upstream.getBlock({blockNumber:receipt.blockNumber})).hash)
       const publishedTx=await upstream.getTransaction({hash:c.publicReceipt})
-      assert.equal(publishedTx.input,tx.data)
-      assert.equal(publishedTx.value,BigInt(tx.value))
+      if(viaEntryPoint){
+        assert(publishedTx.input.toLowerCase().includes(tx.data.slice(2).toLowerCase()))
+      } else {
+        assert.equal(publishedTx.input,tx.data)
+        assert.equal(publishedTx.value,BigInt(tx.value))
+      }
       assert.equal(publishedTx.chainId,origin?31337:196)
     }
     programIds.push(id)
