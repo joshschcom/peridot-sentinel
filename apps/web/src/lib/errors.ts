@@ -371,6 +371,17 @@ const TABLE: Record<string, Entry> = {
     title: "TapeOut processor identity mismatch",
     message: "The on-chain TapeOut processor, beacon, implementation, or execution circuit netlist hash no longer matches the immutable hashes pinned at deployment, so evaluation failed closed.",
   },
+  VaultPolicyDenied: {
+    category: "account-policy",
+    title: "Blocked by the vault policy circuit",
+    message: "The TapeOut CPU #410 vault policy circuit refused this ERC-4626 vault operation because the operation, safety flags, or slippage exceeded the circuit's 1% (100 bps) bound.",
+    hint: "Use a tighter minShares or minAssets bound within 100 bps of the live vault preview.",
+  },
+  VaultEvaluationFailed: {
+    category: "policy-unavailable",
+    title: "Vault policy check did not complete",
+    message: "The on-chain TapeOut CPU #410 vault policy circuit did not return a valid decision, so the vault operation failed closed. Owner emergency exits remain unaffected.",
+  },
   /* Deployment-time checks. A user action should never meet these on a verified deployment. */
   UnsupportedChain: { category: "protocol", title: "Wrong chain for this contract", message: "This contract only works on the chain it was deployed for." },
   TestnetOnly: { category: "protocol", title: "Testnet-only contract", message: "This contract is a test fixture and refuses to run on another network." },

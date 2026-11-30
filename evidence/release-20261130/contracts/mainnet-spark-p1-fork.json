@@ -1,0 +1,296 @@
+{
+  "schema": "peridot-mainnet-spark-p1-fork-v1",
+  "mode": "Anvil 31337 local fork of X Layer 196; zero mainnet transactions submitted",
+  "upstream": {
+    "blockNumber": "77296328",
+    "blockHash": "0xe0c81676964892a6c66365cc9ef1a8c14b9b327069f3a23098780f17d62c45a1",
+    "timestamp": "1796065364",
+    "baseFeeWei": "20000000"
+  },
+  "p1aFabrication": {
+    "founder": "0xEcC234FCe91fF2bb112f8f4a4aB4F235A5cE3937",
+    "circuitId": "5",
+    "gateCount": 66,
+    "netlistHash": "0x21afff026c30f62835dcd916c58562b56c9d9cf791e1737adda6bd91b503147c",
+    "unusedNandBefore": 209,
+    "unusedNandAfter": "143",
+    "fabricationGas": "393551",
+    "liveVectorsVerifiedOnCpu410Circuits4And5": 49
+  },
+  "p1bDeployment": {
+    "deployer": "0x36664cC6D129181572C7EF1b9572828A048B3914",
+    "deployerBalanceBeforeWei": "921644076082204",
+    "deployerBalanceAfterWei": "867324747857171",
+    "deployerSpentWei": "54319328225033",
+    "deployerSpentOKB": "0.000054319328225033",
+    "extraDeployerFundingNeededOKB": "0",
+    "totalDeployGas": "4344232",
+    "NativeVaultPolicy": {
+      "address": "0x64E7A8e38EfA5941a035b4595C589826495764Af",
+      "gasUsed": "541756"
+    },
+    "MainnetSparkVaultAdapter": {
+      "address": "0x6d1ace638a5eEe3E2B473266CFe58ec8D49e94b5",
+      "gasUsed": "720283"
+    },
+    "MainnetVaultAccount": {
+      "address": "0x0B7A33dda3d94867d3cB91A51022Bf2116CF3d81",
+      "gasUsed": "3082193"
+    }
+  },
+  "lifecycleVerification": {
+    "crossOpSwapRejectedWithVaultGrant": true,
+    "excessPerCall160UsdcRejected": true,
+    "deposit101BpsDeniedByCircuit5": true,
+    "deposit101BpsCpu5EvalGas": "172037",
+    "depositedUsdc": "1.50",
+    "mintedSpUsdcShares": "1.4896",
+    "depositCpu5EvalGas": "171713",
+    "usdcAllowanceAfterDeposit": "0",
+    "crossOpRedeemRejectedBeforeRedeemGrant": true,
+    "redeem101BpsDeniedByCircuit5": true,
+    "redeemedShares": "1",
+    "redeemedUsdc": "1.006981",
+    "redeemCpu5EvalGas": "171846",
+    "emergencyRevokeAllGas": "47311",
+    "postRevokeOperatorBlocked": true,
+    "ownerExitVaultSharesDuringCpuOutage": "0.4896",
+    "ownerWithdrawUsdcDuringCpuOutage": "1.506981",
+    "finalAccountBalances": {
+      "usdc": "0",
+      "spUsdc": "0"
+    }
+  },
+  "receipts": [
+    {
+      "label": "P1-A: Founder fabricates VAULT_POLICY_V1 on CPU #410 (uses 66 of 209 NAND)",
+      "actor": "0xEcC234FCe91fF2bb112f8f4a4aB4F235A5cE3937",
+      "hash": "0x8aa33e18615a55bd133181a367d0731262ece2e78b1855294341c85cfe46d97b",
+      "to": "0x423446eefaa885b804c7bd9b0bdd130ce2ee00b5",
+      "created": null,
+      "status": "success",
+      "gasUsed": "393551",
+      "effectiveGasPrice": "17545330"
+    },
+    {
+      "label": "P1-B Tx1 (nonce 5): Deploy NativeVaultPolicy(5)",
+      "actor": "0x36664cC6D129181572C7EF1b9572828A048B3914",
+      "hash": "0x1607988628517c406ad01f4a282a46ada7ef8c53e710f6d083916f5852ab5205",
+      "to": null,
+      "created": "0x64e7a8e38efa5941a035b4595c589826495764af",
+      "status": "success",
+      "gasUsed": "541756",
+      "effectiveGasPrice": "15360385"
+    },
+    {
+      "label": "P1-B Tx2 (nonce 6): Deploy MainnetSparkVaultAdapter(spUSDC, USDC)",
+      "actor": "0x36664cC6D129181572C7EF1b9572828A048B3914",
+      "hash": "0xb0836d0059f3226b6c593b58aaa11ce8eff7c20bd0493937a436caa77150725c",
+      "to": null,
+      "created": "0x6d1ace638a5eee3e2b473266cfe58ec8d49e94b5",
+      "status": "success",
+      "gasUsed": "720283",
+      "effectiveGasPrice": "13450244"
+    },
+    {
+      "label": "P1-B Tx3 (nonce 7): Deploy MainnetVaultAccount",
+      "actor": "0x36664cC6D129181572C7EF1b9572828A048B3914",
+      "hash": "0x6ae089a822a107e5b362880afb0bbfb143f3a27f32fb84df9e510a2ab455666d",
+      "to": null,
+      "created": "0x0b7a33dda3d94867d3cb91a51022bf2116cf3d81",
+      "status": "success",
+      "gasUsed": "3082193",
+      "effectiveGasPrice": "11780497"
+    },
+    {
+      "label": "Fork test helper: wrap 0.04 OKB for USDC liquidity",
+      "actor": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+      "hash": "0x76c27f103062fb20f8a762ba7b04d3cd727187d2726c1ce0cf4f28dc273aed52",
+      "to": "0xe538905cf8410324e03a5a23c1c177a474d59b2b",
+      "created": null,
+      "status": "success",
+      "gasUsed": "49054",
+      "effectiveGasPrice": "10351161"
+    },
+    {
+      "label": "Fork test helper: approve Uniswap V3 Router",
+      "actor": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+      "hash": "0xedd9727a372a3ee51734bccb871e18dd1d120aa11dedc1f01b82f62809d4d7b1",
+      "to": "0xe538905cf8410324e03a5a23c1c177a474d59b2b",
+      "created": null,
+      "status": "success",
+      "gasUsed": "46073",
+      "effectiveGasPrice": "9057871"
+    },
+    {
+      "label": "Fork test helper: swap 0.04 WOKB -> real USDC to supply founder 2.00 USDC",
+      "actor": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+      "hash": "0x934b5bfc7451f525c6ea0aadf15f3c90df55631a72b52e46e8c5faffc38bb94a",
+      "to": "0x4f0c28f5926afda16bf2506d5d9e57ea190f9bca",
+      "created": null,
+      "status": "success",
+      "gasUsed": "127378",
+      "effectiveGasPrice": "7926135"
+    },
+    {
+      "label": "Fork test helper: transfer 2.00 USDC to founder",
+      "actor": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+      "hash": "0x84482f08ea9383613a5f744202c792cd909490ccbad84a8c99997e66791ee6a4",
+      "to": "0xb6ceceab302e2e4948951ee7843fc24e92933061",
+      "created": null,
+      "status": "success",
+      "gasUsed": "62159",
+      "effectiveGasPrice": "6936571"
+    },
+    {
+      "label": "Founder funds MainnetVaultAccount with 2.00 USDC",
+      "actor": "0xEcC234FCe91fF2bb112f8f4a4aB4F235A5cE3937",
+      "hash": "0x7ebc8ae19360e72fc291496c90b6c0f4f8da02da9ddb63a3fc6f9a0e49a5f63c",
+      "to": "0xb6ceceab302e2e4948951ee7843fc24e92933061",
+      "created": null,
+      "status": "success",
+      "gasUsed": "57359",
+      "effectiveGasPrice": "6070014"
+    },
+    {
+      "label": "Founder sets vault limits (2.50 USDC cap, 0.95 minShares/USDC)",
+      "actor": "0xEcC234FCe91fF2bb112f8f4a4aB4F235A5cE3937",
+      "hash": "0xc9f857ff3327f8da3d064afb6e6b6f364906254f7c5389f8c88d10a72f1d7c43",
+      "to": "0x0b7a33dda3d94867d3cb91a51022bf2116cf3d81",
+      "created": null,
+      "status": "success",
+      "gasUsed": "70207",
+      "effectiveGasPrice": "5311677"
+    },
+    {
+      "label": "Founder grants VAULT_DEPOSIT (1.50/call, 2.00 cum, 24h)",
+      "actor": "0xEcC234FCe91fF2bb112f8f4a4aB4F235A5cE3937",
+      "hash": "0x21de93bca5413091ca027d189826a0023ad55b9f742d3b52c710dc780a12a213",
+      "to": "0x0b7a33dda3d94867d3cb91a51022bf2116cf3d81",
+      "created": null,
+      "status": "success",
+      "gasUsed": "168147",
+      "effectiveGasPrice": "4648162"
+    },
+    {
+      "label": "Cross-op isolation: VAULT_DEPOSIT grant rejected on swapExactIn",
+      "actor": "0x88D1EAD62979F500A7164e414C23463e825c3bb2",
+      "hash": "0xf3a0dfc177e75d99ab0cfb84a44d35898e36d33d9f881a6604d4bc25e122cef3",
+      "to": "0x0b7a33dda3d94867d3cb91a51022bf2116cf3d81",
+      "created": null,
+      "status": "reverted",
+      "gasUsed": "55163",
+      "effectiveGasPrice": "4068073"
+    },
+    {
+      "label": "Budget check: 1.60 USDC deposit (>1.50 per-call) rejected",
+      "actor": "0x88D1EAD62979F500A7164e414C23463e825c3bb2",
+      "hash": "0xd05ec60108744861bd864c2a291dc626ceae725eb7e168b5538e290dd883aa1e",
+      "to": "0x0b7a33dda3d94867d3cb91a51022bf2116cf3d81",
+      "created": null,
+      "status": "reverted",
+      "gasUsed": "56838",
+      "effectiveGasPrice": "3559832"
+    },
+    {
+      "label": "Native TapeOut circuit #5 denies 101 bps vault deposit slippage",
+      "actor": "0x88D1EAD62979F500A7164e414C23463e825c3bb2",
+      "hash": "0xcb1e609768a4fc8278f11dd02a14cbb533d65f7c6de6ea08ce2cec5a8449ba1e",
+      "to": "0x0b7a33dda3d94867d3cb91a51022bf2116cf3d81",
+      "created": null,
+      "status": "reverted",
+      "gasUsed": "312698",
+      "effectiveGasPrice": "3115094"
+    },
+    {
+      "label": "Operator deposits 1.50 USDC into real Spark spUSDC (circuit #5)",
+      "actor": "0x88D1EAD62979F500A7164e414C23463e825c3bb2",
+      "hash": "0x43f2f9a52acf565626c27a339cdfda24deb478fe839d770c2143a539159c8d62",
+      "to": "0x0b7a33dda3d94867d3cb91a51022bf2116cf3d81",
+      "created": null,
+      "status": "success",
+      "gasUsed": "372825",
+      "effectiveGasPrice": "2726867"
+    },
+    {
+      "label": "Cross-op isolation: VAULT_DEPOSIT grant rejected on redeemFromVault",
+      "actor": "0x88D1EAD62979F500A7164e414C23463e825c3bb2",
+      "hash": "0x784c4593534bdd8e2eef342fae31762b3dbf383c3e93c5ed864db09dacb33d8e",
+      "to": "0x0b7a33dda3d94867d3cb91a51022bf2116cf3d81",
+      "created": null,
+      "status": "reverted",
+      "gasUsed": "54238",
+      "effectiveGasPrice": "2387220"
+    },
+    {
+      "label": "Founder grants VAULT_REDEEM (bounded shares, 24h)",
+      "actor": "0xEcC234FCe91fF2bb112f8f4a4aB4F235A5cE3937",
+      "hash": "0x7415e2440a9cf31fa2a9a98ce12e079ec5014454c68e9a69a76bb2e849369f1e",
+      "to": "0x0b7a33dda3d94867d3cb91a51022bf2116cf3d81",
+      "created": null,
+      "status": "success",
+      "gasUsed": "104311",
+      "effectiveGasPrice": "2088972"
+    },
+    {
+      "label": "Native TapeOut circuit #5 denies 101 bps vault redeem slippage",
+      "actor": "0x88D1EAD62979F500A7164e414C23463e825c3bb2",
+      "hash": "0xa51ce552c8ca662df9e1dfbe1d9f73a5bdf8c9647be7efad8b962a6374f5f529",
+      "to": "0x0b7a33dda3d94867d3cb91a51022bf2116cf3d81",
+      "created": null,
+      "status": "reverted",
+      "gasUsed": "293848",
+      "effectiveGasPrice": "1828111"
+    },
+    {
+      "label": "Operator redeems 1.00 spUSDC back to USDC (circuit #5)",
+      "actor": "0x88D1EAD62979F500A7164e414C23463e825c3bb2",
+      "hash": "0xb6d4dfa08db7779348142d4626cff0bd1638a0864e9a926592f04edf2d4a07ba",
+      "to": "0x0b7a33dda3d94867d3cb91a51022bf2116cf3d81",
+      "created": null,
+      "status": "success",
+      "gasUsed": "323411",
+      "effectiveGasPrice": "1600237"
+    },
+    {
+      "label": "Founder calls emergency revokeAllOperators()",
+      "actor": "0xEcC234FCe91fF2bb112f8f4a4aB4F235A5cE3937",
+      "hash": "0xbdddebf83440c41d31cea7006a4c6158d7ff9c6dc1b344bc2c7421a68440aea3",
+      "to": "0x0b7a33dda3d94867d3cb91a51022bf2116cf3d81",
+      "created": null,
+      "status": "success",
+      "gasUsed": "47311",
+      "effectiveGasPrice": "1400824"
+    },
+    {
+      "label": "Operator rejected after emergency revokeAllOperators()",
+      "actor": "0x88D1EAD62979F500A7164e414C23463e825c3bb2",
+      "hash": "0x59818201aea2223a7c6771743ebaa368e91dde7126be6a546a08ddbac89b0e3b",
+      "to": "0x0b7a33dda3d94867d3cb91a51022bf2116cf3d81",
+      "created": null,
+      "status": "reverted",
+      "gasUsed": "54688",
+      "effectiveGasPrice": "1225801"
+    },
+    {
+      "label": "Owner exits remaining spUSDC shares in-kind DURING simulated CPU outage",
+      "actor": "0xEcC234FCe91fF2bb112f8f4a4aB4F235A5cE3937",
+      "hash": "0x44a8843968050eb0b41366544e16fe29cc1bd0adbd8abe5c19246f69c4f30657",
+      "to": "0x0b7a33dda3d94867d3cb91a51022bf2116cf3d81",
+      "created": null,
+      "status": "success",
+      "gasUsed": "73828",
+      "effectiveGasPrice": "1072656"
+    },
+    {
+      "label": "Owner withdraws all idle USDC DURING simulated CPU outage",
+      "actor": "0xEcC234FCe91fF2bb112f8f4a4aB4F235A5cE3937",
+      "hash": "0x8fb75e5fb8025eca7cb8c6b4f9b8856c25e95f8add7874f34333f4d075900483",
+      "to": "0x0b7a33dda3d94867d3cb91a51022bf2116cf3d81",
+      "created": null,
+      "status": "success",
+      "gasUsed": "75079",
+      "effectiveGasPrice": "938669"
+    }
+  ]
+}

@@ -6,13 +6,18 @@ import {Math} from "@openzeppelin/contracts/utils/math/Math.sol";
 import {IMainnetSwapAdapter, IMainnetExecutionPolicy} from "./MainnetSentinelAccount.sol";
 import {IMainnetSparkVault, MainnetSparkVaultAdapter} from "./MainnetSparkVaultAdapter.sol";
 
+interface IMainnetVaultPolicy {
+    function checkRuntime() external view;
+    function enforceVault(uint8 op, uint8 checks, uint16 slippageBps) external view;
+}
+
 /// @notice Additive mainnet founder-owned Sentinel account combining bounded Uniswap V3 swaps
-/// with independently-granted Spark ERC-4626 spUSDC vault deposits, redemptions, and withdrawals.
-/// @dev Leaves MainnetSentinelAccount untouched for the standalone swap-only pilot.
+/// (gated by NativeExecutionPolicy / circuit #4) with independently-granted Spark ERC-4626 spUSDC
+/// vault operations (gated by dedicated NativeVaultPolicy / VAULT_POLICY_V1 circuit #5).
+/// @dev Leaves MainnetSentinelAccount untouched for the live standalone swap pilot.
 /// Swap grants (op=5) NEVER authorize vault operations (ops=6,7,8), and vice versa.
-/// Vault deposits enforce TapeOut CPU #410 NativeExecutionPolicy (<=100 bps slippage vs preview),
-/// owner position cap, minimum shares/asset ratio, exact temporary approvals, and exact deltas.
-/// Vault exits and owner share/asset recovery remain available during any TapeOut CPU outage.
+/// Owner exitVaultShares() and withdraw() remain 100% independent of TapeOut CPU so owner
+/// recovery succeeds even during a CPU, policy, or adapter outage.
 contract MainnetVaultAccount {
     uint8 public constant SWAP = 5;
     uint8 public constant VAULT_DEPOSIT = 6;
@@ -23,9 +28,11 @@ contract MainnetVaultAccount {
     address public immutable owner;
     IMainnetSwapAdapter public immutable swapAdapter;
     IMainnetExecutionPolicy public immutable executionPolicy;
+    IMainnetVaultPolicy public immutable vaultPolicy;
     MainnetSparkVaultAdapter public immutable vaultAdapter;
     bytes32 public immutable swapAdapterHash;
     bytes32 public immutable executionPolicyHash;
+    bytes32 public immutable vaultPolicyHash;
     bytes32 public immutable vaultAdapterHash;
     address public immutable token0;
     address public immutable token1;
@@ -119,6 +126,7 @@ contract MainnetVaultAccount {
         address owner_,
         IMainnetSwapAdapter swap_,
         IMainnetExecutionPolicy execution_,
+        IMainnetVaultPolicy vaultPolicy_,
         MainnetSparkVaultAdapter vaultAdapter_
     ) {
         if (block.chainid != 196 && block.chainid != 31337) {
@@ -126,19 +134,23 @@ contract MainnetVaultAccount {
         }
         if (
             owner_ == address(0) || owner_ == address(this) || address(swap_).code.length == 0
-                || address(execution_).code.length == 0 || address(vaultAdapter_).code.length == 0
+                || address(execution_).code.length == 0 || address(vaultPolicy_).code.length == 0
+                || address(vaultAdapter_).code.length == 0 || address(vaultPolicy_) == address(execution_)
         ) {
             revert InvalidConfiguration();
         }
         execution_.checkRuntime();
+        vaultPolicy_.checkRuntime();
         vaultAdapter_.checkIdentity();
 
         owner = owner_;
         swapAdapter = swap_;
         executionPolicy = execution_;
+        vaultPolicy = vaultPolicy_;
         vaultAdapter = vaultAdapter_;
         swapAdapterHash = address(swap_).codehash;
         executionPolicyHash = address(execution_).codehash;
+        vaultPolicyHash = address(vaultPolicy_).codehash;
         vaultAdapterHash = address(vaultAdapter_).codehash;
 
         token0 = swap_.token0();
@@ -284,7 +296,7 @@ contract MainnetVaultAccount {
         returns (uint256 shares)
     {
         _beforeVault(deadline);
-        _checkPin(address(executionPolicy), executionPolicyHash);
+        _checkPin(address(vaultPolicy), vaultPolicyHash);
         _charge(address(vaultAdapter), VAULT_DEPOSIT, address(vaultAsset), assets);
         uint256 expected = vaultAdapter.quoteDeposit(address(this), assets);
         uint256 beforeShares = vault.balanceOf(address(this));
@@ -295,8 +307,8 @@ contract MainnetVaultAccount {
         if (minShares == 0 || minShares > expected || expected < floor) revert VaultBounds();
         uint256 slip = minShares < expected ? Math.mulDiv(expected - minShares, 10_000, expected, Math.Rounding.Ceil) : 0;
         if (slip > HARD_MAX_SLIPPAGE_BPS) revert SlippageExceeded();
-        // Enforce TapeOut CPU #410 runtime pins & <= 100 bps minShares-vs-preview slippage check.
-        executionPolicy.enforceSwap(0x0f, uint16(slip));
+        // Enforce dedicated TapeOut CPU #410 VAULT_POLICY_V1 (op=6, checks=0x0f, slippage <= 100 bps).
+        vaultPolicy.enforceVault(VAULT_DEPOSIT, 0x0f, uint16(slip));
         _approve(address(vaultAsset), address(vault), assets);
         shares = vault.deposit(assets, address(this));
         _approve(address(vaultAsset), address(vault), 0);
@@ -317,9 +329,14 @@ contract MainnetVaultAccount {
         returns (uint256 assets)
     {
         _beforeVault(deadline);
+        _checkPin(address(vaultPolicy), vaultPolicyHash);
         _charge(address(vaultAdapter), VAULT_REDEEM, address(vault), shares);
         uint256 expected = vaultAdapter.quoteRedeem(address(this), shares);
         if (minAssets == 0 || minAssets > expected) revert VaultBounds();
+        uint256 slip = minAssets < expected ? Math.mulDiv(expected - minAssets, 10_000, expected, Math.Rounding.Ceil) : 0;
+        if (slip > HARD_MAX_SLIPPAGE_BPS) revert SlippageExceeded();
+        // Enforce dedicated TapeOut CPU #410 VAULT_POLICY_V1 (op=7, checks=0x0f, slippage <= 100 bps).
+        vaultPolicy.enforceVault(VAULT_REDEEM, 0x0f, uint16(slip));
         (uint256 beforeAssets, uint256 beforeShares) =
             (vaultAsset.balanceOf(address(this)), vault.balanceOf(address(this)));
         assets = vault.redeem(shares, address(this), address(this));
@@ -333,9 +350,19 @@ contract MainnetVaultAccount {
         returns (uint256 shares)
     {
         _beforeVault(deadline);
+        _checkPin(address(vaultPolicy), vaultPolicyHash);
         uint256 expected = vaultAdapter.quoteWithdraw(address(this), assets);
         if (expected > maxShares) revert VaultBounds();
+        uint256 slip;
+        if (maxShares > expected) {
+            uint256 excess = maxShares - expected;
+            if (excess > expected) revert SlippageExceeded();
+            slip = Math.mulDiv(excess, 10_000, expected, Math.Rounding.Ceil);
+        }
+        if (slip > HARD_MAX_SLIPPAGE_BPS) revert SlippageExceeded();
         _charge(address(vaultAdapter), VAULT_WITHDRAW, address(vault), expected);
+        // Enforce dedicated TapeOut CPU #410 VAULT_POLICY_V1 (op=8, checks=0x0f, slippage <= 100 bps).
+        vaultPolicy.enforceVault(VAULT_WITHDRAW, 0x0f, uint16(slip));
         (uint256 beforeAssets, uint256 beforeShares) =
             (vaultAsset.balanceOf(address(this)), vault.balanceOf(address(this)));
         shares = vault.withdraw(assets, address(this), address(this));
@@ -358,7 +385,7 @@ contract MainnetVaultAccount {
         emit VaultSharesExited(owner, shares);
     }
 
-    /// @notice Owner can recover idle token0 or token1 even during any CPU, adapter, or vault outage.
+    /// @notice Owner can recover idle token0 or token1 even during any CPU, policy, adapter, or vault outage.
     function withdraw(address asset, uint256 amount) external onlyOwner locked {
         if (asset != token0 && asset != token1) revert InvalidAsset();
         if (amount == 0) revert InvalidAmount();

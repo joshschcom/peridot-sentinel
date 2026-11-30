@@ -55,8 +55,8 @@
   "current": {
     "campaign": "judge-01",
     "profile": "public-testnet",
-    "blockNumber": "47585584",
-    "blockHash": "0x719e81e170fdf3303aa3e48056eb96dab72ed9244df1234de175863a58da3e1b",
+    "blockNumber": "47606342",
+    "blockHash": "0x91c77c0613aeac06f0e5c488e2041a88f82c0c46e3859983a0d6a1aff469b5b3",
     "repayReady": true,
     "swapReady": true,
     "current": {

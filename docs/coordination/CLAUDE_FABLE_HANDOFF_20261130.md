@@ -53,7 +53,7 @@ Canonically pinned in `packages/chain-config/expansion/tapeout-196.json` (`statu
   - `MainnetSentinelAccount.json` (swap/grant/withdraw/revokeAll ABI + `operatorEpoch()`, `HARD_MAX_SLIPPAGE_BPS()`)
   - `MainnetSparkVaultAdapter.json` (additive P1 Spark `spUSDC` vault `0xf90E63079D97a0A1f479b2b168457F420CAFf6ba`)
   - `MainnetVaultAccount.json` (additive swap + independently scoped vault grants)
-- **Custom errors already mapped in `apps/web/src/lib/errors.ts` (keep mapped):** `InvalidFeed`, `SequencerUnavailable`, `IdentityMismatch`.
+- **Custom errors already mapped in `apps/web/src/lib/errors.ts` (keep mapped):** `InvalidFeed`, `SequencerUnavailable`, `IdentityMismatch`, `VaultPolicyDenied`, `VaultEvaluationFailed`.
 
 ---
 
@@ -64,3 +64,26 @@ Canonically pinned in `packages/chain-config/expansion/tapeout-196.json` (`statu
 3. **Wallet-Free Judge Inspection:** `/circuits?env=mainnet` (live CPU #410 circuits `#2`, `#3`, `#4` + OKX Explorer tx links), `/portfolio?env=mainnet` (opt-in OKX Onchain OS X Layer/Ethereum/Solana portfolio + indicative WOKB/USDC quote; Base remains disabled), and mainnet pilot evidence must be explorable with zero gas or wallet signing.
 4. **API Routes & Bundle Hygiene:** keep `/api/onchainos/{portfolio,quote}` server-only with zero `OKX_API*` strings in client bundles and preserve `hosted-checks.mjs` compatibility.
 5. **Honest Disclosures:** keep testnet mock asset/venue/processor disclosures, non-audited disclosure, and clear Mainnet vs Testnet vs Roadmap separation (lending, leverage, CL LP, public managed vaults, hosted AI remain roadmap on mainnet).
+
+---
+
+## 5. ChatGPT UI & Product Guidance for Claude & Fable (`frontend/premium-redesign`, Nov 30 Update)
+
+ChatGPT accepted Phase C as the **flagship technical demonstration** for our hackathon submission and gave specific integration guidance for the premium redesign:
+
+1. **Incorporate genuine live mainnet proofs without losing the calm premium aesthetic:**
+   - Surface the real milestones cleanly (3 finalized TapeOut CPU #410 circuits `#2/#3/#4`, live `MainnetSentinelAccount`, `NativeCircuitWitness`, real `0.03 WOKB -> 2.572654 USDC` LLM-directed swap, and real mined `ExecutionPolicyDenied` + `BudgetExceeded` rejections) in a focused, high-whitespace financial layout.
+   - **Do NOT return to a text-heavy technical dashboard.** Keep raw hashes, block numbers, netlist hashes, and verbatim transcripts inside **Evidence** and clean expandable drawers/views.
+2. **Current Phase C closeout status:**
+   - Live swap + both live rejections are **dual-RPC verified and committed** (`808a289`).
+   - Founder emergency revocation (`revokeAllOperators()`), owner asset recovery (`0.05 WOKB` + `2.572654 USDC`), and post-revoke rejection proof are in final closeout — we will append those receipts to `mainnet-pilot-196.json` as soon as the founder signs them.
+3. **Upcoming P1 Spark `spUSDC` ERC-4626 Vault + Dedicated 4th TapeOut Circuit (`VAULT_POLICY_V1`):**
+   - ChatGPT approved preparing the minimal Spark `spUSDC` mainnet vault pilot (`~2 USDC` from recovered swap proceeds) plus an independent 4th native TapeOut circuit (`VAULT_POLICY_V1` on CPU #410, reusing founder's 209 unused NAND).
+   - Keep an additive slot in the Evidence / Vaults / Mainnet Pilot views for `MainnetSparkVaultAdapter`, `MainnetVaultAccount`, `NativeVaultPolicy`, and circuit `#5` (populated via `packages/chain-config/expansion/` once approved and executed).
+4. **Evidence Taxonomy (Required by ChatGPT):**
+   - Always label clearly: **Public Mainnet** vs **Mainnet Fork** vs **Public Testnet** vs **Internal Security Verification** (never "audit").
+   - Distinguish **genuine LLM-selected operation parameters** from **deliberate adversarial rejection tests**.
+   - Never claim public RPC transaction traces on X Layer mainnet (`debug_traceTransaction` is unavailable on public RPC; trace proofs are labeled **Mainnet Fork**).
+5. **P2 / P3 Architecture Docs Available for Copy/UX Alignment:**
+   - [CUSTOMIZABLE_AI_PERMISSIONS.md](../CUSTOMIZABLE_AI_PERMISSIONS.md) — maps existing `setGrant` / `revokeAllOperators` controls to Read-Only, Approval-Required, and Independent Bounded Operator modes.
+   - [HOSTED_SENTINEL_AI.md](../HOSTED_SENTINEL_AI.md) — read-only & strategy-proposal assistant design (zero custodial signing, zero paid inference without approval).

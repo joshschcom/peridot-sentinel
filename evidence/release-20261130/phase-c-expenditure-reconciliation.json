@@ -1,0 +1,219 @@
+{
+  "schema": "peridot.phase-c-expenditure-reconciliation/v1",
+  "label": "PUBLIC-MAINNET",
+  "chainId": 196,
+  "reconciledAtUtc": "2026-11-30T18:57:00.000Z",
+  "dualRpcLiveVerification": {
+    "rpcs": [
+      "https://rpc.xlayer.tech",
+      "https://xlayerrpc.okx.com"
+    ],
+    "dualRpcIdentical": true,
+    "verifiedAtBlock": "77295972",
+    "verifiedAtBlockHash": "0xf739d3621ee2dd1c647d8c624d66b6374e0f2ad4f225e2ab790d004c91394946",
+    "verifiedAtTimestamp": "1796065008",
+    "chainlinkOkbUsd": 85.772126,
+    "chainlinkOkbUsdRaw8Dec": "8577212600"
+  },
+  "actors": {
+    "founderOwner": "0xEcC234FCe91fF2bb112f8f4a4aB4F235A5cE3937",
+    "dedicatedDeployer": "0x36664cC6D129181572C7EF1b9572828A048B3914",
+    "restrictedOperator": "0x88D1EAD62979F500A7164e414C23463e825c3bb2",
+    "sentinelAccount": "0x3f78Fc245Bb93f0e669bD2EEd7eD2777e8bc80C2"
+  },
+  "d8bNativeTapeoutPublication": {
+    "description": "Publication of Peridot MARKET (#2), ACCOUNT (#3), and EXECUTION (#4) circuits on X Layer 196 TapeOut CPU #410 (0x423446EEFAa885B804C7bD9B0bdD130cE2Ee00B5).",
+    "founderWalletBalanceBeforeD8bWei": "127706950000000000",
+    "founderWalletBalanceBeforeD8bOKB": "0.12770695",
+    "founderWalletBalanceAfterD8bPrePhaseCWei": "122486950000000000",
+    "founderWalletBalanceAfterD8bPrePhaseCOKB": "0.12248695",
+    "nandComponents": {
+      "contract": "0x3896076BE165d6a7eC2a70CCF6876673fE245007",
+      "tokenId": 0,
+      "mintedCall1Tx1": {
+        "txHash": "0x4ce7b3fd957a992a0f2e3532df5ddffa22969119e81caaee212fb4f9c0ab05b6",
+        "block": 77274896,
+        "nandMinted": 209,
+        "protocolValueWei": "660000000000000",
+        "founderGasPaidWei": "0"
+      },
+      "mintedCall1DuplicateTx2": {
+        "txHash": "0x6da2f2863ae605b55db2b4def8574de52fadefb6156ae97fc4c46d6741552122",
+        "block": 77274972,
+        "nandMinted": 209,
+        "protocolValueWei": "660000000000000",
+        "founderGasPaidWei": "0",
+        "rootCause": "OKX Wallet routed Call 1 via EIP-7702 + ERC-4337 EntryPoint v0.7; pre-fix d8b-sign.html checked r.from === account before persisting the hash, causing a duplicate Call 1 mint submission. See evidence/release-20261130/d8b-call1-reconciliation.json."
+      },
+      "totalNandMinted": 418,
+      "nandConsumedByCircuits234": 209,
+      "consumedBreakdown": {
+        "circuit2_MARKET": { "gates": 63, "txHash": "0x3d25a3f3003e2b0586385afb99c2da1940b4e3a750bc125e15efb4ae5d7a27f3", "block": 77276024, "tapeoutFeeWei": "1300000000000000" },
+        "circuit3_ACCOUNT": { "gates": 87, "txHash": "0xfcfbbe5c9fb56ae9bab0d44788939474636c6c0e3f873d8e86475f393634d933", "block": 77276035, "tapeoutFeeWei": "1300000000000000" },
+        "circuit4_EXECUTION": { "gates": 59, "txHash": "0xe7e5f02e699a2dcff8a4867b27fb6c2bd5e9e610aa2dbbe45f392fff69c86241", "block": 77276046, "tapeoutFeeWei": "1300000000000000" }
+      },
+      "unusedNandRetainedByFounderLive": 209,
+      "nandAccountingExact": true
+    },
+    "d8bExpenditure": {
+      "plannedProtocolFeesWei": "4560000000000000",
+      "plannedProtocolFeesOKB": "0.00456",
+      "duplicateCall1MintWei": "660000000000000",
+      "duplicateCall1MintOKB": "0.00066",
+      "founderGasFeesWei": "0",
+      "totalD8bOutflowWei": "5220000000000000",
+      "totalD8bOutflowOKB": "0.00522",
+      "totalD8bOutflowUsdApprox": 0.4477
+    }
+  },
+  "phaseCMainnetPilotExpenditure": {
+    "clarificationOfPriorFigure": "The previously reported 0.08009470 OKB combined allocated trading capital (0.08000000 OKB) plus actual nonrecoverable gas (0.00009470 OKB), excluding recoverable unspent gas balances sitting in the deployer (0.000921644076082204 OKB) and operator (0.004983656039182802 OKB) wallets. All four categories are separated below and reconciled to 0 wei discrepancy.",
+    "category1_totalFounderWalletOutflow": {
+      "founderBalancePrePhaseCWei": "122486950000000000",
+      "founderBalancePrePhaseCOKB": "0.12248695",
+      "founderBalancePostPhaseCWei": "36486950000000000",
+      "founderBalancePostPhaseCOKB": "0.03648695",
+      "totalOutflowWei": "86000000000000000",
+      "totalOutflowOKB": "0.08600000",
+      "founderErc4337GasFeesWei": "0",
+      "transfers": [
+        {
+          "label": "founderFundDeployer",
+          "txHash": "0xa19d326730fa47efe688cd4f683a8e55927d18e669da98b9c44c246ca69b1df6",
+          "block": 77292589,
+          "recipient": "0x36664cC6D129181572C7EF1b9572828A048B3914",
+          "valueWei": "1000000000000000",
+          "valueOKB": "0.00100000",
+          "founderFeeWei": "0"
+        },
+        {
+          "label": "founderWrapAndFundSentinelAccountWokb",
+          "wrapTxHash": "0x08fe52631539649fe35ae149fda7723bdc87e5a4cdef52906fa53c9092b1bd9b",
+          "wrapBlock": 77292708,
+          "transferTxHash": "0xc79a2131347bd8246432b03cc5c139254b5a28ca83cc8b8dbda3ba76d09d531d",
+          "transferBlock": 77292715,
+          "recipient": "0x3f78Fc245Bb93f0e669bD2EEd7eD2777e8bc80C2",
+          "valueWei": "80000000000000000",
+          "valueOKB": "0.08000000",
+          "founderFeeWei": "0"
+        },
+        {
+          "label": "founderFundOperatorGas",
+          "txHash": "0x51193c7f3a33d03628ad3050cb182186c76878c415601140df697bdc6c07c60a",
+          "block": 77292722,
+          "recipient": "0x88D1EAD62979F500A7164e414C23463e825c3bb2",
+          "valueWei": "5000000000000000",
+          "valueOKB": "0.00500000",
+          "founderFeeWei": "0"
+        },
+        {
+          "label": "founderSetOperatorGrant",
+          "txHash": "0xa3417e9e9dc51b0fb57da4c253aa2bfed809bff20a2fa29d858f3455cc08d355",
+          "block": 77292728,
+          "recipient": "0x3f78Fc245Bb93f0e669bD2EEd7eD2777e8bc80C2",
+          "valueWei": "0",
+          "valueOKB": "0",
+          "founderFeeWei": "0"
+        }
+      ],
+      "ceilingVarianceExplanation": {
+        "reportedPreFundingCeilingOKB": "0.08531125",
+        "reportedPreFundingCeilingWei": "85311250000000000",
+        "actualFounderOutflowOKB": "0.08600000",
+        "actualFounderOutflowWei": "86000000000000000",
+        "differenceOKB": "+0.00068875",
+        "differenceWei": "688750000000000",
+        "consolidatedPacketCeilingOKB": "0.0863125",
+        "note": "The +0.00068875 OKB variance vs the 0.08531125 OKB ceiling was strictly the rounded 0.001 OKB deployer gas transfer (instead of exact ~0.00031125 OKB ceiling), of which 0.000921644076082204 OKB (92.16%) remains unspent and recoverable in the dedicated deployer wallet."
+      }
+    },
+    "category2_capitalHeldInSentinelAccount": {
+      "ownerRecoverable": true,
+      "recoveryMethod": "MainnetSentinelAccount.withdraw(asset, amount) — owner-only",
+      "initialCapitalAllocatedWei": "80000000000000000",
+      "initialCapitalAllocatedOKB": "0.08000000",
+      "currentHoldingsLive": {
+        "WOKB": {
+          "raw": "50000000000000000",
+          "formatted": "0.05"
+        },
+        "USDC": {
+          "raw": "2572654",
+          "formatted": "2.572654",
+          "source": "Acquired via live Uniswap V3 swap of 0.03 WOKB (tx 0x3a78295bc8205d0b8bc0b9e5d5f06adf99fbca3ee904bb97842286d23bb6c655, block 77294390, slippageBps=93)"
+        }
+      },
+      "operatorTokenCustody": {
+        "WOKB": "0",
+        "USDC": "0",
+        "zeroCustodyVerified": true
+      }
+    },
+    "category3_recoverableUnspentGasBalances": {
+      "dedicatedDeployer": {
+        "address": "0x36664cC6D129181572C7EF1b9572828A048B3914",
+        "fundedWei": "1000000000000000",
+        "spentWei": "78355923917796",
+        "remainingWei": "921644076082204",
+        "remainingOKB": "0.000921644076082204"
+      },
+      "restrictedOperator": {
+        "address": "0x88D1EAD62979F500A7164e414C23463e825c3bb2",
+        "fundedWei": "5000000000000000",
+        "spentWei": "16343960817198",
+        "remainingWei": "4983656039182802",
+        "remainingOKB": "0.004983656039182802"
+      },
+      "totalRecoverableGasWei": "5905300115265006",
+      "totalRecoverableGasOKB": "0.005905300115265006",
+      "totalRecoverableGasUsdApprox": 0.5065
+    },
+    "category4_actualNonrecoverableGasExpenditure": {
+      "deployer5ContractDeploys": {
+        "totalGasUsed": "3917796",
+        "effectiveGasPriceWei": "20000001",
+        "totalFeeWei": "78355923917796",
+        "totalFeeOKB": "0.000078355923917796",
+        "transactions": [
+          { "id": "TX1_DEPLOY_QUOTE_SOURCE", "hash": "0x478d7d30eb6083b0741a277e0cc4fca5d177358d25b72dbaf986efedafdf973b", "block": 77292660, "gasUsed": "386918", "effectiveGasPriceWei": "20000001", "feeWei": "7738360386918" },
+          { "id": "TX2_DEPLOY_SWAP_ADAPTER", "hash": "0x4dbc04d6e0f82d83057c20fe412ff5a41656d1b363609b983009f58a4c798888", "block": 77292668, "gasUsed": "1021761", "effectiveGasPriceWei": "20000001", "feeWei": "20435221021761" },
+          { "id": "TX3_DEPLOY_EXECUTION_POLICY", "hash": "0x121322ced5505f49ada0c0813784916f47882d1a9a74094c58463bebe7d1d05d", "block": 77292675, "gasUsed": "524471", "effectiveGasPriceWei": "20000001", "feeWei": "10489420524471" },
+          { "id": "TX4_DEPLOY_SENTINEL_ACCOUNT", "hash": "0x003d228eaf04f9a458c68f92c6e795bf0cac3a7676e17d50607ee4e443e8af79", "block": 77292681, "gasUsed": "1507239", "effectiveGasPriceWei": "20000001", "feeWei": "30144781507239" },
+          { "id": "TX9_OPTIONAL_DEPLOY_WITNESS", "hash": "0x2973f167cdb11f7907bf729778b33a0cda0cb4bedcbc0829a1c1af49b0f42bae", "block": 77292689, "gasUsed": "477407", "effectiveGasPriceWei": "20000001", "feeWei": "9548140477407" }
+        ]
+      },
+      "operator3TxLiveLlmSession": {
+        "totalGasUsed": "817198",
+        "effectiveGasPriceWei": "20000001",
+        "totalFeeWei": "16343960817198",
+        "totalFeeOKB": "0.000016343960817198",
+        "transactions": [
+          { "id": "llmBoundedSwap", "hash": "0x3a78295bc8205d0b8bc0b9e5d5f06adf99fbca3ee904bb97842286d23bb6c655", "block": 77294390, "status": "success", "gasUsed": "457952", "effectiveGasPriceWei": "20000001", "feeWei": "9159040457952" },
+          { "id": "llmPolicySlippageReject", "hash": "0xf34e38e9fae670045655c7b48b9bfbfa36c51f845a9fd166d36795ab3d08a2b9", "block": 77294457, "status": "reverted", "gasUsed": "302185", "effectiveGasPriceWei": "20000001", "feeWei": "6043700302185" },
+          { "id": "llmExcessBudgetReject", "hash": "0xcfc95f36629bb2da888abce21fca1f5b753c892e9e00ca3bd49e7692c611b402", "block": 77294498, "status": "reverted", "gasUsed": "57061", "effectiveGasPriceWei": "20000001", "feeWei": "1141220057061" }
+        ]
+      },
+      "founderGasFeesWei": "0",
+      "totalActualNonrecoverableGasWei": "94699884734994",
+      "totalActualNonrecoverableGasOKB": "0.000094699884734994",
+      "totalActualNonrecoverableGasUsdAt85_77": 0.00812
+    }
+  },
+  "arithmeticInvariantCheck": {
+    "formula": "founderOutflowWei === capitalAllocatedToSentinelWei + recoverableGasBalancesWei + actualNonrecoverableGasWei",
+    "founderOutflowWei": "86000000000000000",
+    "capitalAllocatedToSentinelWei": "80000000000000000",
+    "recoverableGasBalancesWei": "5905300115265006",
+    "actualNonrecoverableGasWei": "94699884734994",
+    "rhsSumWei": "86000000000000000",
+    "discrepancyWei": "0",
+    "exactWeiMatch": true,
+    "endToEndFounderBalanceCheck": {
+      "formula": "founderBeforeD8bWei - d8bTotalOutflowWei - phaseCFounderOutflowWei === founderLiveBalanceWei",
+      "lhsWei": "36486950000000000",
+      "founderLiveBalanceWei": "36486950000000000",
+      "discrepancyWei": "0",
+      "exactWeiMatch": true
+    }
+  }
+}

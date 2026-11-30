@@ -18,6 +18,11 @@
         "internalType": "contract IMainnetExecutionPolicy"
       },
       {
+        "name": "vaultPolicy_",
+        "type": "address",
+        "internalType": "contract IMainnetVaultPolicy"
+      },
+      {
         "name": "vaultAdapter_",
         "type": "address",
         "internalType": "contract MainnetSparkVaultAdapter"
@@ -558,6 +563,32 @@
         "name": "",
         "type": "address",
         "internalType": "contract IERC20"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "vaultPolicy",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "address",
+        "internalType": "contract IMainnetVaultPolicy"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "vaultPolicyHash",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "bytes32",
+        "internalType": "bytes32"
       }
     ],
     "stateMutability": "view"
