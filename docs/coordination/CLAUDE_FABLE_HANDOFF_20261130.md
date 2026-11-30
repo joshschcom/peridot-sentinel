@@ -9,8 +9,12 @@
 
 ## 1. Status of `apps/web/**` Overlap
 
-- **Zero overlapping `apps/web/**` edits from Gemini/Lead B.** Lead B is paused; no `apps/web/**` files were modified after `f377e76`.
-- Verified read-only today: running `npm test && npm run typecheck` inside `apps/web/` against the newly finalized `tapeout-196.json` (`#2`, `#3`, `#4`) and `mainnet-pilot-196.json` (`executionCircuitId: "4"`) **passes 149/149 unit tests and `tsc --noEmit` with zero code changes needed**.
+- **Lead B is paused** for all visual/redesign work. Only **one minimal 4-file functional fix** was committed on `release/mainnet-pilot` so `/circuits` accepts OKX Wallet's ERC-4337 EntryPoint v0.7 (`0x0000000071727De22E5E9d8BAf0edAc6f37dA032`) publication receipts alongside direct EOA receipts (preserving strict `TapedOut` event + netlist + canonical block hash checks):
+  - `apps/web/src/lib/tapeout.ts` (+4/-1 lines)
+  - `apps/web/src/lib/tapeout.test.ts` (+12/-1 lines)
+  - `apps/web/src/lib/environment.test.ts` (+9 lines)
+  - `apps/web/src/components/domain/mainnet-pilot.tsx` (+9/-1 lines)
+- **Zero other `apps/web/**` files modified or planned by Gemini.** All 149/149 unit tests and `tsc --noEmit` pass cleanly against live finalized `tapeout-196.json` (`#2`, `#3`, `#4`) and `mainnet-pilot-196.json` (`executionCircuitId: "4"`).
 - **Do not merge yet** until Phase C mainnet pilot deployment finishes and we populate the 4 live mainnet contract addresses in `mainnet-pilot-196.json`.
 
 ---

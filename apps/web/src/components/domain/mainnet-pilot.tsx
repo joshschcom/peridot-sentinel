@@ -80,7 +80,14 @@ export function MainnetPilotAvailability({ focus }: { focus?: "swap" }) {
               </Badge>
             </div>
             <p className="mt-1.5 text-muted">
-              Source: <Mono>{summary.pilot.file}</Mono> · <Mono>writesEnabled: {String(summary.pilot.writesEnabled)}</Mono> · <Mono>lendingEnabled: {String(summary.pilot.lendingEnabled)}</Mono>.
+              Source: <Mono>{summary.pilot.file}</Mono> · <Mono>writesEnabled: {String(summary.pilot.writesEnabled)}</Mono> · <Mono>lendingEnabled: {String(summary.pilot.lendingEnabled)}</Mono>
+              {summary.pilot.tapeout.executionCircuitId ? (
+                <>
+                  {" "}
+                  · <Mono>TapeOut CPU #{summary.pilot.tapeout.cpuIndex} circuit #{summary.pilot.tapeout.executionCircuitId}</Mono>
+                </>
+              ) : null}
+              .
             </p>
             <dl className="mt-3 grid gap-2 text-xs sm:grid-cols-2">
               <div className="rounded-control border border-line bg-surface p-2.5">

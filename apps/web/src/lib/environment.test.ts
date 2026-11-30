@@ -37,6 +37,14 @@ test("mainnetStatusSummary reflects current repo config: X Layer/Ethereum/Solana
   assert.equal(summary.okxQuoteAvailable, true);
   assert.equal(summary.tapeoutConfigured, true);
   assert.equal(summary.totalCircuits, 3);
+  assert.equal(summary.publishedCircuits, 3);
+  assert.deepEqual(
+    summary.circuits.map((c) => c.id),
+    ["2", "3", "4"],
+  );
+  for (const circuit of summary.circuits) {
+    assert.match(circuit.txUrl ?? "", /^https:\/\/www\.okx\.com\/web3\/explorer\/xlayer\/tx\/0x[0-9a-fA-F]{64}$/);
+  }
   assert.match(summary.tapeoutProcessorUrl ?? "", /^https:\/\/www\.okx\.com\/web3\/explorer\/xlayer\/address\/0x[0-9a-fA-F]{40}$/);
 
   const base = summary.okxNetworks.find((item) => item.chainIndex === "8453");
@@ -91,6 +99,7 @@ test("MAINNET_PILOT parses packages/chain-config/expansion/deployments/mainnet-p
   assert.equal(pilot.chainlink.hardSlippageBps, 500);
   assert.equal(pilot.chainlink.policyMaxSlippageBps, 100);
   assert.equal(pilot.tapeout.cpuIndex, 410);
+  assert.equal(pilot.tapeout.executionCircuitId, "4");
   assert.equal(pilot.contracts.length, 4);
   assert.match(pilot.uniswapV3.poolUrl ?? "", /^https:\/\/www\.okx\.com\/web3\/explorer\/xlayer\/address\/0x[0-9a-fA-F]{40}$/);
 });

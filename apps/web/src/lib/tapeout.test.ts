@@ -4,7 +4,7 @@ import { toEventSelector } from "viem";
 import { test } from "node:test";
 import { encodeContext } from "@peridot/circuit-sdk";
 import { RAW_CONFIG } from "../generated/config.ts";
-import { EVAL_SELECTOR, type PublicationFacts, REHEARSAL, TAPEOUT, checkPublication, decodeDecision, encodeExecutionV1, encodeLendingV1, parseTapeoutConfig } from "./tapeout.ts";
+import { ERC4337_ENTRYPOINT_V07, EVAL_SELECTOR, type PublicationFacts, REHEARSAL, TAPEOUT, checkPublication, decodeDecision, encodeExecutionV1, encodeLendingV1, parseTapeoutConfig } from "./tapeout.ts";
 
 test("configuration in the repo: three Peridot circuits on CPU 410, each with a publication state", () => {
   assert.equal(TAPEOUT.status, "ok");
@@ -123,6 +123,16 @@ test("publication gate: order and every refusal (synthetic receipts)", () => {
     return checkPublication(circuit, processor, facts);
   };
   assert.deepEqual(run(() => {}), { ok: true });
+  // ERC-4337 v0.7 EntryPoint smart-account fabrication emitting an authentic TapedOut log from the processor passes;
+  // an EntryPoint tx without the processor's TapedOut event still fails closed at the event step.
+  assert.deepEqual(run((facts) => (facts.receipt!.to = ERC4337_ENTRYPOINT_V07)), { ok: true });
+  assert.equal(
+    run((facts) => {
+      facts.receipt!.to = ERC4337_ENTRYPOINT_V07;
+      facts.receipt!.logs = [];
+    }).ok,
+    false,
+  );
   const step = (result: ReturnType<typeof checkPublication>) => (result.ok ? "ok" : result.step);
   assert.equal(step(run((facts) => (facts.receipt = null))), "receipt");
   assert.equal(step(run((facts) => (facts.receipt!.status = "reverted"))), "receipt");

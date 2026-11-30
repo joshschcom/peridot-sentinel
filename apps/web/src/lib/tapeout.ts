@@ -22,6 +22,8 @@ export const FORK_REHEARSAL_LABEL = "Mainnet fork rehearsal (not a public transa
 export const EVAL_SELECTOR = "0x934d06ea";
 /** Every Peridot policy circuit: 20 input wires, one output bit, no state. */
 export const POLICY_DIMENSIONS = { nIn: 20, nOut: 1, nState: 0 } as const;
+/** Canonical ERC-4337 EntryPoint v0.7.0 used when circuits are fabricated via a smart account / bundler. */
+export const ERC4337_ENTRYPOINT_V07 = "0x0000000071727De22E5E9d8BAf0edAc6f37dA032" as const;
 
 type Rec = Record<string, unknown>;
 const rec = (value: unknown): Rec | null => (typeof value === "object" && value !== null && !Array.isArray(value) ? (value as Rec) : null);
@@ -173,7 +175,7 @@ export function checkPublication(circuit: { id: bigint; netlistHash: string; gat
   const receipt = facts.receipt;
   if (!receipt) return { ok: false, step: "receipt", reason: "The public RPC has no receipt for the configured publication transaction" };
   if (receipt.status !== "success") return { ok: false, step: "receipt", reason: "The configured publication transaction reverted" };
-  if (!same(receipt.to, processor)) return { ok: false, step: "receipt", reason: "The configured publication transaction was not sent to the configured processor" };
+  if (!same(receipt.to, processor) && !same(receipt.to, ERC4337_ENTRYPOINT_V07)) return { ok: false, step: "receipt", reason: "The configured publication transaction was not sent to the configured processor (or ERC-4337 EntryPoint v0.7)" };
   if (!same(facts.canonicalBlockHash, receipt.blockHash)) return { ok: false, step: "receipt", reason: "The publication receipt is not in the canonical block at its height" };
   if (receipt.blockNumber > facts.pinnedBlock) return { ok: false, step: "receipt", reason: "The publication is newer than the block this result is read at" };
   const event = receipt.logs.find((log) => same(log.address, processor) && same(log.topics[0] ?? null, facts.tapedOutTopic) && topicId(log.topics[1]) === circuit.id);
