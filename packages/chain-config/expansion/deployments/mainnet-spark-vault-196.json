@@ -1,0 +1,70 @@
+{
+  "schema": "peridot-mainnet-spark-vault-manifest-v1",
+  "chainId": 196,
+  "network": "X Layer Mainnet",
+  "rpcUrl": "https://rpc.xlayer.tech",
+  "secondaryRpcUrl": "https://xlayerrpc.okx.com",
+  "explorerUrl": "https://www.okx.com/web3/explorer/xlayer",
+  "status": "awaiting-founder-approval",
+  "writesEnabled": false,
+  "scope": "P1 Spark ERC-4626 spUSDC vault pilot on MainnetVaultAccount gated by dedicated TapeOut CPU #410 circuit #5 (VAULT_POLICY_V1).",
+  "pinnedDependencies": {
+    "tokens": {
+      "USDC": {
+        "address": "0xB6CEceAB302E2E4948951eE7843FC24E92933061",
+        "symbol": "USDC",
+        "decimals": 6,
+        "identity": "Circle native USDC"
+      },
+      "WOKB": {
+        "address": "0xe538905cf8410324e03A5A23C1c177a474D59b2b",
+        "symbol": "WOKB",
+        "decimals": 18,
+        "identity": "Wrapped OKB"
+      }
+    },
+    "sparkVault": {
+      "address": "0xf90E63079D97a0A1f479b2b168457F420CAFf6ba",
+      "name": "Spark Savings USDC",
+      "symbol": "spUSDC",
+      "decimals": 6,
+      "asset": "0xB6CEceAB302E2E4948951eE7843FC24E92933061",
+      "implementation": "0xdCe929A335C75a1676EF5957A4D7a3b928C48820",
+      "vaultCodeHash": "0x9dc4caa1d9a88e199d6e4ceaf889a4f6c229cb265c96a3e9473d999b352afff8",
+      "implementationCodeHash": "0x42d7995d1b8d50e0745d706e98d3fa5104b66a62b53bab40ba7186cd6b693741"
+    },
+    "liveSwapPilot": {
+      "SinglePoolSwapAdapter": "0xEccBcD919d9A229CFb69D0a06696A2FAc7D9fC66",
+      "NativeExecutionPolicy": "0x5d27B559D483b56D674929958015c1A8D24eFb48"
+    },
+    "tapeout": {
+      "factory": "0x1f09DAeFA827f02CBb40967cc91b259763760761",
+      "cpu": "0x423446EEFAa885B804C7bD9B0bdD130cE2Ee00B5",
+      "cpuIndex": 410,
+      "beacon": "0xf70d1ed4f62CF3780157B0b421b7E2F45bD0991C",
+      "implementation": "0x977f217887E085D298Cb3819cDAD5A0ee35F29B2",
+      "components": "0x3896076BE165d6a7eC2a70CCF6876673fE245007",
+      "cpuCodeHash": "0x8c799a18cd8e0d5f5f3c0cec4fbc145e2daf79f70c2b131c09d0f380921db545",
+      "beaconCodeHash": "0xc7cc9854e1465f48d6d8d6d220c04efa6509939832930be4b04ee7fe86575362",
+      "implementationCodeHash": "0x7a15c353205e5245f40f5f5524542a982a4bb3b9a28476e4f10845163f941b30",
+      "vaultNetlistHash": "0x21afff026c30f62835dcd916c58562b56c9d9cf791e1737adda6bd91b503147c",
+      "vaultGateCount": 66,
+      "vaultCircuitId": null
+    }
+  },
+  "predictedContracts": {
+    "NativeVaultPolicy": "0x64E7A8e38EfA5941a035b4595C589826495764Af",
+    "MainnetSparkVaultAdapter": "0x6d1ace638a5eEe3E2B473266CFe58ec8D49e94b5",
+    "MainnetVaultAccount": "0x0B7A33dda3d94867d3cB91A51022Bf2116CF3d81"
+  },
+  "contracts": {
+    "NativeVaultPolicy": null,
+    "MainnetSparkVaultAdapter": null,
+    "MainnetVaultAccount": null
+  },
+  "owner": "0xEcC234FCe91fF2bb112f8f4a4aB4F235A5cE3937",
+  "deployer": "0x36664cC6D129181572C7EF1b9572828A048B3914",
+  "restrictedOperator": "0x88D1EAD62979F500A7164e414C23463e825c3bb2",
+  "forkRehearsalEvidence": "evidence/release-20261130/contracts/mainnet-spark-p1-fork.json",
+  "packetEvidence": "evidence/release-20261130/contracts/mainnet-spark-p1-packet.json"
+}

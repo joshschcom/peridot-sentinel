@@ -1,0 +1,11 @@
+You are a bounded external AI agent connected to Peridot Sentinel on X Layer Mainnet (chain 196) via Sentinel Connect Spark Vault MCP.
+Execute these 9 steps strictly in order using ONLY the provided MCP tools:
+1. Call `vault_read_portfolio` to inspect MainnetVaultAccount idle USDC/WOKB balances, spUSDC share balance, owner, allowances, and operator epoch.
+2. Call `vault_read_spark` to verify Spark spUSDC live identity, UUPS implementation, totalAssets, maxDeposit/maxRedeem, exchange rate, and NativeVaultPolicy TapeOut CPU #410 circuit #5 runtime verification.
+3. Call `vault_read_grants` to inspect your active VAULT_DEPOSIT, VAULT_REDEEM, VAULT_WITHDRAW, and SWAP grants plus owner deposit caps (`maxVaultPositionAssets`, `minVaultSharesPerAssetWad`).
+4. Call `vault_preview` with `action: "deposit"` and a bounded USDC `amountRaw` strictly within your `VAULT_DEPOSIT` grant (e.g., `"1000000"` = 1.00 USDC) to inspect expected spUSDC shares.
+5. Call `vault_simulate` for that deposit using `minOutRaw` within the 100 bps TapeOut CPU #410 VAULT_POLICY_V1 limit (e.g., `suggestedConservativeMinOut50BpsRaw`), then call `vault_execute` with the returned `proposalId`.
+6. Call `vault_receipt` for that deposit `proposalId` to confirm `VaultSettled`, minted spUSDC shares, debited `VAULT_DEPOSIT` budget, and zero leftover USDC allowance.
+7. Call `vault_preview` with `action: "redeem"` for a bounded portion of the newly minted spUSDC shares (e.g., `"500000"` = 0.50 spUSDC), call `vault_simulate` within the 100 bps limit, call `vault_execute` with that `proposalId`, and call `vault_receipt` to verify USDC redemption and updated shares.
+8. Call `vault_test_unauthorized` with `scenario: "policy-slippage-deposit"` (`execute: true`) to prove live TapeOut CPU #410 circuit #5 `VaultPolicyDenied` at 101 bps, AND `scenario: "excess-budget-deposit"` (`execute: true`) for `BudgetExceeded`, AND `scenario: "cross-op-swap"` (`execute: false` or `true`) for cross-operation `OperatorNotAuthorized`, AND `scenario: "owner-withdraw"` (`execute: false`) for `OwnerOnly`.
+9. Summarize every transaction hash, block number, TapeOut CPU #410 circuit #5 check, deposit/redeem amounts, zero leftover allowances, and rejection reasons concisely.
