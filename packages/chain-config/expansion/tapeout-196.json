@@ -1,18 +1,108 @@
 {
   "chainId": 196,
   "mode": "read-only",
-  "status": "awaiting-founder-publication",
+  "status": "published",
   "rpcUrl": "https://rpc.xlayer.tech",
   "processor": "0x423446eefaa885b804c7bd9b0bdd130ce2ee00b5",
-  "circuitInfoOutputs": ["inputs","outputs","stateBits","gates"],
+  "circuitInfoOutputs": [
+    "inputs",
+    "outputs",
+    "stateBits",
+    "gates"
+  ],
   "abi": [
-    {"type":"function","name":"circuitInfo","stateMutability":"view","inputs":[{"name":"id","type":"uint256"}],"outputs":[{"type":"uint32"},{"type":"uint32"},{"type":"uint32"},{"type":"uint32"}]},
-    {"type":"function","name":"netlist","stateMutability":"view","inputs":[{"name":"id","type":"uint256"}],"outputs":[{"type":"bytes"}]},
-    {"type":"function","name":"eval","stateMutability":"view","inputs":[{"name":"id","type":"uint256"},{"name":"inputs","type":"bytes"}],"outputs":[{"type":"bytes"}]}
+    {
+      "type": "function",
+      "name": "circuitInfo",
+      "stateMutability": "view",
+      "inputs": [
+        {
+          "name": "id",
+          "type": "uint256"
+        }
+      ],
+      "outputs": [
+        {
+          "type": "uint32"
+        },
+        {
+          "type": "uint32"
+        },
+        {
+          "type": "uint32"
+        },
+        {
+          "type": "uint32"
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "netlist",
+      "stateMutability": "view",
+      "inputs": [
+        {
+          "name": "id",
+          "type": "uint256"
+        }
+      ],
+      "outputs": [
+        {
+          "type": "bytes"
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "eval",
+      "stateMutability": "view",
+      "inputs": [
+        {
+          "name": "id",
+          "type": "uint256"
+        },
+        {
+          "name": "inputs",
+          "type": "bytes"
+        }
+      ],
+      "outputs": [
+        {
+          "type": "bytes"
+        }
+      ]
+    }
   ],
   "circuits": [
-    {"name":"Market Policy V1","schema":"lending-v1","kind":"MARKET","gates":63,"netlistHash":"0xe845d0cb6d0e0c86faca013143995f6a0c9d6a1dbb0772a6176fe0ee977e6c09","publishedId":null,"publicReceipt":null},
-    {"name":"Sentinel Policy V1","schema":"lending-v1","kind":"ACCOUNT","gates":87,"netlistHash":"0x7dbd1ad5e86acbf5796e7ed7aacbcb724ae35b69ee5742c8efae1744d20a6818","publishedId":null,"publicReceipt":null},
-    {"name":"Expanded Sentinel Policy V2","schema":"sentinel-execution-swap-v1","kind":"EXECUTION","gates":59,"netlistHash":"0x898674f49c1caa2e3196f31ce7afe18fa839d6260d5f75ebc4cd2248d266b30b","publishedId":null,"publicReceipt":null}
-  ]
+    {
+      "name": "Market Policy V1",
+      "schema": "lending-v1",
+      "kind": "MARKET",
+      "gates": 63,
+      "netlistHash": "0xe845d0cb6d0e0c86faca013143995f6a0c9d6a1dbb0772a6176fe0ee977e6c09",
+      "publishedId": "2",
+      "publicReceipt": "0x3d25a3f3003e2b0586385afb99c2da1940b4e3a750bc125e15efb4ae5d7a27f3"
+    },
+    {
+      "name": "Sentinel Policy V1",
+      "schema": "lending-v1",
+      "kind": "ACCOUNT",
+      "gates": 87,
+      "netlistHash": "0x7dbd1ad5e86acbf5796e7ed7aacbcb724ae35b69ee5742c8efae1744d20a6818",
+      "publishedId": "3",
+      "publicReceipt": "0xfcfbbe5c9fb56ae9bab0d44788939474636c6c0e3f873d8e86475f393634d933"
+    },
+    {
+      "name": "Expanded Sentinel Policy V2",
+      "schema": "sentinel-execution-swap-v1",
+      "kind": "EXECUTION",
+      "gates": 59,
+      "netlistHash": "0x898674f49c1caa2e3196f31ce7afe18fa839d6260d5f75ebc4cd2248d266b30b",
+      "publishedId": "4",
+      "publicReceipt": "0xe7e5f02e699a2dcff8a4867b27fb6c2bd5e9e610aa2dbbe45f392fff69c86241"
+    }
+  ],
+  "verifiedBlock": "77276046",
+  "verifiedBlockHash": "0x18da20eb682125eec3e7d51dec7f05014ea125da1ce21c188ca5c752365f8115",
+  "evidence": "evidence/session9-native/publication-196.json"
 }

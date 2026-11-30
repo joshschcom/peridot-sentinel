@@ -1,0 +1,1869 @@
+{
+  "chainId": 31337,
+  "label": "FORK of 196 using finalized public publication",
+  "upstream": {
+    "rpc": "https://rpc.xlayer.tech",
+    "chainId": 196,
+    "block": "77276046",
+    "hash": "0x18da20eb682125eec3e7d51dec7f05014ea125da1ce21c188ca5c752365f8115",
+    "timestamp": "1796045082"
+  },
+  "publicCircuitIds": [
+    "2",
+    "3",
+    "4"
+  ],
+  "bindings": {
+    "factory": "0x1f09DAeFA827f02CBb40967cc91b259763760761",
+    "cpuIndex": 410,
+    "cpu": "0x423446EEFAa885B804C7bD9B0bdD130cE2Ee00B5",
+    "components": "0x3896076BE165d6a7eC2a70CCF6876673fE245007",
+    "beacon": "0xf70d1ed4f62CF3780157B0b421b7E2F45bD0991C",
+    "beaconImpl": "0x977f217887E085D298Cb3819cDAD5A0ee35F29B2",
+    "beaconOwner": "0x0000000000000000000000000000000000000000",
+    "factoryImpl": "0x000000000000000000000000336e9f0f4c3fee7c8c803377e4dea00293f4ae2a",
+    "factoryOwner": "0xB3D85b42A045c1A88D800CAD0F55d2566a4D3138",
+    "sealed": false,
+    "codeHashes": {
+      "0x1f09DAeFA827f02CBb40967cc91b259763760761": "0x5cddc08137fc81eb8ba1d37902e77553152c2f639b6bf6f601ecb094e2cae5c8",
+      "0x336e9F0F4c3fEe7C8c803377e4DEA00293f4ae2a": "0x8310648246b9825d2861cd4a5a980eed1d3b7165b2aed247b1c55abe049b7f60",
+      "0x423446EEFAa885B804C7bD9B0bdD130cE2Ee00B5": "0x8c799a18cd8e0d5f5f3c0cec4fbc145e2daf79f70c2b131c09d0f380921db545",
+      "0xf70d1ed4f62CF3780157B0b421b7E2F45bD0991C": "0xc7cc9854e1465f48d6d8d6d220c04efa6509939832930be4b04ee7fe86575362",
+      "0x977f217887E085D298Cb3819cDAD5A0ee35F29B2": "0x7a15c353205e5245f40f5f5524542a982a4bb3b9a28476e4f10845163f941b30",
+      "0x3896076BE165d6a7eC2a70CCF6876673fE245007": "0xbd8d1d3ea1dcf084b7f25f47a0bb2c71a1405d66b0088610f3a5fe5c7034d983",
+      "0x420000000000000000000000000000000000000F": "0xfa8c9db6c6cab7108dea276f4cd09d575674eb0852c0fa3187e59e98ef977998",
+      "0x4Ff345b18a2bF894F8627F41501FBf30d5C5e7BE": "0xbd6f524cdc4268b6bd1bb6f77a8821faeea9c52ee9e0afa0b6d948ce82c966c2"
+    }
+  },
+  "contracts": {
+    "Witness": {
+      "type": "NativeCircuitWitness",
+      "address": "0x663F3ad617193148711d28f5334eE4Ed07016602",
+      "runtimeHash": "0x0f40126f9e1a29b644a7c59e652ce7f69801ee6f468b3e1a61309634982d150b"
+    },
+    "Parity control only": {
+      "type": "DevelopmentReferenceProcessor",
+      "address": "0x2E983A1Ba5e8b38AAAeC4B440B9dDcFBf72E15d1",
+      "runtimeHash": "0x517d307fe4b14e4ff7b5b6a471683050078abadab2a5a74c985303a2516f54de"
+    },
+    "Registry": {
+      "type": "PolicyRegistry",
+      "address": "0x8438Ad1C834623CfF278AB6829a248E37C2D7E3f",
+      "runtimeHash": "0xafc1fe0972622812119fa572eba1abe839e36ef7065953e7d8536b7af31e5d61"
+    },
+    "Lending policy adapter": {
+      "type": "TapeOutPolicyAdapter",
+      "address": "0xBC9129Dc0487fc2E169941C75aABC539f208fb01",
+      "runtimeHash": "0x164e627c21ee63b45ae5cf85b113c271acbe1575798f64eb68bc3d62932b1e4e"
+    },
+    "Execution policy adapter": {
+      "type": "ExecutionPolicy",
+      "address": "0x6cffa31dd31cF649fb24AC7cEfE87579324bD89c",
+      "runtimeHash": "0x12ccefe6756dd1efc306a6cb36087fcad808f315e9c036e61a5fe171d0dc813d"
+    },
+    "Native financial policy": {
+      "type": "NativeFinancialPolicy",
+      "address": "0x0124189Fc71496f8660dB5189F296055ED757632",
+      "runtimeHash": "0xd7a1c27e9f897daddea7db3984f73bcfcba1df06cd050bfeee5b5c08d9f98ac6"
+    },
+    "Mock collateral": {
+      "type": "TestnetToken",
+      "address": "0x4F41b941940005aE25D5ecB0F01BaDbc7065E2dD",
+      "runtimeHash": "0x607ad62d751e0292f17a3e6877b289b73e8b7498273df14dac1b9540dee7881b"
+    },
+    "Mock USD": {
+      "type": "TestnetToken",
+      "address": "0x544eAe853EA3774A8857573C6423E6Db95b79258",
+      "runtimeHash": "0x708bccc84cad71b9869bbe839a229a6715abef2a0e5054b04c43e73905b11f0f"
+    },
+    "Mock price fixture": {
+      "type": "TestnetOracle",
+      "address": "0x558785b76e29e5b9f8Bf428936480B49d71F3d76",
+      "runtimeHash": "0x3e6419ae57acc5d5c5a340809d68d1bb72a20092ed931a922195e0430841d9ef"
+    },
+    "Demo interest model": {
+      "type": "DemoRateModel",
+      "address": "0xE8BBb5F22E6b3d6CD9157B8FD2b59C076e57a9Fc",
+      "runtimeHash": "0xea750e811ab6cdaaa1c2c2d04c8e5f72761209020b3ba6da81a4832e075db6d9"
+    },
+    "Book prototype": {
+      "type": "MarketPToken",
+      "address": "0x050499eBdbBBc1216011dE07A48b5182c983Ae74",
+      "runtimeHash": "0xf30c32ea4710a3d4ab727d0028e7dea90e6efa1bed1f5a40be18ed0158710365"
+    },
+    "Market factory": {
+      "type": "MarketFactory",
+      "address": "0x5F1e91d509cFEB544809B0749284DEB25C3a113a",
+      "runtimeHash": "0xf3df9627c3867ac9f459ee7f1686a9cdfa6154305e6f45212c594f7b97938444"
+    },
+    "Peridot adapter": {
+      "type": "PeridotLendingAdapter",
+      "address": "0x029A31eDd4C791C99387B318cbc352EA4D3f64bf",
+      "runtimeHash": "0xbc414cdad816fae589ca81e01b8b631aa9716acbec84a8e2b6f8136b27dc2991"
+    },
+    "Mock inventory venue": {
+      "type": "TestnetInventoryVenue",
+      "address": "0xf764adBB39386BC744d533649D1EE3c86b0D6fD1",
+      "runtimeHash": "0x9de6a40a764e588582d52e5edee407e04b85116879b9c887ef05566506958444"
+    },
+    "Mock quote source": {
+      "type": "TestnetSwapQuoteSource",
+      "address": "0x17A7428596776A82b9E2D11fd7c523e8e1BA92B1",
+      "runtimeHash": "0x45d69473802686a75dcd913d40034acce78f34e0e6cfc4d2feceea5ef8563e48"
+    },
+    "Swap adapter": {
+      "type": "SinglePoolSwapAdapter",
+      "address": "0xA9639c9bA80dcF06e858C6495a72e4661C059Fe3",
+      "runtimeHash": "0xde195fe285d4f4a83847348394fd8c7b83854909d82a20a92fb5082e4dfcae74"
+    },
+    "V2 factory": {
+      "type": "SentinelAccountFactoryV2",
+      "address": "0x9726Fc549AcaA0791d8c170843a031ec1D2f8a68",
+      "runtimeHash": "0x13f0d4aaa2523caaf68e5edb3c42c8e19abffe895b9d4221d38c840b3abf237d"
+    }
+  },
+  "receipts": [
+    {
+      "label": "Deploy Witness",
+      "hash": "0x47b47b367049deed693e90bcd10e667f8105bfa5d3bd9339ff417f14710676b9",
+      "from": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "to": null,
+      "created": "0x663f3ad617193148711d28f5334ee4ed07016602",
+      "status": "success",
+      "block": "77276047",
+      "blockHash": "0xc35de5e5a8f7e4fade8f3a7f18dbdf4df04cebedb1e0c6d1768b9d1f98e3ef33",
+      "gasUsed": "477432"
+    },
+    {
+      "label": "Deploy Parity control only",
+      "hash": "0xa37197465adadbb72c7603c16678cdcaee9a2012dfa5462875935a70136246e6",
+      "from": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "to": null,
+      "created": "0x2e983a1ba5e8b38aaaec4b440b9ddcfbf72e15d1",
+      "status": "success",
+      "block": "77276048",
+      "blockHash": "0x575ec43ebd895049e0c5be49509b84395aa4dcd75d8b2b308ef4ec8617d917c3",
+      "gasUsed": "615898"
+    },
+    {
+      "label": "Deploy Registry",
+      "hash": "0x8dadaaf687c8a4dbde7cce72c500996e4c2e43f7804657536ffa4ff10316960a",
+      "from": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "to": null,
+      "created": "0x8438ad1c834623cff278ab6829a248e37c2d7e3f",
+      "status": "success",
+      "block": "77276049",
+      "blockHash": "0xf1f67b050817529d0395387e77233a4556a1194491316f1ba348d80effae10cd",
+      "gasUsed": "1223230"
+    },
+    {
+      "label": "Deploy Lending policy adapter",
+      "hash": "0xa2775da1ef436f73f0245baa396c9ee8324811a4a77a7e8f98f2b883cf91d7f9",
+      "from": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "to": null,
+      "created": "0xbc9129dc0487fc2e169941c75aabc539f208fb01",
+      "status": "success",
+      "block": "77276050",
+      "blockHash": "0x502d4010bab70057cbdf80d55fd1c13f58960327b6b4e23e90fc594ac3b5e9be",
+      "gasUsed": "299141"
+    },
+    {
+      "label": "Register only native CPU as trusted",
+      "hash": "0xc6257b25ff45ebe3c46ca89d8d01090aa18562f1dd1696c312d4b8e81cefe422",
+      "from": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "to": "0x8438ad1c834623cff278ab6829a248e37c2d7e3f",
+      "created": null,
+      "status": "success",
+      "block": "77276051",
+      "blockHash": "0xd5664663072b977986ced1d8a8ea7c91fb4d05c051dbddea62ed0f6e32bf1425",
+      "gasUsed": "48374"
+    },
+    {
+      "label": "Add parity control MARKET",
+      "hash": "0xced571301826e5dc17b6b68528e8aa8a06896d066a19d9b97fa0aa694a45dea5",
+      "from": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "to": "0x2e983a1ba5e8b38aaaec4b440b9ddcfbf72e15d1",
+      "created": null,
+      "status": "success",
+      "block": "77276052",
+      "blockHash": "0xb6d8053c66bee4a91c0c8b55224d001f56e917a609533a228946f291f5f50bc5",
+      "gasUsed": "416645"
+    },
+    {
+      "label": "Register native MARKET",
+      "hash": "0xf46937f8e38c663e788860f540c0bea73f426ee670e18e5a81e1e643f98aeef9",
+      "from": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "to": "0x8438ad1c834623cff278ab6829a248e37c2d7e3f",
+      "created": null,
+      "status": "success",
+      "block": "77276053",
+      "blockHash": "0x0f5913585fa643dcc5b4338dd672dc4073f333a9ed1c07c8128a2719ffee7105",
+      "gasUsed": "267081"
+    },
+    {
+      "label": "Add parity control ACCOUNT",
+      "hash": "0x9de1805ae81b9afbd47735d657e6892cdb2b0b86ffb9ce75e392ccc19d90f8ef",
+      "from": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "to": "0x2e983a1ba5e8b38aaaec4b440b9ddcfbf72e15d1",
+      "created": null,
+      "status": "success",
+      "block": "77276054",
+      "blockHash": "0x999b659a261d71230442479cb68012cbbe2624f12f777006c344fab6d173c609",
+      "gasUsed": "570816"
+    },
+    {
+      "label": "Register native ACCOUNT",
+      "hash": "0x7d8d50cd6722510be662ccebb2b12153714c935b8850566672132e4178063ac5",
+      "from": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "to": "0x8438ad1c834623cff278ab6829a248e37c2d7e3f",
+      "created": null,
+      "status": "success",
+      "block": "77276055",
+      "blockHash": "0xdb5c3d111a9ce6d784778b7a2b157e03a99a224e46acae3c0d213b67ce28f39f",
+      "gasUsed": "280282"
+    },
+    {
+      "label": "Add parity control EXECUTION",
+      "hash": "0xc5f2399f973b7877dd92f431c2b33287b216aeb395865e8ba1c276abcb1a1926",
+      "from": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "to": "0x2e983a1ba5e8b38aaaec4b440b9ddcfbf72e15d1",
+      "created": null,
+      "status": "success",
+      "block": "77276056",
+      "blockHash": "0x454d55e65ccdfb33065f0d370728481326438a647c93a043acf8814426afc73a",
+      "gasUsed": "390950"
+    },
+    {
+      "label": "Deploy Execution policy adapter",
+      "hash": "0xb9663a3b5d3013eb6c74e35993b4e70f1096f1c7f9090e3e363bb57640298831",
+      "from": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "to": null,
+      "created": "0x6cffa31dd31cf649fb24ac7cefe87579324bd89c",
+      "status": "success",
+      "block": "77276057",
+      "blockHash": "0x2f276dcbdd9683274c996ec01c326630bc3e5113a2deb884a41063c2f386a1ca",
+      "gasUsed": "328346"
+    },
+    {
+      "label": "Deploy Native financial policy",
+      "hash": "0x979a7e2fe51b2ed458123f4d0525de5d6dc0062b6bdd4f71363053573698339c",
+      "from": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "to": null,
+      "created": "0x0124189fc71496f8660db5189f296055ed757632",
+      "status": "success",
+      "block": "77276058",
+      "blockHash": "0x8c49234d0582ff7340bd547fbc16b1493986196fb09be527b31f531ff9a94a8d",
+      "gasUsed": "400690"
+    },
+    {
+      "label": "Deploy Mock collateral",
+      "hash": "0x7304463aada395b74eaa73543efa457deaba032c8c9be0a3feaed34649cea38b",
+      "from": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "to": null,
+      "created": "0x4f41b941940005ae25d5ecb0f01badbc7065e2dd",
+      "status": "success",
+      "block": "77276059",
+      "blockHash": "0x0c12b30e4e7792e999eb7d60fa02f1d814a2ed3026f64ca49a93e20a34d7748e",
+      "gasUsed": "507917"
+    },
+    {
+      "label": "Deploy Mock USD",
+      "hash": "0x9a6aa1378c2044c0c130a97805b1b34dd718976b89f907190bc81d67d53fb37b",
+      "from": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "to": null,
+      "created": "0x544eae853ea3774a8857573c6423e6db95b79258",
+      "status": "success",
+      "block": "77276060",
+      "blockHash": "0x9d99ba8475519d2a080c6df7cdb9a9702648a4cee1db6c477ef90cc6101d3c3d",
+      "gasUsed": "507833"
+    },
+    {
+      "label": "Deploy Mock price fixture",
+      "hash": "0x477496b6358e1c776e5903480ad297f70fe222f77284c38ad676d6e98a9e17c0",
+      "from": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "to": null,
+      "created": "0x558785b76e29e5b9f8bf428936480b49d71f3d76",
+      "status": "success",
+      "block": "77276061",
+      "blockHash": "0x2f0832507e4ad61f1ec80da9c98d5a5bb78b90ddc112a7aee8b468719bc8a257",
+      "gasUsed": "231342"
+    },
+    {
+      "label": "Set fixture collateral quote",
+      "hash": "0x052f7e22b9777feb406df75b2794863493bd78fa5de60760c82e3f1e98c71464",
+      "from": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "to": "0x558785b76e29e5b9f8bf428936480b49d71f3d76",
+      "created": null,
+      "status": "success",
+      "block": "77276062",
+      "blockHash": "0x903986def631daa2401e053e170cbd82858b4beaf0c6953ba753b803f37d8b97",
+      "gasUsed": "46090"
+    },
+    {
+      "label": "Set fixture debt quote",
+      "hash": "0xc85cba1a9d80f3b0894ade4914a2507cab76ccb3faa2a176544eafb2c070b08d",
+      "from": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "to": "0x558785b76e29e5b9f8bf428936480b49d71f3d76",
+      "created": null,
+      "status": "success",
+      "block": "77276063",
+      "blockHash": "0xee74a951247bf10b7fec62058e3b075ae6e1ce3ffdaa93863adf5875c0f62ddc",
+      "gasUsed": "46102"
+    },
+    {
+      "label": "Deploy Demo interest model",
+      "hash": "0x43c1813964b24a2b87ab5932d6c7a6fa7640afa88201979fa73a2ddbba09b400",
+      "from": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "to": null,
+      "created": "0xe8bbb5f22e6b3d6cd9157b8fd2b59c076e57a9fc",
+      "status": "success",
+      "block": "77276064",
+      "blockHash": "0xa267b1cbdfeb2fb2f43074560aa886d3f7a6f8e90980976194b0914b748b36c3",
+      "gasUsed": "312417"
+    },
+    {
+      "label": "Deploy Book prototype",
+      "hash": "0xb93447bbf0b054b248302a4e7f91f5930b9b794bbfd9b6e8c6b154a3881e42be",
+      "from": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "to": null,
+      "created": "0x050499ebdbbbc1216011de07a48b5182c983ae74",
+      "status": "success",
+      "block": "77276065",
+      "blockHash": "0x5bf4833e75162efe58d3d9f075c1291cf18c6b10434e7edfc301adf91f512f6c",
+      "gasUsed": "4968511"
+    },
+    {
+      "label": "Deploy Market factory",
+      "hash": "0xfc86f515f4d2ce5e181b67a82738e013e25fdabcd02683770abddfe06a7329ed",
+      "from": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "to": null,
+      "created": "0x5f1e91d509cfeb544809b0749284deb25c3a113a",
+      "status": "success",
+      "block": "77276066",
+      "blockHash": "0x950389a4a0ca6e0b49d82b170011163452e7300f6bf64a93b74ef4aadb2715c3",
+      "gasUsed": "3215364"
+    },
+    {
+      "label": "Create isolated native-policy market",
+      "hash": "0xe7ae3806e559fcff67ab80e0cf7e809c95ff0294bc285359793b018c6bf02f34",
+      "from": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "to": "0x5f1e91d509cfeb544809b0749284deb25c3a113a",
+      "created": null,
+      "status": "success",
+      "block": "77276067",
+      "blockHash": "0x9714e15708b1f94f572001aa1488783ba7a9a18bd6d479581eadd0a8df492c3e",
+      "gasUsed": "3130585"
+    },
+    {
+      "label": "Deploy Peridot adapter",
+      "hash": "0x90898a37e7ed41758b828a43b90a55df92cbe0f86a6887982cfcbc8c47ad9b7b",
+      "from": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "to": null,
+      "created": "0x029a31edd4c791c99387b318cbc352ea4d3f64bf",
+      "status": "success",
+      "block": "77276068",
+      "blockHash": "0x36ef463052d4fedb0f29cf42301bcd82817a74d9d7f2b1240664ce13b02ca124",
+      "gasUsed": "433687"
+    },
+    {
+      "label": "Deploy Mock inventory venue",
+      "hash": "0x135558fb4d3084d77da120ee779d4b8d9bc38f14eeec0809d7ede5083e64c71a",
+      "from": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "to": null,
+      "created": "0xf764adbb39386bc744d533649d1ee3c86b0d6fd1",
+      "status": "success",
+      "block": "77276069",
+      "blockHash": "0x5caff78b0b4900aa3a875ecf5b48792d7d1ea6e4e9b5b57e0aba32d9fc49d74f",
+      "gasUsed": "626759"
+    },
+    {
+      "label": "Deploy Mock quote source",
+      "hash": "0x60ad3ea60a6fcf0864c6b250bafe31fe0057feeed83cb1417c9c905f1e777301",
+      "from": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "to": null,
+      "created": "0x17a7428596776a82b9e2d11fd7c523e8e1ba92b1",
+      "status": "success",
+      "block": "77276070",
+      "blockHash": "0x8a5223771d8e716b2439a45441d87d5474f2136a6f8241cb834a85537e972a2e",
+      "gasUsed": "166653"
+    },
+    {
+      "label": "Deploy Swap adapter",
+      "hash": "0xbf0458cf5e1f54117643da483c55011df990579e0bd62fd24c17cbf88201fa78",
+      "from": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "to": null,
+      "created": "0xa9639c9ba80dcf06e858c6495a72e4661c059fe3",
+      "status": "success",
+      "block": "77276071",
+      "blockHash": "0xa5c5d60e4aa03713f89f615344e38a46502d21cdf9c89b17acc5c780b477b0ac",
+      "gasUsed": "1003041"
+    },
+    {
+      "label": "Deploy V2 factory",
+      "hash": "0x7d8a4f8906f701c8ecb6c92fb5d6bea054b35a883e48959caeae54f64adf2871",
+      "from": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "to": null,
+      "created": "0x9726fc549acaa0791d8c170843a031ec1d2f8a68",
+      "status": "success",
+      "block": "77276072",
+      "blockHash": "0x3a362d9cd37e672be9da8d753476c57373cfb2a38a73e4bb76e7daed7aff9a93",
+      "gasUsed": "3897508"
+    },
+    {
+      "label": "Create native v2 account",
+      "hash": "0x4db847997153cd91389bbe406dce8fa1230eaf1e95d9c8c0da86d8af7a108a2b",
+      "from": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "to": "0x9726fc549acaa0791d8c170843a031ec1d2f8a68",
+      "created": null,
+      "status": "success",
+      "block": "77276073",
+      "blockHash": "0x0a528c2653e0396bd10e542b073c4234f1872b2f95cf48f4e5d73173e245997e",
+      "gasUsed": "3051738"
+    },
+    {
+      "label": "Supply mock USD inventory",
+      "hash": "0x62bed9452661aa0f32a7ea9d0520114c5bb7300d7143fe87b5aebd824b1297e1",
+      "from": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "to": "0x544eae853ea3774a8857573c6423e6db95b79258",
+      "created": null,
+      "status": "success",
+      "block": "77276074",
+      "blockHash": "0x1600e6c01f43f2920beffcdc76a16f615a3b331f4093501139111212e9b28bba",
+      "gasUsed": "68063"
+    },
+    {
+      "label": "Approve lending seed",
+      "hash": "0x19f68f594f6cbe0e25040acc992587eed72abfdb2d0f4af9e0c8412681c75bd8",
+      "from": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "to": "0x544eae853ea3774a8857573c6423e6db95b79258",
+      "created": null,
+      "status": "success",
+      "block": "77276075",
+      "blockHash": "0x6ec1edc44cefac6040a6c5a231e5a5c6e5697eda31b8527c009751884bc04017",
+      "gasUsed": "45926"
+    },
+    {
+      "label": "Seed debt book",
+      "hash": "0x5a9ee86f6d6c991537c0ce598af1d50b73c86066dbd0b027e6ddb0bac36ad422",
+      "from": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "to": "0x97521e85c5ae9996bb686a9775e3a3e80dc0629f",
+      "created": null,
+      "status": "success",
+      "block": "77276076",
+      "blockHash": "0x7a920fcfbfed78e5fbc51c4559492dffb7b041d5e7598610b3c9f3da3b47a8d4",
+      "gasUsed": "435284"
+    },
+    {
+      "label": "Activate fork market",
+      "hash": "0xfdfc5593435cee588b3aee4e9677385277d25a673ad24a146a258732c6701421",
+      "from": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "to": "0xfa99b41509c1c539cca19c78a5627c11ad32eacf",
+      "created": null,
+      "status": "success",
+      "block": "77276077",
+      "blockHash": "0xe89a271e6e8f5152372b63b64065333c5300f7582e625f5e89325d08429c4cf2",
+      "gasUsed": "93845"
+    },
+    {
+      "label": "Fund mock swap venue",
+      "hash": "0xb24da026705f1d6647cb2fb361aef7cc5d02fe76df412273752e39db58009042",
+      "from": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "to": "0x544eae853ea3774a8857573c6423e6db95b79258",
+      "created": null,
+      "status": "success",
+      "block": "77276078",
+      "blockHash": "0xee5b423b119daabdd50188db7f5b331af54c7d785e9980085a60f40ada04507e",
+      "gasUsed": "50975"
+    },
+    {
+      "label": "Fund account with mock collateral",
+      "hash": "0xf95156b29babb4800caf242e92cadb0d210bf362231241d00a71075535f27e27",
+      "from": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "to": "0x4f41b941940005ae25d5ecb0f01badbc7065e2dd",
+      "created": null,
+      "status": "success",
+      "block": "77276079",
+      "blockHash": "0xd6ac635faff0bc2fb0900df0ad528f7edcd24a2a97b97604152cb37c303a11d7",
+      "gasUsed": "68123"
+    },
+    {
+      "label": "Enter v2 collateral",
+      "hash": "0xbb43f29c58fa36b2c08f6b027afff93d8279a2178c807052306cc2761ae020fa",
+      "from": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "to": "0x7a587b108f3810837e29cbc3b66ff86527be96f9",
+      "created": null,
+      "status": "success",
+      "block": "77276080",
+      "blockHash": "0xe75199a6ab52210541e66aec91872d0a21c05e4eae1465dcc0fcb8392d46d788",
+      "gasUsed": "58940"
+    },
+    {
+      "label": "Supply 100 mock collateral through v2",
+      "hash": "0xb185b8405af69f2bdce86c298328cf5906575ad14c2a1c140450ba2c7ea4ee48",
+      "from": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "to": "0x7a587b108f3810837e29cbc3b66ff86527be96f9",
+      "created": null,
+      "status": "success",
+      "block": "77276081",
+      "blockHash": "0xfffbb4247eca9ff97d79533e825dad43e3708a57ddd631cc9c18563aed094d9d",
+      "gasUsed": "724488"
+    },
+    {
+      "label": "Fund direct borrower",
+      "hash": "0xf1b3bf5c2b5b48583741b0e4f8407a8618aba9cc650d6f6d998b15a6cc876a52",
+      "from": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "to": "0x4f41b941940005ae25d5ecb0f01badbc7065e2dd",
+      "created": null,
+      "status": "success",
+      "block": "77276082",
+      "blockHash": "0x482b200d14a03ad5be1b0c5f57b205d2e1fe469a1e9ad9a8de55e7cde8b0927e",
+      "gasUsed": "51011"
+    },
+    {
+      "label": "Approve direct collateral book",
+      "hash": "0x0a91f2878e240052ae4b991b07f96b1fc7702b3b6edd9493f8cc1cbddabdebe8",
+      "from": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "to": "0x4f41b941940005ae25d5ecb0f01badbc7065e2dd",
+      "created": null,
+      "status": "success",
+      "block": "77276083",
+      "blockHash": "0x460ff48beb2bfb06184e04bbe3bba6b92b3079d3fa94dd1e4323e7f2415ff605",
+      "gasUsed": "45974"
+    },
+    {
+      "label": "Supply direct collateral",
+      "hash": "0x683d384731ac720ccba5a3e66b5f6ee9b11b0cf0f04a467fad6e97eeab78c4f4",
+      "from": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "to": "0x018853225ee5debc46b3e7cf881cfaad9fc75cda",
+      "created": null,
+      "status": "success",
+      "block": "77276084",
+      "blockHash": "0x0e5cdcd56ef1b47cce5fa7545591bf6b2ab7848be7d6abc9233a3f9f89499818",
+      "gasUsed": "397902"
+    },
+    {
+      "label": "Enter direct collateral",
+      "hash": "0x019ab8b9406b3daafba1acc9a28ae9d144704f5867e85c8f13e6b0831e98a4cd",
+      "from": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "to": "0xfa99b41509c1c539cca19c78a5627c11ad32eacf",
+      "created": null,
+      "status": "success",
+      "block": "77276085",
+      "blockHash": "0xcef475a215566eda2b0101ea3cee9d7716f6ee2abb7254af2524e040f55b14cb",
+      "gasUsed": "47414"
+    },
+    {
+      "label": "Bound swap authority",
+      "hash": "0x811c693a30acc7879836d2591842d510890f35897f74cf92621d78584cc4b62b",
+      "from": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "to": "0x7a587b108f3810837e29cbc3b66ff86527be96f9",
+      "created": null,
+      "status": "success",
+      "block": "77276086",
+      "blockHash": "0x6e78c18b261e5ce8b9605b4e86aedfb32de7ee7be068e29618cb47937d3f38a0",
+      "gasUsed": "165598"
+    },
+    {
+      "label": "ACCOUNT 5501 bps denied",
+      "hash": "0x86fb3ce43dcee233b673397d0c9b03f5f94e6052e1457b26b2c74fd03a2c806d",
+      "from": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "to": "0x7a587b108f3810837e29cbc3b66ff86527be96f9",
+      "created": null,
+      "status": "reverted",
+      "block": "77276087",
+      "blockHash": "0x06ef976a7cf0d7e18133f3cf854de81ef8fddc69e5be25ce6a0203e3edff4989",
+      "gasUsed": "435534"
+    },
+    {
+      "label": "ACCOUNT 5500 bps accepted by ACCOUNT and MARKET",
+      "hash": "0xa2a0979b8ce724515d5d57aebf82fb05ec3d90a5dbf5c387301df9cf0da64582",
+      "from": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "to": "0x7a587b108f3810837e29cbc3b66ff86527be96f9",
+      "created": null,
+      "status": "success",
+      "block": "77276088",
+      "blockHash": "0xdcbe3fd301fa242440e0ef1f4c2d658c86e17cf8c365d177530c87c6d5f4c3e5",
+      "gasUsed": "796290"
+    },
+    {
+      "label": "MARKET 6501 bps direct borrow denied",
+      "hash": "0x4a9954eee8a60908c5a572599666c72a96b6d320232439e346b62bd2a01428aa",
+      "from": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "to": "0x97521e85c5ae9996bb686a9775e3a3e80dc0629f",
+      "created": null,
+      "status": "reverted",
+      "block": "77276089",
+      "blockHash": "0x5c4fb8c071ffaa757d5a97e63cb0b8825e9490b93e2fc41867dd759c55d1ad7f",
+      "gasUsed": "367761"
+    },
+    {
+      "label": "MARKET 6500 bps direct borrow accepted",
+      "hash": "0x70d4bc5b0bc09cc664cd9778ee801e92ef43e8cf9c0f67ef21625c317916ef14",
+      "from": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "to": "0x97521e85c5ae9996bb686a9775e3a3e80dc0629f",
+      "created": null,
+      "status": "success",
+      "block": "77276090",
+      "blockHash": "0xf4c2bcceb35caf3d77b4e11aeb407abe26c2b62dcc4455f686a35cc152a3040c",
+      "gasUsed": "480767"
+    },
+    {
+      "label": "EXECUTION 101 bps denied",
+      "hash": "0x41b3ee6c8c94f47ae75c74ec55dcc52b4a0eaeff1e6ed6363f95833f310b4deb",
+      "from": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+      "to": "0x7a587b108f3810837e29cbc3b66ff86527be96f9",
+      "created": null,
+      "status": "reverted",
+      "block": "77276091",
+      "blockHash": "0x73493ddcbbf06b922d65df1b4106b53f9e4ea7dd99cd57f57ce3482c9976ab2a",
+      "gasUsed": "258281"
+    },
+    {
+      "label": "EXECUTION 100 bps accepted",
+      "hash": "0x01f4e1b2d4308d120a29b21699a39fb83f0089e7dee486fddf0f75f8f088cc11",
+      "from": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+      "to": "0x7a587b108f3810837e29cbc3b66ff86527be96f9",
+      "created": null,
+      "status": "success",
+      "block": "77276092",
+      "blockHash": "0x0f44791aef47351f64bb393a619fa32036c9e4f493b01250b8c69a211f5c4533",
+      "gasUsed": "350378"
+    },
+    {
+      "label": "Reduce v2 debt for failure-control cases",
+      "hash": "0xd1ad9c1498df83a73e8c1fbc14cd15ef655cc3578d36a2f98aa73cbc782ab64c",
+      "from": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "to": "0x7a587b108f3810837e29cbc3b66ff86527be96f9",
+      "created": null,
+      "status": "success",
+      "block": "77276093",
+      "blockHash": "0xe6587cdaa74085146d5b0201522443ed7389652d36b6cc9441f8d476dde85241",
+      "gasUsed": "152015"
+    },
+    {
+      "label": "Approve direct repayment",
+      "hash": "0x21daefbc49f5b81184d93288385b02b2e829345329a9f6cdb484ea9e08edbb40",
+      "from": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "to": "0x544eae853ea3774a8857573c6423e6db95b79258",
+      "created": null,
+      "status": "success",
+      "block": "77276094",
+      "blockHash": "0x481f11dd353b54d068e83c562ea1725e00f2035e3d8808071ab757c5ed10334e",
+      "gasUsed": "45926"
+    },
+    {
+      "label": "Reduce direct debt for failure-control cases",
+      "hash": "0x7716c504083d378403b9db5b620e7c2f1b662ab875007af02990b6174b61c63d",
+      "from": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "to": "0x97521e85c5ae9996bb686a9775e3a3e80dc0629f",
+      "created": null,
+      "status": "success",
+      "block": "77276095",
+      "blockHash": "0x57c1e0c2ac5d256227c865efb4634fb45569ffb2f9827a528a70939eba7bdc65",
+      "gasUsed": "119802"
+    },
+    {
+      "label": "Healthy native control for outage scenarios",
+      "hash": "0x26d6c46ae19c2701240141f96915bb3c40910d2a62fe666d230c32a93dad4440",
+      "from": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "to": "0x7a587b108f3810837e29cbc3b66ff86527be96f9",
+      "created": null,
+      "status": "success",
+      "block": "77276096",
+      "blockHash": "0x81324a094b3d6a25edd921b8ce6231764ca07f0c077cda10f70eb101a1e35d79",
+      "gasUsed": "693077"
+    },
+    {
+      "label": "Fail closed on v2 borrow: unavailable native CPU",
+      "hash": "0x531945abc770ffe805dbe8b76081bf9ecabb199677657757129b48745a00f338",
+      "from": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "to": "0x7a587b108f3810837e29cbc3b66ff86527be96f9",
+      "created": null,
+      "status": "reverted",
+      "block": "77276097",
+      "blockHash": "0x845ab00bd670e5e9d8e6914731c5d8587da9cf849c873d4d6bee7e310a838019",
+      "gasUsed": "184640"
+    },
+    {
+      "label": "Fail closed on direct borrow: unavailable native CPU",
+      "hash": "0x853a148fdc22884c8544c07060b113762e92a5b800ab3b59e6a29ad451cfeabc",
+      "from": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "to": "0x97521e85c5ae9996bb686a9775e3a3e80dc0629f",
+      "created": null,
+      "status": "reverted",
+      "block": "77276098",
+      "blockHash": "0x53999dea591b3caa2d3f1b4bc705307bd01e9c2d687c1119a8638e4df2d3365b",
+      "gasUsed": "171030"
+    },
+    {
+      "label": "Fail closed on v2 swap: unavailable native CPU",
+      "hash": "0x63d4ea97b42f4f3afa082c8baa01e95ba1c39f9ff0e75965291bb3ab75699e70",
+      "from": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+      "to": "0x7a587b108f3810837e29cbc3b66ff86527be96f9",
+      "created": null,
+      "status": "reverted",
+      "block": "77276099",
+      "blockHash": "0xe93410fb8460c40f3dd53e9e37f76be33003957748f815c2e763efaf5f1cb972",
+      "gasUsed": "89527"
+    },
+    {
+      "label": "Owner repay while native CPU unavailable",
+      "hash": "0xa66cc0cf93c901c213b330884cff6ee61e37ad0d2ae8df9de81f7227c2332f54",
+      "from": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "to": "0x7a587b108f3810837e29cbc3b66ff86527be96f9",
+      "created": null,
+      "status": "success",
+      "block": "77276100",
+      "blockHash": "0xf4032a4b67eebb1002ad126f4f89f96d6b6acab246d681c53beb751e549cda4f",
+      "gasUsed": "152015"
+    },
+    {
+      "label": "Fail closed on v2 borrow: malformed backend runtime (one raw byte)",
+      "hash": "0xfaf348fefe862bc872790f78a0bc704b0a50c18cd549806938d7ab90b16befea",
+      "from": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "to": "0x7a587b108f3810837e29cbc3b66ff86527be96f9",
+      "created": null,
+      "status": "reverted",
+      "block": "77276101",
+      "blockHash": "0x90036f4bc780fe5143a81dbd45b9e6e32234ab7c445b268d1662f8236b051150",
+      "gasUsed": "189892"
+    },
+    {
+      "label": "Fail closed on direct borrow: malformed backend runtime (one raw byte)",
+      "hash": "0x82787342af6726e6e7b254d9e9664afd0ab87d79695a9bfb1a120f975bd0c1fe",
+      "from": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "to": "0x97521e85c5ae9996bb686a9775e3a3e80dc0629f",
+      "created": null,
+      "status": "reverted",
+      "block": "77276102",
+      "blockHash": "0xbe253a97d3de966f3752160e673602b70880147616f1c02b8b79cda84b6f10c8",
+      "gasUsed": "176282"
+    },
+    {
+      "label": "Fail closed on v2 swap: malformed backend runtime (one raw byte)",
+      "hash": "0xa15706bd0db04a2e1caf30715e1d6775cc9d0e2383fdcf9b832b2fa489ebf2e6",
+      "from": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+      "to": "0x7a587b108f3810837e29cbc3b66ff86527be96f9",
+      "created": null,
+      "status": "reverted",
+      "block": "77276103",
+      "blockHash": "0x5a81fa80979f72c1af22a02b0e5b65455a558d7f2cc172bd228e85716dbf59fb",
+      "gasUsed": "94779"
+    },
+    {
+      "label": "Fail closed on v2 borrow: changed proxy runtime",
+      "hash": "0xa93e2ba2460874d3033ad96a4837595fac60ea2b3edc79ddbf35b79eecd07d6e",
+      "from": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "to": "0x7a587b108f3810837e29cbc3b66ff86527be96f9",
+      "created": null,
+      "status": "reverted",
+      "block": "77276104",
+      "blockHash": "0x15ae5e4748373283d2f41a238b4e4cb831e2c4929c65728b3938f7ee45e4bb8f",
+      "gasUsed": "187440"
+    },
+    {
+      "label": "Fail closed on direct borrow: changed proxy runtime",
+      "hash": "0x3a64c0888dc3880275bf18702114d1d89399c1bae0550dc6dfd703e328a81a3a",
+      "from": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "to": "0x97521e85c5ae9996bb686a9775e3a3e80dc0629f",
+      "created": null,
+      "status": "reverted",
+      "block": "77276105",
+      "blockHash": "0xef2be9525b5e2098498550d1b5933254b326727eb014e95819e966a2d759f773",
+      "gasUsed": "173830"
+    },
+    {
+      "label": "Fail closed on v2 swap: changed proxy runtime",
+      "hash": "0xb6966b5deb5315b6536a9f3d5922f4399b844bd4e22ae9b3e5dfcddc1c221a5e",
+      "from": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+      "to": "0x7a587b108f3810837e29cbc3b66ff86527be96f9",
+      "created": null,
+      "status": "reverted",
+      "block": "77276106",
+      "blockHash": "0x09d8c5f3ab04a2058c22ee0a0738a875b6125f5c76337d91d44e03ee9fd45405",
+      "gasUsed": "89527"
+    },
+    {
+      "label": "Native swap resumes after fork fault restoration",
+      "hash": "0xaf9f5785fa14badc6870a9489639eb862b151b9d7645a5bd48c295ebf536bca0",
+      "from": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+      "to": "0x7a587b108f3810837e29cbc3b66ff86527be96f9",
+      "created": null,
+      "status": "success",
+      "block": "77276107",
+      "blockHash": "0xae1cd5ce37a2a113a2d4906ae312e32d3dded5412b45b7ba139d9bb0d49a8473",
+      "gasUsed": "336698"
+    }
+  ],
+  "programs": [
+    {
+      "kind": "MARKET",
+      "schema": "lending-v1",
+      "id": "2",
+      "netlistHash": "0xe845d0cb6d0e0c86faca013143995f6a0c9d6a1dbb0772a6176fe0ee977e6c09",
+      "dimensions": [
+        20,
+        1,
+        0,
+        63
+      ],
+      "publication": "public-196",
+      "fabricationHash": "0x3d25a3f3003e2b0586385afb99c2da1940b4e3a750bc125e15efb4ae5d7a27f3",
+      "publisher": "0xEcC234FCe91fF2bb112f8f4a4aB4F235A5cE3937",
+      "devId": "1",
+      "vectors": [
+        {
+          "inputs": "0x722c0b",
+          "native": "0x01",
+          "dev": "0x01",
+          "gasEstimate": "196761"
+        },
+        {
+          "inputs": "0x922c0b",
+          "native": "0x01",
+          "dev": "0x01",
+          "gasEstimate": "196626"
+        },
+        {
+          "inputs": "0xb22c0b",
+          "native": "0x00",
+          "dev": "0x00",
+          "gasEstimate": "196492"
+        },
+        {
+          "inputs": "0x822c0b",
+          "native": "0x00",
+          "dev": "0x00",
+          "gasEstimate": "196203"
+        },
+        {
+          "inputs": "0x922c03",
+          "native": "0x00",
+          "dev": "0x00",
+          "gasEstimate": "196203"
+        },
+        {
+          "inputs": "0x992c03",
+          "native": "0x01",
+          "dev": "0x01",
+          "gasEstimate": "196607"
+        }
+      ],
+      "policyId": "0x21407321bbe2912a14c82dafe71c8049909f3bba1949c0521a40b0bccfb1c112"
+    },
+    {
+      "kind": "ACCOUNT",
+      "schema": "lending-v1",
+      "id": "3",
+      "netlistHash": "0x7dbd1ad5e86acbf5796e7ed7aacbcb724ae35b69ee5742c8efae1744d20a6818",
+      "dimensions": [
+        20,
+        1,
+        0,
+        87
+      ],
+      "publication": "public-196",
+      "fabricationHash": "0xfcfbbe5c9fb56ae9bab0d44788939474636c6c0e3f873d8e86475f393634d933",
+      "publisher": "0xEcC234FCe91fF2bb112f8f4a4aB4F235A5cE3937",
+      "devId": "2",
+      "vectors": [
+        {
+          "inputs": "0x72af0a",
+          "native": "0x01",
+          "dev": "0x01",
+          "gasEstimate": "251955"
+        },
+        {
+          "inputs": "0x92af0a",
+          "native": "0x01",
+          "dev": "0x01",
+          "gasEstimate": "251820"
+        },
+        {
+          "inputs": "0xb2af0a",
+          "native": "0x00",
+          "dev": "0x00",
+          "gasEstimate": "251685"
+        },
+        {
+          "inputs": "0x82af0a",
+          "native": "0x00",
+          "dev": "0x00",
+          "gasEstimate": "251396"
+        },
+        {
+          "inputs": "0x92af02",
+          "native": "0x01",
+          "dev": "0x01",
+          "gasEstimate": "251665"
+        },
+        {
+          "inputs": "0x99af02",
+          "native": "0x00",
+          "dev": "0x00",
+          "gasEstimate": "251531"
+        }
+      ],
+      "policyId": "0xdce91a377f95cba68f0c2cf20d973d370824e836084a02e0b689fedad9cc34b9"
+    },
+    {
+      "kind": "EXECUTION",
+      "schema": "sentinel-execution-swap-v1",
+      "id": "4",
+      "netlistHash": "0x898674f49c1caa2e3196f31ce7afe18fa839d6260d5f75ebc4cd2248d266b30b",
+      "dimensions": [
+        20,
+        1,
+        0,
+        59
+      ],
+      "publication": "public-196",
+      "fabricationHash": "0xe7e5f02e699a2dcff8a4867b27fb6c2bd5e9e610aa2dbbe45f392fff69c86241",
+      "publisher": "0xEcC234FCe91fF2bb112f8f4a4aB4F235A5cE3937",
+      "devId": "3",
+      "vectors": [
+        {
+          "inputs": "0xf50000",
+          "native": "0x01",
+          "dev": "0x01",
+          "gasEstimate": "186992"
+        },
+        {
+          "inputs": "0xf56300",
+          "native": "0x01",
+          "dev": "0x01",
+          "gasEstimate": "187602"
+        },
+        {
+          "inputs": "0xf56400",
+          "native": "0x01",
+          "dev": "0x01",
+          "gasEstimate": "187467"
+        },
+        {
+          "inputs": "0xf56500",
+          "native": "0x00",
+          "dev": "0x00",
+          "gasEstimate": "187333"
+        },
+        {
+          "inputs": "0xf5f401",
+          "native": "0x00",
+          "dev": "0x00",
+          "gasEstimate": "187615"
+        },
+        {
+          "inputs": "0xe50000",
+          "native": "0x00",
+          "dev": "0x00",
+          "gasEstimate": "186568"
+        },
+        {
+          "inputs": "0xd50000",
+          "native": "0x00",
+          "dev": "0x00",
+          "gasEstimate": "186568"
+        },
+        {
+          "inputs": "0xb50000",
+          "native": "0x00",
+          "dev": "0x00",
+          "gasEstimate": "186568"
+        },
+        {
+          "inputs": "0x750000",
+          "native": "0x00",
+          "dev": "0x00",
+          "gasEstimate": "186568"
+        },
+        {
+          "inputs": "0xf50004",
+          "native": "0x00",
+          "dev": "0x00",
+          "gasEstimate": "186870"
+        },
+        {
+          "inputs": "0xf40000",
+          "native": "0x00",
+          "dev": "0x00",
+          "gasEstimate": "186568"
+        }
+      ]
+    }
+  ],
+  "wiring": {
+    "owner": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+    "operator": "0x90F79bf6EB2c4f870365E785982E1f101E93b906",
+    "account": "0x7A587b108F3810837E29CBc3b66FF86527bE96f9",
+    "controller": "0xFa99B41509C1c539CcA19c78a5627C11AD32EaCf",
+    "collateralBook": "0x018853225EE5debC46b3E7cF881cfAaD9Fc75cdA",
+    "debtBook": "0x97521E85c5AE9996bb686a9775e3a3E80dc0629F",
+    "trustedNativeCpu": "0x423446EEFAa885B804C7bD9B0bdD130cE2Ee00B5",
+    "untrustedReference": "0x2E983A1Ba5e8b38AAAeC4B440B9dDcFBf72E15d1",
+    "assetAndSwapSource": "Fork-only mock tokens and priced inventory. The enforcement processor is the genuine forked CPU."
+  },
+  "operations": [
+    {
+      "label": "ACCOUNT 5501 bps denied",
+      "hash": "0x86fb3ce43dcee233b673397d0c9b03f5f94e6052e1457b26b2c74fd03a2c806d",
+      "status": "reverted",
+      "block": "77276087",
+      "gas": "435534",
+      "topLevelError": "AccountPolicyRejected(bytes32,uint8)",
+      "revertBytes": "0xbbe80a23dce91a377f95cba68f0c2cf20d973d370824e836084a02e0b689fedad9cc34b90000000000000000000000000000000000000000000000000000000000000001",
+      "native": [
+        {
+          "id": "3",
+          "inputs": "0xb2af0a",
+          "decision": "0x00",
+          "gasUsed": "219606"
+        }
+      ],
+      "referenceCalls": 0,
+      "before": {
+        "accountDebt": "0",
+        "directDebt": "0",
+        "accountCollateral": "10000000000000000000",
+        "accountUsd": "0",
+        "directUsd": "0",
+        "grant": [
+          "1000000000000000000",
+          "3000000000000000000",
+          "1796131482"
+        ],
+        "accountAllowance": "0",
+        "adapterAllowance": "0"
+      },
+      "after": {
+        "accountDebt": "0",
+        "directDebt": "0",
+        "accountCollateral": "10000000000000000000",
+        "accountUsd": "0",
+        "directUsd": "0",
+        "grant": [
+          "1000000000000000000",
+          "3000000000000000000",
+          "1796131482"
+        ],
+        "accountAllowance": "0",
+        "adapterAllowance": "0"
+      }
+    },
+    {
+      "label": "ACCOUNT 5500 bps accepted by ACCOUNT and MARKET",
+      "hash": "0xa2a0979b8ce724515d5d57aebf82fb05ec3d90a5dbf5c387301df9cf0da64582",
+      "status": "success",
+      "block": "77276088",
+      "gas": "796290",
+      "topLevelError": null,
+      "revertBytes": null,
+      "native": [
+        {
+          "id": "3",
+          "inputs": "0x92af0a",
+          "decision": "0x01",
+          "gasUsed": "219738"
+        },
+        {
+          "id": "2",
+          "inputs": "0x92af0a",
+          "decision": "0x01",
+          "gasUsed": "165673"
+        }
+      ],
+      "referenceCalls": 0,
+      "before": {
+        "accountDebt": "0",
+        "directDebt": "0",
+        "accountCollateral": "10000000000000000000",
+        "accountUsd": "0",
+        "directUsd": "0",
+        "grant": [
+          "1000000000000000000",
+          "3000000000000000000",
+          "1796131482"
+        ],
+        "accountAllowance": "0",
+        "adapterAllowance": "0"
+      },
+      "after": {
+        "accountDebt": "55000000",
+        "directDebt": "0",
+        "accountCollateral": "10000000000000000000",
+        "accountUsd": "55000000",
+        "directUsd": "0",
+        "grant": [
+          "1000000000000000000",
+          "3000000000000000000",
+          "1796131482"
+        ],
+        "accountAllowance": "0",
+        "adapterAllowance": "0"
+      }
+    },
+    {
+      "label": "MARKET 6501 bps direct borrow denied",
+      "hash": "0x4a9954eee8a60908c5a572599666c72a96b6d320232439e346b62bd2a01428aa",
+      "status": "reverted",
+      "block": "77276089",
+      "gas": "367761",
+      "topLevelError": "MarketPolicyRejected(bytes32,uint8)",
+      "revertBytes": "0x3aad535821407321bbe2912a14c82dafe71c8049909f3bba1949c0521a40b0bccfb1c1120000000000000000000000000000000000000000000000000000000000000001",
+      "native": [
+        {
+          "id": "2",
+          "inputs": "0xb22c0b",
+          "decision": "0x00",
+          "gasUsed": "165275"
+        }
+      ],
+      "referenceCalls": 0,
+      "before": {
+        "accountDebt": "55000000",
+        "directDebt": "0",
+        "accountCollateral": "10000000000000000000",
+        "accountUsd": "55000000",
+        "directUsd": "0",
+        "grant": [
+          "1000000000000000000",
+          "3000000000000000000",
+          "1796131482"
+        ],
+        "accountAllowance": "0",
+        "adapterAllowance": "0"
+      },
+      "after": {
+        "accountDebt": "55000000",
+        "directDebt": "0",
+        "accountCollateral": "10000000000000000000",
+        "accountUsd": "55000000",
+        "directUsd": "0",
+        "grant": [
+          "1000000000000000000",
+          "3000000000000000000",
+          "1796131482"
+        ],
+        "accountAllowance": "0",
+        "adapterAllowance": "0"
+      }
+    },
+    {
+      "label": "MARKET 6500 bps direct borrow accepted",
+      "hash": "0x70d4bc5b0bc09cc664cd9778ee801e92ef43e8cf9c0f67ef21625c317916ef14",
+      "status": "success",
+      "block": "77276090",
+      "gas": "480767",
+      "topLevelError": null,
+      "revertBytes": null,
+      "native": [
+        {
+          "id": "2",
+          "inputs": "0x922c0b",
+          "decision": "0x01",
+          "gasUsed": "165407"
+        }
+      ],
+      "referenceCalls": 0,
+      "before": {
+        "accountDebt": "55000000",
+        "directDebt": "0",
+        "accountCollateral": "10000000000000000000",
+        "accountUsd": "55000000",
+        "directUsd": "0",
+        "grant": [
+          "1000000000000000000",
+          "3000000000000000000",
+          "1796131482"
+        ],
+        "accountAllowance": "0",
+        "adapterAllowance": "0"
+      },
+      "after": {
+        "accountDebt": "55000000",
+        "directDebt": "65000000",
+        "accountCollateral": "10000000000000000000",
+        "accountUsd": "55000000",
+        "directUsd": "65000000",
+        "grant": [
+          "1000000000000000000",
+          "3000000000000000000",
+          "1796131482"
+        ],
+        "accountAllowance": "0",
+        "adapterAllowance": "0"
+      }
+    },
+    {
+      "label": "EXECUTION 101 bps denied",
+      "hash": "0x41b3ee6c8c94f47ae75c74ec55dcc52b4a0eaeff1e6ed6363f95833f310b4deb",
+      "status": "reverted",
+      "block": "77276091",
+      "gas": "258281",
+      "topLevelError": "ExecutionPolicyDenied()",
+      "revertBytes": "0x84a6f8c3",
+      "native": [
+        {
+          "id": "4",
+          "inputs": "0xf56500",
+          "decision": "0x00",
+          "gasUsed": "156271"
+        }
+      ],
+      "referenceCalls": 0,
+      "before": {
+        "accountDebt": "55000000",
+        "directDebt": "65000000",
+        "accountCollateral": "10000000000000000000",
+        "accountUsd": "55000000",
+        "directUsd": "65000000",
+        "grant": [
+          "1000000000000000000",
+          "3000000000000000000",
+          "1796131482"
+        ],
+        "accountAllowance": "0",
+        "adapterAllowance": "0"
+      },
+      "after": {
+        "accountDebt": "55000000",
+        "directDebt": "65000000",
+        "accountCollateral": "10000000000000000000",
+        "accountUsd": "55000000",
+        "directUsd": "65000000",
+        "grant": [
+          "1000000000000000000",
+          "3000000000000000000",
+          "1796131482"
+        ],
+        "accountAllowance": "0",
+        "adapterAllowance": "0"
+      }
+    },
+    {
+      "label": "EXECUTION 100 bps accepted",
+      "hash": "0x01f4e1b2d4308d120a29b21699a39fb83f0089e7dee486fddf0f75f8f088cc11",
+      "status": "success",
+      "block": "77276092",
+      "gas": "350378",
+      "topLevelError": null,
+      "revertBytes": null,
+      "native": [
+        {
+          "id": "4",
+          "inputs": "0xf56400",
+          "decision": "0x01",
+          "gasUsed": "156403"
+        }
+      ],
+      "referenceCalls": 0,
+      "before": {
+        "accountDebt": "55000000",
+        "directDebt": "65000000",
+        "accountCollateral": "10000000000000000000",
+        "accountUsd": "55000000",
+        "directUsd": "65000000",
+        "grant": [
+          "1000000000000000000",
+          "3000000000000000000",
+          "1796131482"
+        ],
+        "accountAllowance": "0",
+        "adapterAllowance": "0"
+      },
+      "after": {
+        "accountDebt": "55000000",
+        "directDebt": "65000000",
+        "accountCollateral": "9000000000000000000",
+        "accountUsd": "55999500",
+        "directUsd": "65000000",
+        "grant": [
+          "1000000000000000000",
+          "2000000000000000000",
+          "1796131482"
+        ],
+        "accountAllowance": "0",
+        "adapterAllowance": "0"
+      }
+    },
+    {
+      "label": "Healthy native control for outage scenarios",
+      "hash": "0x26d6c46ae19c2701240141f96915bb3c40910d2a62fe666d230c32a93dad4440",
+      "status": "success",
+      "block": "77276096",
+      "gas": "693077",
+      "topLevelError": null,
+      "revertBytes": null,
+      "native": [
+        {
+          "id": "3",
+          "inputs": "0x927d0a",
+          "decision": "0x01",
+          "gasUsed": "219719"
+        },
+        {
+          "id": "2",
+          "inputs": "0x927d0a",
+          "decision": "0x01",
+          "gasUsed": "165673"
+        }
+      ],
+      "referenceCalls": 0,
+      "before": {
+        "accountDebt": "50000000",
+        "directDebt": "60000000",
+        "accountCollateral": "9000000000000000000",
+        "accountUsd": "50999500",
+        "directUsd": "60000000",
+        "grant": [
+          "1000000000000000000",
+          "2000000000000000000",
+          "1796131482"
+        ],
+        "accountAllowance": "0",
+        "adapterAllowance": "0"
+      },
+      "after": {
+        "accountDebt": "51000000",
+        "directDebt": "60000000",
+        "accountCollateral": "9000000000000000000",
+        "accountUsd": "51999500",
+        "directUsd": "60000000",
+        "grant": [
+          "1000000000000000000",
+          "2000000000000000000",
+          "1796131482"
+        ],
+        "accountAllowance": "0",
+        "adapterAllowance": "0"
+      }
+    },
+    {
+      "label": "Fail closed on v2 borrow: unavailable native CPU",
+      "hash": "0x531945abc770ffe805dbe8b76081bf9ecabb199677657757129b48745a00f338",
+      "status": "reverted",
+      "block": "77276097",
+      "gas": "184640",
+      "topLevelError": "IdentityMismatch()",
+      "revertBytes": "0xb2f0dc1f",
+      "native": [],
+      "referenceCalls": 0,
+      "before": {
+        "accountDebt": "51000000",
+        "directDebt": "60000000",
+        "accountCollateral": "9000000000000000000",
+        "accountUsd": "51999500",
+        "directUsd": "60000000",
+        "grant": [
+          "1000000000000000000",
+          "2000000000000000000",
+          "1796131482"
+        ],
+        "accountAllowance": "0",
+        "adapterAllowance": "0"
+      },
+      "after": {
+        "accountDebt": "51000000",
+        "directDebt": "60000000",
+        "accountCollateral": "9000000000000000000",
+        "accountUsd": "51999500",
+        "directUsd": "60000000",
+        "grant": [
+          "1000000000000000000",
+          "2000000000000000000",
+          "1796131482"
+        ],
+        "accountAllowance": "0",
+        "adapterAllowance": "0"
+      }
+    },
+    {
+      "label": "Fail closed on direct borrow: unavailable native CPU",
+      "hash": "0x853a148fdc22884c8544c07060b113762e92a5b800ab3b59e6a29ad451cfeabc",
+      "status": "reverted",
+      "block": "77276098",
+      "gas": "171030",
+      "topLevelError": "IdentityMismatch()",
+      "revertBytes": "0xb2f0dc1f",
+      "native": [],
+      "referenceCalls": 0,
+      "before": {
+        "accountDebt": "51000000",
+        "directDebt": "60000000",
+        "accountCollateral": "9000000000000000000",
+        "accountUsd": "51999500",
+        "directUsd": "60000000",
+        "grant": [
+          "1000000000000000000",
+          "2000000000000000000",
+          "1796131482"
+        ],
+        "accountAllowance": "0",
+        "adapterAllowance": "0"
+      },
+      "after": {
+        "accountDebt": "51000000",
+        "directDebt": "60000000",
+        "accountCollateral": "9000000000000000000",
+        "accountUsd": "51999500",
+        "directUsd": "60000000",
+        "grant": [
+          "1000000000000000000",
+          "2000000000000000000",
+          "1796131482"
+        ],
+        "accountAllowance": "0",
+        "adapterAllowance": "0"
+      }
+    },
+    {
+      "label": "Fail closed on v2 swap: unavailable native CPU",
+      "hash": "0x63d4ea97b42f4f3afa082c8baa01e95ba1c39f9ff0e75965291bb3ab75699e70",
+      "status": "reverted",
+      "block": "77276099",
+      "gas": "89527",
+      "topLevelError": "IdentityMismatch()",
+      "revertBytes": "0xb2f0dc1f",
+      "native": [],
+      "referenceCalls": 0,
+      "before": {
+        "accountDebt": "51000000",
+        "directDebt": "60000000",
+        "accountCollateral": "9000000000000000000",
+        "accountUsd": "51999500",
+        "directUsd": "60000000",
+        "grant": [
+          "1000000000000000000",
+          "2000000000000000000",
+          "1796131482"
+        ],
+        "accountAllowance": "0",
+        "adapterAllowance": "0"
+      },
+      "after": {
+        "accountDebt": "51000000",
+        "directDebt": "60000000",
+        "accountCollateral": "9000000000000000000",
+        "accountUsd": "51999500",
+        "directUsd": "60000000",
+        "grant": [
+          "1000000000000000000",
+          "2000000000000000000",
+          "1796131482"
+        ],
+        "accountAllowance": "0",
+        "adapterAllowance": "0"
+      }
+    },
+    {
+      "label": "Owner repay while native CPU unavailable",
+      "hash": "0xa66cc0cf93c901c213b330884cff6ee61e37ad0d2ae8df9de81f7227c2332f54",
+      "status": "success",
+      "block": "77276100",
+      "gas": "152015",
+      "topLevelError": null,
+      "revertBytes": null,
+      "native": [],
+      "referenceCalls": 0,
+      "before": {
+        "accountDebt": "51000000",
+        "directDebt": "60000000",
+        "accountCollateral": "9000000000000000000",
+        "accountUsd": "51999500",
+        "directUsd": "60000000",
+        "grant": [
+          "1000000000000000000",
+          "2000000000000000000",
+          "1796131482"
+        ],
+        "accountAllowance": "0",
+        "adapterAllowance": "0"
+      },
+      "after": {
+        "accountDebt": "50000000",
+        "directDebt": "60000000",
+        "accountCollateral": "9000000000000000000",
+        "accountUsd": "50999500",
+        "directUsd": "60000000",
+        "grant": [
+          "1000000000000000000",
+          "2000000000000000000",
+          "1796131482"
+        ],
+        "accountAllowance": "0",
+        "adapterAllowance": "0"
+      }
+    },
+    {
+      "label": "Fail closed on v2 borrow: malformed backend runtime (one raw byte)",
+      "hash": "0xfaf348fefe862bc872790f78a0bc704b0a50c18cd549806938d7ab90b16befea",
+      "status": "reverted",
+      "block": "77276101",
+      "gas": "189892",
+      "topLevelError": "IdentityMismatch()",
+      "revertBytes": "0xb2f0dc1f",
+      "native": [],
+      "referenceCalls": 0,
+      "before": {
+        "accountDebt": "50000000",
+        "directDebt": "60000000",
+        "accountCollateral": "9000000000000000000",
+        "accountUsd": "50999500",
+        "directUsd": "60000000",
+        "grant": [
+          "1000000000000000000",
+          "2000000000000000000",
+          "1796131482"
+        ],
+        "accountAllowance": "0",
+        "adapterAllowance": "0"
+      },
+      "after": {
+        "accountDebt": "50000000",
+        "directDebt": "60000000",
+        "accountCollateral": "9000000000000000000",
+        "accountUsd": "50999500",
+        "directUsd": "60000000",
+        "grant": [
+          "1000000000000000000",
+          "2000000000000000000",
+          "1796131482"
+        ],
+        "accountAllowance": "0",
+        "adapterAllowance": "0"
+      }
+    },
+    {
+      "label": "Fail closed on direct borrow: malformed backend runtime (one raw byte)",
+      "hash": "0x82787342af6726e6e7b254d9e9664afd0ab87d79695a9bfb1a120f975bd0c1fe",
+      "status": "reverted",
+      "block": "77276102",
+      "gas": "176282",
+      "topLevelError": "IdentityMismatch()",
+      "revertBytes": "0xb2f0dc1f",
+      "native": [],
+      "referenceCalls": 0,
+      "before": {
+        "accountDebt": "50000000",
+        "directDebt": "60000000",
+        "accountCollateral": "9000000000000000000",
+        "accountUsd": "50999500",
+        "directUsd": "60000000",
+        "grant": [
+          "1000000000000000000",
+          "2000000000000000000",
+          "1796131482"
+        ],
+        "accountAllowance": "0",
+        "adapterAllowance": "0"
+      },
+      "after": {
+        "accountDebt": "50000000",
+        "directDebt": "60000000",
+        "accountCollateral": "9000000000000000000",
+        "accountUsd": "50999500",
+        "directUsd": "60000000",
+        "grant": [
+          "1000000000000000000",
+          "2000000000000000000",
+          "1796131482"
+        ],
+        "accountAllowance": "0",
+        "adapterAllowance": "0"
+      }
+    },
+    {
+      "label": "Fail closed on v2 swap: malformed backend runtime (one raw byte)",
+      "hash": "0xa15706bd0db04a2e1caf30715e1d6775cc9d0e2383fdcf9b832b2fa489ebf2e6",
+      "status": "reverted",
+      "block": "77276103",
+      "gas": "94779",
+      "topLevelError": "IdentityMismatch()",
+      "revertBytes": "0xb2f0dc1f",
+      "native": [],
+      "referenceCalls": 0,
+      "before": {
+        "accountDebt": "50000000",
+        "directDebt": "60000000",
+        "accountCollateral": "9000000000000000000",
+        "accountUsd": "50999500",
+        "directUsd": "60000000",
+        "grant": [
+          "1000000000000000000",
+          "2000000000000000000",
+          "1796131482"
+        ],
+        "accountAllowance": "0",
+        "adapterAllowance": "0"
+      },
+      "after": {
+        "accountDebt": "50000000",
+        "directDebt": "60000000",
+        "accountCollateral": "9000000000000000000",
+        "accountUsd": "50999500",
+        "directUsd": "60000000",
+        "grant": [
+          "1000000000000000000",
+          "2000000000000000000",
+          "1796131482"
+        ],
+        "accountAllowance": "0",
+        "adapterAllowance": "0"
+      }
+    },
+    {
+      "label": "Fail closed on v2 borrow: changed proxy runtime",
+      "hash": "0xa93e2ba2460874d3033ad96a4837595fac60ea2b3edc79ddbf35b79eecd07d6e",
+      "status": "reverted",
+      "block": "77276104",
+      "gas": "187440",
+      "topLevelError": "IdentityMismatch()",
+      "revertBytes": "0xb2f0dc1f",
+      "native": [],
+      "referenceCalls": 0,
+      "before": {
+        "accountDebt": "50000000",
+        "directDebt": "60000000",
+        "accountCollateral": "9000000000000000000",
+        "accountUsd": "50999500",
+        "directUsd": "60000000",
+        "grant": [
+          "1000000000000000000",
+          "2000000000000000000",
+          "1796131482"
+        ],
+        "accountAllowance": "0",
+        "adapterAllowance": "0"
+      },
+      "after": {
+        "accountDebt": "50000000",
+        "directDebt": "60000000",
+        "accountCollateral": "9000000000000000000",
+        "accountUsd": "50999500",
+        "directUsd": "60000000",
+        "grant": [
+          "1000000000000000000",
+          "2000000000000000000",
+          "1796131482"
+        ],
+        "accountAllowance": "0",
+        "adapterAllowance": "0"
+      }
+    },
+    {
+      "label": "Fail closed on direct borrow: changed proxy runtime",
+      "hash": "0x3a64c0888dc3880275bf18702114d1d89399c1bae0550dc6dfd703e328a81a3a",
+      "status": "reverted",
+      "block": "77276105",
+      "gas": "173830",
+      "topLevelError": "IdentityMismatch()",
+      "revertBytes": "0xb2f0dc1f",
+      "native": [],
+      "referenceCalls": 0,
+      "before": {
+        "accountDebt": "50000000",
+        "directDebt": "60000000",
+        "accountCollateral": "9000000000000000000",
+        "accountUsd": "50999500",
+        "directUsd": "60000000",
+        "grant": [
+          "1000000000000000000",
+          "2000000000000000000",
+          "1796131482"
+        ],
+        "accountAllowance": "0",
+        "adapterAllowance": "0"
+      },
+      "after": {
+        "accountDebt": "50000000",
+        "directDebt": "60000000",
+        "accountCollateral": "9000000000000000000",
+        "accountUsd": "50999500",
+        "directUsd": "60000000",
+        "grant": [
+          "1000000000000000000",
+          "2000000000000000000",
+          "1796131482"
+        ],
+        "accountAllowance": "0",
+        "adapterAllowance": "0"
+      }
+    },
+    {
+      "label": "Fail closed on v2 swap: changed proxy runtime",
+      "hash": "0xb6966b5deb5315b6536a9f3d5922f4399b844bd4e22ae9b3e5dfcddc1c221a5e",
+      "status": "reverted",
+      "block": "77276106",
+      "gas": "89527",
+      "topLevelError": "IdentityMismatch()",
+      "revertBytes": "0xb2f0dc1f",
+      "native": [],
+      "referenceCalls": 0,
+      "before": {
+        "accountDebt": "50000000",
+        "directDebt": "60000000",
+        "accountCollateral": "9000000000000000000",
+        "accountUsd": "50999500",
+        "directUsd": "60000000",
+        "grant": [
+          "1000000000000000000",
+          "2000000000000000000",
+          "1796131482"
+        ],
+        "accountAllowance": "0",
+        "adapterAllowance": "0"
+      },
+      "after": {
+        "accountDebt": "50000000",
+        "directDebt": "60000000",
+        "accountCollateral": "9000000000000000000",
+        "accountUsd": "50999500",
+        "directUsd": "60000000",
+        "grant": [
+          "1000000000000000000",
+          "2000000000000000000",
+          "1796131482"
+        ],
+        "accountAllowance": "0",
+        "adapterAllowance": "0"
+      }
+    },
+    {
+      "label": "Native swap resumes after fork fault restoration",
+      "hash": "0xaf9f5785fa14badc6870a9489639eb862b151b9d7645a5bd48c295ebf536bca0",
+      "status": "success",
+      "block": "77276107",
+      "gas": "336698",
+      "topLevelError": null,
+      "revertBytes": null,
+      "native": [
+        {
+          "id": "4",
+          "inputs": "0xf56400",
+          "decision": "0x01",
+          "gasUsed": "156403"
+        }
+      ],
+      "referenceCalls": 0,
+      "before": {
+        "accountDebt": "50000000",
+        "directDebt": "60000000",
+        "accountCollateral": "9000000000000000000",
+        "accountUsd": "50999500",
+        "directUsd": "60000000",
+        "grant": [
+          "1000000000000000000",
+          "2000000000000000000",
+          "1796131482"
+        ],
+        "accountAllowance": "0",
+        "adapterAllowance": "0"
+      },
+      "after": {
+        "accountDebt": "50000000",
+        "directDebt": "60000000",
+        "accountCollateral": "8000000000000000000",
+        "accountUsd": "51999000",
+        "directUsd": "60000000",
+        "grant": [
+          "1000000000000000000",
+          "1000000000000000000",
+          "1796131482"
+        ],
+        "accountAllowance": "0",
+        "adapterAllowance": "0"
+      }
+    }
+  ],
+  "injectedFaults": [
+    {
+      "label": "unavailable native CPU",
+      "target": "0x423446EEFAa885B804C7bD9B0bdD130cE2Ee00B5",
+      "bytes": "0x",
+      "expectedHash": "0x8c799a18cd8e0d5f5f3c0cec4fbc145e2daf79f70c2b131c09d0f380921db545",
+      "actualHash": "0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470",
+      "scope": "private Anvil state only"
+    },
+    {
+      "label": "malformed backend runtime (one raw byte)",
+      "target": "0x977f217887E085D298Cb3819cDAD5A0ee35F29B2",
+      "bytes": "0x600160005360016000f3",
+      "expectedHash": "0x7a15c353205e5245f40f5f5524542a982a4bb3b9a28476e4f10845163f941b30",
+      "actualHash": "0x67d9fa62dfd3ac175f5ffed16431df369766ff2b5a485550da805608bea04d31",
+      "scope": "private Anvil state only"
+    },
+    {
+      "label": "changed proxy runtime",
+      "target": "0x423446EEFAa885B804C7bD9B0bdD130cE2Ee00B5",
+      "bytes": "0x00",
+      "expectedHash": "0x8c799a18cd8e0d5f5f3c0cec4fbc145e2daf79f70c2b131c09d0f380921db545",
+      "actualHash": "0xbc36789e7a1e281436464229828f817d6612f7b477d66591ff96a9e064bcc98a",
+      "scope": "private Anvil state only"
+    }
+  ],
+  "responseTest": {
+    "label": "Foundry simulation on the completed private fork, no transaction",
+    "faults": [
+      "reverted eval",
+      "one raw return byte",
+      "nonbinary decision 2",
+      "trailing ABI word"
+    ],
+    "paths": [
+      "v2 borrow",
+      "direct book borrow",
+      "v2 swap"
+    ],
+    "passed": 12
+  },
+  "witnessProposal": {
+    "status": "Unsigned proposal; founder authorization required",
+    "transaction": {
+      "chainId": 196,
+      "type": "0x2",
+      "to": null,
+      "value": "0x0",
+      "data": "0x60e0806040523461098857606081610fe3803803809161001f828561098d565b83398101031261098857805190604060208201519101519160c44614158061097c575b61027a577f8c799a18cd8e0d5f5f3c0cec4fbc145e2daf79f70c2b131c09d0f380921db545600080516020610fc38339815191523f1480159061093d575b80156108fe575b801561087f575b61027a57604051635f5a364f60e01b8152600080516020610fc38339815191526004820152602081602481731f09daefa827f02cbb40967cc91b2597637607615afa9081156103b957600091610844575b501580156107b3575b61027a5760405163084d60f160e01b815260048101829052608081602481600080516020610fc38339815191525afa80156103b957600091828091819361074c575b5063ffffffff166014148015939061073a575b50821561072a575b508115610718575b50801561060d575b61027a5760405163084d60f160e01b815260048101839052608081602481600080516020610fc38339815191525afa80156103b95760009182809181936105a6575b5063ffffffff1660141480159390610594575b508215610584575b508115610572575b508015610467575b61027a5760405163084d60f160e01b815260048101849052608081602481600080516020610fc38339815191525afa80156103b95760009182809181936103f9575b5063ffffffff16601414801593906103e7575b5082156103d7575b5081156103c5575b50801561028b575b61027a5760805260a05260c05260405161056c90816109f7823960805181818160b501526102e5015260a0518181816101e7015261026f015260c05181818161020f01526102aa0152f35b63b2f0dc1f60e01b60005260046000fd5b50604051631fe25f2b60e11b815260048101849052929190600084602481600080516020610fc38339815191525afa9384156103b9576000946102eb575b50909192806020600080516020610fa38339815191529251910120141561022f565b3d8086833e6102fa818361098d565b8101906020818303126103b5578051906001600160401b0382116103b157019481601f870112156103ae5785516001600160401b03811161039a576040519261034d601f8301601f19166020018561098d565b8184526020828901011161039657815b81811061038157508201602001529350600080516020610fa38339815191526102c9565b80602080928a0101518282870101520161035d565b5080fd5b634e487b7160e01b82526041600452602482fd5b80fd5b8680fd5b8580fd5b6040513d6000823e3d90fd5b603b915063ffffffff16141538610227565b63ffffffff16151591503861021f565b63ffffffff1660011415925038610217565b93509150506080823d60801161045f575b816104176080938361098d565b810103126103ae5750610429816109e5565b610435602083016109e5565b90601463ffffffff610455606061044e604088016109e5565b96016109e5565b9394929150610204565b3d915061040a565b50604051631fe25f2b60e11b815260048101839052929190600084602481600080516020610fc38339815191525afa9384156103b9576000946104c7575b50909192806020600080516020610f83833981519152925191012014156101c2565b3d8086833e6104d6818361098d565b8101906020818303126103b5578051906001600160401b0382116103b157019481601f870112156103ae5785516001600160401b03811161039a5760405192610529601f8301601f19166020018561098d565b8184526020828901011161039657815b81811061055d57508201602001529350600080516020610f838339815191526104a5565b80602080928a01015182828701015201610539565b6057915063ffffffff161415386101ba565b63ffffffff1615159150386101b2565b63ffffffff16600114159250386101aa565b93509150506080823d608011610605575b816105c46080938361098d565b810103126103ae57506105d6816109e5565b6105e2602083016109e5565b90601463ffffffff6105fb606061044e604088016109e5565b9394929150610197565b3d91506105b7565b50604051631fe25f2b60e11b815260048101829052929190600084602481600080516020610fc38339815191525afa9384156103b95760009461066d575b50909192806020600080516020610f6383398151915292519101201415610155565b3d8086833e61067c818361098d565b8101906020818303126103b5578051906001600160401b0382116103b157019481601f870112156103ae5785516001600160401b03811161039a57604051926106cf601f8301601f19166020018561098d565b8184526020828901011161039657815b81811061070357508201602001529350600080516020610f6383398151915261064b565b80602080928a010151828287010152016106df565b603f915063ffffffff1614153861014d565b63ffffffff161515915038610145565b63ffffffff166001141592503861013d565b93509150506080823d6080116107ab575b8161076a6080938361098d565b810103126103ae575061077c816109e5565b610788602083016109e5565b90601463ffffffff6107a1606061044e604088016109e5565b939492915061012a565b3d915061075d565b50604051634bc7cbbd60e01b815261019a6004820152602081602481731f09daefa827f02cbb40967cc91b2597637607615afa80156103b957600080516020610fc383398151915291600091610815575b506001600160a01b031614156100e8565b610837915060203d60201161083d575b61082f818361098d565b8101906109c6565b38610804565b503d610825565b6020813d602011610877575b8161085d6020938361098d565b8101031261039657519081151582036103ae5750386100df565b3d9150610850565b50604051635c60da1b60e01b815260208160048173f70d1ed4f62cf3780157b0b421b7e2f45bd0991c5afa80156103b95773977f217887e085d298cb3819cdad5a0ee35f29b2916000916108df575b506001600160a01b0316141561008e565b6108f8915060203d60201161083d5761082f818361098d565b386108ce565b507f7a15c353205e5245f40f5f5524542a982a4bb3b9a28476e4f10845163f941b3073977f217887e085d298cb3819cdad5a0ee35f29b23f1415610087565b507fc7cc9854e1465f48d6d8d6d220c04efa6509939832930be4b04ee7fe8657536273f70d1ed4f62cf3780157b0b421b7e2f45bd0991c3f1415610080565b50617a69461415610042565b600080fd5b601f909101601f19168101906001600160401b038211908210176109b057604052565b634e487b7160e01b600052604160045260246000fd5b9081602091031261098857516001600160a01b03811681036109885790565b519063ffffffff821682036109885756fe6080604052600436101561001257600080fd5b60003560e01c8063488971ef1461033757806354e36546146103085780636ed71ede146102cd57806376ce2dad146102925780639cfd7cff146102575763c6e6ba4b1461005e57600080fd5b346102525760403660031901126102525760043560ff8116809103610252576024356001600160e81b0319811691908281036102525760028211908115610244575b50610233576100ad61038a565b806101de57507f0000000000000000000000000000000000000000000000000000000000000000905b604051906020820152600381526100ee602382610352565b6040519060208201926349a6837560e11b845260248301526040604483015280519081606484015260005b8281106101c85784604060608661014d608482896000838284010152601f801991011681010301601f198101835282610352565b8251938491519073423446eefaa885b804c7bd9b0bdd130ce2ee00b56216e360fa60016020840151146020845114169060603d141616910151901580156101b0575b6101a0576020906040519015158152f35b62f0074160e41b60005260046000fd5b50801515801561018f5750600160f81b81141561018f565b8060208092840101516084828701015201610119565b60010361020d577f00000000000000000000000000000000000000000000000000000000000000005b906100d6565b7f0000000000000000000000000000000000000000000000000000000000000000610207565b63271a26f160e01b60005260046000fd5b600f915060021a11386100a0565b600080fd5b346102525760003660031901126102525760206040517f00000000000000000000000000000000000000000000000000000000000000008152f35b346102525760003660031901126102525760206040517f00000000000000000000000000000000000000000000000000000000000000008152f35b346102525760003660031901126102525760206040517f00000000000000000000000000000000000000000000000000000000000000008152f35b3461025257600036600319011261025257602060405173423446eefaa885b804c7bd9b0bdd130ce2ee00b58152f35b346102525760003660031901126102525761035061038a565b005b90601f8019910116810190811067ffffffffffffffff82111761037457604052565b634e487b7160e01b600052604160045260246000fd5b7f8c799a18cd8e0d5f5f3c0cec4fbc145e2daf79f70c2b131c09d0f380921db54573423446eefaa885b804c7bd9b0bdd130ce2ee00b53f148015906104f7575b80156104b8575b80156103ef575b6103de57565b63b2f0dc1f60e01b60005260046000fd5b50604051635c60da1b60e01b815260208160048173f70d1ed4f62cf3780157b0b421b7e2f45bd0991c5afa9081156104ac5760009161044f575b506001600160a01b031673977f217887e085d298cb3819cdad5a0ee35f29b214156103d8565b6020813d6020116104a4575b8161046860209383610352565b810103126104a05751906001600160a01b038216820361049d575073977f217887e085d298cb3819cdad5a0ee35f29b2610429565b80fd5b5080fd5b3d915061045b565b6040513d6000823e3d90fd5b507f7a15c353205e5245f40f5f5524542a982a4bb3b9a28476e4f10845163f941b3073977f217887e085d298cb3819cdad5a0ee35f29b23f14156103d1565b507fc7cc9854e1465f48d6d8d6d220c04efa6509939832930be4b04ee7fe8657536273f70d1ed4f62cf3780157b0b421b7e2f45bd0991c3f14156103ca56fea2646970667358221220fcc225f5d2e04687853364870b0d9b2cb4031614914363647adba77e6afba9a764736f6c634300081a0033e845d0cb6d0e0c86faca013143995f6a0c9d6a1dbb0772a6176fe0ee977e6c097dbd1ad5e86acbf5796e7ed7aacbcb724ae35b69ee5742c8efae1744d20a6818898674f49c1caa2e3196f31ce7afe18fa839d6260d5f75ebc4cd2248d266b30b000000000000000000000000423446eefaa885b804c7bd9b0bdd130ce2ee00b5000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000004",
+      "gas": "0x99066",
+      "maxFeePerGas": "0x2faf080",
+      "maxPriorityFeePerGas": "0x1",
+      "accessList": []
+    },
+    "creationDataHash": "0x5eb78b03e30a2efa99a643ce5752f485e801c5a937d72aae35686d4b4d2c2d53",
+    "constructorIds": [
+      "2",
+      "3",
+      "4"
+    ],
+    "observedGas": "477432",
+    "feeObservationBlock": "77276046",
+    "baseFeeWei": "20000000",
+    "l1UpperWei": "0",
+    "operatorUpperWei": "0",
+    "totalUpperWei": "31339500000000",
+    "totalUpperOKB": "0.0000313395",
+    "verificationCalls": [
+      {
+        "kind": "MARKET",
+        "schema": "lending-v1",
+        "inputs": "0x922c0b",
+        "calldata": "0xc6e6ba4b0000000000000000000000000000000000000000000000000000000000000000922c0b0000000000000000000000000000000000000000000000000000000000",
+        "output": "0x01"
+      },
+      {
+        "kind": "ACCOUNT",
+        "schema": "lending-v1",
+        "inputs": "0x92af0a",
+        "calldata": "0xc6e6ba4b000000000000000000000000000000000000000000000000000000000000000192af0a0000000000000000000000000000000000000000000000000000000000",
+        "output": "0x01"
+      },
+      {
+        "kind": "EXECUTION",
+        "schema": "sentinel-execution-swap-v1",
+        "inputs": "0xf56300",
+        "calldata": "0xc6e6ba4b0000000000000000000000000000000000000000000000000000000000000002f563000000000000000000000000000000000000000000000000000000000000",
+        "output": "0x01"
+      }
+    ],
+    "nonce": "Sender selects next unused nonce. Each verification is an eth_call to the resulting CREATE receipt address."
+  }
+}

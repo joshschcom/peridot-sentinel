@@ -49,7 +49,8 @@
       "beaconCodeHash": "0xc7cc9854e1465f48d6d8d6d220c04efa6509939832930be4b04ee7fe86575362",
       "implementationCodeHash": "0x7a15c353205e5245f40f5f5524542a982a4bb3b9a28476e4f10845163f941b30",
       "executionNetlistHash": "0x898674f49c1caa2e3196f31ce7afe18fa839d6260d5f75ebc4cd2248d266b30b",
-      "executionCircuitId": null
+      "executionCircuitId": "4",
+      "executionPublicReceipt": "0xe7e5f02e699a2dcff8a4867b27fb6c2bd5e9e610aa2dbbe45f392fff69c86241"
     }
   },
   "contracts": {
