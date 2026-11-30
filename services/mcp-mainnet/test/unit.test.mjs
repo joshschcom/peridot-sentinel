@@ -48,8 +48,15 @@ const OPERATOR_KEY = '0x' + '22'.repeat(32)
 const OWNER_ADDR = privateKeyToAccount(OWNER_KEY).address
 const OPERATOR_ADDR = privateKeyToAccount(OPERATOR_KEY).address
 
-test('fails closed on checked-in awaiting-founder-deployment mainnet-pilot-196.json', () => {
-  assert.throws(() => loadProfile({ env: {} }), (err) => err.code === 'NOT_DEPLOYED')
+test('loads checked-in deployed mainnet-pilot-196.json and fails closed on awaiting-founder-deployment', () => {
+  const deployed = loadProfile({ env: {} })
+  assert.equal(deployed.mode, 'mainnet-196')
+  assert.equal(deployed.chainId, 196)
+  assert.equal(deployed.tapeout.executionCircuitId, 4n)
+
+  const awaiting = structuredClone(SYNTHETIC_DEPLOYED)
+  awaiting.status = 'awaiting-founder-deployment'
+  assert.throws(() => loadProfile({ manifestOverride: awaiting, env: {} }), (err) => err.code === 'NOT_DEPLOYED')
 })
 
 test('fails closed when EXECUTION circuit ID is null or disagrees between manifests', () => {
@@ -60,9 +67,13 @@ test('fails closed when EXECUTION circuit ID is null or disagrees between manife
     (err) => err.code === 'CIRCUIT_NOT_PUBLISHED',
   )
 
-  // Pilot has circuitId=2, tapeout-196.json still has publishedId=null -> fail closed in live mode
+  // Pilot has circuitId=2, unpublished tapeout has publishedId=null -> fail closed in live mode
+  const unpublishedTapeout = structuredClone(baseTapeout)
+  unpublishedTapeout.circuits = unpublishedTapeout.circuits.map((c) =>
+    c.kind === 'EXECUTION' ? { ...c, publishedId: null } : c,
+  )
   assert.throws(
-    () => loadProfile({ manifestOverride: SYNTHETIC_DEPLOYED, tapeoutOverride: baseTapeout, env: {} }),
+    () => loadProfile({ manifestOverride: SYNTHETIC_DEPLOYED, tapeoutOverride: unpublishedTapeout, env: {} }),
     (err) => err.code === 'CIRCUIT_NOT_PUBLISHED',
   )
 

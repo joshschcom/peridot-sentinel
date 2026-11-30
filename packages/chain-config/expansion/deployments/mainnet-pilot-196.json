@@ -4,7 +4,7 @@
   "network": "X Layer Mainnet",
   "rpcUrl": "https://rpc.xlayer.tech",
   "explorerUrl": "https://www.oklink.com/xlayer",
-  "status": "deployed-closed-pilot",
+  "status": "deployed",
   "writesEnabled": false,
   "lendingEnabled": false,
   "scope": "Founder-owned standalone bounded swap pilot (WOKB <-> native USDC via Uniswap V3 5bps pool, gated by TapeOut CPU #410 EXECUTION circuit #4).",
@@ -80,5 +80,47 @@
     "NativeCircuitWitness": "0x2973f167cdb11f7907bf729778b33a0cda0cb4bedcbc0829a1c1af49b0f42bae"
   },
   "deploymentEvidence": "evidence/release-20261130/contracts/mainnet-deployment-196.json",
-  "forkRehearsalEvidence": "evidence/release-20261130/contracts/mainnet-separate-deployer-fork.json"
+  "forkRehearsalEvidence": "evidence/release-20261130/contracts/mainnet-separate-deployer-fork.json",
+  "liveEvidence": {
+    "status": "executed-and-verified",
+    "verifiedAtBlock": 77294755,
+    "dualRpcVerified": true,
+    "evidencePath": "evidence/release-20261130/mainnet-llm-execution-196.json",
+    "transcriptPath": "evidence/release-20261130/ops/mainnet-codex-transcript-22198bf051be24cd.jsonl",
+    "transcriptSha256": "b44bbb737dcb52a28905e4cd49c25a63645d93b541cff37e8c4c4700a37433e4",
+    "llmClient": "codex-cli 0.171.0 (gpt-6.2-sol)",
+    "fundingReceipts": {
+      "fundDeployerGas": "0xa19d326730fa47efe688cd4f683a8e55927d18e669da98b9c44c246ca69b1df6",
+      "wrapWokb": "0x08fe52631539649fe35ae149fda7723bdc87e5a4cdef52906fa53c9092b1bd9b",
+      "fundAccountWokb": "0xc79a2131347bd8246432b03cc5c139254b5a28ca83cc8b8dbda3ba76d09d531d",
+      "fundOperatorGas": "0x51193c7f3a33d03628ad3050cb182186c76878c415601140df697bdc6c07c60a",
+      "setOperatorGrant": "0xa3417e9e9dc51b0fb57da4c253aa2bfed809bff20a2fa29d858f3455cc08d355"
+    },
+    "executionReceipts": {
+      "boundedSwap": {
+        "hash": "0x3a78295bc8205d0b8bc0b9e5d5f06adf99fbca3ee904bb97842286d23bb6c655",
+        "blockNumber": 77294390,
+        "status": "success",
+        "amountInWokb": "0.03",
+        "amountOutUsdc": "2.572654",
+        "slippageBps": 93,
+        "policyLimitBps": 100,
+        "tapeoutCircuitId": 4
+      },
+      "policySlippageReject": {
+        "hash": "0xf34e38e9fae670045655c7b48b9bfbfa36c51f845a9fd166d36795ab3d08a2b9",
+        "blockNumber": 77294457,
+        "status": "reverted",
+        "decodedError": "ExecutionPolicyDenied",
+        "attemptedSlippageBps": 101
+      },
+      "excessBudgetReject": {
+        "hash": "0xcfc95f36629bb2da888abce21fca1f5b753c892e9e00ca3bd49e7692c611b402",
+        "blockNumber": 77294498,
+        "status": "reverted",
+        "decodedError": "BudgetExceeded",
+        "attemptedAmountInRaw": "50000000000000001"
+      }
+    }
+  }
 }

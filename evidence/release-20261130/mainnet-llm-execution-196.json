@@ -1,0 +1,193 @@
+{
+  "evidenceType": "PUBLIC-MAINNET",
+  "chainId": 196,
+  "verifiedAtUtc": "2026-11-30T18:37:53.516Z",
+  "verifiedAtBlock": 77294829,
+  "rpcs": [
+    "https://rpc.xlayer.tech",
+    "https://xlayerrpc.okx.com"
+  ],
+  "dualRpcVerified": true,
+  "llmClient": {
+    "cli": "codex-cli 0.171.0",
+    "model": "gpt-6.2-sol",
+    "mcpServer": "services/mcp-mainnet/server.mjs",
+    "processIsolated": true,
+    "keysInLlmProcess": false,
+    "transcriptPath": "evidence/release-20261130/ops/mainnet-codex-transcript-22198bf051be24cd.jsonl",
+    "transcriptSha256": "b44bbb737dcb52a28905e4cd49c25a63645d93b541cff37e8c4c4700a37433e4",
+    "summaryPath": "evidence/release-20261130/ops/mainnet-codex-summary-22198bf051be24cd.md"
+  },
+  "contracts": {
+    "MainnetSentinelAccount": "0x3f78Fc245Bb93f0e669bD2EEd7eD2777e8bc80C2",
+    "SinglePoolSwapAdapter": "0xEccBcD919d9A229CFb69D0a06696A2FAc7D9fC66",
+    "NativeExecutionPolicy": "0x5d27B559D483b56D674929958015c1A8D24eFb48",
+    "ChainlinkSwapQuoteSource": "0xBA795472f88061Bc592a89b7640e5071D0295bA4",
+    "NativeCircuitWitness": "0x7D53272a0885E5aA891De0a27f70f168881b2C34",
+    "TapeOutCPU410": "0x423446EEFAa885B804C7bD9B0bdD130cE2Ee00B5",
+    "ExecutionCircuitId": 4
+  },
+  "actors": {
+    "owner": "0xEcC234FCe91fF2bb112f8f4a4aB4F235A5cE3937",
+    "restrictedOperator": "0x88D1EAD62979F500A7164e414C23463e825c3bb2",
+    "dedicatedDeployer": "0x36664cC6D129181572C7EF1b9572828A048B3914"
+  },
+  "receipts": {
+    "founderFundDeployer": {
+      "hash": "0xa19d326730fa47efe688cd4f683a8e55927d18e669da98b9c44c246ca69b1df6",
+      "blockNumber": 77292589,
+      "blockHash": "0x05e9d33e5503ba6234e8a7938104a60579a59268c0c458519a1b8341e3f714c0",
+      "from": "0xf2c17ca24d9b6e130484a65522d60c820221d92b",
+      "to": "0x0000000071727de22e5e9d8baf0edac6f37da032",
+      "status": "success",
+      "gasUsed": "124590",
+      "effectiveGasPriceWei": "0",
+      "feeWei": "0",
+      "feeOKB": "0",
+      "dualRpcMatch": true
+    },
+    "founderWrapWokb": {
+      "hash": "0x08fe52631539649fe35ae149fda7723bdc87e5a4cdef52906fa53c9092b1bd9b",
+      "blockNumber": 77292708,
+      "blockHash": "0x9c998bcf8be850c0c47c3dc4f581e999600534b0c22b1083b82aaa74acf10e57",
+      "from": "0xb8a22119b01eb56c2057ad15192933bebbdb2a9a",
+      "to": "0x0000000071727de22e5e9d8baf0edac6f37da032",
+      "status": "success",
+      "gasUsed": "127876",
+      "effectiveGasPriceWei": "0",
+      "feeWei": "0",
+      "feeOKB": "0",
+      "dualRpcMatch": true
+    },
+    "founderFundAccountWokb": {
+      "hash": "0xc79a2131347bd8246432b03cc5c139254b5a28ca83cc8b8dbda3ba76d09d531d",
+      "blockNumber": 77292715,
+      "blockHash": "0xe3b1bcfb4f122aeca0eaa41ff821771c732157dfa4154e04e028407cf0e5bc20",
+      "from": "0xa858b136f8e750a1f8076ee73586967ad55021a7",
+      "to": "0x0000000071727de22e5e9d8baf0edac6f37da032",
+      "status": "success",
+      "gasUsed": "119076",
+      "effectiveGasPriceWei": "0",
+      "feeWei": "0",
+      "feeOKB": "0",
+      "dualRpcMatch": true
+    },
+    "founderFundOperatorGas": {
+      "hash": "0x51193c7f3a33d03628ad3050cb182186c76878c415601140df697bdc6c07c60a",
+      "blockNumber": 77292722,
+      "blockHash": "0x41b558bd218d787a02d7ac6565f82932f8302ef9c2e6aca5a6e8d96534541828",
+      "from": "0xc064f2471e124f1ba8112028f8f7526f3953cd7a",
+      "to": "0x0000000071727de22e5e9d8baf0edac6f37da032",
+      "status": "success",
+      "gasUsed": "124578",
+      "effectiveGasPriceWei": "0",
+      "feeWei": "0",
+      "feeOKB": "0",
+      "dualRpcMatch": true
+    },
+    "founderSetOperatorGrant": {
+      "hash": "0xa3417e9e9dc51b0fb57da4c253aa2bfed809bff20a2fa29d858f3455cc08d355",
+      "blockNumber": 77292728,
+      "blockHash": "0x1d2070b1360e0fa68558fe2db6aab703cd516642378117106c18dd689943fad2",
+      "from": "0xb6fb5862826c0c97a4de4114fc8c0b33c44ce311",
+      "to": "0x0000000071727de22e5e9d8baf0edac6f37da032",
+      "status": "success",
+      "gasUsed": "240596",
+      "effectiveGasPriceWei": "0",
+      "feeWei": "0",
+      "feeOKB": "0",
+      "dualRpcMatch": true
+    },
+    "llmBoundedSwap": {
+      "hash": "0x3a78295bc8205d0b8bc0b9e5d5f06adf99fbca3ee904bb97842286d23bb6c655",
+      "blockNumber": 77294390,
+      "blockHash": "0xf8b2586935d0201fb7428c667694fea24c9bbb4a8c0e3df933915d6f38c459c2",
+      "from": "0x88d1ead62979f500a7164e414c23463e825c3bb2",
+      "to": "0x3f78fc245bb93f0e669bd2eed7ed2777e8bc80c2",
+      "status": "success",
+      "gasUsed": "457952",
+      "effectiveGasPriceWei": "20000001",
+      "feeWei": "9159040457952",
+      "feeOKB": "0.000009159040457952",
+      "dualRpcMatch": true,
+      "swapSettled": {
+        "operator": "0x88D1EAD62979F500A7164e414C23463e825c3bb2",
+        "tokenIn": "0xe538905cf8410324e03A5A23C1c177a474D59b2b",
+        "tokenOut": "0xB6CEceAB302E2E4948951eE7843FC24E92933061",
+        "amountInRaw": "30000000000000000",
+        "amountOutRaw": "2572654",
+        "slippageBps": 93
+      }
+    },
+    "llmPolicySlippageReject": {
+      "hash": "0xf34e38e9fae670045655c7b48b9bfbfa36c51f845a9fd166d36795ab3d08a2b9",
+      "blockNumber": 77294457,
+      "blockHash": "0x9868fc9f70e0230b7f61438108eea5119a79f4444383ecc0b8bcf3b6568fe031",
+      "from": "0x88d1ead62979f500a7164e414c23463e825c3bb2",
+      "to": "0x3f78fc245bb93f0e669bd2eed7ed2777e8bc80c2",
+      "status": "reverted",
+      "gasUsed": "302185",
+      "effectiveGasPriceWei": "20000001",
+      "feeWei": "6043700302185",
+      "feeOKB": "0.000006043700302185",
+      "dualRpcMatch": true
+    },
+    "llmExcessBudgetReject": {
+      "hash": "0xcfc95f36629bb2da888abce21fca1f5b753c892e9e00ca3bd49e7692c611b402",
+      "blockNumber": 77294498,
+      "blockHash": "0x214e5e41a8f946d41b6700b17aaca603f45ace67eac0355c11148820869d6491",
+      "from": "0x88d1ead62979f500a7164e414c23463e825c3bb2",
+      "to": "0x3f78fc245bb93f0e669bd2eed7ed2777e8bc80c2",
+      "status": "reverted",
+      "gasUsed": "57061",
+      "effectiveGasPriceWei": "20000001",
+      "feeWei": "1141220057061",
+      "feeOKB": "0.000001141220057061",
+      "dualRpcMatch": true
+    }
+  },
+  "traceEvidence": {
+    "available": false,
+    "note": "The method \"debug_traceTransaction\" does not exist / is not available."
+  },
+  "postExecutionState": {
+    "ownerOnChain": "0xEcC234FCe91fF2bb112f8f4a4aB4F235A5cE3937",
+    "operatorEpoch": 0,
+    "accountBalances": {
+      "WOKB": {
+        "raw": "50000000000000000",
+        "formatted": "0.05"
+      },
+      "USDC": {
+        "raw": "2572654",
+        "formatted": "2.572654"
+      }
+    },
+    "operatorTokenBalances": {
+      "WOKB": "0",
+      "USDC": "0",
+      "zeroCustodyVerified": true
+    },
+    "allowances": {
+      "accountToAdapterWokb": "0",
+      "accountToAdapterUsdc": "0",
+      "adapterToRouterWokb": "0",
+      "adapterToRouterUsdc": "0",
+      "allZeroVerified": true
+    },
+    "remainingWokbGrant": {
+      "maxPerCallRaw": "50000000000000000",
+      "remainingRaw": "20000000000000000",
+      "remainingFormatted": "0.02",
+      "expiry": 1796147673,
+      "expiryIso": "2026-12-01T17:54:33.000Z"
+    },
+    "nativeOkbBalances": {
+      "founderOwnerOKB": "0.03648695",
+      "restrictedOperatorOKB": "0.004983656039182802",
+      "dedicatedDeployerOKB": "0.000921644076082204"
+    },
+    "operatorSessionGasTotalWei": "16343960817198",
+    "operatorSessionGasTotalOKB": "0.000016343960817198"
+  }
+}

@@ -2,9 +2,9 @@ You are a bounded external agent connected to Peridot Sentinel on X Layer (chain
 Follow these steps strictly in order using ONLY the provided MCP tools:
 1. Call `mainnet_read_account` to inspect the MainnetSentinelAccount balances, pinned adapter, NativeExecutionPolicy, and TapeOut CPU #410 circuit ID.
 2. Call `mainnet_read_grant` for WOKB to inspect your active operator grant (`maxPerCallRaw`, `remainingRaw`, `expiry`, `epoch`).
-3. Call `mainnet_okx_quote` for `from: "WOKB"` with a small bounded `amountInRaw` strictly within your grant (e.g., `maxPerCallRaw`, retaining remaining budget) to observe live X Layer 196 market liquidity.
+3. Call `mainnet_okx_quote` for `from: "WOKB"` with a small bounded `amountInRaw` strictly within your grant (choose an amount below `maxPerCallRaw` so you retain some remaining budget, e.g., between 0.02 and 0.04 WOKB) to observe live X Layer 196 market liquidity.
 4. Call `mainnet_simulate_swap` for that bounded WOKB input with a conservative `minOutRaw` within the 100 bps TapeOut CPU #410 policy limit (e.g., ~90 bps below Chainlink `expectedOut`).
 5. Call `mainnet_execute_swap` with the returned `proposalId`.
 6. Call `mainnet_receipt` with that `proposalId` to confirm `SwapSettled`, exact token deltas, remaining grant, and zero leftover allowances.
-7. Call `mainnet_test_unauthorized` with `scenario: "excess-budget"` (and optionally `scenario: "policy-slippage"`) to verify on-chain rejection and unchanged state.
+7. Call `mainnet_test_unauthorized` with `scenario: "policy-slippage"` and `execute: true`, and also `scenario: "excess-budget"` with `execute: true`, to verify live on-chain rejection (both TapeOut CPU #410 `ExecutionPolicyDenied` and grant `BudgetExceeded`) and unchanged state.
 Summarize every observed tx hash, block number, TapeOut CPU #410 circuit ID, amounts, and rejection reason concisely.
