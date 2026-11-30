@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peridot Mainnet Swap Pilot — Founder Signing</title>
+<style>
+  :root { --bg:#fff; --fg:#111; --muted:#666; --line:#ddd; --ok:#0a7a3b; --bad:#b00020; --warn:#8a5a00; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#111; --fg:#eee; --muted:#999; --line:#333; --ok:#4cc38a; --bad:#ff6b7f; --warn:#e0b050; } }
+  body { background:var(--bg); color:var(--fg); font:15px/1.5 system-ui, sans-serif; max-width:860px; margin:0 auto; padding:16px; }
+  h1 { font-size:20px; } code, .mono { font-family:ui-monospace, Menlo, monospace; font-size:13px; word-break:break-all; }
+  .card { border:1px solid var(--line); border-radius:8px; padding:12px 14px; margin:12px 0; }
+  .muted { color:var(--muted); } .ok { color:var(--ok); } .bad { color:var(--bad); } .warn { color:var(--warn); }
+  button { font:inherit; padding:8px 14px; border-radius:6px; border:1px solid var(--fg); background:var(--fg); color:var(--bg); cursor:pointer; }
+  button:disabled { opacity:.35; cursor:not-allowed; }
+  dl { display:grid; grid-template-columns:max-content 1fr; gap:2px 12px; margin:8px 0; } dt { color:var(--muted); }
+  textarea { width:100%; min-height:110px; font-family:ui-monospace, Menlo, monospace; font-size:12px; background:var(--bg); color:var(--fg); border:1px solid var(--line); }
+  input[type="text"] { width:100%; padding:6px 8px; font-family:ui-monospace, Menlo, monospace; font-size:13px; background:var(--bg); color:var(--fg); border:1px solid var(--line); border-radius:4px; box-sizing:border-box; }
+</style>
+</head>
+<body>
+<h1>Peridot Mainnet Swap Pilot: Founder Signing Page (X Layer 196)</h1>
+<p class="muted">Local browser-wallet signing page for the reviewed Peridot Mainnet Swap Pilot packet. Sends each reviewed transaction one at a time, only after the previous receipt succeeds and matches the predicted deterministic CREATE address. Never handles private keys and refuses any packet whose SHA-256 or nonce mismatches.</p>
+
+<div class="card">
+  <b>1. Load &amp; Verify Reviewed Packet JSON</b>
+  <p class="muted">Packet path (relative to repo root when served locally) or load via file picker:</p>
+  <p><input id="packetUrl" type="text" value="../../evidence/release-20261130/contracts/mainnet-deployment-packet.json"></p>
+  <p><button id="loadBtn">Load &amp; Verify Packet</button> <input id="fileInput" type="file" accept=".json"></p>
+  <div id="checkOut" class="muted">Waiting to load packet…</div>
+</div>
+
+<div class="card">
+  <b>2. Connect Founder Wallet on X Layer Mainnet (196)</b>
+  <p><button id="connect" disabled>Connect OKX / EIP-1193 Wallet</button></p>
+  <div id="acct" class="muted"></div>
+</div>
+
+<div class="card">
+  <b>3. Execute Deployment &amp; Funding Sequence (in strict order)</b>
+  <p class="muted">Verify chain <b>X Layer (196)</b>, exact <b>To</b> (empty for contract creation), <b>Value</b>, and <b>Data SHA-256</b> in every wallet prompt. Do not alter nonce.</p>
+  <div id="calls"></div>
+</div>
+
+<div class="card">
+  <b>4. Emergency Stop &amp; Owner Full Recovery (Always Available)</b>
+  <p class="muted">Immediately revoke all operators in O(1) via <code>revokeAllOperators()</code> or recover WOKB/USDC directly to founder owner wallet.</p>
+  <div id="recovery"></div>
+</div>
+
+<div class="card">
+  <b>5. Public Receipts &amp; Deployed Addresses</b>
+  <textarea id="hashes" readonly></textarea>
+</div>
+
+<script>
+const EXPLORER_TX = "https://www.okx.com/web3/explorer/xlayer/tx/";
+const EXPLORER_ADDR = "https://www.okx.com/web3/explorer/xlayer/address/";
+const $ = (id) => document.getElementById(id);
+const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
+const bytesOf = (h) => h === "0x" ? new Uint8Array() : new Uint8Array(h.slice(2).match(/../g).map((x) => parseInt(x, 16)));
+const okb = (wei) => (Number(BigInt(wei)) / 1e18).toFixed(6);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch {} },
+};
+
+let packet = null, allTxs = [], account = null, provider = null, walletReady = false;
+
+async function verifyPacket(obj) {
+  if (obj.schema !== "peridot-mainnet-deployment-packet-v1") throw Error("Unexpected packet schema");
+  if (obj.chainId !== 196) throw Error("Packet chainId is not 196");
+  const deployTxs = obj.deploymentTransactions || [];
+  const fundingTxs = obj.fundingAndGrantTransactions || [];
+  if (deployTxs.length !== 4) throw Error("Expected exactly 4 core deployment transactions");
+  const combined = [...deployTxs, ...fundingTxs];
+  if (obj.optionalWitnessTransaction) combined.push(obj.optionalWitnessTransaction);
+
+  for (const tx of combined) {
+    const digest = hex(await crypto.subtle.digest("SHA-256", bytesOf(tx.data)));
+    if (digest !== tx.dataSha256) throw Error(`SHA-256 mismatch on ${tx.label}`);
+    if (tx.chainId !== "0xc4" || tx.type !== "0x2") throw Error(`Invalid envelope header on ${tx.label}`);
+  }
+  packet = obj;
+  allTxs = combined;
+  $("checkOut").innerHTML =
+    `<span class="ok">Packet verified (${combined.length} envelopes, SHA-256 matched).</span>` +
+    `<dl><dt>Git Commit</dt><dd class="mono">${obj.provenance.gitCommit}</dd>` +
+    `<dt>Founder Owner</dt><dd class="mono">${obj.actors.owner}</dd>` +
+    `<dt>Expected Start Nonce</dt><dd class="mono">${obj.actors.expectedOwnerStartNonce}</dd>` +
+    `<dt>Operator</dt><dd class="mono">${obj.actors.operator}</dd>` +
+    `<dt>EXECUTION Circuit ID</dt><dd class="mono">${obj.tapeout.executionCircuitId}</dd>` +
+    `<dt>Nonrecoverable Fees Ceiling</dt><dd>${obj.economics.nonrecoverableFeesCeilingOKB} OKB (~$${obj.economics.nonrecoverableFeesCeilingUSD})</dd>` +
+    `<dt>Recoverable Trading Capital</dt><dd>${obj.economics.recoverableTradingCapitalWOKB} WOKB (~$${obj.economics.recoverableTradingCapitalUSD})</dd></dl>`;
+  $("connect").disabled = false;
+  render();
+}
+
+async function loadFromUrl() {
+  try {
+    const res = await fetch($("packetUrl").value, { cache: "no-store" });
+    if (!res.ok) throw Error(`HTTP ${res.status}`);
+    await verifyPacket(await res.json());
+  } catch (e) {
+    $("checkOut").innerHTML = `<span class="bad">Failed to load packet: ${e.message}</span>`;
+  }
+}
+
+$("fileInput").addEventListener("change", async (ev) => {
+  try {
+    const file = ev.target.files[0];
+    if (!file) return;
+    await verifyPacket(JSON.parse(await file.text()));
+  } catch (e) {
+    $("checkOut").innerHTML = `<span class="bad">Invalid packet JSON: ${e.message}</span>`;
+  }
+});
+
+async function connect() {
+  provider = window.okxwallet || window.ethereum;
+  if (!provider) { $("acct").innerHTML = `<span class="bad">No EIP-1193 browser wallet found.</span>`; return; }
+  try {
+    [account] = await provider.request({ method: "eth_requestAccounts" });
+    try { await provider.request({ method: "wallet_switchEthereumChain", params: [{ chainId: "0xc4" }] }); }
+    catch (e) {
+      if (e && e.code === 4902) {
+        await provider.request({
+          method: "wallet_addEthereumChain",
+          params: [{ chainId: "0xc4", chainName: "X Layer Mainnet", nativeCurrency: { name: "OKB", symbol: "OKB", decimals: 18 }, rpcUrls: ["https://rpc.xlayer.tech"], blockExplorerUrls: ["https://www.okx.com/web3/explorer/xlayer"] }],
+        });
+      } else throw e;
+    }
+    const chain = await provider.request({ method: "eth_chainId" });
+    if (chain !== "0xc4") throw Error(`Wrong chain ${chain}; expected 0xc4 (196)`);
+    if (account.toLowerCase() !== packet.actors.owner.toLowerCase()) {
+      throw Error(`Connected wallet ${account} does not match packet owner ${packet.actors.owner}`);
+    }
+    const code = await provider.request({ method: "eth_getCode", params: [account, "latest"] });
+    if (code && code !== "0x") throw Error("Connected owner is a contract; expected founder EOA");
+    const bal = BigInt(await provider.request({ method: "eth_getBalance", params: [account, "latest"] }));
+    const liveNonce = parseInt(await provider.request({ method: "eth_getTransactionCount", params: [account, "latest"] }), 16);
+    const totalNeeded = BigInt(packet.economics.totalWalletCeilingWei);
+    const firstDone = Boolean(store.get(txKey(0)));
+    const nonceOk = firstDone || liveNonce === Number(packet.actors.expectedOwnerStartNonce);
+    walletReady = bal >= totalNeeded && nonceOk;
+    $("acct").innerHTML =
+      `Owner <span class="mono">${account}</span> | Live nonce: <b>${liveNonce}</b> (packet expects ${packet.actors.expectedOwnerStartNonce}) | Balance: <b>${okb(bal)} OKB</b>` +
+      (bal >= totalNeeded ? ` <span class="ok">(covers ceiling)</span>` : ` <span class="bad">(below ${okb(totalNeeded)} OKB ceiling)</span>`) +
+      (nonceOk ? ` <span class="ok">[nonce OK]</span>` : ` <span class="bad">[NONCE MISMATCH — rebuild packet with --owner-nonce ${liveNonce}]</span>`);
+    render();
+  } catch (e) {
+    walletReady = false;
+    $("acct").innerHTML = `<span class="bad">${e.message || e}</span>`;
+  }
+}
+
+const txKey = (i) => `pilot196:${packet.provenance.packetHash.slice(0, 14)}:${i}`;
+
+function render() {
+  if (!packet) return;
+  const lines = [];
+  $("calls").innerHTML = "";
+  allTxs.forEach((tx, i) => {
+    const saved = store.get(txKey(i));
+    const parsed = saved ? JSON.parse(saved) : null;
+    const prevDone = i === 0 || Boolean(store.get(txKey(i - 1)));
+    if (parsed) lines.push(`${tx.id}=${parsed.hash}${parsed.created ? ` (contract=${parsed.created})` : ""}`);
+
+    const div = document.createElement("div");
+    div.className = "card";
+    div.innerHTML =
+      `<b>Step ${i + 1} of ${allTxs.length}: ${tx.label}</b><p class="muted">${tx.description}</p>` +
+      `<dl><dt>To</dt><dd class="mono">${tx.to ?? "(CREATE contract deployment)"}</dd>` +
+      (tx.predictedAddress ? `<dt>Predicted Address</dt><dd class="mono">${tx.predictedAddress}</dd>` : "") +
+      `<dt>Value</dt><dd>${okb(tx.value)} OKB (${tx.capitalClass})</dd>` +
+      `<dt>Gas Limit</dt><dd>${BigInt(tx.gas).toString()} | maxFee ${Number(BigInt(tx.maxFeePerGas))/1e9} gwei</dd>` +
+      `<dt>Data SHA-256</dt><dd class="mono">${tx.dataSha256}</dd></dl>` +
+      `<div id="st${i}">${parsed ? `<span class="ok">Confirmed:</span> <a class="mono" href="${EXPLORER_TX}${parsed.hash}" target="_blank" rel="noopener">${parsed.hash}</a>` +
+      (parsed.created ? `<br>Deployed: <a class="mono" href="${EXPLORER_ADDR}${parsed.created}" target="_blank" rel="noopener">${parsed.created}</a>` : "") : ""}</div>`;
+    if (!parsed) {
+      const btn = document.createElement("button");
+      btn.textContent = `Sign & Send Step ${i + 1}`;
+      btn.disabled = !(walletReady && prevDone);
+      btn.onclick = () => sendStep(i, btn);
+      div.appendChild(btn);
+    }
+    $("calls").appendChild(div);
+  });
+  $("hashes").value = lines.join("\n");
+
+  const rec = packet.emergencyAndRecovery;
+  $("recovery").innerHTML =
+    `<dl><dt>Account</dt><dd class="mono">${rec.account}</dd>` +
+    `<dt>revokeAllOperators() calldata</dt><dd class="mono">${rec.revokeAllOperators.data}</dd>` +
+    `<dt>withdraw(WOKB, full) example</dt><dd class="mono">${rec.withdrawFullWokbExample.data}</dd></dl>` +
+    `<button id="emergBtn" ${account ? "" : "disabled"}>Emergency Revoke All Operators Now</button> <span id="emergSt"></span>`;
+  const eb = $("emergBtn");
+  if (eb) eb.onclick = sendEmergencyRevoke;
+}
+
+async function sendStep(i, btn) {
+  btn.disabled = true;
+  const tx = allTxs[i], st = $("st" + i);
+  try {
+    const chain = await provider.request({ method: "eth_chainId" });
+    if (chain !== "0xc4") throw Error("Wallet left X Layer 196");
+    st.textContent = "Waiting for wallet confirmation…";
+    const params = { from: account, value: tx.value, data: tx.data, gas: tx.gas, maxFeePerGas: tx.maxFeePerGas, maxPriorityFeePerGas: tx.maxPriorityFeePerGas, type: "0x2" };
+    if (tx.to) params.to = tx.to;
+    const hash = await provider.request({ method: "eth_sendTransaction", params: [params] });
+    st.innerHTML = `Sent <a class="mono" href="${EXPLORER_TX}${hash}" target="_blank" rel="noopener">${hash}</a>. Waiting for receipt…`;
+    let r = null;
+    for (let t = 0; t < 120 && !r; t++) { await sleep(2000); r = await provider.request({ method: "eth_getTransactionReceipt", params: [hash] }); }
+    if (!r) throw Error(`Receipt pending for ${hash}; do not resend.`);
+    if (r.status !== "0x1") throw Error(`Transaction reverted (${hash}). Stop and inspect.`);
+    if (tx.predictedAddress && (!r.contractAddress || r.contractAddress.toLowerCase() !== tx.predictedAddress.toLowerCase())) {
+      throw Error(`Deployed address ${r.contractAddress} != predicted ${tx.predictedAddress}! Stop immediately.`);
+    }
+    store.set(txKey(i), JSON.stringify({ hash, created: r.contractAddress || null }));
+    render();
+  } catch (e) {
+    st.innerHTML = `<span class="bad">${e.message || e}</span>`;
+    btn.disabled = false;
+  }
+}
+
+async function sendEmergencyRevoke() {
+  const st = $("emergSt");
+  try {
+    const rec = packet.emergencyAndRecovery.revokeAllOperators;
+    const hash = await provider.request({
+      method: "eth_sendTransaction",
+      params: [{ from: account, to: rec.to, value: "0x0", data: rec.data, gas: rec.gas, maxFeePerGas: rec.maxFeePerGas, maxPriorityFeePerGas: rec.maxPriorityFeePerGas, type: "0x2" }],
+    });
+    st.innerHTML = `<span class="ok">Emergency revoke sent:</span> <a class="mono" href="${EXPLORER_TX}${hash}" target="_blank" rel="noopener">${hash}</a>`;
+  } catch (e) {
+    st.innerHTML = `<span class="bad">${e.message || e}</span>`;
+  }
+}
+
+$("loadBtn").onclick = loadFromUrl;
+$("connect").onclick = connect;
+</script>
+</body>
+</html>

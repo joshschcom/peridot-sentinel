@@ -17,7 +17,8 @@ import {
     TapeOutOfflineHarness
 } from "./MainnetPilotReleaseChecks.t.sol";
 
-/// @notice Stateful fuzz handler modeling two independent operators on MainnetSentinelAccount.
+/// @notice Stateful fuzz handler modeling two independent operators + owner withdrawals on MainnetSentinelAccount.
+/// Tracks explicit coverage counters across every authorization, budget, expiry, revocation, and policy path.
 contract MainnetGrantHandler {
     MainnetVm private constant vm = MainnetVm(address(uint160(uint256(keccak256("hevm cheat code")))));
 
@@ -25,10 +26,12 @@ contract MainnetGrantHandler {
         uint256 maxPerCall;
         uint256 remaining;
         uint64 expiry;
+        bool wasRevoked;
     }
 
     address public constant FIRST = address(0x101);
     address public constant SECOND = address(0x202);
+    address public constant UNLISTED = address(0x303);
 
     MainnetSentinelAccount public immutable account;
     SinglePoolSwapAdapter public immutable swapAdapter;
@@ -38,11 +41,26 @@ contract MainnetGrantHandler {
     MockFeed public immutable okbFeed;
 
     mapping(address operator => Model) public model;
+
+    // Conservation accounting
     uint256 public totalWokbSpent;
     uint256 public totalUsdcReceived;
-    uint256 public completed;
-    uint256 public rejected;
-    uint256 public epochChanges;
+    uint256 public totalOwnerWithdrawnWokb;
+    uint256 public totalOwnerWithdrawnUsdc;
+
+    // Explicit §4 handler coverage counters
+    uint256 public successfulSwaps;
+    uint256 public rejectedUnauthorized;
+    uint256 public rejectedOverPerCall;
+    uint256 public rejectedOverCumulative;
+    uint256 public rejectedExpired;
+    uint256 public rejectedRevoked;
+    uint256 public rejectedPolicy101Bps;
+    uint256 public budgetExhaustions;
+    uint256 public grantsSet;
+    uint256 public grantsRevoked;
+    uint256 public emergencyRevokes;
+    uint256 public ownerWithdraws;
 
     constructor(
         MainnetSentinelAccount account_,
@@ -66,27 +84,37 @@ contract MainnetGrantHandler {
 
     function setGrant(bool second, uint32 perCallRaw, uint32 extraRaw) external {
         address who = actor(second);
-        uint256 perCall = (1 + (uint256(perCallRaw) % 50)) * 0.001e18; // 0.001..0.05 WOKB
-        uint256 cumulative = perCall + (uint256(extraRaw) % 100) * 0.001e18;
+        uint256 perCall = (1 + (uint256(perCallRaw) % 30)) * 0.001e18; // 0.001..0.030 WOKB
+        uint256 cumulative = perCall + (uint256(extraRaw) % 40) * 0.001e18;
         uint64 expiry = uint64(block.timestamp + 300);
         vm.prank(account.owner());
         account.setGrant(who, address(swapAdapter), 5, address(wokb), perCall, cumulative, expiry);
-        model[who] = Model(perCall, cumulative, expiry);
+        model[who] = Model(perCall, cumulative, expiry, false);
+        ++grantsSet;
     }
 
     function revokeGrant(bool second) external {
         address who = actor(second);
+        bool hadActive = model[who].expiry != 0;
         vm.prank(account.owner());
         account.revokeGrant(who, address(swapAdapter), 5, address(wokb));
         delete model[who];
+        if (hadActive) {
+            model[who].wasRevoked = true;
+            ++grantsRevoked;
+        }
     }
 
     function emergencyRevoke() external {
+        bool hadFirst = model[FIRST].expiry != 0;
+        bool hadSecond = model[SECOND].expiry != 0;
         vm.prank(account.owner());
         account.revokeAllOperators();
         delete model[FIRST];
         delete model[SECOND];
-        ++epochChanges;
+        if (hadFirst) model[FIRST].wasRevoked = true;
+        if (hadSecond) model[SECOND].wasRevoked = true;
+        ++emergencyRevokes;
     }
 
     function advance(uint16 delta) external {
@@ -96,30 +124,84 @@ contract MainnetGrantHandler {
         okbFeed.set(84e8, block.timestamp - 10, block.timestamp - 10);
     }
 
-    function swap(bool second, uint32 amountRaw, bool pushOverPolicy) external {
-        address who = actor(second);
+    function swap(uint8 actorPick, uint32 amountRaw, bool pushOverPolicy, bool exhaustExact) external {
+        address who = actorPick % 5 == 0 ? UNLISTED : actor((actorPick & 1) == 1);
         Model storage g = model[who];
-        uint256 amountIn = (1 + (uint256(amountRaw) % 60)) * 0.001e18;
+
+        uint256 amountIn;
+        if (exhaustExact && g.expiry != 0 && g.remaining > 0 && g.remaining <= g.maxPerCall) {
+            amountIn = g.remaining;
+        } else {
+            amountIn = (1 + (uint256(amountRaw) % 60)) * 0.001e18;
+        }
+
+        // Guard against draining the whole test account below amountIn so we isolate grant accounting
+        uint256 avail = wokb.balanceOf(address(account));
+        if (amountIn > avail) {
+            if (avail == 0) return;
+            amountIn = avail;
+        }
+
         (uint256 expected,,) = swapAdapter.executionQuote(address(wokb), amountIn);
-        // Either 95 bps (allowed) or 101 bps (denied by TapeOut EXECUTION circuit)
         uint256 minOut = pushOverPolicy ? (expected * 9899) / 10_000 : (expected * 9905) / 10_000 + 1;
 
         bytes4 expectedErr;
-        if (g.expiry == 0) expectedErr = MainnetSentinelAccount.OperatorNotAuthorized.selector;
-        else if (block.timestamp >= g.expiry) expectedErr = MainnetSentinelAccount.OperatorExpired.selector;
-        else if (amountIn > g.maxPerCall || amountIn > g.remaining) expectedErr = MainnetSentinelAccount.BudgetExceeded.selector;
-        else if (pushOverPolicy) expectedErr = NativeExecutionPolicy.ExecutionPolicyDenied.selector;
+        uint8 errKind; // 1=unauth, 2=revoked, 3=expired, 4=overPerCall, 5=overCumulative, 6=policy101
+        if (g.expiry == 0) {
+            expectedErr = MainnetSentinelAccount.OperatorNotAuthorized.selector;
+            errKind = g.wasRevoked ? 2 : 1;
+        } else if (block.timestamp >= g.expiry) {
+            expectedErr = MainnetSentinelAccount.OperatorExpired.selector;
+            errKind = 3;
+        } else if (amountIn > g.maxPerCall) {
+            expectedErr = MainnetSentinelAccount.BudgetExceeded.selector;
+            errKind = 4;
+        } else if (amountIn > g.remaining) {
+            expectedErr = MainnetSentinelAccount.BudgetExceeded.selector;
+            errKind = 5;
+        } else if (pushOverPolicy) {
+            expectedErr = NativeExecutionPolicy.ExecutionPolicyDenied.selector;
+            errKind = 6;
+        }
 
         vm.prank(who);
         try account.swapExactIn(address(wokb), amountIn, minOut, type(uint64).max) returns (uint256 amountOut) {
             require(expectedErr == bytes4(0) && amountOut >= minOut, "unexpected settlement");
             g.remaining -= amountIn;
+            if (g.remaining == 0) ++budgetExhaustions;
             totalWokbSpent += amountIn;
             totalUsdcReceived += amountOut;
-            ++completed;
+            ++successfulSwaps;
         } catch (bytes memory err) {
             require(expectedErr != bytes4(0) && bytes4(err) == expectedErr, "unexpected revert");
-            ++rejected;
+            if (errKind == 1) ++rejectedUnauthorized;
+            else if (errKind == 2) ++rejectedRevoked;
+            else if (errKind == 3) ++rejectedExpired;
+            else if (errKind == 4) ++rejectedOverPerCall;
+            else if (errKind == 5) ++rejectedOverCumulative;
+            else if (errKind == 6) ++rejectedPolicy101Bps;
+        }
+    }
+
+    function ownerWithdraw(bool takeUsdc, uint16 fracRaw) external {
+        if (takeUsdc) {
+            uint256 bal = usdc.balanceOf(address(account));
+            if (bal == 0) return;
+            uint256 amt = 1 + (uint256(fracRaw) % bal);
+            vm.prank(account.owner());
+            account.withdraw(address(usdc), amt);
+            totalOwnerWithdrawnUsdc += amt;
+            ++ownerWithdraws;
+        } else {
+            uint256 bal = wokb.balanceOf(address(account));
+            // Keep at least 10 WOKB in the account for ongoing fuzz swaps
+            if (bal <= 10e18) return;
+            uint256 maxTake = bal - 10e18;
+            uint256 amt = 1 + (uint256(fracRaw) % (maxTake > 1e18 ? 1e18 : maxTake));
+            vm.prank(account.owner());
+            account.withdraw(address(wokb), amt);
+            totalOwnerWithdrawnWokb += amt;
+            ++ownerWithdraws;
         }
     }
 }
@@ -171,12 +253,31 @@ contract MainnetGrantInvariantTest is TapeOutOfflineHarness {
 
         handler = new MainnetGrantHandler(account, swapAdapter, wokb, usdc, usdcFeed, okbFeed);
 
-        // Deterministic prefix guarantees live swaps, 101-bps TapeOut deny, and epoch revocation in every run.
-        handler.setGrant(false, 20, 40);
-        handler.swap(false, 10, false);
-        handler.swap(false, 10, true);
+        // Deterministic seed prefix guaranteeing every §4 coverage bucket is reachable and exercised in every run:
+        // 1. Unlisted unauthorized rejection
+        handler.swap(0, 5, false, false);
+        // 2. Grant FIRST: perCall=0.015, cumulative=0.025 -> over-per-call, success, over-cumulative, 101bps deny, exact exhaustion
+        handler.setGrant(false, 14, 10); // perCall=0.015, cumulative=0.025
+        handler.swap(2, 20, false, false); // 0.021 > 0.015 -> rejectedOverPerCall
+        handler.swap(2, 14, false, false); // 0.015 -> successfulSwaps (remaining=0.010)
+        handler.swap(2, 11, false, false); // 0.012 <= 0.015, > 0.010 -> rejectedOverCumulative
+        handler.swap(2, 4, true, false); // 101 bps -> rejectedPolicy101Bps
+        handler.swap(2, 9, false, true); // exact remaining 0.010 -> budgetExhaustions
+        // 3. Grant SECOND, expire it, verify rejectedExpired
+        handler.setGrant(true, 10, 10);
+        handler.advance(350);
+        handler.swap(1, 5, false, false); // rejectedExpired
+        // 4. Re-grant FIRST, revoke single grant, verify rejectedRevoked
+        handler.setGrant(false, 10, 10);
+        handler.revokeGrant(false);
+        handler.swap(2, 5, false, false); // rejectedRevoked
+        // 5. Grant SECOND, emergency revoke all, verify owner withdrawal works immediately
+        handler.setGrant(true, 10, 10);
         handler.emergencyRevoke();
-        handler.swap(false, 5, false);
+        handler.swap(1, 5, false, false); // rejectedRevoked
+        handler.ownerWithdraw(true, 500);
+        handler.ownerWithdraw(false, 500);
+        // 6. Leave an active grant for fuzzing continuation
         handler.setGrant(true, 15, 30);
     }
 
@@ -199,11 +300,26 @@ contract MainnetGrantInvariantTest is TapeOutOfflineHarness {
         }
     }
 
+    function testAudit_HandlerCoverageBucketsAllNonZero() external view {
+        require(handler.successfulSwaps() >= 2, "successfulSwaps");
+        require(handler.rejectedUnauthorized() >= 1, "rejectedUnauthorized");
+        require(handler.rejectedOverPerCall() >= 1, "rejectedOverPerCall");
+        require(handler.rejectedOverCumulative() >= 1, "rejectedOverCumulative");
+        require(handler.rejectedExpired() >= 1, "rejectedExpired");
+        require(handler.rejectedRevoked() >= 2, "rejectedRevoked");
+        require(handler.rejectedPolicy101Bps() >= 1, "rejectedPolicy101Bps");
+        require(handler.budgetExhaustions() >= 1, "budgetExhaustions");
+        require(handler.grantsSet() >= 5, "grantsSet");
+        require(handler.grantsRevoked() >= 1, "grantsRevoked");
+        require(handler.emergencyRevokes() >= 1, "emergencyRevokes");
+        require(handler.ownerWithdraws() >= 2, "ownerWithdraws");
+    }
+
     function invariant_MainnetGrantAccountingAndZeroLeakage() public view {
         uint256 expectedCount;
         for (uint256 i; i < 2; ++i) {
             address who = handler.actor(i == 1);
-            (uint256 mMax, uint256 mRem, uint64 mExp) = handler.model(who);
+            (uint256 mMax, uint256 mRem, uint64 mExp,) = handler.model(who);
             (uint256 aMax, uint256 aRem, uint64 aExp) = account.grants(who, address(swapAdapter), 5, address(wokb));
             require(aMax == mMax && aRem == mRem && aExp == mExp, "grant state drift");
             if (aExp != 0) {
@@ -216,13 +332,31 @@ contract MainnetGrantInvariantTest is TapeOutOfflineHarness {
             }
             require(wokb.balanceOf(who) == 0 && usdc.balanceOf(who) == 0, "operator received funds");
         }
+        require(wokb.balanceOf(handler.UNLISTED()) == 0 && usdc.balanceOf(handler.UNLISTED()) == 0, "unlisted received funds");
         require(account.operatorCount() == expectedCount, "operator count mismatch");
-        require(account.operatorEpoch() == handler.epochChanges(), "epoch mismatch");
+        require(account.operatorEpoch() == handler.emergencyRevokes(), "epoch mismatch");
         require(wokb.allowance(address(account), address(swapAdapter)) == 0, "account allowance leaked");
         require(wokb.allowance(address(swapAdapter), address(venue)) == 0, "adapter allowance leaked");
         require(wokb.balanceOf(address(swapAdapter)) == 0 && usdc.balanceOf(address(swapAdapter)) == 0, "adapter balance");
-        require(wokb.balanceOf(address(account)) + handler.totalWokbSpent() == INITIAL_WOKB, "wokb conservation");
-        require(usdc.balanceOf(address(account)) == handler.totalUsdcReceived(), "usdc conservation");
-        require(handler.completed() > 0 && handler.rejected() >= 2 && handler.epochChanges() > 0, "reachability");
+        require(
+            wokb.balanceOf(address(account)) + handler.totalWokbSpent() + handler.totalOwnerWithdrawnWokb()
+                == INITIAL_WOKB,
+            "wokb conservation"
+        );
+        require(
+            usdc.balanceOf(address(account)) + handler.totalOwnerWithdrawnUsdc() == handler.totalUsdcReceived(),
+            "usdc conservation"
+        );
+        require(wokb.balanceOf(address(this)) == handler.totalOwnerWithdrawnWokb(), "owner wokb recovery mismatch");
+        require(usdc.balanceOf(address(this)) == handler.totalOwnerWithdrawnUsdc(), "owner usdc recovery mismatch");
+        // Assert all 12 §4 coverage buckets remain non-zero across every invariant run
+        require(
+            handler.successfulSwaps() > 0 && handler.rejectedUnauthorized() > 0 && handler.rejectedOverPerCall() > 0
+                && handler.rejectedOverCumulative() > 0 && handler.rejectedExpired() > 0
+                && handler.rejectedRevoked() > 0 && handler.rejectedPolicy101Bps() > 0
+                && handler.budgetExhaustions() > 0 && handler.grantsSet() > 0 && handler.grantsRevoked() > 0
+                && handler.emergencyRevokes() > 0 && handler.ownerWithdraws() > 0,
+            "coverage bucket missing"
+        );
     }
 }

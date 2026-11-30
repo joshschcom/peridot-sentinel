@@ -1,0 +1,303 @@
+{
+  "schema": "peridot-mainnet-spark-vault-fork-v1",
+  "mode": "Anvil 31337 local fork of X Layer 196; zero mainnet transactions submitted",
+  "upstream": {
+    "rpc": "https://rpc.xlayer.tech",
+    "chainId": 196,
+    "blockNumber": "77274901",
+    "blockHash": "0x46252ae9665cbf48843349c16db7e2ba6a88d89499da36ad607499c15569d7c8",
+    "timestamp": "1796043937"
+  },
+  "sparkVault": {
+    "address": "0xf90E63079D97a0A1f479b2b168457F420CAFf6ba",
+    "asset": "0xB6CEceAB302E2E4948951eE7843FC24E92933061",
+    "implementation": "0xdCe929A335C75a1676EF5957A4D7a3b928C48820",
+    "implementationCodeHash": "0x42d7995d1b8d50e0745d706e98d3fa5104b66a62b53bab40ba7186cd6b693741"
+  },
+  "deployedContracts": {
+    "ChainlinkSwapQuoteSource": {
+      "address": "0x8438Ad1C834623CfF278AB6829a248E37C2D7E3f",
+      "gasUsed": "386918",
+      "runtimeHash": "0x8b2b7b945a7ba85f2203a7489555250402ddd8789aa6020d158bc504c65b0503"
+    },
+    "SinglePoolSwapAdapter": {
+      "address": "0xBC9129Dc0487fc2E169941C75aABC539f208fb01",
+      "gasUsed": "1021761",
+      "runtimeHash": "0xaf34a14c54c1ff7aa7dcc08e3208e033d3c38124005c393ecacbc0c33751d436"
+    },
+    "NativeExecutionPolicy": {
+      "address": "0x6e989C01a3e3A94C973A62280a72EC335598490e",
+      "gasUsed": "524496",
+      "runtimeHash": "0xb8ec81059b825d6bd8632565cec81237b491e6396771f7618ea950e8f82f60b5"
+    },
+    "MainnetSparkVaultAdapter": {
+      "address": "0xF6168876932289D073567f347121A267095f3DD6",
+      "gasUsed": "720283",
+      "runtimeHash": "0x585a303b180ed337ab592ceced4f48338d65ba3d655b44e4ecf478c7bd2d6c6e"
+    },
+    "MainnetVaultAccount": {
+      "address": "0x94B75AA39bEC4cB15e7B9593C315aF203B7B847f",
+      "gasUsed": "2938554",
+      "runtimeHash": "0x02390ee6f44fcf8ab5d2e46d3512cd55a1907714933a3baee705170c00de9bb8"
+    }
+  },
+  "results": {
+    "swapInWokb": "0.05",
+    "swapOutUsdc": "4.248378",
+    "swapGrantDeniedOnVaultDeposit": true,
+    "vaultDeposit101BpsDeniedByNativeCpu410": true,
+    "depositedUsdc": "2",
+    "mintedSpUsdcShares": "1.986183",
+    "depositCpuEvalGas": "155947",
+    "usdcAllowanceAfterDeposit": "0",
+    "positionAfterDeposit": {
+      "shares": "1986183",
+      "claimAssets": "1999999",
+      "liquidShares": "1986183",
+      "liquidAssets": "1999999"
+    },
+    "withdrawnUsdc": "0.5",
+    "sharesBurnedOnWithdraw": "496546",
+    "redeemedShares": "1489637",
+    "positionAfterRedeem": {
+      "shares": "0",
+      "claimAssets": "0"
+    },
+    "emergencyRevokeAllOperatorsGas": "47267",
+    "postRevokeOperatorBlocked": true,
+    "ownerRecoveredWokb": "0.1",
+    "ownerRecoveredUsdc": "4.248377",
+    "finalAccountBalances": {
+      "wokb": "0",
+      "usdc": "0",
+      "spUsdc": "0"
+    }
+  },
+  "gasSummary": {
+    "deployVaultAdapter": "720283",
+    "deployVaultAccount": "2938554",
+    "swapExactIn": "454047",
+    "depositToVault": "353592",
+    "withdrawFromVault": "134537",
+    "redeemFromVault": "129650",
+    "revokeAllOperators": "47267"
+  },
+  "receipts": [
+    {
+      "label": "Fork mint 59 NAND components",
+      "hash": "0x880627ae184592c84471f4f3c6464e11a7b71b906fa5ae0fcdff6d1bf0064fb0",
+      "actor": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+      "to": "0x3896076be165d6a7ec2a70ccf6876673fe245007",
+      "created": null,
+      "status": "success",
+      "gasUsed": "83599"
+    },
+    {
+      "label": "Fork fabricate EXECUTION circuit on CPU #410",
+      "hash": "0xc5f19b2fa7fd4f3feb7fb2311caede14f8677c59d965c5101cc80d83f640dd82",
+      "actor": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+      "to": "0x423446eefaa885b804c7bd9b0bdd130ce2ee00b5",
+      "created": null,
+      "status": "success",
+      "gasUsed": "385906"
+    },
+    {
+      "label": "Deploy ChainlinkSwapQuoteSource",
+      "hash": "0xed7ba520043996d4d64a3e60072250d139ed6e0514a780069ddc4188e7a7850f",
+      "actor": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+      "to": null,
+      "created": "0x8438ad1c834623cff278ab6829a248e37c2d7e3f",
+      "status": "success",
+      "gasUsed": "386918"
+    },
+    {
+      "label": "Deploy SinglePoolSwapAdapter",
+      "hash": "0x82a5909002b3fe6654246741f0e768123a78a3f10479bb9072cf376218141036",
+      "actor": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+      "to": null,
+      "created": "0xbc9129dc0487fc2e169941c75aabc539f208fb01",
+      "status": "success",
+      "gasUsed": "1021761"
+    },
+    {
+      "label": "Deploy NativeExecutionPolicy",
+      "hash": "0xe0dce834b77fdad0e26a1b55130ca459238de840252865e6899365e600a9727d",
+      "actor": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+      "to": null,
+      "created": "0x6e989c01a3e3a94c973a62280a72ec335598490e",
+      "status": "success",
+      "gasUsed": "524496"
+    },
+    {
+      "label": "Deploy MainnetSparkVaultAdapter",
+      "hash": "0xc14b72c84a9d117f54a88f19b3c5fb8da9b850b418e9d09e7d226f7a5ca483a1",
+      "actor": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+      "to": null,
+      "created": "0xf6168876932289d073567f347121a267095f3dd6",
+      "status": "success",
+      "gasUsed": "720283"
+    },
+    {
+      "label": "Deploy MainnetVaultAccount",
+      "hash": "0x7f2a51bc043583205ab10aea3d1aacaf7328f6bac0c358a969943fc80b7b134f",
+      "actor": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+      "to": null,
+      "created": "0x94b75aa39bec4cb15e7b9593c315af203b7b847f",
+      "status": "success",
+      "gasUsed": "2938554"
+    },
+    {
+      "label": "Wrap 0.15 OKB to WOKB",
+      "hash": "0x1a1c9d5a56c70a7ab3745bc590d36527d19be7bdb94b49907430bfb754e3b65a",
+      "actor": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+      "to": "0xe538905cf8410324e03a5a23c1c177a474d59b2b",
+      "created": null,
+      "status": "success",
+      "gasUsed": "49054"
+    },
+    {
+      "label": "Fund MainnetVaultAccount with 0.15 WOKB",
+      "hash": "0x372fd0a90f444e316e79a9badcde106ab7053d145266d97aa63e63a37b6a8bfb",
+      "actor": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+      "to": "0xe538905cf8410324e03a5a23c1c177a474d59b2b",
+      "created": null,
+      "status": "success",
+      "gasUsed": "46827"
+    },
+    {
+      "label": "Set Spark vault limits (10 USDC cap, 0.95 minShares/USDC)",
+      "hash": "0xc3e6be6097fb4b428466c98211cf68e2399da5895e93fa90afac20aad7db04a1",
+      "actor": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+      "to": "0x94b75aa39bec4cb15e7b9593c315af203b7b847f",
+      "created": null,
+      "status": "success",
+      "gasUsed": "70163"
+    },
+    {
+      "label": "Grant SWAP ONLY to operator",
+      "hash": "0xfd0bb7e3e42f90f0df15d878b76cd93df724983f3143bce03a8fa318389b234f",
+      "actor": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+      "to": "0x94b75aa39bec4cb15e7b9593c315af203b7b847f",
+      "created": null,
+      "status": "success",
+      "gasUsed": "168205"
+    },
+    {
+      "label": "Operator swaps 0.05 WOKB -> native USDC",
+      "hash": "0x8c9b55f630745435c93e9693923acfe6d1b3b0ed86d90a201dc040272efa4e2f",
+      "actor": "0x90F79bf6EB2c4f870365E785982E1f101E93b906",
+      "to": "0x94b75aa39bec4cb15e7b9593c315af203b7b847f",
+      "created": null,
+      "status": "success",
+      "gasUsed": "454047"
+    },
+    {
+      "label": "SWAP grant rejected on depositToVault",
+      "hash": "0x93a9b39993bd079f3a72c28a1dc04eb84aaad924e0fcd81bcbc7612bc4abc7a2",
+      "actor": "0x90F79bf6EB2c4f870365E785982E1f101E93b906",
+      "to": "0x94b75aa39bec4cb15e7b9593c315af203b7b847f",
+      "created": null,
+      "status": "reverted",
+      "gasUsed": "54644"
+    },
+    {
+      "label": "Grant VAULT_DEPOSIT (op=6) to operator",
+      "hash": "0x60dc2522659ae3cf78c28c4fd5a536de453db69ed9706ba3db4f13197ef3f656",
+      "actor": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+      "to": "0x94b75aa39bec4cb15e7b9593c315af203b7b847f",
+      "created": null,
+      "status": "success",
+      "gasUsed": "104251"
+    },
+    {
+      "label": "Grant VAULT_WITHDRAW (op=8) to operator",
+      "hash": "0x877edcbdd55f113730904495f41835c05590f54ddbda26950f663ef182c49fd9",
+      "actor": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+      "to": "0x94b75aa39bec4cb15e7b9593c315af203b7b847f",
+      "created": null,
+      "status": "success",
+      "gasUsed": "104326"
+    },
+    {
+      "label": "Grant VAULT_REDEEM (op=7) to operator",
+      "hash": "0x10fba2168256fa053ad90d3c6ca527ff2d2fbefb24146ce26f0558cb216393de",
+      "actor": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+      "to": "0x94b75aa39bec4cb15e7b9593c315af203b7b847f",
+      "created": null,
+      "status": "success",
+      "gasUsed": "104301"
+    },
+    {
+      "label": "101 bps vault deposit slippage denied by TapeOut CPU #410",
+      "hash": "0x3d52f3e073d6b1a4ffeafd69bb816689981764b623e8633769d6fe1d168ccd31",
+      "actor": "0x90F79bf6EB2c4f870365E785982E1f101E93b906",
+      "to": "0x94b75aa39bec4cb15e7b9593c315af203b7b847f",
+      "created": null,
+      "status": "reverted",
+      "gasUsed": "293896"
+    },
+    {
+      "label": "Operator deposits 2.00 USDC into real Spark spUSDC",
+      "hash": "0x6d25012eb4a0b27080464770778f1a295e739d11613b1cef48164656308daa41",
+      "actor": "0x90F79bf6EB2c4f870365E785982E1f101E93b906",
+      "to": "0x94b75aa39bec4cb15e7b9593c315af203b7b847f",
+      "created": null,
+      "status": "success",
+      "gasUsed": "353592"
+    },
+    {
+      "label": "Operator withdraws 0.50 USDC via withdrawFromVault",
+      "hash": "0xc9afb185cf5b18db59d59db8a03fe747b450cba3d3f8122f973b29bf63eb7480",
+      "actor": "0x90F79bf6EB2c4f870365E785982E1f101E93b906",
+      "to": "0x94b75aa39bec4cb15e7b9593c315af203b7b847f",
+      "created": null,
+      "status": "success",
+      "gasUsed": "134537"
+    },
+    {
+      "label": "Operator redeems remaining spUSDC via redeemFromVault",
+      "hash": "0x9af1e13668d536a139575846cdf1739afe526e82234a01234894da85cd2fb55d",
+      "actor": "0x90F79bf6EB2c4f870365E785982E1f101E93b906",
+      "to": "0x94b75aa39bec4cb15e7b9593c315af203b7b847f",
+      "created": null,
+      "status": "success",
+      "gasUsed": "129650"
+    },
+    {
+      "label": "Emergency revokeAllOperators()",
+      "hash": "0x94b638611e859c4e123464f94cc275e43220ce79e5e1bcb97e330a9aaa6dd754",
+      "actor": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+      "to": "0x94b75aa39bec4cb15e7b9593c315af203b7b847f",
+      "created": null,
+      "status": "success",
+      "gasUsed": "47267"
+    },
+    {
+      "label": "Operator blocked from vault deposit after emergency revoke",
+      "hash": "0xac0383f913bb3cbeacb49575709dacf2935fd322b1045edd9dbd3d39a503b495",
+      "actor": "0x90F79bf6EB2c4f870365E785982E1f101E93b906",
+      "to": "0x94b75aa39bec4cb15e7b9593c315af203b7b847f",
+      "created": null,
+      "status": "reverted",
+      "gasUsed": "54644"
+    },
+    {
+      "label": "Owner full recovery: withdraw WOKB",
+      "hash": "0x5dd4994650ce0ebc0c6cd244483024bf2c51850015d49eb39b1c36a2a4ea84c9",
+      "actor": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+      "to": "0x94b75aa39bec4cb15e7b9593c315af203b7b847f",
+      "created": null,
+      "status": "success",
+      "gasUsed": "65556"
+    },
+    {
+      "label": "Owner full recovery: withdraw USDC",
+      "hash": "0x3c13e6d8081d8f6474e5558af839625aa5f53178db867fdbd027001f240a1fc5",
+      "actor": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+      "to": "0x94b75aa39bec4cb15e7b9593c315af203b7b847f",
+      "created": null,
+      "status": "success",
+      "gasUsed": "75044"
+    }
+  ]
+}

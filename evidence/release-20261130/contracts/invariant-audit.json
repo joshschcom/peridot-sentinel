@@ -1,0 +1,79 @@
+{
+  "schema": "peridot-invariant-audit-v1",
+  "generatedAtUtc": "2026-11-30T13:00:00Z",
+  "compiler": {
+    "solc": "0.8.26",
+    "evmVersion": "paris",
+    "viaIR": true,
+    "optimizer": true,
+    "optimizerRuns": 200
+  },
+  "scope": [
+    "contracts/expansion/src/mainnet/NativeExecutionPolicy.sol",
+    "contracts/expansion/src/mainnet/MainnetSentinelAccount.sol",
+    "contracts/expansion/src/swap/SinglePoolSwapAdapter.sol",
+    "contracts/expansion/src/swap/ChainlinkSwapQuoteSource.sol"
+  ],
+  "testSuite": {
+    "command": "forge test --root contracts/expansion --offline --match-path test/mainnet/MainnetGrantInvariant.t.sol -vv",
+    "status": "PASS",
+    "testsPassed": 3,
+    "testsFailed": 0,
+    "testsSkipped": 0,
+    "fuzzRuns": 256,
+    "invariantRuns": 256,
+    "invariantDepth": 500,
+    "invariantTotalCalls": 128000,
+    "invariantTotalReverts": 0,
+    "invariantTotalDiscards": 0,
+    "handlerCallDistribution": {
+      "MainnetGrantHandler.advance": { "calls": 21602, "reverts": 0, "discards": 0 },
+      "MainnetGrantHandler.emergencyRevoke": { "calls": 21391, "reverts": 0, "discards": 0 },
+      "MainnetGrantHandler.ownerWithdraw": { "calls": 21065, "reverts": 0, "discards": 0 },
+      "MainnetGrantHandler.revokeGrant": { "calls": 21323, "reverts": 0, "discards": 0 },
+      "MainnetGrantHandler.setGrant": { "calls": 21405, "reverts": 0, "discards": 0 },
+      "MainnetGrantHandler.swap": { "calls": 21214, "reverts": 0, "discards": 0 }
+    },
+    "verifiedNonZeroCoverageBuckets": [
+      "successfulSwaps",
+      "rejectedUnauthorized",
+      "rejectedOverPerCall",
+      "rejectedOverCumulative",
+      "rejectedExpired",
+      "rejectedRevoked",
+      "rejectedPolicy101Bps",
+      "budgetExhaustions",
+      "grantsSet",
+      "grantsRevoked",
+      "emergencyRevokes",
+      "ownerWithdraws"
+    ],
+    "unreachableOrSkippedPaths": 0
+  },
+  "releaseSecurityVerification": {
+    "zeroDevProcessorFallback": {
+      "verified": true,
+      "evidence": "NativeExecutionPolicy hard-pins CPU 0x423446EEFAa885B804C7bD9B0bdD130cE2Ee00B5, Beacon 0xf70d1ed4f62CF3780157B0b421b7E2F45bD0991C, Implementation 0x977f217887E085D298Cb3819cDAD5A0ee35F29B2, all 3 codehashes, and NETLIST_HASH; zero constructor processor parameter or fallback."
+    },
+    "failClosedOnNativeEvalPriceFeedAndSequencerFailure": {
+      "verified": true,
+      "evidence": "MainnetPilotReleaseChecksTest test10 & test13 prove reverts on eval revert/short/non-binary/trailing-word returns (ExecutionEvaluationFailed), pin tamper (IdentityMismatch/AdapterChanged), USDC feed age > 86400s (QuoteExpired), sequencer down or within 1h recovery grace (SequencerUnavailable)."
+    },
+    "exactTokenAndRouterIdentities": {
+      "verified": true,
+      "evidence": "SinglePoolSwapAdapter pins router, factory, 5bps pool, token0 (USDC), token1 (WOKB), and verifies factory/pool/fee invariants in constructor; MainnetSentinelAccount pins swapAdapter.codehash and executionPolicy.codehash on every swap."
+    },
+    "zeroResidualApprovals": {
+      "verified": true,
+      "evidence": "Asserted across all 128,000 invariant calls (account->swapAdapter == 0 and swapAdapter->venue == 0), observer token test14, and live X Layer 196 fork rehearsal."
+    },
+    "ownerRecoveryAfterEmergencyRevocation": {
+      "verified": true,
+      "evidence": "Verified in test06, test10 (even under adapter tamper), test12, 21,065 ownerWithdraw invariant calls, and live X Layer 196 fork rehearsal (account emptied to 0 WOKB and 0 USDC)."
+    },
+    "noAgentWithdrawalOrPermissionEscalation": {
+      "verified": true,
+      "evidence": "setGrant, revokeGrant, revokeAllOperators, and withdraw are strictly onlyOwner (verified in test02 & test07); invariant asserts 0 WOKB and 0 USDC ever reach FIRST, SECOND, or UNLISTED actors; no receive()/fallback()/delegatecall/arbitrary call exists."
+    }
+  }
+}
