@@ -1,0 +1,387 @@
+{
+  "schema": "peridot-mainnet-pilot-fork-v1",
+  "mode": "Anvil 31337 local fork of X Layer 196; zero mainnet transactions submitted",
+  "fabricationMode": "fork-fabricated",
+  "upstream": {
+    "rpc": "https://rpc.xlayer.tech",
+    "chainId": 196,
+    "blockNumber": "77272343",
+    "blockHash": "0xb463b9f31ef74609a00796d6f8d860544c9a55919a4f4bdf516d5b6a29b7382f",
+    "timestamp": "1796041379",
+    "baseFeePerGasWei": "20000000"
+  },
+  "liveMarketObservations": {
+    "okbUsd": 84.56407133,
+    "usdcUsd": 0.99989396,
+    "okbFeedAgeSeconds": 1320,
+    "usdcFeedAgeSeconds": 72179,
+    "usdcHeartbeatNote": "Chainlink USDC/USD heartbeat is 86400s (1 day). SinglePoolSwapAdapter maxAge=86400s reused verbatim; fails closed cleanly during the brief ~5-60s transmission window if age crosses 86400s.",
+    "sequencerStatus": "0",
+    "uniV3PoolLiquidity": "311277277944041372"
+  },
+  "tapeoutBindings": {
+    "factory": "0x1f09DAeFA827f02CBb40967cc91b259763760761",
+    "cpu": "0x423446EEFAa885B804C7bD9B0bdD130cE2Ee00B5",
+    "cpuIndex": "410",
+    "beacon": "0xf70d1ed4f62CF3780157B0b421b7E2F45bD0991C",
+    "implementation": "0x977f217887E085D298Cb3819cDAD5A0ee35F29B2",
+    "components": "0x3896076BE165d6a7eC2a70CCF6876673fE245007",
+    "expectedCodeHashes": {
+      "cpu": "0x8c799a18cd8e0d5f5f3c0cec4fbc145e2daf79f70c2b131c09d0f380921db545",
+      "beacon": "0xc7cc9854e1465f48d6d8d6d220c04efa6509939832930be4b04ee7fe86575362",
+      "implementation": "0x7a15c353205e5245f40f5f5524542a982a4bb3b9a28476e4f10845163f941b30"
+    },
+    "executionCircuitId": "2",
+    "circuitDimensions": [
+      20,
+      1,
+      0,
+      59
+    ],
+    "netlistHash": "0x898674f49c1caa2e3196f31ce7afe18fa839d6260d5f75ebc4cd2248d266b30b"
+  },
+  "deployedContracts": {
+    "ChainlinkSwapQuoteSource": {
+      "address": "0x8438Ad1C834623CfF278AB6829a248E37C2D7E3f",
+      "runtimeHash": "0x8b2b7b945a7ba85f2203a7489555250402ddd8789aa6020d158bc504c65b0503",
+      "initBytes": 2221,
+      "runtimeBytes": 1386,
+      "gasUsed": "386918"
+    },
+    "SinglePoolSwapAdapter": {
+      "address": "0xBC9129Dc0487fc2E169941C75aABC539f208fb01",
+      "runtimeHash": "0xaf34a14c54c1ff7aa7dcc08e3208e033d3c38124005c393ecacbc0c33751d436",
+      "initBytes": 6173,
+      "runtimeBytes": 4213,
+      "gasUsed": "1021761"
+    },
+    "NativeExecutionPolicy": {
+      "address": "0x6e989C01a3e3A94C973A62280a72EC335598490e",
+      "runtimeHash": "0xb8ec81059b825d6bd8632565cec81237b491e6396771f7618ea950e8f82f60b5",
+      "initBytes": 3457,
+      "runtimeBytes": 1864,
+      "gasUsed": "524496"
+    },
+    "MainnetSentinelAccount": {
+      "address": "0xF6168876932289D073567f347121A267095f3DD6",
+      "runtimeHash": "0xe31d98d2fab6ef6cf547931150b0d0d60b9710d1feea32df058f4c8043f2a1c4",
+      "initBytes": 7799,
+      "runtimeBytes": 6566,
+      "gasUsed": "1507252"
+    }
+  },
+  "rehearsalResults": {
+    "actors": {
+      "owner": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+      "operator": "0x90F79bf6EB2c4f870365E785982E1f101E93b906",
+      "unauthorized": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65"
+    },
+    "swapParameters": {
+      "amountInWokb": "0.05",
+      "amountInUsdApprox": 4.23,
+      "chainlinkExpectedUsdc": 4.228651,
+      "adapterFloorUsdc": 4.017219,
+      "quoteTimestamp": "1795969200",
+      "deniedMinOut101BpsUsdc": 4.185942,
+      "allowedMinOut95BpsUsdc": 4.188479,
+      "realizedUsdc": 4.229342
+    },
+    "checks": {
+      "unauthorizedOperatorRejected": true,
+      "policy101BpsNativeCpuDenied": true,
+      "policy101BpsCpuEvalGas": "156271",
+      "authorizedSwapSettled": true,
+      "authorizedSwapCpuEvalGas": "156802",
+      "poolRecipientMatchedAccount": true,
+      "zeroLeftoverAllowances": true,
+      "emergencyRevokeAllOperatorsO1": true,
+      "postRevokeOperatorBlocked": true,
+      "ownerFullRecoveryVerified": true
+    },
+    "states": {
+      "beforeOps": {
+        "accountWokb": "200000000000000000",
+        "accountUsdc": "0",
+        "operatorWokb": "0",
+        "operatorUsdc": "0",
+        "ownerWokb": "0",
+        "ownerUsdc": "0",
+        "poolWokb": "8711895068871564556437",
+        "poolUsdc": "504291873585",
+        "accountToAdapterAllowance": "0",
+        "adapterToRouterAllowance": "0",
+        "grantMaxPerCall": "50000000000000000",
+        "grantRemaining": "100000000000000000",
+        "grantExpiry": "1796044979",
+        "operatorCount": "1",
+        "operatorEpoch": "0"
+      },
+      "afterSwap": {
+        "accountWokb": "150000000000000000",
+        "accountUsdc": "4229342",
+        "operatorWokb": "0",
+        "operatorUsdc": "0",
+        "ownerWokb": "0",
+        "ownerUsdc": "0",
+        "poolWokb": "8711945068871564556437",
+        "poolUsdc": "504287644243",
+        "accountToAdapterAllowance": "0",
+        "adapterToRouterAllowance": "0",
+        "grantMaxPerCall": "50000000000000000",
+        "grantRemaining": "50000000000000000",
+        "grantExpiry": "1796044979",
+        "operatorCount": "1",
+        "operatorEpoch": "0"
+      },
+      "afterRevoke": {
+        "accountWokb": "150000000000000000",
+        "accountUsdc": "4229342",
+        "operatorWokb": "0",
+        "operatorUsdc": "0",
+        "ownerWokb": "0",
+        "ownerUsdc": "0",
+        "poolWokb": "8711945068871564556437",
+        "poolUsdc": "504287644243",
+        "accountToAdapterAllowance": "0",
+        "adapterToRouterAllowance": "0",
+        "grantMaxPerCall": "0",
+        "grantRemaining": "0",
+        "grantExpiry": "0",
+        "operatorCount": "0",
+        "operatorEpoch": "1"
+      },
+      "afterRecovery": {
+        "accountWokb": "0",
+        "accountUsdc": "0",
+        "operatorWokb": "0",
+        "operatorUsdc": "0",
+        "ownerWokb": "150000000000000000",
+        "ownerUsdc": "4229342",
+        "poolWokb": "8711945068871564556437",
+        "poolUsdc": "504287644243",
+        "accountToAdapterAllowance": "0",
+        "adapterToRouterAllowance": "0",
+        "grantMaxPerCall": "0",
+        "grantRemaining": "0",
+        "grantExpiry": "0",
+        "operatorCount": "0",
+        "operatorEpoch": "1"
+      }
+    }
+  },
+  "economics": {
+    "gas": {
+      "fabricationGas": "469505",
+      "deployChainlinkQuoteSource": "386918",
+      "deploySinglePoolSwapAdapter": "1021761",
+      "deployNativeExecutionPolicy": "524496",
+      "deployMainnetSentinelAccount": "1507252",
+      "deployTotalGas": "3440427",
+      "setGrantGas": "167875",
+      "swapExactInGas": "457999",
+      "revokeAllOperatorsGas": "47047",
+      "withdrawWokbGas": "65294",
+      "withdrawUsdcGas": "74782",
+      "lifecycleGas": "812997",
+      "totalGasWithFabrication": "4722929"
+    },
+    "feesWei": {
+      "tapeoutFabricationFeesWei": "1960000000000000",
+      "l2ExecutionSpotWei": "94458580000000",
+      "l2Execution5xBufferWei": "472292900000000",
+      "l1FeeUpperDeployWei": "0",
+      "operatorFeeDeployWei": "0",
+      "allInSpotWei": "2054458580000000",
+      "allIn5xBufferWei": "2432292900000000"
+    },
+    "costs": {
+      "allInSpotOKB": "0.00205445858",
+      "allInSpotUSD": 0.1737,
+      "allIn5xBufferOKB": "0.0024322929",
+      "allIn5xBufferUSD": 0.2057,
+      "recommendedGasWalletOKB": "0.05",
+      "recommendedGasWalletUSD": 4.23,
+      "recommendedPilotSwapCapitalWOKB": "0.15 - 0.25",
+      "recommendedPilotSwapCapitalUSD": "12.68 - 21.14",
+      "minimumViablePilotTotalUSD": "$15 - $25 (covers 0.002 OKB TapeOut + deploy gas, 0.05 OKB gas reserve, and 0.15-0.25 WOKB for multiple ~$4.20-$8.40 pilot swaps with full owner recovery)"
+    }
+  },
+  "receipts": [
+    {
+      "label": "Fork mint 59 NAND components",
+      "hash": "0x73ce82e738a1b8c6ee6c0942ab4ebeb47850925cecdf7ee0b44c2f36e92729bd",
+      "actor": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+      "to": "0x3896076be165d6a7ec2a70ccf6876673fe245007",
+      "created": null,
+      "status": "success",
+      "blockNumber": "77272344",
+      "gasUsed": "83599",
+      "dataBytes": 68
+    },
+    {
+      "label": "Fork fabricate EXECUTION circuit on CPU #410",
+      "hash": "0xb417288052627eb9eb0fcad60ead1141fec66ff8bd3bafa33aea7b78212e7822",
+      "actor": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+      "to": "0x423446eefaa885b804c7bd9b0bdd130ce2ee00b5",
+      "created": null,
+      "status": "success",
+      "blockNumber": "77272345",
+      "gasUsed": "385906",
+      "dataBytes": 548
+    },
+    {
+      "label": "Deploy ChainlinkSwapQuoteSource",
+      "hash": "0xd6489e962d0e64ecec4ee87f3b1f573e06bd17b87b23e1dfa69fef0965a30036",
+      "actor": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+      "to": null,
+      "created": "0x8438ad1c834623cff278ab6829a248e37c2d7e3f",
+      "status": "success",
+      "blockNumber": "77272346",
+      "gasUsed": "386918",
+      "dataBytes": 2221
+    },
+    {
+      "label": "Deploy SinglePoolSwapAdapter",
+      "hash": "0x9310a649d311f590f7a7bab6d3d19cdec8cd6d444885de8ae9857539105f39f9",
+      "actor": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+      "to": null,
+      "created": "0xbc9129dc0487fc2e169941c75aabc539f208fb01",
+      "status": "success",
+      "blockNumber": "77272347",
+      "gasUsed": "1021761",
+      "dataBytes": 6173
+    },
+    {
+      "label": "Deploy NativeExecutionPolicy",
+      "hash": "0xea1642b712a119ca94e551eeb21f135f6eb97b1633f9be1fa3e88bbeb6a4b025",
+      "actor": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+      "to": null,
+      "created": "0x6e989c01a3e3a94c973a62280a72ec335598490e",
+      "status": "success",
+      "blockNumber": "77272348",
+      "gasUsed": "524496",
+      "dataBytes": 3457
+    },
+    {
+      "label": "Deploy MainnetSentinelAccount",
+      "hash": "0xc45bd9c79bc51fa6ab902c71924439f78e60680442d65e75025112187df730eb",
+      "actor": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+      "to": null,
+      "created": "0xf6168876932289d073567f347121a267095f3dd6",
+      "status": "success",
+      "blockNumber": "77272349",
+      "gasUsed": "1507252",
+      "dataBytes": 7799
+    },
+    {
+      "label": "Wrap 0.20 OKB into real WOKB",
+      "hash": "0xae01bc4f88a12dc3ba64368bff3449d45b335254bbbf8c65028a9307fcaa6b63",
+      "actor": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+      "to": "0xe538905cf8410324e03a5a23c1c177a474d59b2b",
+      "created": null,
+      "status": "success",
+      "blockNumber": "77272350",
+      "gasUsed": "49054",
+      "dataBytes": 4
+    },
+    {
+      "label": "Fund MainnetSentinelAccount with 0.20 WOKB",
+      "hash": "0x579f8c8daa671a29a999c111b3611edc0b19e3ee04d458a974c944ec48cbc5c9",
+      "actor": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+      "to": "0xe538905cf8410324e03a5a23c1c177a474d59b2b",
+      "created": null,
+      "status": "success",
+      "blockNumber": "77272351",
+      "gasUsed": "46827",
+      "dataBytes": 68
+    },
+    {
+      "label": "Grant bounded WOKB swap authority to operator",
+      "hash": "0xebc9cd0e7c154bd062d21a10423891efdaddd1dda98dc3301cabd163dc07cf9a",
+      "actor": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+      "to": "0xf6168876932289d073567f347121a267095f3dd6",
+      "created": null,
+      "status": "success",
+      "blockNumber": "77272352",
+      "gasUsed": "167875",
+      "dataBytes": 228
+    },
+    {
+      "label": "Unauthorized operator swap rejected",
+      "hash": "0xcf748dfa31683399ac8a0c7ad2d1660d862fff6456d460694828fa30d912219a",
+      "actor": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65",
+      "to": "0xf6168876932289d073567f347121a267095f3dd6",
+      "created": null,
+      "status": "reverted",
+      "blockNumber": "77272353",
+      "gasUsed": "54910",
+      "dataBytes": 132
+    },
+    {
+      "label": "101 bps loss rejected by native TapeOut CPU #410",
+      "hash": "0xc2af84d081abb0cfe4e7963f8f4dca2efaeb709b69d899e6440093425fdb4885",
+      "actor": "0x90F79bf6EB2c4f870365E785982E1f101E93b906",
+      "to": "0xf6168876932289d073567f347121a267095f3dd6",
+      "created": null,
+      "status": "reverted",
+      "blockNumber": "77272354",
+      "gasUsed": "302185",
+      "dataBytes": 132
+    },
+    {
+      "label": "Authorized 0.05 WOKB operator swap via Uniswap V3 + TapeOut CPU #410",
+      "hash": "0x1ef59bc3d24f961d1ceee649fbd0aff3f7c386aaa974628496eafeab90460beb",
+      "actor": "0x90F79bf6EB2c4f870365E785982E1f101E93b906",
+      "to": "0xf6168876932289d073567f347121a267095f3dd6",
+      "created": null,
+      "status": "success",
+      "blockNumber": "77272355",
+      "gasUsed": "457999",
+      "dataBytes": 132
+    },
+    {
+      "label": "Emergency revokeAllOperators()",
+      "hash": "0x7fbd240839d917fc1e07534e775edbe14fa11e0af56205f01d5f2deae8ce2fd6",
+      "actor": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+      "to": "0xf6168876932289d073567f347121a267095f3dd6",
+      "created": null,
+      "status": "success",
+      "blockNumber": "77272356",
+      "gasUsed": "47047",
+      "dataBytes": 4
+    },
+    {
+      "label": "Operator swap rejected after emergency revokeAllOperators()",
+      "hash": "0xd2ea897b3280d7bdcae7ffa42df2821e5bd6c6da08dd77ac2abba92f7ac857f9",
+      "actor": "0x90F79bf6EB2c4f870365E785982E1f101E93b906",
+      "to": "0xf6168876932289d073567f347121a267095f3dd6",
+      "created": null,
+      "status": "reverted",
+      "blockNumber": "77272357",
+      "gasUsed": "54910",
+      "dataBytes": 132
+    },
+    {
+      "label": "Owner full recovery: withdraw remaining WOKB",
+      "hash": "0xaf03181491c665325e0904649f182fa466b9a2ef3e55463b8038af8f404f6a3d",
+      "actor": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+      "to": "0xf6168876932289d073567f347121a267095f3dd6",
+      "created": null,
+      "status": "success",
+      "blockNumber": "77272358",
+      "gasUsed": "65294",
+      "dataBytes": 68
+    },
+    {
+      "label": "Owner full recovery: withdraw acquired USDC",
+      "hash": "0x4c79c3792601f32ed5ac18f353e4476f5c8e579e870baecaa4e3b1347dab4303",
+      "actor": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+      "to": "0xf6168876932289d073567f347121a267095f3dd6",
+      "created": null,
+      "status": "success",
+      "blockNumber": "77272359",
+      "gasUsed": "74782",
+      "dataBytes": 68
+    }
+  ]
+}

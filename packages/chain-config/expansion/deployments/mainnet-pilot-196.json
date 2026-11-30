@@ -1,0 +1,62 @@
+{
+  "schema": "peridot-mainnet-pilot-manifest-v1",
+  "chainId": 196,
+  "network": "X Layer Mainnet",
+  "rpcUrl": "https://rpc.xlayer.tech",
+  "explorerUrl": "https://www.oklink.com/xlayer",
+  "status": "awaiting-founder-deployment",
+  "writesEnabled": false,
+  "lendingEnabled": false,
+  "scope": "Founder-owned standalone bounded swap pilot (WOKB <-> native USDC via Uniswap V3 5bps pool, gated by TapeOut CPU #410 EXECUTION circuit).",
+  "pinnedDependencies": {
+    "tokens": {
+      "USDC": {
+        "address": "0xB6CEceAB302E2E4948951eE7843FC24E92933061",
+        "symbol": "USDC",
+        "decimals": 6,
+        "identity": "Circle native USDC"
+      },
+      "WOKB": {
+        "address": "0xe538905cf8410324e03A5A23C1c177a474D59b2b",
+        "symbol": "WOKB",
+        "decimals": 18,
+        "identity": "Wrapped OKB"
+      }
+    },
+    "uniswapV3": {
+      "factory": "0x4B2ab38DBF28D31D467aA8993f6c2585981D6804",
+      "router": "0x4f0C28f5926AFDA16bf2506D5D9e57Ea190f9bcA",
+      "quoterV2": "0xD1b797D92d87B688193A2B976eFc8D577D204343",
+      "pool": "0x9f73888Fb725A3409548BC8d2e42365AC063E148",
+      "fee": 500
+    },
+    "chainlink": {
+      "usdcUsdFeed": "0xB8a08c178D96C315FbFB5661ABD208477391BC40",
+      "okbUsdFeed": "0x4Ff345b18a2bF894F8627F41501FBf30d5C5e7BE",
+      "sequencerUptimeFeed": "0x45c2b8C204568A03Dc7A2E32B71D67Fe97F908A9",
+      "maxAgeSeconds": 86400,
+      "hardSlippageBps": 500,
+      "policyMaxSlippageBps": 100
+    },
+    "tapeout": {
+      "factory": "0x1f09DAeFA827f02CBb40967cc91b259763760761",
+      "cpu": "0x423446EEFAa885B804C7bD9B0bdD130cE2Ee00B5",
+      "cpuIndex": 410,
+      "beacon": "0xf70d1ed4f62CF3780157B0b421b7E2F45bD0991C",
+      "implementation": "0x977f217887E085D298Cb3819cDAD5A0ee35F29B2",
+      "components": "0x3896076BE165d6a7eC2a70CCF6876673fE245007",
+      "cpuCodeHash": "0x8c799a18cd8e0d5f5f3c0cec4fbc145e2daf79f70c2b131c09d0f380921db545",
+      "beaconCodeHash": "0xc7cc9854e1465f48d6d8d6d220c04efa6509939832930be4b04ee7fe86575362",
+      "implementationCodeHash": "0x7a15c353205e5245f40f5f5524542a982a4bb3b9a28476e4f10845163f941b30",
+      "executionNetlistHash": "0x898674f49c1caa2e3196f31ce7afe18fa839d6260d5f75ebc4cd2248d266b30b",
+      "executionCircuitId": null
+    }
+  },
+  "contracts": {
+    "ChainlinkSwapQuoteSource": null,
+    "SinglePoolSwapAdapter": null,
+    "NativeExecutionPolicy": null,
+    "MainnetSentinelAccount": null
+  },
+  "forkRehearsalEvidence": "evidence/release-20261130/contracts/mainnet-pilot-fork.json"
+}
