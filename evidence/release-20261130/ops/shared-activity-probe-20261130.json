@@ -1,0 +1,59 @@
+{
+  "schema": "peridot.indexer-bounded-probe/v1",
+  "label": "PUBLIC-TESTNET",
+  "checkedAt": "2026-11-30T13:11:28.266Z",
+  "committedSnapshot": {
+    "file": "packages/chain-config/activity/1952.json",
+    "fromBlock": "47161508",
+    "toBlock": "47250330",
+    "toBlockHash": "0xd371e2436e61ccc38f79fd6a059e3ad253c0369376e00cb8a62704a3e56543d8",
+    "committedEvents": 108,
+    "sourcesCount": 21
+  },
+  "witnesses": [
+    {
+      "url": "https://testrpc.xlayer.tech",
+      "latestBlock": "47585334",
+      "checkpointHashMatches": true
+    },
+    {
+      "url": "https://xlayertestrpc.okx.com",
+      "latestBlock": "47585333",
+      "checkpointHashMatches": true
+    }
+  ],
+  "checkpointIntact": true,
+  "historyPruned": false,
+  "boundedScan": {
+    "fromBlock": "47250331",
+    "toBlock": "47255130",
+    "pagesScanned": 2,
+    "blocksScanned": 4800,
+    "newEventsFound": 59,
+    "terminalHash": "0x4cf1e885306eca2a13cebe7c0585398beb7946d61483132f0c643862212c678e",
+    "witnessAgreement": true,
+    "pageTimings": [
+      {
+        "from": "47250331",
+        "to": "47252730",
+        "events": 0,
+        "ms": 36132
+      },
+      {
+        "from": "47252731",
+        "to": "47255130",
+        "events": 59,
+        "ms": 79820
+      }
+    ],
+    "elapsedMs": 115953,
+    "msPerPage": 57977
+  },
+  "fullCatchUpEstimate": {
+    "safeHead": "47585321",
+    "blocksBehind": 334991,
+    "pagesRemaining": 140,
+    "estimatedMinutesContinuousScan": 135.3,
+    "recommendation": "Run `node services/indexer/refresh.mjs --output=evidence/release-20261130/ops/shared-activity-preview.json` in a dedicated background terminal (~135.3 min) before Dec 2 freeze, then `--publish` after review."
+  }
+}

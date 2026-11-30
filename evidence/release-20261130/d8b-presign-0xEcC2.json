@@ -1,0 +1,43 @@
+{
+  "mode": "read-only pre-sign verification; no transaction submitted",
+  "chainId": 196,
+  "blockNumber": "77274080",
+  "blockHash": "0x60319693c2b830c1691fc3174a5746e9c952a9cc4ca45e03f04e68638ebddf04",
+  "utc": "2026-11-30T12:51:56.000Z",
+  "reviewedPacketSha256": "af5ac98cb1c7ea91cada427a256d4fd7cfdcad972d1ed327bb05f772734ed074",
+  "sender": {
+    "address": "0xEcC234FCe91fF2bb112f8f4a4aB4F235A5cE3937",
+    "balanceWei": "127706950000000000",
+    "balanceOKB": "0.12770695",
+    "nonce": 0,
+    "isEOA": true
+  },
+  "binding": {
+    "factory": "0x1f09DAeFA827f02CBb40967cc91b259763760761",
+    "cpuIndex": 410,
+    "cpu": "0x423446EEFAa885B804C7bD9B0bdD130cE2Ee00B5",
+    "components": "0x3896076BE165d6a7eC2a70CCF6876673fE245007",
+    "beacon": "0xf70d1ed4f62CF3780157B0b421b7E2F45bD0991C",
+    "beaconImpl": "0x977f217887E085D298Cb3819cDAD5A0ee35F29B2",
+    "beaconOwner": "0x0000000000000000000000000000000000000000",
+    "factoryImpl": "0x000000000000000000000000336e9f0f4c3fee7c8c803377e4dea00293f4ae2a",
+    "factoryOwner": "0xB3D85b42A045c1A88D800CAD0F55d2566a4D3138",
+    "sealed": false
+  },
+  "components": {
+    "id": "0",
+    "cap": "10000",
+    "minted": "163",
+    "available": "9837",
+    "needed": 209
+  },
+  "fees": {
+    "batchFee": "660000000000000",
+    "unit": "0",
+    "fabricationFee": "1300000000000000",
+    "baseFeePerGas": "20000000"
+  },
+  "upperWei": "4647000000000000",
+  "ceilingWei": "4647000000000000",
+  "upperOKB": "0.004647"
+}

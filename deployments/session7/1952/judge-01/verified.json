@@ -55,10 +55,10 @@
   "current": {
     "campaign": "judge-01",
     "profile": "public-testnet",
-    "blockNumber": "47581652",
-    "blockHash": "0x3b66c60d0b43e0c28ea5117a863539111a968f67aa9ce886de1101eace0da533",
+    "blockNumber": "47585584",
+    "blockHash": "0x719e81e170fdf3303aa3e48056eb96dab72ed9244df1234de175863a58da3e1b",
     "repayReady": true,
-    "swapReady": false,
+    "swapReady": true,
     "current": {
       "swapGrant": [
         "1000000000000000000",
@@ -90,6 +90,6 @@
     },
     "ownerWei": "5657257202862861",
     "operatorWei": "200079643798982190",
-    "deployerWei": "192541190052059506"
+    "deployerWei": "192538869891943498"
   }
 }

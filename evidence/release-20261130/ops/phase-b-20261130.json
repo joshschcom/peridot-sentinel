@@ -1,0 +1,122 @@
+{
+  "schema": "peridot.ops-phase-b-verification/v1",
+  "capturedAt": "2026-11-30T13:14:00.000Z",
+  "branch": "release/mainnet-pilot",
+  "safetyCompliance": {
+    "mainnetTransactionsSent": 0,
+    "testnetTransactionsSent": 0,
+    "credentialsPrinted": false,
+    "contractsOrWebModified": false
+  },
+  "workstream1_mcpMainnet": {
+    "label": "LOCAL+FORK",
+    "directory": "services/mcp-mainnet",
+    "files": [
+      "services/mcp-mainnet/.gitignore",
+      "services/mcp-mainnet/package.json",
+      "services/mcp-mainnet/policy.mjs",
+      "services/mcp-mainnet/client.mjs",
+      "services/mcp-mainnet/okx-quote.mjs",
+      "services/mcp-mainnet/tools.mjs",
+      "services/mcp-mainnet/server.mjs",
+      "services/mcp-mainnet/host.mjs",
+      "services/mcp-mainnet/bridge.mjs",
+      "services/mcp-mainnet/claude.mcp.json",
+      "services/mcp-mainnet/objective.txt",
+      "services/mcp-mainnet/README.md",
+      "services/mcp-mainnet/test/unit.test.mjs",
+      "services/mcp-mainnet/test/fork-e2e.test.mjs"
+    ],
+    "toolsExposed": [
+      "mainnet_read_account",
+      "mainnet_read_grant",
+      "mainnet_okx_quote",
+      "mainnet_simulate_swap",
+      "mainnet_execute_swap",
+      "mainnet_receipt",
+      "mainnet_test_unauthorized"
+    ],
+    "safetyGuardsVerified": [
+      "Fails closed on checked-in awaiting-founder-deployment mainnet-pilot-196.json and null EXECUTION publishedId in tapeout-196.json",
+      "Fork rehearsal mode strictly requires loopback http://127.0.0.1 or http://localhost Anvil node exposing anvil_metadata",
+      "Operator signer rejects MainnetSentinelAccount.owner() key (OWNER_KEY_FORBIDDEN)",
+      "mainnet_execute_swap fails closed unless MAINNET_MCP_EXECUTE=1",
+      "Mined unauthorized test requires BOTH MAINNET_MCP_EXECUTE=1 and MAINNET_MCP_ALLOW_MINED_REJECTION=1",
+      "host.mjs isolates LLM process to one-use Unix socket (bridge.mjs) with zero operator key or OKX credentials in env",
+      "mainnet_okx_quote supports server-side local OKX credentials OR read-only Vercel route fallback and strips credential shapes",
+      "On-chain profile verification invokes NativeExecutionPolicy.checkRuntime() for TapeOut CPU #410 on every call"
+    ],
+    "testResults": {
+      "command": "npm --prefix services/mcp-mainnet run test:all",
+      "passed": 9,
+      "failed": 0,
+      "unitTestsPassed": 8,
+      "forkE2eTestsPassed": 1,
+      "forkE2eStepsVerified": [
+        "1. mainnet_read_account (owner, 0.20 WOKB, 0 USDC, pinned adapter/policy, CPU #410 circuitId + runtimeVerified)",
+        "2. mainnet_read_grant (active=true, maxPerCall=0.05 WOKB, remaining=0.10 WOKB, epoch=0)",
+        "3. mainnet_okx_quote (peridot.okx-quote/v1 schema, status=ok, zero credentials)",
+        "4. mainnet_simulate_swap (0.05 WOKB, 95 bps minOut, Chainlink executionQuote + slippageBps <= 100 + eth_call + local SQLite proposalId)",
+        "5. mainnet_execute_swap (MAINNET_MCP_EXECUTE=1, restricted operator key only, zero ETH value, mined on local Anvil fork)",
+        "6. mainnet_receipt (confirmed-swap, SwapSettled event, exact 0.05 WOKB spent, USDC >= minOut, remaining grant 0.05 WOKB, zeroLeftoverAllowances=true)",
+        "7. mainnet_test_unauthorized (simulated excess-budget -> BudgetExceeded, simulated owner-withdraw -> OwnerOnly, mined policy-slippage 101 bps -> ExecutionPolicyDenied from native TapeOut CPU #410)",
+        "8. Unchanged state verified on mined rejection (preservedState=true, before === after) + stdio MCP ListTools/CallTool over isolated Unix socket bridge"
+      ]
+    }
+  },
+  "workstream2_recurringOps": {
+    "priceRefresher": {
+      "label": "LOCAL+PUBLIC-TESTNET",
+      "files": [
+        "ops/price-refresher/refresh.mjs",
+        "ops/price-refresher/refresh.test.mjs",
+        "ops/price-refresher/package.json",
+        "ops/price-refresher/README.md"
+      ],
+      "capabilitiesAdded": [
+        "Optional --campaigns=<paths> / PERIDOT_CAMPAIGN_MANIFESTS to include active judge campaign dedicated mockOracle (jWOKB, jUSDC)",
+        "Optional --allowlist=<file> / PERIDOT_PRICE_ALLOWLIST for explicit chain-1952 JSON allowlists with deduplication",
+        "Strict chainId === 1952, pinned deployer 0x8C17...5D67, unchanged prices, 1 gwei cap, and automatic expiry guard skipping expired campaigns",
+        "Ubuntu 24.04 NodeSource Node 22 setup instructions in README.md"
+      ],
+      "unitTests": { "command": "npm --prefix ops/price-refresher test", "passed": 5, "failed": 0 },
+      "liveReadOnlyCheck": {
+        "command": "node ops/price-refresher/refresh.mjs --check --campaigns=deployments/session7/1952/judge-01/manifest.json",
+        "checkedAt": "2026-11-30T13:04:29Z",
+        "allSixFeedsFresh": true,
+        "agesSeconds": {
+          "mWOKB": 3775,
+          "mUSDC": 3770,
+          "MockCollateral": 56,
+          "MockDebt": 44,
+          "jWOKB_judge01": 32,
+          "jUSDC_judge01": 21
+        }
+      }
+    },
+    "activityIndexerProbe": {
+      "label": "PUBLIC-TESTNET",
+      "artifact": "evidence/release-20261130/ops/shared-activity-probe-20261130.json",
+      "committedSnapshot": "packages/chain-config/activity/1952.json (47,161,508 - 47,250,330; 108 events; 21 sources)",
+      "checkpointIntactOnBothWitnesses": true,
+      "historyPruned": false,
+      "boundedScan": {
+        "range": "47250331 - 47255130 (4,800 blocks / 2 groups)",
+        "newEventsFound": 59,
+        "witnessAgreement": true,
+        "elapsedMs": 115953
+      },
+      "fullCatchUpEstimate": {
+        "safeHead": "47585321",
+        "blocksBehind": 334991,
+        "groupsRemaining": 140,
+        "estimatedMinutes": "85-135 (36s/empty group, 58s avg with active groups)"
+      }
+    },
+    "judgeRenewalRunbook": {
+      "artifact": "evidence/release-20261130/ops/judge-renewal-runbook.md",
+      "rollingCadence": "Every 6 days (T-24h before 7-day grant expiry), covering judge-02, judge-03, and post-Dec 7 judging windows",
+      "capacity": "10 sequential campaigns (judge-02..judge-11) supported by existing Studio slider caps; ~30 campaigns of deployer test-OKB headroom (0.19254 OKB / ~0.0063 OKB per campaign)"
+    }
+  }
+}
