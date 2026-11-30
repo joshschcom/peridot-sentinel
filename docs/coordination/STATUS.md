@@ -263,3 +263,29 @@ Astra session: resume with `codex exec resume <id>`. The ID is recorded below af
   - run-4 leftovers (tools.json, judge-01 wiring, onboarding alignment, merged activity);
   - screenshots and a fresh-clone build.
 - **Services up:** 18545, 8787, 19750.
+
+## Update 2026-11-30: Mainnet Release Takeover (Phase A complete; ready for D8(b) founder signing)
+- **Orchestrator & Workstreams:** Transitioned to Gemini 4 Neon (High) with parallel subagents Lead A (contracts), Lead B (frontend), and Lead C (ops/verification) working on dedicated branch `release/mainnet-pilot`. `main` remains clean and untouched at `f84411f` (verified live on `https://peridot-sentinel.vercel.app`). Legacy CLIs (`codex`, `claude`, `vercel`) are not installed in `PATH`.
+- **P0 Testnet Restored (PUBLIC-TESTNET):** Refreshed all 4 expired shared mock prices at unchanged values (`ops/price-refresher/refresh.mjs`, chain 1952 only, expiry guard preserved). Verified deployer `0x8C17…5D67` has 0 wei OKB and nonce 0 on mainnet 196. Evidence: `evidence/release-20261130/testnet-refresh-20261130.json`.
+  - `mWOKB`: `0xc355ac98cd6f4a727f29da16eea8f08b8516aa2f79f81cbcab0e8dd2976f7736`
+  - `mUSDC`: `0xf5727be4c0fca3f47f9e24a915aa2126ccb5f96edd11210fd8e50095186ae94d`
+  - `MockCollateral`: `0xefde1759f1f59d887e3ccc7a8be157f2b0dc30a03b4460fa998ad18fd1deb913`
+  - `MockDebt`: `0x9d82e2385af9087102093d0431fa5bbbaa5bfb9a5a37e51fd9f55525cf653800`
+- **P0 D8(b) Pre-Sign Verified (PUBLIC-MAINNET read-only):** Passed at block `77,270,971` (`2026-11-30T12:00:07Z`). All CPU #410, Factory, Beacon, Implementation, NAND component (9,837 available / 209 needed), and fee bindings unchanged; ceiling remains `0.004647 OKB`. Awaiting founder public mainnet EOA address and 4 signed tx hashes.
+- **Lead A — Additive Mainnet Swap Pilot (`contracts/expansion/src/mainnet/`):**
+  - Implemented `NativeExecutionPolicy.sol` and `MainnetSentinelAccount.sol` (chain 196/31337 only, zero lending dependencies, zero dev-processor fallback, reusing verbatim `ChainlinkSwapQuoteSource.sol` and `SinglePoolSwapAdapter.sol`).
+  - Independently re-verified Foundry suites: `contracts/` **34/34 passed**; `contracts/expansion/` **59/59 passed** (including 15/15 §11 mainnet pilot release checks, 256-run slippage fuzz, and 256-run / 128,000-call `MainnetGrantInvariant` with 0 reverts).
+  - Live X Layer 196 fork rehearsal at block `77,272,343` passed end-to-end (`evidence/release-20261130/contracts/mainnet-pilot-fork.json`): real CPU #410 `eval` allowed `0.05 WOKB → 4.229342 USDC` on Uniswap V3 5bps pool (`457,999` gas), denied 101 bps (`ExecutionPolicyDenied`), rejected unauthorized/revoked operator, and recovered 100% of remaining WOKB + USDC to owner.
+  - Unsigned founder pilot proposal drafted in `docs/coordination/MAINNET_PILOT_PROPOSAL.md`.
+  - P2 funded lending remains on testnet 1952 (D27).
+- **Lead B — Frontend Mainnet/Testnet Experience (`apps/web/**`):**
+  - Implemented X Layer Mainnet (196) vs Testnet (1952) selector, strict balance isolation, closed-pilot availability disclosures, global read-only write gate in Mainnet mode, wallet-free TapeOut circuit wiring, and `#judge-guide`. Integrating 3 new mainnet ABI error labels (`InvalidFeed`, `SequencerUnavailable`, `IdentityMismatch`) and `mainnet-pilot-196.json`.
+- **Lead C — Operations & Live Verification (`evidence/release-20261130/ops/`):**
+  - Live Vercel + OKX verified today (`1 WOKB → 84.465087 USDC`; X Layer, Ethereum, Solana native balances `agree` with independent RPCs; Base remains off).
+  - JS/TS baseline tests: **116/116 passed**.
+  - `judge-01` verified 49/49 receipts on both RPCs (`repayReady: true`, `swapReady: false` due to dedicated `jWOKB`/`jUSDC` mock oracle expiry; grants expire Dec 3 16:50 UTC). `judge-02` scheduled for Dec 1–2 creation.
+  - DigitalOcean refresher README updated to NodeSource Node 22.
+- **Pending Founder Actions:**
+  1. Supply public X Layer mainnet (196) EOA address for D8(b) pre-sign check, then sign the 4 D8(b) circuit-publication calls (ceiling `0.004647 OKB`).
+  2. After D8(b), approve separate unsigned proposals for `NativeCircuitWitness` and the Mainnet Sentinel Pilot (`docs/coordination/MAINNET_PILOT_PROPOSAL.md`).
+  3. Provision DigitalOcean droplet for recurring testnet refresher (`ops/price-refresher/README.md`).

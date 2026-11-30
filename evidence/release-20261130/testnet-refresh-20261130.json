@@ -1,0 +1,65 @@
+{
+  "label": "PUBLIC-TESTNET",
+  "chainId": 1952,
+  "rpc": "https://testrpc.xlayer.tech",
+  "utc": "2026-11-30T12:01:40Z",
+  "authorization": "Founder one-off refresh authorization in Mainnet Release Takeover §7 (unchanged values, chain 1952 only, expiry guard preserved)",
+  "signer": "0x8C1741a53d5FB97D74C1d105b0fbFbb4740d5D67",
+  "mainnet196Check": {
+    "block": 77271082,
+    "balanceWei": "0",
+    "nonce": 0
+  },
+  "refreshes": [
+    {
+      "name": "mWOKB (v2 swap venue)",
+      "oracle": "0x0386eA8906A1CB9Fa34C7a4A2433F5CEAB5210c8",
+      "asset": "0x3a5F909912c4adbEE8776264E6b9faD130321b26",
+      "priceWad": "80000000000000000000",
+      "priorAgeSec": 171652,
+      "txHash": "0xc355ac98cd6f4a727f29da16eea8f08b8516aa2f79f81cbcab0e8dd2976f7736",
+      "status": "success"
+    },
+    {
+      "name": "mUSDC (v2 swap venue)",
+      "oracle": "0x0386eA8906A1CB9Fa34C7a4A2433F5CEAB5210c8",
+      "asset": "0x3A6cb8BEdc251C37dc8258a27575127990A67E95",
+      "priceWad": "1000000000000000000",
+      "priorAgeSec": 171649,
+      "txHash": "0xf5727be4c0fca3f47f9e24a915aa2126ccb5f96edd11210fd8e50095186ae94d",
+      "status": "success"
+    },
+    {
+      "name": "MockCollateral (v1 market)",
+      "oracle": "0x2257293155CF9a52590BA289E599F9Adf297ac57",
+      "asset": "0xe1dA369f92596c3c10c353E200c05343C9F19c92",
+      "priceWad": "1600000000000000000",
+      "priorAgeSec": 171627,
+      "txHash": "0xefde1759f1f59d887e3ccc7a8be157f2b0dc30a03b4460fa998ad18fd1deb913",
+      "status": "success"
+    },
+    {
+      "name": "MockDebt (v1 market)",
+      "oracle": "0x2257293155CF9a52590BA289E599F9Adf297ac57",
+      "asset": "0x0D5042F66e5D3Cb3CF3ce708F82208707e2B0dd9",
+      "priceWad": "1000000000000000000",
+      "priorAgeSec": 171645,
+      "txHash": "0x9d82e2385af9087102093d0431fa5bbbaa5bfb9a5a37e51fd9f55525cf653800",
+      "status": "success"
+    }
+  ],
+  "postRefreshVerification": {
+    "block": 47581505,
+    "blockTimestamp": 1796040342,
+    "v2SwapExecutionQuote1mWOKB": {
+      "expectedOut": "80000000",
+      "floorOut": "76000000",
+      "updatedAt": 1796040089,
+      "ageSec": 253
+    },
+    "v1Oracle": {
+      "collateralUpdatedAt": 1796040098,
+      "debtUpdatedAt": 1796040100
+    }
+  }
+}

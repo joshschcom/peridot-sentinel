@@ -1,0 +1,278 @@
+{
+  "schema": "peridot.ops-release-baseline/v1",
+  "capturedAt": "2026-11-30T12:14:00.000Z",
+  "branch": "release/mainnet-pilot",
+  "commit": "f84411f3f3979817b25f759eda13c1607c074bbd",
+  "safetyCompliance": {
+    "mainnetTransactionsSent": 0,
+    "testnetTransactionsSent": 0,
+    "credentialsPrinted": false
+  },
+  "testnet1952Health": {
+    "label": "PUBLIC-TESTNET",
+    "chainId": 1952,
+    "manifestCheck": {
+      "command": "node packages/chain-config/scripts/check-manifest.mjs packages/chain-config/deployments/1952.json https://testrpc.xlayer.tech",
+      "verifiedCodeAddresses": 13,
+      "blockNumber": "47581815",
+      "status": "pass"
+    },
+    "publicMockPriceFeeds": {
+      "command": "node ops/price-refresher/refresh.mjs --check",
+      "checkedAt": "2026-11-30T12:09:55Z",
+      "maxAgeSeconds": 86400,
+      "refreshThresholdSeconds": 43200,
+      "allFresh": true,
+      "feeds": [
+        {
+          "name": "mWOKB (v2 swap venue)",
+          "oracle": "0x0386eA8906A1CB9Fa34C7a4A2433F5CEAB5210c8",
+          "asset": "0x3a5F909912c4adbEE8776264E6b9faD130321b26",
+          "priceWad": "80000000000000000000",
+          "ageSeconds": 503,
+          "dueForRefresh": false
+        },
+        {
+          "name": "mUSDC (v2 swap venue)",
+          "oracle": "0x0386eA8906A1CB9Fa34C7a4A2433F5CEAB5210c8",
+          "asset": "0x3A6cb8BEdc251C37dc8258a27575127990A67E95",
+          "priceWad": "1000000000000000000",
+          "ageSeconds": 498,
+          "dueForRefresh": false
+        },
+        {
+          "name": "MockCollateral (v1 market)",
+          "oracle": "0x2257293155CF9a52590BA289E599F9Adf297ac57",
+          "asset": "0xe1dA369f92596c3c10c353E200c05343C9F19c92",
+          "priceWad": "1600000000000000000",
+          "ageSeconds": 494,
+          "dueForRefresh": false
+        },
+        {
+          "name": "MockDebt (v1 market)",
+          "oracle": "0x2257293155CF9a52590BA289E599F9Adf297ac57",
+          "asset": "0x0D5042F66e5D3Cb3CF3ce708F82208707e2B0dd9",
+          "priceWad": "1000000000000000000",
+          "ageSeconds": 492,
+          "dueForRefresh": false
+        }
+      ]
+    },
+    "judge01Campaign": {
+      "label": "PUBLIC-TESTNET",
+      "sourceFile": "deployments/session7/1952/judge-01/verified.json",
+      "verifiedAtBlock": "47581652",
+      "verifiedAtBlockHash": "0x3b66c60d0b43e0c28ea5117a863539111a968f67aa9ce886de1101eace0da533",
+      "rpcWitnesses": [
+        { "url": "https://testrpc.xlayer.tech", "verifiedReceipts": 49 },
+        { "url": "https://xlayertestrpc.okx.com", "verifiedReceipts": 49 }
+      ],
+      "repayReady": true,
+      "swapReady": false,
+      "swapNotReadyRootCause": "judge-01 deploys its own dedicated mockOracle (0x693704aeb2588b878bba6059eff26B6f3fdf9B68) for jWOKB and jUSDC, which is NOT included in ops/price-refresher/refresh.mjs. Both private feeds last updated 2026-11-26T16:51 UTC (~3.8 days / ~328,700s old vs 86,400s maxAge), returning fresh=false.",
+      "privateMockOracleCheck": {
+        "blockNumber": "47581757",
+        "blockTimestamp": "1796040594",
+        "oracle": "0x693704aeb2588b878bba6059eff26B6f3fdf9B68",
+        "owner": "0x8C1741a53d5FB97D74C1d105b0fbFbb4740d5D67",
+        "feeds": [
+          {
+            "name": "jWOKB",
+            "asset": "0x8EcDe41881EFa0730FCDCEb7cb0474F017422d0B",
+            "priceWad": "80000000000000000000",
+            "updatedAt": "1795711888",
+            "updatedAtIso": "2026-11-26T16:51:28.000Z",
+            "ageSeconds": 328706,
+            "fresh": false
+          },
+          {
+            "name": "jUSDC",
+            "asset": "0x9667a471EE368Bf1d953fb9a6C762244C86cDA96",
+            "priceWad": "1000000000000000000",
+            "updatedAt": "1795711898",
+            "updatedAtIso": "2026-11-26T16:51:38.000Z",
+            "ageSeconds": 328696,
+            "fresh": false
+          }
+        ]
+      },
+      "grants": {
+        "expiryUnix": "1796316632",
+        "expiryIso": "2026-12-03T16:50:32.000Z",
+        "unconsumed": true,
+        "repayGrant": {
+          "account": "0xb7eBAF22BDf9099fE38636A101115a5c9CfeEDf2",
+          "permissions": 8,
+          "remainingBudgetRaw": "2000000",
+          "v1DebtRaw": "64000000",
+          "v1FundsRaw": "64000000"
+        },
+        "swapGrant": {
+          "account": "0x154815582Eae6b49B7F0f3cABD16adCA0227d269",
+          "perCallRaw": "1000000000000000000",
+          "remainingRaw": "2000000000000000000",
+          "idleInRaw": "3000000000000000000"
+        }
+      },
+      "balancesWei": {
+        "deployer": "192541190052059506",
+        "owner": "5657257202862861",
+        "operatorD9": "200079643798982190"
+      },
+      "immediateRefreshCommand": "PERIDOT_TESTNET_KEY=\"$(cat \"$PERIDOT_KEY_DIR/deployer.key\")\" node services/judge-demo/run.mjs testnet refresh judge-01 && node services/judge-demo/verify.mjs testnet judge-01"
+    },
+    "keeperReadiness": {
+      "label": "PUBLIC-TESTNET",
+      "buildStatus": "pass",
+      "pendingLaneStatus": "clear (0 pending rows in services/keeper/.state/1952/.../operator.sqlite)",
+      "readOnlySimulation": {
+        "blockNumber": "47581938",
+        "account": "0xb7eBAF22BDf9099fE38636A101115a5c9CfeEDf2",
+        "operator": "0x2c7E78e47deBC84eFac28D336f98d54b4c1FCE88",
+        "registeredInFactory": true,
+        "triggerBps": 3500,
+        "currentLtvBps": 4000,
+        "simulatedAutoRepayAmountRaw": "2000000",
+        "estimatedGas": "272343",
+        "gasPriceWei": "20000001",
+        "estimatedFeeWei": "5446860272343",
+        "operatorBalanceWei": "200079643798982190",
+        "status": "ready"
+      },
+      "notes": "services/keeper/test/*.mjs require a live local Anvil node (31337) on ports 18545/18549; not executed during this read-only baseline."
+    },
+    "indexerReadiness": {
+      "label": "LOCAL+PUBLIC-TESTNET",
+      "unitTests": { "passed": 21, "failed": 0 },
+      "committedSnapshot": {
+        "file": "packages/chain-config/activity/1952.json",
+        "updatedAt": "2026-11-26T16:06:40.651Z",
+        "fromBlock": "47161508",
+        "toBlock": "47250330",
+        "headAtBaseline": "47581938",
+        "blocksBehind": 331608
+      },
+      "livePreviewAttempt": {
+        "command": "node services/indexer/refresh.mjs --output=evidence/release-20261130/ops/shared-activity-preview.json",
+        "status": "cancelled-not-quick",
+        "reason": "331,608 blocks have elapsed since 2026-11-26 snapshot (~3,316 dual-RPC 100-block getLogs pages); exceeded 3m quick-preview threshold and was cancelled cleanly. Needs a dedicated background refresh run before Dec 2 freeze."
+      }
+    }
+  },
+  "liveVercelAndOkxVerification": {
+    "label": "PUBLIC-MAINNET+HOSTED",
+    "baseUrl": "https://peridot-sentinel.vercel.app",
+    "checkedAt": "2026-11-30T12:10:07Z",
+    "okxVerifyLiveArtifact": "evidence/release-20261130/ops/okx-live-20261130.json",
+    "okxVerifyLive": {
+      "sanitizedBodies": true,
+      "quoteVerified": true,
+      "quoteSample": {
+        "chainId": 196,
+        "tokenIn": "0xe538905cf8410324e03a5a23c1c177a474d59b2b",
+        "amountIn": "1000000000000000000",
+        "tokenOut": "0xb6ceceab302e2e4948951ee7843fc24e92933061",
+        "amountOut": "84465087",
+        "observedAt": "2026-11-30T12:10:07.255Z"
+      },
+      "verifiedChainIndices": ["196", "1", "501"],
+      "networks": {
+        "196_xlayer": { "status": "ok", "comparison": "agree", "differenceRaw": "0", "rpcBlock": "77271564" },
+        "1_ethereum": { "status": "ok", "reason": "tokens-omitted", "comparison": "agree", "differenceRaw": "0", "rpcBlock": "26528000" },
+        "501_solana": { "status": "ok", "reason": "tokens-omitted", "comparison": "agree", "differenceRaw": "0", "rpcSlot": "475756892" },
+        "8453_base": { "status": "unavailable", "reason": "malformed-check", "comparison": "unverified", "note": "Base is disabled in UI; matches 2026-11-28 hosted-02.json baseline on commit f84411f." }
+      },
+      "invalidInput400Verified": true,
+      "exitCode": 1,
+      "exitCodeExplanation": "verify-live.mjs requires all 4 subjects to agree or return unsupported/not-entitled; Base (8453) returns unavailable/malformed-check, identical to evidence/session11-okx/hosted-02.json."
+    },
+    "hostedHttpChecks": {
+      "routesChecked": 13,
+      "routesHttp200": 13,
+      "landingHeadlineVerified": "Put your portfolio on autopilot.",
+      "landingTaglineVerified": "Your money. Your rules. Your intelligence.",
+      "redirectsChecked": 8,
+      "redirectsPassed": 8,
+      "onchainosRoutePolicy": {
+        "portfolioCredentials": "present",
+        "portfolioBadRequests400NoStore": "3/3 pass",
+        "portfolioNonGet405": "POST/PUT/DELETE = 405",
+        "quoteStatus": "ok (84511851 USDC raw for 1 WOKB, cache MISS->HIT)",
+        "quoteBadRequests400NoStore": "2/2 pass",
+        "quoteNonGet405": "POST/PUT/DELETE = 405",
+        "noSetCookieOrSecretWords": true,
+        "noteOnEmptyWatchAddress": "GET /api/onchainos/portfolio?subjects=196:0x8C1741a53d5FB97D74C1d105b0fbFbb4740d5D67 returns 196:unavailable:malformed-check, matching evidence/claude-hosted/vercel-20261128-okx-on-hosted-checks.json on commit f84411f."
+      },
+      "playwrightBrowserChecks": {
+        "status": "skipped-browser-binary-version-mismatch",
+        "detail": "Local cache has ~/Library/Caches/ms-playwright/chromium_headless_shell-1248 while current playwright package expects chromium_headless_shell-1255. Re-run `npx playwright install chromium` before full browser hosted-checks.mjs."
+      }
+    }
+  },
+  "jsTsBaselineTestSuites": {
+    "label": "LOCAL",
+    "totalPassed": 116,
+    "totalFailed": 0,
+    "suites": {
+      "packages/circuit-sdk": { "command": "npm --prefix packages/circuit-sdk test", "tsc": "pass", "passed": 11, "failed": 0 },
+      "packages/chain-config": { "command": "node --test packages/chain-config/test/*.test.mjs", "passed": 4, "failed": 0 },
+      "packages/strategy-sdk": { "command": "npm --prefix packages/strategy-sdk run check", "tsc": "pass", "passed": 18, "failed": 0 },
+      "services/mcp": { "command": "node --test services/mcp/test/*.test.mjs", "passed": 9, "failed": 0 },
+      "services/mcp-v2": { "command": "node --test services/mcp-v2/test/*.test.mjs", "passed": 7, "failed": 0, "note": "Requires local Unix socket binding (fails inside network/socket-restricted sandbox)." },
+      "services/onchainos": { "command": "node --test services/onchainos/*.test.mjs services/onchainos/portfolio-prep/*.test.mjs", "passed": 40, "failed": 0, "note": "33 top-level + 7 portfolio-prep; verify-live.test.mjs requires loopback port bind (127.0.0.1:0)." },
+      "services/indexer": { "command": "node --test services/indexer/*.test.mjs", "passed": 21, "failed": 0 },
+      "services/judge-demo": { "command": "node --test services/judge-demo/*.test.mjs", "passed": 2, "failed": 0 },
+      "services/judge-connect": { "command": "node --test services/judge-connect/*.test.mjs", "passed": 4, "failed": 0, "note": "Requires local Unix socket binding." },
+      "services/keeper": { "command": "npm --prefix services/keeper run build", "tsc": "pass", "unitTests": "anvil-only (3 integration scripts require local anvil 31337)" }
+    }
+  },
+  "judge02RenewalPlan": {
+    "targetWindow": "Covers Dec 2 freeze through Dec 7+ judging",
+    "grantDurationDays": 7,
+    "recommendedCreationWindowUtc": "2026-12-01T18:00Z to 2026-12-02T12:00Z (grants expire 2026-12-08T18:00Z to 2026-12-09T12:00Z)",
+    "prerequisites": [
+      "Fresh testnet EOA for JUDGE_OWNER with nonce === 0 and no code on chain 1952 (must not equal deployer, D9 operator, judge-01 owner, zero, or fork fixtures).",
+      "Environment keys from $PERIDOT_KEY_DIR outside repo: JUDGE_OWNER, JUDGE_OWNER_KEY, PERIDOT_TESTNET_KEY. D9 SENTINEL_OPERATOR_KEY is NOT needed for setup/verify/refresh.",
+      "Unused Studio slider caps automatically chosen by setup.mjs from tiers.A (next: 6400 bps) and tiers.B (next: 4900 bps)."
+    ],
+    "estimatedDeployerCostTestOkb": {
+      "judgeFunding": "0.00600",
+      "operatorTopupMinimum": "0.00010",
+      "deployerSetupGas": "0.00020",
+      "totalEstimated": "0.00630",
+      "currentDeployerBalance": "0.19254",
+      "headroomMultiplier": 30
+    },
+    "commands": [
+      "JUDGE_OWNER=<fresh-eoa> JUDGE_OWNER_KEY=\"$(cat \"$PERIDOT_KEY_DIR/judge-02.key\")\" PERIDOT_TESTNET_KEY=\"$(cat \"$PERIDOT_KEY_DIR/deployer.key\")\" node services/judge-demo/run.mjs testnet setup judge-02",
+      "node services/judge-demo/verify.mjs testnet judge-02",
+      "node services/indexer/refresh.mjs --judge=judge-02 --output=evidence/release-20261130/ops/judge-02-activity-preview.json",
+      "node services/judge-connect/client.mjs testnet judge-02 simulate"
+    ]
+  },
+  "digitalOceanPriceRefresherAudit": {
+    "filesReviewed": [
+      "ops/price-refresher/README.md",
+      "ops/price-refresher/refresh.mjs",
+      "ops/price-refresher/package.json"
+    ],
+    "publicDemoCoverage": "Complete for the 4 shared public demo feeds (mWOKB, mUSDC, MockCollateral, MockDebt).",
+    "recommendedTweaks": [
+      {
+        "severity": "medium",
+        "item": "Ubuntu 24.04 default apt nodejs is v18.x, while package.json requires Node >= 20",
+        "action": "On fresh Ubuntu 24.04 droplet, install Node 22 from NodeSource (`curl -fsSL https://deb.nodesource.com/setup_22.x | bash - && apt-get install -y nodejs`) and confirm `node -v` >= 20 before `npm install --omit=dev`."
+      },
+      {
+        "severity": "high",
+        "item": "Dedicated judge campaign mockOracle (jWOKB/jUSDC) is NOT in PAIRS",
+        "action": "After creating judge-02 (or if keeping judge-01 swapReady before Dec 3), either run `services/judge-demo/run.mjs testnet refresh judge-02` within 24h of walkthroughs OR append judge-02's `(mockOracle, mockWokb)` and `(mockOracle, mockUsdc)` entries to the droplet's `PAIRS` array (same deployer owner 0x8C17...5D67)."
+      },
+      {
+        "severity": "info",
+        "item": "Systemd hardening and permissions",
+        "action": "No changes needed: ProtectSystem=strict, ProtectHome=true, PrivateTmp=true, mode 600 /etc/peridot/deployer.key owned by peridot:peridot, 1 gwei gas cap (current testnet gas ~0.02 gwei), 6h timer vs 12h refresh threshold / 24h maxAge are all sound."
+      }
+    ]
+  }
+}

@@ -1,0 +1,191 @@
+{
+  "schema": "peridot.okx-verification/v1",
+  "deploymentOriginSha256": "2200387d30f09407d455862e6f309b60f3eb9826f031d932e7940230fbe1bfed",
+  "startedAt": "2026-11-30T12:09:59.395Z",
+  "finishedAt": "2026-11-30T12:10:07.477Z",
+  "networks": [
+    {
+      "chainIndex": "196",
+      "address": "0xe538905cf8410324e03A5A23C1c177a474D59b2b",
+      "symbol": "OKB",
+      "decimals": 18,
+      "toleranceRaw": "10000000000",
+      "app": {
+        "httpStatus": 200,
+        "bodyCheck": "verified",
+        "requestedAt": "2026-11-30T12:09:59.395Z",
+        "receivedAt": "2026-11-30T12:10:00.483Z",
+        "latencyMs": 1088,
+        "result": {
+          "status": "ok",
+          "reason": null,
+          "credentials": "present",
+          "providerRequestedAt": "2026-11-30T12:09:59.663Z",
+          "providerReceivedAt": "2026-11-30T12:10:00.489Z",
+          "nativeRaw": "259838596966554201893108"
+        }
+      },
+      "independent": {
+        "provider": "rpc.xlayer.tech",
+        "requestedAt": "2026-11-30T12:09:59.428Z",
+        "receivedAt": "2026-11-30T12:10:03.236Z",
+        "latencyMs": 3808,
+        "observation": {
+          "block": "77271564",
+          "blockHash": "0xf4aed78b3e4a62c869f76fa0ee17557ab3ff14c75aabdefcecde3cd413560b1d",
+          "nativeRaw": "259838596966554201893108"
+        }
+      },
+      "comparison": {
+        "status": "agree",
+        "differenceRaw": "0"
+      }
+    },
+    {
+      "chainIndex": "1",
+      "address": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+      "symbol": "ETH",
+      "decimals": 18,
+      "toleranceRaw": "10000000000",
+      "app": {
+        "httpStatus": 200,
+        "bodyCheck": "verified",
+        "requestedAt": "2026-11-30T12:10:03.236Z",
+        "receivedAt": "2026-11-30T12:10:05.594Z",
+        "latencyMs": 2358,
+        "result": {
+          "status": "ok",
+          "reason": "tokens-omitted",
+          "credentials": "present",
+          "providerRequestedAt": "2026-11-30T12:10:03.410Z",
+          "providerReceivedAt": "2026-11-30T12:10:05.252Z",
+          "nativeRaw": "2309357603713637568413693"
+        }
+      },
+      "independent": {
+        "provider": "ethereum-rpc.publicnode.com",
+        "requestedAt": "2026-11-30T12:10:03.238Z",
+        "receivedAt": "2026-11-30T12:10:03.438Z",
+        "latencyMs": 200,
+        "observation": {
+          "block": "26528000",
+          "blockHash": "0xf78608acb31e71618bd31272ebaff8dc3adf1d0a5a9c15ab3a58dee87ac0a82e",
+          "nativeRaw": "2309357603713637568413693"
+        }
+      },
+      "comparison": {
+        "status": "agree",
+        "differenceRaw": "0"
+      }
+    },
+    {
+      "chainIndex": "8453",
+      "address": "0x4200000000000000000000000000000000000006",
+      "symbol": "ETH",
+      "decimals": 18,
+      "toleranceRaw": "10000000000",
+      "app": {
+        "httpStatus": 200,
+        "bodyCheck": "verified",
+        "requestedAt": "2026-11-30T12:10:05.594Z",
+        "receivedAt": "2026-11-30T12:10:05.989Z",
+        "latencyMs": 395,
+        "result": {
+          "status": "unavailable",
+          "reason": "malformed-check",
+          "credentials": "present",
+          "providerRequestedAt": "2026-11-30T12:10:05.766Z",
+          "providerReceivedAt": "2026-11-30T12:10:06.000Z",
+          "nativeRaw": null
+        }
+      },
+      "independent": {
+        "provider": "mainnet.base.org",
+        "requestedAt": "2026-11-30T12:10:05.594Z",
+        "receivedAt": "2026-11-30T12:10:06.047Z",
+        "latencyMs": 453,
+        "observation": {
+          "block": "64251151",
+          "blockHash": "0xdf696c80066729aaeace1f3bf3e94f407d5162fdf3d4ba23467346c00328afc5",
+          "nativeRaw": "307205405853855526891880"
+        }
+      },
+      "comparison": {
+        "status": "unverified",
+        "differenceRaw": null
+      }
+    },
+    {
+      "chainIndex": "501",
+      "address": "So11111111111111111111111111111111111111112",
+      "symbol": "SOL",
+      "decimals": 9,
+      "toleranceRaw": "1",
+      "app": {
+        "httpStatus": 200,
+        "bodyCheck": "verified",
+        "requestedAt": "2026-11-30T12:10:06.047Z",
+        "receivedAt": "2026-11-30T12:10:07.094Z",
+        "latencyMs": 1047,
+        "result": {
+          "status": "ok",
+          "reason": "tokens-omitted",
+          "credentials": "present",
+          "providerRequestedAt": "2026-11-30T12:10:06.215Z",
+          "providerReceivedAt": "2026-11-30T12:10:06.995Z",
+          "nativeRaw": "1934811144854"
+        }
+      },
+      "independent": {
+        "provider": "api.mainnet-beta.solana.com",
+        "requestedAt": "2026-11-30T12:10:06.047Z",
+        "receivedAt": "2026-11-30T12:10:06.462Z",
+        "latencyMs": 415,
+        "observation": {
+          "slot": "475756892",
+          "commitment": "finalized",
+          "nativeRaw": "1934811144854"
+        }
+      },
+      "comparison": {
+        "status": "agree",
+        "differenceRaw": "0"
+      }
+    }
+  ],
+  "quote": {
+    "httpStatus": 200,
+    "bodyCheck": "verified",
+    "requestedAt": "2026-11-30T12:10:07.094Z",
+    "receivedAt": "2026-11-30T12:10:07.343Z",
+    "latencyMs": 249,
+    "result": {
+      "status": "ok",
+      "reason": null,
+      "chainId": 196,
+      "tokenIn": "0xe538905cf8410324e03a5a23c1c177a474d59b2b",
+      "amountIn": "1000000000000000000",
+      "tokenOut": "0xb6ceceab302e2e4948951ee7843fc24e92933061",
+      "amountOut": "84465087",
+      "observedAt": "2026-11-30T12:10:07.255Z"
+    },
+    "verified": true
+  },
+  "invalidInput": {
+    "httpStatus": 400,
+    "bodyCheck": "verified",
+    "requestedAt": "2026-11-30T12:10:07.343Z",
+    "receivedAt": "2026-11-30T12:10:07.477Z",
+    "latencyMs": 134,
+    "result": {
+      "providerCalls": "not-observable-over-http"
+    }
+  },
+  "sanitizedBodies": true,
+  "checksPassed": false,
+  "verifiedChainIndices": [
+    "196",
+    "1",
+    "501"
+  ]
+}

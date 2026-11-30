@@ -18,7 +18,9 @@ The public testnet demo reads four mock prices. Two are for the v2 swap venue (m
 Run as root on the droplet:
 
 ```sh
-apt-get update && apt-get install -y nodejs npm      # needs Node >= 20; otherwise install Node 22 from NodeSource
+apt-get update && apt-get install -y curl ca-certificates
+curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
+apt-get install -y nodejs
 useradd --system --create-home --home-dir /opt/peridot-refresher --shell /usr/sbin/nologin peridot
 mkdir -p /etc/peridot && chmod 700 /etc/peridot
 ```
