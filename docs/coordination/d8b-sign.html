@@ -3,62 +3,108 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>D8(b) signing</title>
+<title>D8(b) signing — Resume from Call 2</title>
 <style>
   :root { --bg:#fff; --fg:#111; --muted:#666; --line:#ddd; --ok:#0a7a3b; --bad:#b00020; --warn:#8a5a00; }
   @media (prefers-color-scheme: dark) { :root { --bg:#111; --fg:#eee; --muted:#999; --line:#333; --ok:#4cc38a; --bad:#ff6b7f; --warn:#e0b050; } }
-  body { background:var(--bg); color:var(--fg); font:15px/1.5 system-ui, sans-serif; max-width:820px; margin:0 auto; padding:16px; }
+  body { background:var(--bg); color:var(--fg); font:15px/1.5 system-ui, sans-serif; max-width:860px; margin:0 auto; padding:16px; }
   h1 { font-size:20px; } code, .mono { font-family:ui-monospace, Menlo, monospace; font-size:13px; word-break:break-all; }
   .card { border:1px solid var(--line); border-radius:8px; padding:12px 14px; margin:12px 0; }
   .muted { color:var(--muted); } .ok { color:var(--ok); } .bad { color:var(--bad); } .warn { color:var(--warn); }
   button { font:inherit; padding:8px 14px; border-radius:6px; border:1px solid var(--fg); background:var(--fg); color:var(--bg); cursor:pointer; }
   button:disabled { opacity:.35; cursor:not-allowed; }
   dl { display:grid; grid-template-columns:max-content 1fr; gap:2px 12px; margin:8px 0; } dt { color:var(--muted); }
-  textarea { width:100%; min-height:90px; font-family:ui-monospace, Menlo, monospace; font-size:12px; background:var(--bg); color:var(--fg); border:1px solid var(--line); }
+  textarea { width:100%; min-height:110px; font-family:ui-monospace, Menlo, monospace; font-size:12px; background:var(--bg); color:var(--fg); border:1px solid var(--line); }
 </style>
 </head>
 <body>
 <h1>Peridot D8(b): publish three policy circuits on X Layer mainnet</h1>
-<p class="muted">A local page for signing with the OKX Wallet browser extension. It sends exactly the four reviewed transactions (DECISIONS D16/D22/D25), one at a time, each only after the previous one succeeded. It never sees your key, and it refuses any envelope that differs from the reviewed one.</p>
+<p class="muted">A local page for manual signing with OKX Wallet (or EIP-1193 wallet). It checks every envelope against the reviewed SHA-256 hashes, saves every submitted transaction hash <b>immediately</b> before waiting for receipts so a button can never accidentally double-submit, and supports both direct EOA and OKX Wallet EIP-7702 / ERC-4337 sponsored execution.</p>
 
 <div class="card" id="checks"><b>1. Envelope check</b><div id="checkOut" class="muted">Loading the reviewed envelopes…</div></div>
 
-<div class="card"><b>2. Connect OKX Wallet on X Layer mainnet (196)</b>
-  <p><button id="connect" disabled>Connect OKX Wallet</button></p>
+<div class="card"><b>2. Connect wallet on X Layer mainnet (196)</b>
+  <p><button id="connect" disabled>Connect Wallet</button></p>
   <div id="acct" class="muted"></div>
 </div>
 
-<div class="card"><b>3. Send the four transactions, in order</b>
-  <p class="muted">In each OKX Wallet popup, check: network <b>X Layer</b>, the <b>To</b> address and the <b>amount</b> shown here, and leave the gas settings as they are. If anything differs, reject it.</p>
+<div class="card"><b>3. Execute remaining calls in order (Call 1 already confirmed on-chain)</b>
+  <p class="muted">In each wallet popup, verify network <b>X Layer</b>, destination <b>CPU #410 (0x4234…00B5)</b>, and value <b>0.0013 OKB</b>. Wait for each call to confirm and display its minted circuit ID before clicking the next call.</p>
   <div id="calls"></div>
 </div>
 
-<div class="card"><b>4. Send these to Claude</b> <span class="muted">(public transaction hashes)</span>
+<div class="card"><b>4. Send these to the orchestrator</b> <span class="muted">(public transaction hashes)</span>
   <textarea id="hashes" readonly></textarea>
 </div>
 
 <script>
-// Pinned values from the reviewed proposal (evidence/session5-d8b/proposal-and-fork.json, verified by Claude on 2026-11-28).
+const EXPECTED_FOUNDER = "0xecc234fce91ff2bb112f8f4a4ab4f235a5ce3937";
+const CONFIRMED_MINT_TX = "0x4ce7b3fd957a992a0f2e3532df5ddffa22969119e81caaee212fb4f9c0ab05b6";
+const ENTRYPOINT_V07 = "0x0000000071727de22e5e9d8baf0edac6f37da032";
+const USER_OP_EVENT = "0x49628fd1471006c1482da88028e9ce4dbb080b815c9b0344d39e5a8e6ec1419f";
+const TAPED_OUT_EVENT = "0xc11215e417669c143c8a07aeb778034c0a0a85ebdf305d64a629b19a7a9ce031";
+const TRANSFER_SINGLE_EVENT = "0xc3d58168c5ae7397731d063d5bbf3d657854427343f4c083240f7aacaa2d0f62";
+const NAND_CONTRACT = "0x3896076be165d6a7ec2a70ccf6876673fe245007";
+const CPU_CONTRACT = "0x423446eefaa885b804c7bd9b0bdd130ce2ee00b5";
+
 const PINNED = [
   { label:"Mint 209 NAND", to:"0x3896076BE165d6a7eC2a70CCF6876673fE245007", value:"0x25844398d4000", gas:"0x1d4c0", bytes:68,
-    sha256:"70dd9fd0bc1171d19d69ff7a4cbaa0036500d13f792290b0220f5a60b82495c1", what:"Buys 209 NAND gates on TapeOut CPU #410's component contract. They are sent to your wallet.", okb:"0.00066", env:"MINT_TX" },
+    sha256:"70dd9fd0bc1171d19d69ff7a4cbaa0036500d13f792290b0220f5a60b82495c1", what:"Mints 209 NAND gates on TapeOut CPU #410's component contract to your wallet.", okb:"0.00066", env:"MINT_TX", gates:null },
   { label:"Market Policy V1", to:"0x423446EEFAa885B804C7bD9B0bdD130cE2Ee00B5", value:"0x49e57d6354000", gas:"0x7ef40", bytes:580,
-    sha256:"72ca84040202dbf59ee631d0f4864b0b8e3133a0fb91eb357c16803ada236b62", what:"tapeout(): fabricates the market policy circuit on CPU #410 using your NANDs. The circuit NFT is minted to your wallet.", okb:"0.0013", env:"MARKET_TX" },
+    sha256:"72ca84040202dbf59ee631d0f4864b0b8e3133a0fb91eb357c16803ada236b62", what:"tapeout(): fabricates the 63-NAND Market Policy V1 circuit on CPU #410. Circuit NFT is minted to your wallet.", okb:"0.0013", env:"MARKET_TX", gates:63 },
   { label:"Sentinel Policy V1", to:"0x423446EEFAa885B804C7bD9B0bdD130cE2Ee00B5", value:"0x49e57d6354000", gas:"0x8d9a0", bytes:772,
-    sha256:"ecc821ad4459949116ee182d08719b90a994af03a19dc602165df2a32153cfdb", what:"tapeout(): fabricates the Sentinel account policy circuit. NFT to your wallet.", okb:"0.0013", env:"ACCOUNT_TX" },
+    sha256:"ecc821ad4459949116ee182d08719b90a994af03a19dc602165df2a32153cfdb", what:"tapeout(): fabricates the 87-NAND Sentinel Policy V1 circuit on CPU #410. Circuit NFT is minted to your wallet.", okb:"0.0013", env:"ACCOUNT_TX", gates:87 },
   { label:"Expanded Sentinel Policy V2 (EXECUTION)", to:"0x423446EEFAa885B804C7bD9B0bdD130cE2Ee00B5", value:"0x49e57d6354000", gas:"0x7ef40", bytes:548,
-    sha256:"872fb6f35d3e01bb1578adc98bd3ed7de52a45213883d42a638f0caa1a9d8db1", what:"tapeout(): fabricates the execution policy circuit (v2). NFT to your wallet.", okb:"0.0013", env:"EXECUTION_TX" },
+    sha256:"872fb6f35d3e01bb1578adc98bd3ed7de52a45213883d42a638f0caa1a9d8db1", what:"tapeout(): fabricates the 59-NAND Expanded Sentinel Policy V2 (EXECUTION) circuit on CPU #410. Circuit NFT is minted to your wallet.", okb:"0.0013", env:"EXECUTION_TX", gates:59 },
 ];
-const CEILING_WEI = 4647000000000000n; // 0.004647 OKB, all four calls including gas
+
 const MAX_FEE = "0x2faf080", TIP = "0x1";
 const EXPLORER = "https://www.okx.com/web3/explorer/xlayer/tx/";
-let envelopes = null, account = null, provider = null;
+let envelopes = null, account = null, provider = null, walletBalanceWei = 0n, nandBalance = null;
 const $ = (id) => document.getElementById(id);
 const okb = (wei) => (Number(BigInt(wei)) / 1e18).toFixed(6);
 const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
 const bytesOf = (h) => new Uint8Array(h.slice(2).match(/../g).map((x) => parseInt(x, 16)));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const store = { get(k){ try { return localStorage.getItem(k); } catch { return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch {} } };
+const padTopicAddr = (addr) => "0x000000000000000000000000" + addr.toLowerCase().replace(/^0x/, "");
+
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch {} },
+  getObj(k) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch { return null; } },
+  setObj(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
+
+function getRecord(env) {
+  const rec = store.getObj("d8b:rec:" + env);
+  if (rec && rec.hash) return rec;
+  const legacy = store.get("d8b:" + env);
+  if (legacy) return { hash: legacy, state: "confirmed", note: "Previously confirmed" };
+  return null;
+}
+
+function saveRecord(env, rec) {
+  store.setObj("d8b:rec:" + env, rec);
+  if (rec.hash) store.set("d8b:" + env, rec.hash);
+}
+
+function remainingCeilingWei() {
+  if (!envelopes) return 4647000000000000n;
+  let total = 0n;
+  for (let i = 0; i < 4; i++) {
+    const rec = getRecord(PINNED[i].env);
+    if (rec && rec.state === "confirmed") continue;
+    total += BigInt(envelopes[i].value) + BigInt(envelopes[i].gas) * BigInt(MAX_FEE);
+  }
+  return total;
+}
+
+async function readNandBalance(addr) {
+  // ERC-1155 balanceOf(address,uint256) selector 0x00fdd58e
+  const data = "0x00fdd58e" + addr.toLowerCase().replace(/^0x/, "").padStart(64, "0") + "0".repeat(64);
+  const res = await provider.request({ method: "eth_call", params: [{ to: NAND_CONTRACT, data }, "latest"] });
+  return BigInt(res);
+}
 
 async function loadAndCheck() {
   try {
@@ -73,18 +119,17 @@ async function loadAndCheck() {
       if (!same) throw Error(`call ${i + 1} differs from the reviewed envelope`);
     }
     envelopes = calls;
-    const total = calls.reduce((s, x) => s + BigInt(x.value), 0n);
-    $("checkOut").innerHTML = `<span class="ok">All four envelopes match the reviewed ones</span> (target, value, gas, fees, calldata SHA-256). Value total ${okb(total)} OKB; ceiling including gas ${okb(CEILING_WEI)} OKB. No calldata contains a recipient: NANDs and NFTs go to the sender.`;
+    $("checkOut").innerHTML = `<span class="ok">All four envelopes match the reviewed ones</span> (target, value, gas, fees, calldata SHA-256). Remaining calls 2–4 value total: <b>0.003900 OKB</b> (max with gas: <b>0.003981 OKB</b>).`;
     $("connect").disabled = false;
     render();
   } catch (e) {
-    $("checkOut").innerHTML = `<span class="bad">Refusing: ${e.message}.</span> Serve this page from the repository root (see the instructions) and tell Claude.`;
+    $("checkOut").innerHTML = `<span class="bad">Refusing: ${e.message}.</span> Serve this page from the repository root and tell the orchestrator.`;
   }
 }
 
 async function connect() {
   provider = window.okxwallet || window.ethereum;
-  if (!provider) { $("acct").innerHTML = `<span class="bad">No browser wallet extension (OKX Wallet / EIP-1193) found in this browser.</span>`; return; }
+  if (!provider) { $("acct").innerHTML = `<span class="bad">No browser wallet extension (OKX Wallet / EIP-1193) found.</span>`; return; }
   try {
     [account] = await provider.request({ method: "eth_requestAccounts" });
     try { await provider.request({ method: "wallet_switchEthereumChain", params: [{ chainId: "0xc4" }] }); }
@@ -95,60 +140,200 @@ async function connect() {
     const chain = await provider.request({ method: "eth_chainId" });
     if (chain !== "0xc4") throw Error(`wallet is on chain ${chain}, not X Layer mainnet (0xc4)`);
     const code = await provider.request({ method: "eth_getCode", params: [account, "latest"] });
-    if (code && code !== "0x") throw Error("this account is a smart-contract wallet; the rehearsal covered a plain account (EOA) only");
-    const bal = BigInt(await provider.request({ method: "eth_getBalance", params: [account, "latest"] }));
-    const enough = bal >= CEILING_WEI;
-    $("acct").innerHTML = `Account <span class="mono">${account}</span> on X Layer mainnet. Balance ${okb(bal)} OKB — ` +
-      (enough ? `<span class="ok">enough for the ceiling</span>` : `<span class="bad">below the 0.004647 OKB ceiling; add OKB first</span>`) +
-      `<br><span class="warn">Send this address to Claude before signing, so the read-only pre-sign check can run against it.</span>`;
-    render(enough);
+    const isPlainEOA = !code || code === "0x";
+    const isEip7702 = typeof code === "string" && /^0xef0100[0-9a-f]{40}$/i.test(code);
+    if (!isPlainEOA && !isEip7702) {
+      throw Error("connected address has non-EIP-7702 contract bytecode; stop and check with the orchestrator");
+    }
+    walletBalanceWei = BigInt(await provider.request({ method: "eth_getBalance", params: [account, "latest"] }));
+    nandBalance = await readNandBalance(account);
+
+    // Pre-lock confirmed Call 1 for the founder wallet so NANDs are never minted again.
+    if (account.toLowerCase() === EXPECTED_FOUNDER && nandBalance >= 209n && !getRecord("MINT_TX")) {
+      saveRecord("MINT_TX", {
+        hash: CONFIRMED_MINT_TX,
+        state: "confirmed",
+        mode: "eip7702-erc4337",
+        note: `Verified on-chain (block 77,274,896). Current wallet NAND balance: ${nandBalance.toString()} (209 required for Calls 2–4).`
+      });
+    }
+
+    const needWei = remainingCeilingWei();
+    const enough = walletBalanceWei >= needWei;
+    const modeLabel = isEip7702 ? "EIP-7702 delegated EOA (OKX Smart Account)" : "Plain EOA";
+    $("acct").innerHTML = `Account <span class="mono">${account}</span> on X Layer mainnet (<b>${modeLabel}</b>).<br>` +
+      `OKB balance: <b>${okb(walletBalanceWei)} OKB</b> — ` +
+      (enough ? `<span class="ok">enough for remaining calls (max ${okb(needWei)} OKB)</span>` : `<span class="bad">below remaining ceiling ${okb(needWei)} OKB</span>`) +
+      `<br>Live NAND balance (ID 0): <b>${nandBalance.toString()} NAND</b> ` +
+      (nandBalance >= 209n ? `<span class="ok">(sufficient for all 3 circuits; Call 1 locked)</span>` : `<span class="warn">(below 209 NAND)</span>`);
+    render();
   } catch (e) { $("acct").innerHTML = `<span class="bad">${e.message || e}</span>`; }
 }
 
-function hashes() { return PINNED.map((p) => store.get("d8b:" + p.env)).map((h, i) => h ? `${PINNED[i].env}=${h}` : null).filter(Boolean).join("\n"); }
+function hashesText() {
+  return PINNED.map((p) => {
+    const rec = getRecord(p.env);
+    if (!rec || !rec.hash) return null;
+    const suffix = rec.circuitId ? `  # circuitId=${rec.circuitId}` : (rec.state !== "confirmed" ? `  # status=${rec.state}` : "");
+    return `${p.env}=${rec.hash}${suffix}`;
+  }).filter(Boolean).join("\n");
+}
 
-function render(funded = false) {
-  $("hashes").value = hashes();
+function verifyReceipt(i, r, acct) {
+  const p = PINNED[i];
+  if (r.status !== "0x1") return { ok: false, reason: `on-chain transaction reverted (status ${r.status})` };
+  const acctLower = acct.toLowerCase();
+  const acctTopic = padTopicAddr(acctLower);
+  const logs = Array.isArray(r.logs) ? r.logs : [];
+  const direct = (r.from || "").toLowerCase() === acctLower;
+  const viaEntryPoint = (r.to || "").toLowerCase() === ENTRYPOINT_V07;
+
+  if (!direct && !viaEntryPoint) {
+    return { ok: false, reason: `unexpected outer sender ${r.from} and target ${r.to} (not direct EOA or EntryPoint v0.7)` };
+  }
+  if (viaEntryPoint) {
+    const uoLog = logs.find((l) =>
+      (l.address || "").toLowerCase() === ENTRYPOINT_V07 &&
+      Array.isArray(l.topics) && l.topics[0] === USER_OP_EVENT &&
+      (l.topics[2] || "").toLowerCase() === acctTopic
+    );
+    if (!uoLog) return { ok: false, reason: "ERC-4337 EntryPoint receipt missing matching UserOperationEvent for connected account" };
+    // data layout: (uint256 nonce, bool success, uint256 actualGasCost, uint256 actualGasUsed)
+    const successWord = (uoLog.data || "").slice(2 + 64, 2 + 128);
+    if (BigInt("0x" + (successWord || "0")) !== 1n) {
+      return { ok: false, reason: "inner ERC-4337 UserOperation failed (success=false)" };
+    }
+  }
+
+  if (i === 0) {
+    const mintLog = logs.find((l) =>
+      (l.address || "").toLowerCase() === NAND_CONTRACT &&
+      Array.isArray(l.topics) && l.topics[0] === TRANSFER_SINGLE_EVENT &&
+      (l.topics[3] || "").toLowerCase() === acctTopic
+    );
+    if (!mintLog) return { ok: false, reason: "missing NAND TransferSingle log to connected account" };
+    return { ok: true, mode: direct ? "direct-eoa" : "eip7702-erc4337", note: direct ? "Direct EOA mint verified" : "OKX EIP-7702 / ERC-4337 sponsored mint verified" };
+  }
+
+  // Calls 2-4: require TapedOut(uint256 indexed circuitId, address indexed author, uint32 gateCount, uint32 nState) on CPU #410
+  const tapeLog = logs.find((l) =>
+    (l.address || "").toLowerCase() === CPU_CONTRACT &&
+    Array.isArray(l.topics) && l.topics[0] === TAPED_OUT_EVENT &&
+    (l.topics[2] || "").toLowerCase() === acctTopic
+  );
+  if (!tapeLog) {
+    return { ok: false, reason: "receipt missing TapedOut event on CPU #410 for connected account" };
+  }
+  const circuitId = BigInt(tapeLog.topics[1]).toString();
+  const gateCount = Number(BigInt("0x" + tapeLog.data.slice(2, 66)));
+  const nState = Number(BigInt("0x" + tapeLog.data.slice(66, 130)));
+  if (gateCount !== p.gates || nState !== 0) {
+    return { ok: false, reason: `unexpected TapedOut gateCount=${gateCount} (want ${p.gates}) or nState=${nState}` };
+  }
+  return {
+    ok: true,
+    mode: direct ? "direct-eoa" : "eip7702-erc4337",
+    circuitId,
+    note: `Verified on CPU #410: circuitId #${circuitId} (${gateCount} NAND, stateless, ${direct ? "direct EOA" : "EIP-7702/ERC-4337"})`
+  };
+}
+
+function render() {
+  $("hashes").value = hashesText();
   $("calls").innerHTML = "";
+  const enough = account && walletBalanceWei >= remainingCeilingWei();
   PINNED.forEach((p, i) => {
-    const done = store.get("d8b:" + p.env);
-    const prevDone = i === 0 || store.get("d8b:" + PINNED[i - 1].env);
+    const rec = getRecord(p.env);
+    const prevRec = i === 0 ? { state: "confirmed" } : getRecord(PINNED[i - 1].env);
+    const prevDone = prevRec && prevRec.state === "confirmed";
     const div = document.createElement("div");
     div.className = "card";
+    let statusHtml = "";
+    if (rec) {
+      const link = `<a class="mono" href="${EXPLORER}${rec.hash}" target="_blank" rel="noopener">${rec.hash}</a>`;
+      if (rec.state === "confirmed") {
+        statusHtml = `<span class="ok">Confirmed:</span> ${link}<br><span class="muted">${rec.note || ""}</span>`;
+      } else if (rec.state === "pending") {
+        statusHtml = `<span class="warn">Submitted (awaiting receipt — DO NOT RESEND):</span> ${link}`;
+      } else {
+        statusHtml = `<span class="bad">Submitted & locked for review (DO NOT RESEND):</span> ${link}<br><span class="bad">${rec.note || "Verification warning"}</span>`;
+      }
+    }
     div.innerHTML = `<b>Call ${i + 1} of 4: ${p.label}</b><p>${p.what}</p>
       <dl><dt>To</dt><dd class="mono">${p.to}</dd><dt>Amount</dt><dd>${p.okb} OKB</dd><dt>Gas limit</dt><dd>${BigInt(p.gas)}</dd>
-      <dt>Fees</dt><dd>max 0.05 gwei per gas, tip 1 wei</dd><dt>Data</dt><dd>${p.bytes} bytes, starts <span class="mono">${envelopes ? envelopes[i].data.slice(0, 10) : ""}</span></dd></dl>
-      <div id="st${i}">${done ? `<span class="ok">Sent and succeeded:</span> <a class="mono" href="${EXPLORER}${done}" target="_blank" rel="noopener">${done}</a>` : ""}</div>`;
-    if (!done) {
+      <dt>Fees</dt><dd>max 0.05 gwei per gas, tip 1 wei (or $0 if OKX Wallet sponsors gas)</dd><dt>Data</dt><dd>${p.bytes} bytes, starts <span class="mono">${envelopes ? envelopes[i].data.slice(0, 10) : ""}</span></dd></dl>
+      <div id="st${i}">${statusHtml}</div>`;
+
+    if (!rec) {
       const b = document.createElement("button");
       b.textContent = `Send call ${i + 1}`;
-      b.disabled = !(envelopes && account && funded && prevDone);
+      b.disabled = !(envelopes && account && enough && prevDone);
       b.onclick = () => send(i, b);
+      div.appendChild(b);
+    } else if (rec.state === "pending" && account) {
+      const b = document.createElement("button");
+      b.textContent = `Re-check receipt for call ${i + 1}`;
+      b.onclick = () => pollAndVerify(i, rec.hash, b);
       div.appendChild(b);
     }
     $("calls").appendChild(div);
   });
 }
 
+async function pollAndVerify(i, hash, button) {
+  if (button) button.disabled = true;
+  const p = PINNED[i], st = $("st" + i);
+  try {
+    let r = null;
+    for (let t = 0; t < 120 && !r; t++) {
+      r = await provider.request({ method: "eth_getTransactionReceipt", params: [hash] });
+      if (!r) await sleep(2000);
+    }
+    if (!r) {
+      saveRecord(p.env, { hash, state: "pending", note: "No receipt yet; click Re-check receipt (do not resend)" });
+      render();
+      return;
+    }
+    const v = verifyReceipt(i, r, account);
+    if (!v.ok) {
+      saveRecord(p.env, { hash, state: "needs-review", note: `${v.reason}. Hash preserved so you cannot double-send — report this hash to the orchestrator.` });
+      render();
+      return;
+    }
+    saveRecord(p.env, { hash, state: "confirmed", mode: v.mode, circuitId: v.circuitId || null, note: v.note });
+    walletBalanceWei = BigInt(await provider.request({ method: "eth_getBalance", params: [account, "latest"] }));
+    nandBalance = await readNandBalance(account);
+    render();
+  } catch (e) {
+    saveRecord(p.env, { hash, state: "needs-review", note: `Receipt check error: ${e.message || e}. Hash preserved — do not resend.` });
+    render();
+  }
+}
+
 async function send(i, button) {
   button.disabled = true;
-  const x = envelopes[i], st = $("st" + i);
+  const p = PINNED[i], x = envelopes[i], st = $("st" + i);
   try {
     const chain = await provider.request({ method: "eth_chainId" });
     if (chain !== "0xc4") throw Error("wallet left X Layer mainnet; reconnect");
-    st.innerHTML = "Waiting for your confirmation in OKX Wallet…";
-    const hash = await provider.request({ method: "eth_sendTransaction", params: [{ from: account, to: x.to, value: x.value, data: x.data, gas: x.gas, maxFeePerGas: x.maxFeePerGas, maxPriorityFeePerGas: x.maxPriorityFeePerGas, type: "0x2" }] });
-    st.innerHTML = `Sent <a class="mono" href="${EXPLORER}${hash}" target="_blank" rel="noopener">${hash}</a>. Waiting for the receipt…`;
-    let r = null;
-    for (let t = 0; t < 120 && !r; t++) { await sleep(2000); r = await provider.request({ method: "eth_getTransactionReceipt", params: [hash] }); }
-    if (!r) throw Error(`no receipt yet for ${hash}; do not resend; tell Claude`);
-    if (r.status !== "0x1") throw Error(`call ${i + 1} FAILED (${hash}). Stop here and tell Claude`);
-    if (r.from.toLowerCase() !== account.toLowerCase()) throw Error("receipt sender differs from the connected account; stop and tell Claude");
-    store.set("d8b:" + PINNED[i].env, hash);
-    render(true);
+    if (getRecord(p.env)) { render(); return; }
+    st.innerHTML = "Waiting for your confirmation in wallet…";
+    const hash = await provider.request({
+      method: "eth_sendTransaction",
+      params: [{ from: account, to: x.to, value: x.value, data: x.data, gas: x.gas, maxFeePerGas: x.maxFeePerGas, maxPriorityFeePerGas: x.maxPriorityFeePerGas, type: "0x2" }]
+    });
+    // CRITICAL: persist hash IMMEDIATELY before polling/verifying so duplicate submission is impossible.
+    saveRecord(p.env, { hash, state: "pending", note: "Submitted; waiting for on-chain receipt…" });
+    render();
+    await pollAndVerify(i, hash, null);
   } catch (e) {
-    st.innerHTML = `<span class="bad">${e.message || e}</span>`;
-    button.disabled = false;
+    // Only re-enable if no transaction hash was ever returned (e.g., user rejected in wallet popup).
+    if (!getRecord(p.env)) {
+      st.innerHTML = `<span class="bad">${e.message || e}</span>`;
+      button.disabled = false;
+    } else {
+      render();
+    }
   }
 }
 

@@ -1,0 +1,55 @@
+{
+  "label": "PUBLIC-MAINNET",
+  "chainId": 196,
+  "observedAtBlock": 77275562,
+  "utc": "2026-11-30T13:17:00Z",
+  "founderWallet": "0xEcC234FCe91fF2bb112f8f4a4aB4F235A5cE3937",
+  "walletCode": "0xef0100e40ccb2d94975c51bff0c004efdfd9b3a5796fa4",
+  "walletType": "EIP-7702 delegated EOA (OKX Wallet gas-sponsored ERC-4337 EntryPoint v0.7)",
+  "rootCause": "OKX Wallet routed Call 1 via EIP-7702 + ERC-4337 EntryPoint v0.7 (0x0000000071727de22e5e9d8baf0edac6f37da032) using OKX Bundler 0x48dbe949d192bab57ace7cfce2a148ae8a13cb1f (gasPrice=0). The original d8b-sign.html asserted r.from === account before persisting the submitted tx hash, causing both the false-positive sender error and an unpersisted hash that allowed a second identical Call 1 submission.",
+  "mintTransactions": [
+    {
+      "order": 1,
+      "txHash": "0x4ce7b3fd957a992a0f2e3532df5ddffa22969119e81caaee212fb4f9c0ab05b6",
+      "block": 77274896,
+      "status": "success",
+      "outerType": "eip7702",
+      "outerFrom": "0x48dbe949d192bab57ace7cfce2a148ae8a13cb1f",
+      "outerTo": "0x0000000071727de22e5e9d8baf0edac6f37da032",
+      "innerSender": "0xEcC234FCe91fF2bb112f8f4a4aB4F235A5cE3937",
+      "innerTarget": "0x3896076BE165d6a7eC2a70CCF6876673fE245007",
+      "protocolValueWei": "660000000000000",
+      "gasPaidByFounderWei": "0",
+      "nandMintedToFounder": 209
+    },
+    {
+      "order": 2,
+      "txHash": "0x6da2f2863ae605b55db2b4def8574de52fadefb6156ae97fc4c46d6741552122",
+      "block": 77274972,
+      "status": "success",
+      "outerType": "eip1559",
+      "outerFrom": "0x48dbe949d192bab57ace7cfce2a148ae8a13cb1f",
+      "outerTo": "0x0000000071727de22e5e9d8baf0edac6f37da032",
+      "innerSender": "0xEcC234FCe91fF2bb112f8f4a4aB4F235A5cE3937",
+      "innerTarget": "0x3896076BE165d6a7eC2a70CCF6876673fE245007",
+      "protocolValueWei": "660000000000000",
+      "gasPaidByFounderWei": "0",
+      "nandMintedToFounder": 209
+    }
+  ],
+  "reconciledState": {
+    "nandBalanceId0": 418,
+    "nandNeededForCalls2to4": 209,
+    "excessNandRetainedByFounder": 209,
+    "okbBalanceBeforeWei": "127706950000000000",
+    "okbBalanceAfterWei": "126386950000000000",
+    "spentSoFarWei": "1320000000000000",
+    "remainingCalls2to4ValueWei": "3900000000000000",
+    "remainingCalls2to4MaxWithGasWei": "3981000000000000",
+    "cpu410CircuitsFabricatedSoFar": 0,
+    "call2LiveEthCallSimulation": {
+      "ok": true,
+      "returnedCircuitId": 2
+    }
+  }
+}
