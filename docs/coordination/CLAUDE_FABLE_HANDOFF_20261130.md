@@ -36,8 +36,13 @@ Canonically pinned in `packages/chain-config/expansion/tapeout-196.json` (`statu
 ## 3. New Mainnet Manifest & ABIs (`packages/chain-config/expansion/`)
 
 - **Mainnet pilot manifest:** `packages/chain-config/expansion/deployments/mainnet-pilot-196.json`
-  - Currently `status: "awaiting-founder-deployment"`, `writesEnabled: false`, `lendingEnabled: false`, `executionCircuitId: "4"`.
-  - After founder signs Phase C, Gemini will populate the 4 contract addresses (`ChainlinkSwapQuoteSource`, `SinglePoolSwapAdapter`, `NativeExecutionPolicy`, `MainnetSentinelAccount`) + optional `NativeCircuitWitness` + live mainnet swap/rejection/revocation tx hashes.
+  - **NOW DEPLOYED LIVE ON X LAYER MAINNET (196, dual-RPC verified, `status: "deployed-closed-pilot"`, `writesEnabled: false`, `lendingEnabled: false`):**
+    - `ChainlinkSwapQuoteSource`: `0xBA795472f88061Bc592a89b7640e5071D0295bA4` (tx `0x478d7d30eb6083b0741a277e0cc4fca5d177358d25b72dbaf986efedafdf973b`, block `77,292,660`)
+    - `SinglePoolSwapAdapter`: `0xEccBcD919d9A229CFb69D0a06696A2FAc7D9fC66` (tx `0x4dbc04d6e0f82d83057c20fe412ff5a41656d1b363609b983009f58a4c798888`, block `77,292,668`)
+    - `NativeExecutionPolicy(4)`: `0x5d27B559D483b56D674929958015c1A8D24eFb48` (tx `0x121322ced5505f49ada0c0813784916f47882d1a9a74094c58463bebe7d1d05d`, block `77,292,675`)
+    - `MainnetSentinelAccount`: `0x3f78Fc245Bb93f0e669bD2EEd7eD2777e8bc80C2` (tx `0x003d228eaf04f9a458c68f92c6e795bf0cac3a7676e17d50607ee4e443e8af79`, block `77,292,681`; immutable `owner = 0xEcC234FCe91fF2bb112f8f4a4aB4F235A5cE3937`)
+    - `NativeCircuitWitness(2,3,4)`: `0x7D53272a0885E5aA891De0a27f70f168881b2C34` (tx `0x2973f167cdb11f7907bf729778b33a0cda0cb4bedcbc0829a1c1af49b0f42bae`, block `77,292,689`)
+  - Next update will append the live mainnet swap, rejection, revocation, and recovery tx hashes once the founder funds & runs the genuine LLM session.
 - **New ABI files (`packages/chain-config/expansion/abi/`):**
   - `ChainlinkSwapQuoteSource.json`
   - `NativeExecutionPolicy.json`

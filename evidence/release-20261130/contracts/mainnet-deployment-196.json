@@ -1,0 +1,71 @@
+{
+  "label": "PUBLIC-MAINNET",
+  "chainId": 196,
+  "packetHash": "0x0b98c2e2560b2f7e23c3e1fb7c743884f1c58ed287cc4b7bc9e07798fdc315c8",
+  "deployer": "0x36664cC6D129181572C7EF1b9572828A048B3914",
+  "owner": "0xEcC234FCe91fF2bb112f8f4a4aB4F235A5cE3937",
+  "deployed": {
+    "ChainlinkSwapQuoteSource": "0xBA795472f88061Bc592a89b7640e5071D0295bA4",
+    "SinglePoolSwapAdapter": "0xEccBcD919d9A229CFb69D0a06696A2FAc7D9fC66",
+    "NativeExecutionPolicy": "0x5d27B559D483b56D674929958015c1A8D24eFb48",
+    "MainnetSentinelAccount": "0x3f78Fc245Bb93f0e669bD2EEd7eD2777e8bc80C2",
+    "NativeCircuitWitness": "0x7D53272a0885E5aA891De0a27f70f168881b2C34"
+  },
+  "verified": {
+    "liveOwner": "0xEcC234FCe91fF2bb112f8f4a4aB4F235A5cE3937",
+    "liveAdapter": "0xEccBcD919d9A229CFb69D0a06696A2FAc7D9fC66",
+    "livePolicy": "0x5d27B559D483b56D674929958015c1A8D24eFb48",
+    "witnessChecked": {
+      "address": "0x7D53272a0885E5aA891De0a27f70f168881b2C34",
+      "ids": [
+        "2",
+        "3",
+        "4"
+      ],
+      "allow100Bps": true,
+      "deny101Bps": true
+    }
+  },
+  "receipts": [
+    {
+      "id": "TX1_DEPLOY_QUOTE_SOURCE",
+      "hash": "0x478d7d30eb6083b0741a277e0cc4fca5d177358d25b72dbaf986efedafdf973b",
+      "block": "77292660",
+      "contractAddress": "0xBA795472f88061Bc592a89b7640e5071D0295bA4",
+      "gasUsed": "386918",
+      "effectiveGasPrice": "20000001"
+    },
+    {
+      "id": "TX2_DEPLOY_SWAP_ADAPTER",
+      "hash": "0x4dbc04d6e0f82d83057c20fe412ff5a41656d1b363609b983009f58a4c798888",
+      "block": "77292668",
+      "contractAddress": "0xEccBcD919d9A229CFb69D0a06696A2FAc7D9fC66",
+      "gasUsed": "1021761",
+      "effectiveGasPrice": "20000001"
+    },
+    {
+      "id": "TX3_DEPLOY_EXECUTION_POLICY",
+      "hash": "0x121322ced5505f49ada0c0813784916f47882d1a9a74094c58463bebe7d1d05d",
+      "block": "77292675",
+      "contractAddress": "0x5d27B559D483b56D674929958015c1A8D24eFb48",
+      "gasUsed": "524471",
+      "effectiveGasPrice": "20000001"
+    },
+    {
+      "id": "TX4_DEPLOY_SENTINEL_ACCOUNT",
+      "hash": "0x003d228eaf04f9a458c68f92c6e795bf0cac3a7676e17d50607ee4e443e8af79",
+      "block": "77292681",
+      "contractAddress": "0x3f78Fc245Bb93f0e669bD2EEd7eD2777e8bc80C2",
+      "gasUsed": "1507239",
+      "effectiveGasPrice": "20000001"
+    },
+    {
+      "id": "TX9_OPTIONAL_DEPLOY_WITNESS",
+      "hash": "0x2973f167cdb11f7907bf729778b33a0cda0cb4bedcbc0829a1c1af49b0f42bae",
+      "block": "77292689",
+      "contractAddress": "0x7D53272a0885E5aA891De0a27f70f168881b2C34",
+      "gasUsed": "477407",
+      "effectiveGasPrice": "20000001"
+    }
+  ]
+}

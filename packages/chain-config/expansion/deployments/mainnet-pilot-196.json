@@ -4,10 +4,15 @@
   "network": "X Layer Mainnet",
   "rpcUrl": "https://rpc.xlayer.tech",
   "explorerUrl": "https://www.oklink.com/xlayer",
-  "status": "awaiting-founder-deployment",
+  "status": "deployed-closed-pilot",
   "writesEnabled": false,
   "lendingEnabled": false,
-  "scope": "Founder-owned standalone bounded swap pilot (WOKB <-> native USDC via Uniswap V3 5bps pool, gated by TapeOut CPU #410 EXECUTION circuit).",
+  "scope": "Founder-owned standalone bounded swap pilot (WOKB <-> native USDC via Uniswap V3 5bps pool, gated by TapeOut CPU #410 EXECUTION circuit #4).",
+  "actors": {
+    "owner": "0xEcC234FCe91fF2bb112f8f4a4aB4F235A5cE3937",
+    "deployer": "0x36664cC6D129181572C7EF1b9572828A048B3914",
+    "operator": "0x88D1EAD62979F500A7164e414C23463e825c3bb2"
+  },
   "pinnedDependencies": {
     "tokens": {
       "USDC": {
@@ -54,10 +59,26 @@
     }
   },
   "contracts": {
-    "ChainlinkSwapQuoteSource": null,
-    "SinglePoolSwapAdapter": null,
-    "NativeExecutionPolicy": null,
-    "MainnetSentinelAccount": null
+    "ChainlinkSwapQuoteSource": "0xBA795472f88061Bc592a89b7640e5071D0295bA4",
+    "SinglePoolSwapAdapter": "0xEccBcD919d9A229CFb69D0a06696A2FAc7D9fC66",
+    "NativeExecutionPolicy": "0x5d27B559D483b56D674929958015c1A8D24eFb48",
+    "MainnetSentinelAccount": "0x3f78Fc245Bb93f0e669bD2EEd7eD2777e8bc80C2",
+    "NativeCircuitWitness": "0x7D53272a0885E5aA891De0a27f70f168881b2C34"
   },
-  "forkRehearsalEvidence": "evidence/release-20261130/contracts/mainnet-pilot-fork.json"
+  "runtimeCodeHashes": {
+    "ChainlinkSwapQuoteSource": "0x8b2b7b945a7ba85f2203a7489555250402ddd8789aa6020d158bc504c65b0503",
+    "SinglePoolSwapAdapter": "0xad2c8da6c3f9ce260971a1a1f10109a6501063c23255f01c3738cd1a8c130533",
+    "NativeExecutionPolicy": "0xc9bad66fd9e7471d49d194cb5ba4b3c01d2490692f31c6c0ed73d852dad5d4ab",
+    "MainnetSentinelAccount": "0xb089e9e730f6e24faebb8e9c8e5415de791649b7b989192c23f663cac72a77de",
+    "NativeCircuitWitness": "0x0f40126f9e1a29b644a7c59e652ce7f69801ee6f468b3e1a61309634982d150b"
+  },
+  "deploymentReceipts": {
+    "ChainlinkSwapQuoteSource": "0x478d7d30eb6083b0741a277e0cc4fca5d177358d25b72dbaf986efedafdf973b",
+    "SinglePoolSwapAdapter": "0x4dbc04d6e0f82d83057c20fe412ff5a41656d1b363609b983009f58a4c798888",
+    "NativeExecutionPolicy": "0x121322ced5505f49ada0c0813784916f47882d1a9a74094c58463bebe7d1d05d",
+    "MainnetSentinelAccount": "0x003d228eaf04f9a458c68f92c6e795bf0cac3a7676e17d50607ee4e443e8af79",
+    "NativeCircuitWitness": "0x2973f167cdb11f7907bf729778b33a0cda0cb4bedcbc0829a1c1af49b0f42bae"
+  },
+  "deploymentEvidence": "evidence/release-20261130/contracts/mainnet-deployment-196.json",
+  "forkRehearsalEvidence": "evidence/release-20261130/contracts/mainnet-separate-deployer-fork.json"
 }
