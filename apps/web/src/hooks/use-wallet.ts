@@ -5,6 +5,7 @@ import { WRITE_CHAIN, WRITE_CHAIN_ID } from "@/lib/chains";
 import { RUNTIME, services } from "@/services";
 import { verifyDeployment } from "@/services/chain/client";
 import type { ServiceName, WalletState } from "@/services/types";
+import { useEnvironment } from "./use-environment";
 
 const DISCONNECTED: WalletState = { status: "disconnected" };
 
@@ -14,7 +15,7 @@ export function useWallet(): WalletState {
 
 export type WriteGate =
   | { allowed: true }
-  | { allowed: false; reason: "fixture" | "disconnected" | "connecting" | "wrong-network" | "unverified"; message: string };
+  | { allowed: false; reason: "mainnet-readonly" | "fixture" | "disconnected" | "connecting" | "wrong-network" | "unverified"; message: string };
 
 /** Chain id, bytecode at every manifest address and the template root, checked against the RPC. */
 export function useDeploymentCheck() {
@@ -24,13 +25,17 @@ export function useDeploymentCheck() {
 
 /**
  * Single source of truth for "may this screen send a transaction?".
- * Order matters: fixture mode blocks writes regardless of the wallet, then connection, then network.
+ * Order matters: Mainnet read-only mode blocks writes unconditionally, then fixture mode, then connection, then network.
  * Only the target chain passes (testnet 1952 by default); mainnet 196 is always a wrong network for writes.
  */
 export function useWriteGate(service: Exclude<ServiceName, "wallet">): WriteGate {
+  const { isMainnet } = useEnvironment();
   const wallet = useWallet();
   const check = useDeploymentCheck();
   const mode = RUNTIME.modes[service];
+  if (isMainnet) {
+    return { allowed: false, reason: "mainnet-readonly", message: "Mainnet writes are disabled: X Layer Mainnet (196) is read-only here. Switch to Testnet (1952) for interactive flows." };
+  }
   if (mode.source === "fixture") {
     return { allowed: false, reason: "fixture", message: "Writes are disabled: this screen shows example data, not a deployed contract." };
   }

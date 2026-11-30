@@ -2,12 +2,14 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { AmountInput } from "@/components/domain/amount-input";
+import { MainnetAreaNotice } from "@/components/domain/mainnet-pilot";
 import { TokenGlyph } from "@/components/domain/market-bits";
 import { PolicyIdentity, PolicyRules } from "@/components/domain/policy-card";
 import { TxFeedback, useSimulatedTx } from "@/components/domain/tx-feedback";
 import { Badge, Button, ButtonLink, Card, EmptyState, ExampleTag, Mono, Notice, PageHeader, Skeleton, cx } from "@/components/ui/core";
 import { IconAlert, IconArrowRight, IconCheck, IconChevronRight, IconInfo, IconLock } from "@/components/ui/icons";
 import { useMarkets } from "@/hooks/use-data";
+import { useEnvironment } from "@/hooks/use-environment";
 import { useChainTx } from "@/hooks/use-chain-tx";
 import { useDeploymentCheck, useWriteGate } from "@/hooks/use-wallet";
 import { createdMarket, studioCreatePlan } from "@/services/chain/plans";
@@ -28,6 +30,26 @@ const PRESETS = [
 ] as const;
 
 export function StudioCreate() {
+  const { isMainnet } = useEnvironment();
+  if (isMainnet) {
+    return (
+      <MainnetAreaNotice
+        area="studio"
+        eyebrow="Builders · Studio"
+        title="Create a lending market"
+        description="Deploy an isolated lending market with a compiled policy circuit."
+        summary="Studio market creation is live on X Layer Testnet (1952). Deploying lending markets on X Layer Mainnet (196) is strictly disabled."
+        whatIsDisabled={[
+          "Creating or activating lending markets on X Layer Mainnet (196).",
+          "Registering mainnet policy circuits or seeding mainnet liquidity.",
+        ]}
+      />
+    );
+  }
+  return <TestnetStudioCreate />;
+}
+
+function TestnetStudioCreate() {
   const markets = useMarkets();
   const gate = useWriteGate("market");
   const simulatedTx = useSimulatedTx();

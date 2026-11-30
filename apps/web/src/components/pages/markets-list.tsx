@@ -2,11 +2,13 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
+import { MainnetAreaNotice } from "@/components/domain/mainnet-pilot";
 import { MarketBadges, TokenPair, marketTitle, tokenAmount, utilizationBps } from "@/components/domain/market-bits";
 import { SourceTag, capText } from "@/components/domain/policy-card";
 import { Card, EmptyState, PageHeader, Skeleton, Value, cx } from "@/components/ui/core";
 import { IconChevronRight } from "@/components/ui/icons";
 import { useMarkets } from "@/hooks/use-data";
+import { useEnvironment } from "@/hooks/use-environment";
 import { formatBps } from "@/lib/amount";
 import { services } from "@/services";
 
@@ -29,6 +31,27 @@ const VIEW = {
 
 export function MarketsList() {
   const view = useSearchParams().get("view") === "borrow" ? "borrow" : "earn";
+  const { isMainnet } = useEnvironment();
+  if (isMainnet) {
+    return (
+      <MainnetAreaNotice
+        area={view}
+        eyebrow="Finance"
+        title={VIEW[view].title}
+        description={view === "earn" ? "Isolated programmable lending markets." : "Policy-enforced isolated borrowing markets."}
+        summary="Isolated lending and borrowing markets run on X Layer Testnet (1952) with test tokens and a mock price feed. No public Peridot lending market is deployed on X Layer Mainnet (196), and mainnet deposits and borrows are disabled."
+        whatIsDisabled={[
+          "Supplying real assets or earning interest on X Layer Mainnet (196).",
+          "Borrowing against collateral or opening mainnet Sentinel lending accounts.",
+          "Third-party deposits (not invited; experimental unaudited software).",
+        ]}
+      />
+    );
+  }
+  return <TestnetMarketsList view={view} />;
+}
+
+function TestnetMarketsList({ view }: { view: "earn" | "borrow" }) {
   const markets = useMarkets();
   const [filter, setFilter] = useState<Filter>("all");
   const list = markets.data?.status === "ok" ? markets.data.value : [];

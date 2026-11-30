@@ -9,9 +9,11 @@ import { AVAILABILITY_LABEL, type Availability } from "@/lib/brand";
 import { connectVerified } from "@/lib/connect";
 import { EXPANSION } from "@/lib/expansion";
 import { Brand } from "./brand";
-import { DeploymentBanner, FixtureBanner, GasBanner, NetworkPill, WrongNetworkBanner } from "./status";
+import { EnvironmentSwitcher } from "./environment-switcher";
+import { DeploymentBanner, FixtureBanner, GasBanner, MainnetPilotBanner, NetworkPill, WrongNetworkBanner } from "./status";
 import { ThemeToggle } from "./theme-toggle";
 import { WalletButton } from "./wallet-button";
+import { useEnvironment } from "@/hooks/use-environment";
 
 /**
  * Strategy-first navigation (DECISIONS D23): three groups. Personal is what a user owns and runs, Finance is the
@@ -167,12 +169,14 @@ const viewAware = (render: (view: string | null) => ReactNode) => (
 );
 
 export function AppShell({ children }: { children: ReactNode }) {
+  const { isMainnet } = useEnvironment();
   return (
     <div className="min-h-dvh">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-full focus:bg-inverse focus:px-4 focus:py-2 focus:text-sm focus:text-on-inverse">
         Skip to content
       </a>
       <div className="sticky top-0 z-30">
+        <MainnetPilotBanner />
         <FixtureBanner />
         <DeploymentBanner />
         <WrongNetworkBanner />
@@ -185,6 +189,9 @@ export function AppShell({ children }: { children: ReactNode }) {
               <ThemeToggle />
               <WalletButton />
             </div>
+          </div>
+          <div className="border-t border-line px-4 py-1.5 sm:px-6">
+            <EnvironmentSwitcher compact />
           </div>
         </header>
       </div>
@@ -200,16 +207,19 @@ export function AppShell({ children }: { children: ReactNode }) {
               <RailNav view={view} />
             ))}
             <div className="mt-auto space-y-2 px-3 pt-6 text-xs text-faint">
-              <p>Experimental test profile. Test tokens have no value. Not audited.</p>
+              <p>{isMainnet ? "X Layer Mainnet (196) read-only view. Restricted founder pilot; unverified writes disabled. Not audited." : "Experimental test profile. Test tokens have no value. Not audited."}</p>
             </div>
           </div>
         </aside>
 
         <div className="min-w-0 flex-1">
-          <div className="hidden h-16 items-center justify-end gap-2 border-b border-line px-8 lg:flex">
-            <NetworkPill />
-            <ThemeToggle />
-            <WalletButton />
+          <div className="hidden h-16 items-center justify-between gap-4 border-b border-line px-8 lg:flex">
+            <EnvironmentSwitcher />
+            <div className="flex items-center gap-2">
+              <NetworkPill />
+              <ThemeToggle />
+              <WalletButton />
+            </div>
           </div>
           <main id="main" className="mx-auto w-full max-w-6xl px-4 pt-6 pb-28 sm:px-6 sm:pt-8 lg:px-8 lg:pb-16">
             {children}

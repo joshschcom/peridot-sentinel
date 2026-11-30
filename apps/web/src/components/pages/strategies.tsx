@@ -24,11 +24,13 @@ import { TxFeedback } from "@/components/domain/tx-feedback";
 import { ActiveStrategies } from "./strategy-active";
 import { StrategyBuilder } from "./strategy-builder";
 import { Disclosures } from "@/components/domain/disclosures";
+import { MainnetAreaNotice } from "@/components/domain/mainnet-pilot";
 import { V2EmergencyStop } from "./v2-stop";
 import { Badge, Button, ButtonLink, Card, CardHeader, EmptyState, ExampleTag, Mono, PageHeader, Skeleton, type Tone } from "@/components/ui/core";
 import { IconAlert, IconBot, IconConnect, IconLock, IconShield } from "@/components/ui/icons";
 import { useChainTx } from "@/hooks/use-chain-tx";
 import { useAccounts, useMarket, useMarkets } from "@/hooks/use-data";
+import { useEnvironment } from "@/hooks/use-environment";
 import { useWriteGate } from "@/hooks/use-wallet";
 import { formatAmount, formatBps } from "@/lib/amount";
 import { AVAILABILITY_LABEL, type Availability } from "@/lib/brand";
@@ -61,6 +63,27 @@ function AvailabilityBadge({ status, label }: { status: Availability; label?: st
 }
 
 export function Strategies() {
+  const { isMainnet } = useEnvironment();
+  if (isMainnet) {
+    return (
+      <MainnetAreaNotice
+        area="strategies"
+        eyebrow="Personal"
+        title="Strategies"
+        description="Review, adopt, configure, and revoke bounded Sentinel strategies."
+        summary="Strategy adoption, operator grants, rule triggers, and emergency revocations run on verified Sentinel contracts on X Layer Testnet (1952). Mainnet strategy adoption and public mainnet Sentinel accounts are disabled."
+        whatIsDisabled={[
+          "Adopting or signing debt-protection and restricted-swap strategies on X Layer Mainnet (196).",
+          "Granting mainnet operators, setting auto-repay triggers, or publishing to a mainnet strategy registry.",
+          "Public mainnet deposits (the mainnet swap pilot is restricted and founder-funded only).",
+        ]}
+      />
+    );
+  }
+  return <TestnetStrategies />;
+}
+
+function TestnetStrategies() {
   const accounts = useAccounts();
   const markets = useMarkets();
   const chain = services.account.source === "chain";

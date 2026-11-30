@@ -11,8 +11,10 @@
  */
 import { useQuery } from "@tanstack/react-query";
 import { type ReactNode, useState } from "react";
-import { Badge, Button, Card, CardHeader, DefinitionRow, EmptyState, Mono, Notice, PageHeader, Skeleton } from "@/components/ui/core";
+import { Badge, Button, ButtonLink, Card, CardHeader, DefinitionRow, EmptyState, Mono, Notice, PageHeader, Skeleton } from "@/components/ui/core";
 import { IconAlert, IconArrowUpRight, IconCheck } from "@/components/ui/icons";
+import { MainnetPilotAvailability } from "@/components/domain/mainnet-pilot";
+import { useEnvironment } from "@/hooks/use-environment";
 import { formatAmount, parseAmount } from "@/lib/amount";
 import { TARGET_KIND, explorerAddressUrl, explorerTxUrl, xLayerTestnet } from "@/lib/chains";
 import { V2_OWNER_TARGET, V2_OWNER_TARGET_REASON } from "@/services/chain/v2-owner";
@@ -46,8 +48,47 @@ function LocalTrade() {
 }
 
 export function Trade() {
+  const { isMainnet } = useEnvironment();
+  if (isMainnet) return <MainnetTrade />;
   if (TARGET_KIND === "local") return <LocalTrade />;
   return <TestnetTrade />;
+}
+
+function MainnetTrade() {
+  const { setEnv } = useEnvironment();
+  return (
+    <div className="space-y-6" data-testid="mainnet-trade" data-env="mainnet" data-writes-enabled="false">
+      <PageHeader
+        eyebrow="Finance · X Layer Mainnet (196)"
+        title="Trade"
+        description="Live indicative X Layer mainnet pricing via OKX Onchain OS and Sentinel mainnet swap pilot status. Public browser swap execution on mainnet is disabled."
+        actions={
+          <>
+            <Badge tone="warning" wrap>Mainnet · Read-only &amp; Restricted Pilot</Badge>
+            <Button size="sm" variant="secondary" onClick={() => setEnv("testnet")}>
+              Switch to Testnet (1952)
+            </Button>
+          </>
+        }
+      />
+      <OkxQuote />
+      <Card as="section" className="p-5 sm:p-6">
+        <h2 className="text-base font-semibold tracking-tight">Want to inspect interactive Sentinel v2 swaps &amp; vaults?</h2>
+        <p className="mt-1.5 text-sm text-muted">
+          The Sentinel v2 demo account, mock swap venue quotes, recorded operator swap receipts, and owner-signed swap/vault flows live on X Layer Testnet (1952) using test tokens. Testnet mock balances are never shown in Mainnet view.
+        </p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Button size="sm" onClick={() => setEnv("testnet")}>
+            Switch to X Layer Testnet (1952)
+          </Button>
+          <ButtonLink href="/circuits" size="sm" variant="secondary">
+            Inspect TapeOut Circuits (196)
+          </ButtonLink>
+        </div>
+      </Card>
+      <MainnetPilotAvailability focus="swap" />
+    </div>
+  );
 }
 
 function TestnetTrade() {

@@ -11,8 +11,10 @@ import { CURATED, modeLabel, templateAvailability, templateFacts } from "@/lib/s
 import { TARGET_KIND, explorerTxUrl, xLayerMainnet, xLayerTestnet } from "@/lib/chains";
 import { BRAND } from "@/lib/brand";
 import { CONNECT, CONNECT_STATUS_LABEL, connectVerified } from "@/lib/connect";
+import { mainnetStatusSummary } from "@/lib/environment";
 import { EVIDENCE } from "@/lib/evidence";
 import { EXPANSION, V2_SWAP_LABEL } from "@/lib/expansion";
+import { OKX_SWITCHES } from "@/lib/okx-switches";
 import { TAPEOUT } from "@/lib/tapeout";
 import { shortAddress, shortHash } from "@/lib/format";
 import { RUNTIME } from "@/services/runtime";
@@ -24,6 +26,7 @@ const NAV = [
   { href: "/discover", label: "Discover" },
   { href: "/studio", label: "Studio" },
   ...(connectVerified() ? [{ href: "/connect", label: "Connect" }] : []),
+  { href: "#judge-guide", label: "Mainnet & Testnet" },
   { href: "#evidence", label: "Evidence" },
 ];
 
@@ -104,6 +107,9 @@ export default function LandingPage() {
             <HeroPreview />
           </div>
         </section>
+
+        {/* Judge Quick-Start: Mainnet (196) vs Testnet (1952) vs Roadmap */}
+        <JudgeQuickStart />
 
         {/* Pillars */}
         <section className="border-t border-line bg-subtle">
@@ -358,6 +364,120 @@ export default function LandingPage() {
   );
 }
 
+function JudgeQuickStart() {
+  const mainnet = mainnetStatusSummary(TAPEOUT, OKX_SWITCHES);
+  const tapeoutState =
+    mainnet.publishedCircuits > 0
+      ? `${mainnet.publishedCircuits} of ${mainnet.totalCircuits} Peridot circuits published on TapeOut CPU 410 (chain 196) — wallet-free native evaluation live`
+      : `TapeOut CPU 410 processor live on chain 196; 3 Peridot circuits awaiting public D8(b) IDs in tapeout-196.json (third-party circuit eval live & wallet-free today)`;
+
+  return (
+    <section id="judge-guide" className="scroll-mt-20 border-t border-line bg-bg" data-testid="landing-judge-guide">
+      <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-20">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="max-w-3xl">
+            <p className="eyebrow">For judges &amp; reviewers · Wallet-free quick start</p>
+            <h2 className="headline mt-3">What is live on Mainnet (196), Testnet (1952), and Roadmap.</h2>
+            <p className="mt-3 text-muted">
+              Inspect public evidence, run wallet-free OKX Onchain OS mainnet reads, and evaluate TapeOut circuits directly in your browser — no real funds, wallet extension, or local setup required. Switch between Mainnet (196) and Testnet (1952) anytime from the top bar inside the app.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <ButtonLink href="/portfolio?env=mainnet" size="sm" data-testid="judge-open-mainnet">
+              Inspect Mainnet (196) <IconArrowRight size={15} />
+            </ButtonLink>
+            <ButtonLink href="/portfolio?env=testnet" size="sm" variant="secondary" data-testid="judge-open-testnet">
+              Open Testnet (1952)
+            </ButtonLink>
+          </div>
+        </div>
+
+        <div className="mt-8 grid gap-4 lg:grid-cols-3">
+          <article className="flex flex-col rounded-3xl border border-line bg-surface p-6" data-testid="judge-card-mainnet">
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex min-h-6 items-center rounded-full bg-success-soft px-2.5 py-0.5 text-xs font-medium text-success">X Layer Mainnet · 196</span>
+              <span className="text-xs text-faint">Read-only &amp; Restricted Pilot</span>
+            </div>
+            <h3 className="mt-4 text-lg font-semibold tracking-tight">Live read-only &amp; founder pilot</h3>
+            <ul className="mt-3 flex-1 space-y-2 text-sm text-muted">
+              <li>
+                <span className="font-medium text-fg">OKX Onchain OS portfolio:</span> {mainnet.okxAvailableNames.join(", ")} live &amp; RPC-verified;{" "}
+                {mainnet.okxUnavailableNames.length > 0 ? `${mainnet.okxUnavailableNames.join(", ")} unavailable/disabled.` : ""} Never mixed with testnet mock balances.
+              </li>
+              <li>
+                <span className="font-medium text-fg">Indicative mainnet quote:</span> live 1 WOKB → USDC read on chain 196 (informational only).
+              </li>
+              <li>
+                <span className="font-medium text-fg">TapeOut native circuits:</span> {tapeoutState}.
+              </li>
+              <li>
+                <span className="font-medium text-fg">Sentinel swap pilot:</span> restricted founder-funded demonstration only. No third-party deposits invited; unverified public writes disabled.
+              </li>
+            </ul>
+            <div className="mt-5 flex flex-wrap gap-2">
+              <ButtonLink href="/portfolio?env=mainnet" size="sm" variant="secondary">
+                Mainnet Portfolio
+              </ButtonLink>
+              <ButtonLink href="/circuits?env=mainnet" size="sm" variant="ghost">
+                TapeOut Evaluator <IconArrowRight size={14} />
+              </ButtonLink>
+            </div>
+          </article>
+
+          <article className="flex flex-col rounded-3xl border border-line bg-surface p-6" data-testid="judge-card-testnet">
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex min-h-6 items-center rounded-full bg-warning-soft px-2.5 py-0.5 text-xs font-medium text-warning">X Layer Testnet · 1952</span>
+              <span className="text-xs text-faint">Full interactive demo</span>
+            </div>
+            <h3 className="mt-4 text-lg font-semibold tracking-tight">End-to-end programmable DeFi</h3>
+            <ul className="mt-3 flex-1 space-y-2 text-sm text-muted">
+              <li>
+                <span className="font-medium text-fg">Lending, swaps &amp; vaults:</span> isolated markets, Sentinel v1/v2 accounts, owner-only withdrawals, and emergency stop.
+              </li>
+              <li>
+                <span className="font-medium text-fg">Strategies &amp; Registry:</span> adopt curated templates, publish to the on-chain Strategy Registry, or create markets in Studio.
+              </li>
+              <li>
+                <span className="font-medium text-fg">Sentinel Connect (MCP):</span> recorded scripted run, LLM-directed session, and prepared <Mono>judge-01</Mono> campaign evidence.
+              </li>
+              <li>
+                <span className="font-medium text-fg">Mock disclosures:</span> test tokens with no value, mock price feeds/venue/vault, and a development reference processor.
+              </li>
+            </ul>
+            <div className="mt-5 flex flex-wrap gap-2">
+              <ButtonLink href="/portfolio?env=testnet" size="sm" variant="secondary">
+                Testnet App
+              </ButtonLink>
+              <ButtonLink href="/connect#judge" size="sm" variant="ghost">
+                Judge Campaign <IconArrowRight size={14} />
+              </ButtonLink>
+            </div>
+          </article>
+
+          <article className="flex flex-col rounded-3xl border border-dashed border-line-strong bg-subtle p-6" data-testid="judge-card-roadmap">
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex min-h-6 items-center rounded-full border border-dashed border-line-strong px-2.5 py-0.5 text-xs font-medium text-muted">Roadmap · Disabled</span>
+              <span className="text-xs text-faint">Not live today</span>
+            </div>
+            <h3 className="mt-4 text-lg font-semibold tracking-tight text-muted">Not deployed or enabled yet</h3>
+            <ul className="mt-3 flex-1 space-y-2 text-sm text-muted">
+              <li>Public X Layer Mainnet (196) user deposits, lending/borrowing, and strategy signing (strictly disabled until audited).</li>
+              <li>Base (8453) OKX portfolio lookup (currently disabled; OKX Base responses fail strict reader validation).</li>
+              <li>Managed creator vaults and pooled strategy products (no contracts exist).</li>
+              <li>Peridot-hosted continuous AI monitoring (not built; Connect is user-hosted, single-session MCP).</li>
+            </ul>
+            <div className="mt-5">
+              <a href="#evidence" className="inline-flex items-center gap-1 text-sm font-medium text-fg underline underline-offset-4">
+                Inspect all public evidence <IconArrowRight size={14} />
+              </a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function Pillar({ name, pitch, points, href, cta }: { name: string; pitch: string; points: string[]; href: string; cta: string }) {
   return (
     <article className="flex flex-col rounded-3xl border border-line bg-surface p-6 sm:p-8" data-pillar={name}>
@@ -439,8 +559,27 @@ function StatusList() {
   const testnetRepay = EVIDENCE.testnetAutoRepay;
   const testnetRepayUrl = testnetRepay.status === "ok" ? explorerTxUrl(testnetRepay.value.chainId, testnetRepay.value.hash) : null;
   const connectTxUrl = CONNECT.transcript.status === "ok" ? explorerTxUrl(CONNECT.transcript.value.chainId, CONNECT.transcript.value.step5.hash) : null;
-  const publishedCircuits = TAPEOUT.status === "ok" ? TAPEOUT.value.circuits.filter((circuit) => circuit.publication.state === "published").length : 0;
+  const mainnetSummary = mainnetStatusSummary(TAPEOUT, OKX_SWITCHES);
+  const publishedCircuits = mainnetSummary.publishedCircuits;
   const rows: Array<{ tone: StatusTone; label: string; title: string; body: React.ReactNode }> = [
+    ...(mainnetSummary.okxAvailableNames.length > 0 || mainnetSummary.okxQuoteAvailable
+      ? [
+          {
+            tone: "done" as const,
+            label: "Public mainnet · read-only",
+            title: "OKX Onchain OS live mainnet portfolio & quote reads",
+            body: (
+              <>
+                Live read-only mainnet wallet portfolio reads for {mainnetSummary.okxAvailableNames.join(", ")} (cross-checked against independent RPC reads) and indicative 1 WOKB → USDC quote on X Layer mainnet (chain 196).{" "}
+                {mainnetSummary.okxUnavailableNames.length > 0 ? `${mainnetSummary.okxUnavailableNames.join(", ")} is explicitly unavailable and disabled. ` : ""}
+                <Link href="/portfolio?env=mainnet" className="font-medium text-fg underline underline-offset-4">
+                  Open Mainnet Portfolio
+                </Link>
+              </>
+            ),
+          },
+        ]
+      : []),
     sample.status === "ok"
       ? {
           tone: "done",
@@ -528,11 +667,35 @@ function StatusList() {
       label: publishedCircuits > 0 ? "Public mainnet" : "Not yet published",
       title: "Peridot's own circuits on the TapeOut processor",
       body:
-        publishedCircuits > 0
-          ? `${publishedCircuits} of Peridot's policy circuits are published on X Layer mainnet and can be evaluated read-only from the Circuits page. That is evidence of the circuits, not enforcement: no mainnet account or market is bound to them.`
-          : "Peridot's three policy circuits have been rehearsed on a mainnet fork and are not published on X Layer mainnet yet. The Circuits page evaluates each one natively, read-only, once it is.",
+        publishedCircuits > 0 ? (
+          <>
+            {publishedCircuits} of {mainnetSummary.totalCircuits} Peridot policy circuits are published on X Layer mainnet and can be evaluated read-only from the{" "}
+            <Link href="/circuits?env=mainnet" className="font-medium text-fg underline underline-offset-4">
+              Circuits page
+            </Link>
+            :{" "}
+            {mainnetSummary.circuits
+              .filter((circuit) => circuit.state === "published" && circuit.txUrl && circuit.id)
+              .map((circuit, index) => (
+                <span key={circuit.name}>
+                  {index > 0 ? " · " : ""}
+                  <a href={circuit.txUrl!} target="_blank" rel="noreferrer" className="font-medium text-fg underline underline-offset-4">
+                    {circuit.name} (#{circuit.id})
+                  </a>
+                </span>
+              ))}
+            . That is native evaluation evidence, not enforcement on mainnet accounts.
+          </>
+        ) : (
+          "Peridot's three policy circuits have been rehearsed on a mainnet fork and are awaiting public fabrication IDs in packages/chain-config/expansion/tapeout-196.json. The Circuits page verifies and evaluates each one natively, wallet-free, once published."
+        ),
     },
-    { tone: "none", label: "None", title: "Mainnet funds", body: "No Peridot contract holds funds on X Layer mainnet. Nothing here has been audited." },
+    {
+      tone: "simulated",
+      label: "Restricted pilot",
+      title: "Mainnet pilot scope & user funds",
+      body: "The X Layer Mainnet (196) Sentinel swap pilot is a closed, founder-funded demonstration only. Third-party deposits are not invited, no public mainnet lending or strategy contract holds user funds, and unverified mainnet writes remain disabled. Nothing here has been audited.",
+    },
   ];
   const toneClass: Record<StatusTone, string> = {
     done: "bg-success-soft text-success",

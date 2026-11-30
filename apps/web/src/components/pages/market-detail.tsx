@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { ActionPanel, type ActionTab } from "@/components/domain/action-panel";
+import { MainnetAreaNotice } from "@/components/domain/mainnet-pilot";
 import { LtvMeter } from "@/components/domain/ltv-meter";
 import { Amount, MarketBadges, TokenPair, marketTitle, tokenAmount, usdOf, usdText, utilizationBps } from "@/components/domain/market-bits";
 import { PolicyIdentity, PolicyRules, SourceTag, capText } from "@/components/domain/policy-card";
@@ -10,6 +11,7 @@ import { Badge, Button, Card, CardHeader, DefinitionRow, EmptyState, Notice, Ske
 import { IconAlert, IconChevronRight } from "@/components/ui/icons";
 import { Sheet } from "@/components/ui/sheet";
 import { useAccount, useDirectPosition, useMarket } from "@/hooks/use-data";
+import { useEnvironment } from "@/hooks/use-environment";
 import { formatBps, ltvBps, usdValueE18 } from "@/lib/amount";
 import { formatTime } from "@/lib/format";
 import { type Maybe, ok, unavailable } from "@/lib/maybe";
@@ -27,6 +29,25 @@ export function positionLtv(market: Market, position: Position): Maybe<number> {
 }
 
 export function MarketDetail({ id }: { id: string }) {
+  const { isMainnet } = useEnvironment();
+  if (isMainnet) {
+    return (
+      <MainnetAreaNotice
+        area="earn"
+        eyebrow="Finance · Market"
+        title="Market details"
+        description="Isolated lending market positions and policy enforcement."
+        summary="This market exists on X Layer Testnet (1952) using test tokens and mock prices. Testnet market figures are hidden in Mainnet (196) view, and mainnet lending writes are disabled."
+        whatIsDisabled={[
+          "Supplying collateral, lending, borrowing, or withdrawing on X Layer Mainnet (196).",
+        ]}
+      />
+    );
+  }
+  return <TestnetMarketDetail id={id} />;
+}
+
+function TestnetMarketDetail({ id }: { id: string }) {
   const market = useMarket(id);
   const account = useAccount(id);
   const direct = useDirectPosition(id);

@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Button, cx } from "@/components/ui/core";
 import { IconAlert, IconInfo } from "@/components/ui/icons";
 import { Sheet } from "@/components/ui/sheet";
+import { useEnvironment } from "@/hooks/use-environment";
 import { useDeploymentCheck, useWallet } from "@/hooks/use-wallet";
 import { FAUCET_URL, TARGET_DETAIL, TARGET_KIND, TARGET_LABEL, TARGET_LABEL_SHORT, WRITE_CHAIN, WRITE_CHAIN_ID, chainName } from "@/lib/chains";
 import { mapContractError } from "@/lib/errors";
@@ -12,15 +13,54 @@ import { RUNTIME, services } from "@/services";
 import { resetDeploymentCheck } from "@/services/chain/client";
 import { wagmiConfig } from "@/services/chain/wagmi";
 
-/** Persistent network label. This build only ever targets X Layer testnet for writes. */
+/** Persistent network label reflecting the active environment (X Layer Testnet 1952 default, or X Layer Mainnet 196 read-only). */
 export function NetworkPill({ className }: { className?: string }) {
+  const { isMainnet } = useEnvironment();
+  if (isMainnet) {
+    return (
+      <span
+        className={cx("inline-flex h-8 items-center gap-2 rounded-full border border-line-strong px-3 text-xs font-medium whitespace-nowrap", className)}
+        title="X Layer Mainnet, chain 196. Read-only portfolio, TapeOut native evaluation & restricted founder pilot. Unverified writes disabled."
+        data-testid="network-pill"
+        data-env="mainnet"
+      >
+        <span className="size-1.5 rounded-full bg-success" aria-hidden="true" />
+        <span className="sm:hidden">Mainnet</span>
+        <span className="hidden sm:inline">Mainnet · Read-only</span>
+        <span className="num hidden text-faint sm:inline">X Layer · 196</span>
+      </span>
+    );
+  }
   return (
-    <span className={cx("inline-flex h-8 items-center gap-2 rounded-full border border-line-strong px-3 text-xs font-medium whitespace-nowrap", className)} title={`${WRITE_CHAIN.name}, chain ${WRITE_CHAIN_ID}. Test tokens only.`} data-testid="network-pill">
+    <span className={cx("inline-flex h-8 items-center gap-2 rounded-full border border-line-strong px-3 text-xs font-medium whitespace-nowrap", className)} title={`${WRITE_CHAIN.name}, chain ${WRITE_CHAIN_ID}. Test tokens only.`} data-testid="network-pill" data-env="testnet">
       <span className="size-1.5 rounded-full bg-warning" aria-hidden="true" />
       <span className="sm:hidden">{TARGET_LABEL_SHORT}</span>
       <span className="hidden sm:inline">{TARGET_LABEL}</span>
       <span className="num hidden text-faint sm:inline">{TARGET_DETAIL}</span>
     </span>
+  );
+}
+
+/**
+ * Shown whenever the user selects X Layer Mainnet (196). Keeps read-only & restricted founder pilot boundaries
+ * visible across every route and offers a one-click return to interactive Testnet (1952).
+ */
+export function MainnetPilotBanner() {
+  const { isMainnet, setEnv } = useEnvironment();
+  if (!isMainnet) return null;
+  return (
+    <div role="status" data-testid="mainnet-banner" className="border-b border-line bg-subtle">
+      <div className="mx-auto flex min-h-10 max-w-[100rem] flex-wrap items-center gap-x-3 gap-y-1 px-4 py-1.5 text-[0.8125rem] sm:px-6">
+        <span className="shrink-0 rounded bg-success-soft px-1.5 py-0.5 text-[0.6875rem] leading-4 font-semibold tracking-wider text-success uppercase">Mainnet · 196</span>
+        <span className="min-w-0 flex-1 text-fg">
+          <span className="font-medium">Read-only &amp; restricted founder pilot.</span>{" "}
+          <span className="hidden text-muted md:inline">Live OKX portfolio &amp; TapeOut circuit evaluator. Unverified mainnet writes are disabled; no third-party deposits invited.</span>
+        </span>
+        <button type="button" onClick={() => setEnv("testnet")} className="inline-flex min-h-8 shrink-0 items-center rounded-md px-1 font-medium text-fg underline underline-offset-4 hover:opacity-80" data-testid="mainnet-banner-switch">
+          Switch to Testnet (1952)
+        </button>
+      </div>
+    </div>
   );
 }
 
@@ -90,10 +130,11 @@ export function FixtureBanner() {
  * and writes are blocked. The app does NOT fall back to example data here: that would look like live data.
  */
 export function DeploymentBanner() {
+  const { isMainnet } = useEnvironment();
   const check = useDeploymentCheck();
   const queryClient = useQueryClient();
   const [busy, setBusy] = useState(false);
-  if (!check.data || check.data.ok) return null;
+  if (isMainnet || !check.data || check.data.ok) return null;
   const retry = async () => {
     setBusy(true);
     resetDeploymentCheck();
@@ -120,8 +161,9 @@ export function DeploymentBanner() {
  * would fail in the wallet. Say so up front, with the faucet on testnet. Reads are unaffected.
  */
 export function GasBanner() {
+  const { isMainnet } = useEnvironment();
   const wallet = useWallet();
-  const address = wallet.status === "connected" && wallet.chainId === WRITE_CHAIN_ID ? wallet.address : null;
+  const address = !isMainnet && wallet.status === "connected" && wallet.chainId === WRITE_CHAIN_ID ? wallet.address : null;
   const enabled = address !== null && !RUNTIME.fixture && services.wallet.source === "chain";
   const balance = useQuery({ queryKey: ["native-balance", address], queryFn: () => getBalance(wagmiConfig, { address: address!, chainId: WRITE_CHAIN.id }), enabled, staleTime: 30_000, retry: 2 });
   if (!enabled || !balance.data || balance.data.value > 0n) return null;
@@ -145,10 +187,11 @@ export function GasBanner() {
 
 /** Blocks writes and offers a switch whenever a connected wallet is not on chain 1952 (mainnet 196 included). */
 export function WrongNetworkBanner() {
+  const { isMainnet } = useEnvironment();
   const wallet = useWallet();
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  if (wallet.status !== "connected" || wallet.chainId === WRITE_CHAIN_ID) return null;
+  if (isMainnet || wallet.status !== "connected" || wallet.chainId === WRITE_CHAIN_ID) return null;
   const switchNetwork = async () => {
     setBusy(true);
     setError(null);

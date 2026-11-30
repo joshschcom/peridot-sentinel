@@ -1,10 +1,12 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { marketTitle } from "@/components/domain/market-bits";
+import { MainnetAreaNotice } from "@/components/domain/mainnet-pilot";
 import { PolicyIdentity, PolicyRules } from "@/components/domain/policy-card";
 import { Advanced, Badge, Button, ButtonLink, Card, CardHeader, DefinitionRow, EmptyState, ExampleTag, Mono, Notice, Skeleton, cx } from "@/components/ui/core";
 import { IconAlert, IconInfo, IconLock } from "@/components/ui/icons";
 import { useAccounts, useMarket, useMarkets } from "@/hooks/use-data";
+import { useEnvironment } from "@/hooks/use-environment";
 import { useWriteGate } from "@/hooks/use-wallet";
 import { formatBps } from "@/lib/amount";
 import { services } from "@/services";
@@ -13,6 +15,25 @@ import type { PolicyRecord, SentinelAccount } from "@/services/types";
 import { SentinelHeader } from "./sentinel-common";
 
 export function SentinelPolicy() {
+  const { isMainnet } = useEnvironment();
+  if (isMainnet) {
+    return (
+      <MainnetAreaNotice
+        area="strategies"
+        eyebrow="Personal · Account policy"
+        title="Account policy"
+        description="Compiled personal account rules enforced on chain."
+        summary="Sentinel account policies are configured and enforced on X Layer Testnet (1952). Mainnet account policy writes are disabled."
+        whatIsDisabled={[
+          "Attaching or editing mainnet Sentinel account policies.",
+        ]}
+      />
+    );
+  }
+  return <TestnetSentinelPolicy />;
+}
+
+function TestnetSentinelPolicy() {
   const accounts = useAccounts();
   const markets = useMarkets();
   const list = accounts.data?.status === "ok" ? accounts.data.value : [];

@@ -8,7 +8,9 @@
  */
 import { useState } from "react";
 import { Disclosures } from "@/components/domain/disclosures";
+import { MainnetAreaNotice } from "@/components/domain/mainnet-pilot";
 import { StrategyBadge, TemplateFacts, TemplateIdentity, TemplateText } from "@/components/domain/strategy-bits";
+import { useEnvironment } from "@/hooks/use-environment";
 import { PLANNED_STRATEGIES, STRATEGY_CONTEXT } from "@/lib/strategy-context";
 import { Advanced, Badge, Button, ButtonLink, Card, PageHeader } from "@/components/ui/core";
 import { IconArrowRight, IconArrowUpRight } from "@/components/ui/icons";
@@ -20,6 +22,23 @@ import { PublishedBand } from "./discover-published";
 import { CURATED, type CheckedStrategy, STRATEGY_AVAILABILITY_LABEL, modeLabel, templateAvailability, templateFacts } from "@/lib/strategy";
 
 export function Discover() {
+  const { isMainnet } = useEnvironment();
+  if (isMainnet) {
+    return (
+      <MainnetAreaNotice
+        area="discover"
+        eyebrow="Personal"
+        title="Discover"
+        description="Browse curated and community-published Sentinel strategy templates."
+        summary="Curated strategy templates and the on-chain Strategy Registry are deployed and verified on X Layer Testnet (1952). No mainnet strategy registry is deployed, and mainnet strategy adoption is strictly disabled."
+        whatIsDisabled={[
+          "Publishing strategies to an on-chain X Layer Mainnet (196) registry.",
+          "Adopting or signing strategy templates against mainnet accounts.",
+          "Managed vaults and third-party mainnet pools (planned roadmap only).",
+        ]}
+      />
+    );
+  }
   // The heading over the cards is derived like every label on them: it says "available" only when each can be signed here.
   const allAvailable = CURATED.length > 0 && CURATED.every((entry) => templateAvailability(entry.template, STRATEGY_CONTEXT).status === "available");
   return (

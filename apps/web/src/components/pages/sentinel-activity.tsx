@@ -2,10 +2,12 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { MainnetAreaNotice } from "@/components/domain/mainnet-pilot";
 import { tokenAmount } from "@/components/domain/market-bits";
 import { Advanced, Badge, Button, Card, CardHeader, EmptyState, ExampleTag, Mono, Skeleton, type Tone, cx } from "@/components/ui/core";
 import { IconArrowUpRight, IconBot, IconUser } from "@/components/ui/icons";
 import { useActivity } from "@/hooks/use-data";
+import { useEnvironment } from "@/hooks/use-environment";
 import { formatAmount, formatBps } from "@/lib/amount";
 import { LogCoverageText, MergedCoverageText } from "@/components/domain/log-coverage";
 import { WRITE_CHAIN_ID, explorerTxUrl } from "@/lib/chains";
@@ -37,6 +39,47 @@ const REJECTION_BADGE: Partial<Record<ErrorCategory, { label: string; tone: Tone
 };
 
 export function SentinelActivity() {
+  const { isMainnet } = useEnvironment();
+  if (isMainnet) {
+    const sample = EVIDENCE.publicSample;
+    const fabricationUrl = sample.status === "ok" && sample.value.fabricationTx ? explorerTxUrl(196, sample.value.fabricationTx) : null;
+    return (
+      <MainnetAreaNotice
+        area="activity"
+        eyebrow="Personal"
+        title="Activity"
+        description="Public X Layer Mainnet (196) verification records. Testnet account logs and snapshots are kept separate under X Layer Testnet (1952)."
+        summary="Sentinel account event logs, indexed snapshots, and mined policy rejections live on X Layer Testnet (1952). No public mainnet Sentinel accounts exist, and testnet events are excluded from Mainnet view."
+        whatIsDisabled={[
+          "Public mainnet Sentinel account execution logs (no public mainnet accounts exist).",
+          "Mainnet keeper automation reports or public mainnet strategy executions.",
+        ]}
+        extra={
+          sample.status === "ok" ? (
+            <Card as="section" data-testid="mainnet-activity-evidence">
+              <CardHeader eyebrow="Public X Layer mainnet · chain 196" title="Recorded public mainnet read" description="Third-party TapeOut circuit read on X Layer Mainnet (chain 196). Not a Peridot policy circuit." action={<Badge tone="success">Public · 196</Badge>} />
+              <div className="space-y-2 p-5 text-sm text-muted sm:p-6">
+                <p>
+                  Processor <Mono>{sample.value.processor}</Mono> · circuit #{sample.value.circuitId} · block {Number(sample.value.block).toLocaleString("en-US")} · {sample.value.vectors.filter((vector) => vector.matches).length} of {sample.value.vectors.length} vectors matched the reference model.
+                </p>
+                {fabricationUrl ? (
+                  <p>
+                    <a href={fabricationUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-medium text-fg underline underline-offset-4">
+                      View original fabrication tx on X Layer Explorer <IconArrowUpRight size={13} />
+                    </a>
+                  </p>
+                ) : null}
+              </div>
+            </Card>
+          ) : null
+        }
+      />
+    );
+  }
+  return <TestnetSentinelActivity />;
+}
+
+function TestnetSentinelActivity() {
   const activity = useActivity();
   const [filter, setFilter] = useState<Filter>("all");
   const queryClient = useQueryClient();

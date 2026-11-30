@@ -7,6 +7,8 @@ import { IconAlert, IconArrowRight, IconCheck, IconChevronRight, IconLock, IconM
 import { TxFeedback } from "@/components/domain/tx-feedback";
 import { useChainTx } from "@/hooks/use-chain-tx";
 import { useMarket, useMarkets } from "@/hooks/use-data";
+import { useEnvironment } from "@/hooks/use-environment";
+import { MainnetAreaNotice } from "@/components/domain/mainnet-pilot";
 import { StrategyBadge } from "@/components/domain/strategy-bits";
 import { STRATEGY_CONTEXT } from "@/lib/strategy-context";
 import { TARGET_KIND, WRITE_CHAIN_ID } from "@/lib/chains";
@@ -24,6 +26,27 @@ import type { Market } from "@/services/types";
  * (the Circuits page) and managed vaults (roadmap only; not the ERC-4626 adapter of a v2 account).
  */
 export function StudioHome() {
+  const { isMainnet } = useEnvironment();
+  if (isMainnet) {
+    return (
+      <MainnetAreaNotice
+        area="studio"
+        eyebrow="Builders"
+        title="Studio"
+        description="Create isolated lending markets, publish strategy templates, and inspect reusable policy circuits."
+        summary="Studio market creation, policy registration, and strategy publishing are live on X Layer Testnet (1952). Mainnet market deployment and mainnet write transactions are strictly disabled. Reusable TapeOut circuits can be inspected read-only on Mainnet via Circuits."
+        whatIsDisabled={[
+          "Deploying isolated lending markets on X Layer Mainnet (196).",
+          "Registering mainnet policies or seeding mainnet market liquidity.",
+          "Managed vault creation (roadmap only — no contract exists on testnet or mainnet).",
+        ]}
+      />
+    );
+  }
+  return <TestnetStudioHome />;
+}
+
+function TestnetStudioHome() {
   const markets = useMarkets();
   const owned = markets.data?.status === "ok" ? markets.data.value.filter((market) => market.ownedByViewer) : null;
   const strategyStatus = CURATED.length === 0 ? "planned" : STRATEGY_CONTEXT.testnetLive ? "available" : "demonstration";
@@ -163,6 +186,25 @@ function Workspace({ id, title, badge, body, facts, actions, planned = false }: 
 }
 
 export function StudioMarket({ id }: { id: string }) {
+  const { isMainnet } = useEnvironment();
+  if (isMainnet) {
+    return (
+      <MainnetAreaNotice
+        area="studio"
+        eyebrow="Builders · Studio"
+        title="Market configuration"
+        description="Isolated lending market activation and ownership controls."
+        summary="This market lives on X Layer Testnet (1952). Mainnet Studio market writes are strictly disabled."
+        whatIsDisabled={[
+          "Activating markets or replacing policies on X Layer Mainnet (196).",
+        ]}
+      />
+    );
+  }
+  return <TestnetStudioMarket id={id} />;
+}
+
+function TestnetStudioMarket({ id }: { id: string }) {
   const market = useMarket(id);
   const gate = useWriteGate("market");
   const tx = useChainTx();

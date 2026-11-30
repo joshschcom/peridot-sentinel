@@ -12,8 +12,10 @@ import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { type ReactNode, useState } from "react";
 import { Disclosures } from "@/components/domain/disclosures";
+import { MainnetAreaNotice } from "@/components/domain/mainnet-pilot";
 import { Badge, Button, ButtonLink, Card, CardHeader, DefinitionRow, Mono, Notice, PageHeader, Skeleton } from "@/components/ui/core";
 import { IconAlert, IconArrowUpRight, IconCheck, IconX } from "@/components/ui/icons";
+import { useEnvironment } from "@/hooks/use-environment";
 import { formatAmount, formatBps } from "@/lib/amount";
 import { TARGET_KIND, explorerAddressUrl, explorerTxUrl, xLayerTestnet } from "@/lib/chains";
 import { CONNECT, CONNECT_EXECUTE_ENV, CONNECT_SCOPE_LABEL, CONNECT_SETUP_COMMANDS, CONNECT_STATUS_LABEL, CONNECT_STDIO_COMMAND, type ConnectToolKind, type ConnectTranscript, LLM_SESSION_LABEL, LLM_SESSION_SCOPE, type LlmSession, connectVerified, grantReadiness } from "@/lib/connect";
@@ -47,6 +49,23 @@ const CANNOT = [
 const KIND_LABEL: Record<ConnectToolKind, string> = { read: "Read-only", proposal: "Local proposal · no transaction", execute: "Sends one restricted transaction" };
 
 export function Connect() {
+  const { isMainnet } = useEnvironment();
+  if (isMainnet) {
+    return (
+      <MainnetAreaNotice
+        area="connect"
+        eyebrow="Builders"
+        title="Sentinel Connect"
+        description="Connect your preferred MCP-compatible AI to bounded Sentinel operator grants."
+        summary="Sentinel Connect MCP execution (scripted client, LLM-directed session, and the prepared judge-01 campaign) is verified and reproducible on X Layer Testnet (1952). Mainnet agent execution is disabled for public users; the mainnet Sentinel swap pilot is strictly closed and founder-funded."
+        whatIsDisabled={[
+          "Public MCP operator grants or agent-directed transactions on X Layer Mainnet (196).",
+          "Connecting third-party wallets or keys to the restricted founder-funded mainnet swap pilot.",
+          "Continuous hosted AI monitoring (not built on either network).",
+        ]}
+      />
+    );
+  }
   const verified = connectVerified();
   const run = CONNECT.transcript.status === "ok" ? CONNECT.transcript.value : null;
   const llm = CONNECT.llm.status === "ok" ? CONNECT.llm.value : null;

@@ -2,6 +2,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useState } from "react";
 import { WagmiProvider } from "wagmi";
+import { EnvironmentProvider } from "@/hooks/use-environment";
 import { wagmiConfig } from "@/services/chain/wagmi";
 
 export function Providers({ children }: { children: React.ReactNode }) {
@@ -10,7 +11,9 @@ export function Providers({ children }: { children: React.ReactNode }) {
   );
   return (
     <WagmiProvider config={wagmiConfig}>
-      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+      <QueryClientProvider client={queryClient}>
+        <EnvironmentProvider>{children}</EnvironmentProvider>
+      </QueryClientProvider>
     </WagmiProvider>
   );
 }

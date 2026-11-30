@@ -354,6 +354,23 @@ const TABLE: Record<string, Entry> = {
   ERC20InvalidReceiver: { category: "protocol", title: "Token transfer refused", message: "The token contract refused the receiving address." },
   ERC20InvalidSender: { category: "protocol", title: "Token transfer refused", message: "The token contract refused the sending address." },
   ERC20InvalidSpender: { category: "protocol", title: "Token approval refused", message: "The token contract refused the spender address." },
+  /* Mainnet pilot: ChainlinkSwapQuoteSource & NativeExecutionPolicy (chain 196) */
+  InvalidFeed: {
+    category: "protocol",
+    title: "Chainlink price feed is not valid",
+    message: "The Chainlink price feed returned an invalid, non-positive, or incomplete round, or its feed configuration is not valid, so no reference quote was produced.",
+  },
+  SequencerUnavailable: {
+    category: "protocol",
+    title: "L2 sequencer uptime feed unavailable",
+    message: "The Chainlink L2 sequencer uptime feed reports the sequencer is down or still inside its post-restart grace period, so swaps are paused to stay safe.",
+    hint: "Try again once the sequencer uptime feed reports healthy.",
+  },
+  IdentityMismatch: {
+    category: "policy-unavailable",
+    title: "TapeOut processor identity mismatch",
+    message: "The on-chain TapeOut processor, beacon, implementation, or execution circuit netlist hash no longer matches the immutable hashes pinned at deployment, so evaluation failed closed.",
+  },
   /* Deployment-time checks. A user action should never meet these on a verified deployment. */
   UnsupportedChain: { category: "protocol", title: "Wrong chain for this contract", message: "This contract only works on the chain it was deployed for." },
   TestnetOnly: { category: "protocol", title: "Testnet-only contract", message: "This contract is a test fixture and refuses to run on another network." },

@@ -13,6 +13,8 @@ import { IconArrowRight, IconBot, IconCheck, IconLock, IconShield } from "@/comp
 import { TxFeedback } from "@/components/domain/tx-feedback";
 import { useChainTx } from "@/hooks/use-chain-tx";
 import { useAccounts, useActivity, useMarket, useMarkets } from "@/hooks/use-data";
+import { useEnvironment } from "@/hooks/use-environment";
+import { MainnetPilotAvailability } from "@/components/domain/mainnet-pilot";
 import { FAUCET_URL, WRITE_CHAIN_ID } from "@/lib/chains";
 import { services } from "@/services";
 import { createAccountPlan, withdrawPlan } from "@/services/chain/plans";
@@ -23,6 +25,7 @@ import { type Maybe, all2, mapMaybe, ok, unavailable } from "@/lib/maybe";
 import { Op } from "@/lib/policy";
 import type { Market, SentinelAccount } from "@/services/types";
 import { positionLtv } from "./market-detail";
+import { OkxQuote } from "./okx-quote";
 import { OtherNetworks } from "./other-networks";
 import { Portfolio } from "./portfolio";
 import { SentinelHeader } from "./sentinel-common";
@@ -31,11 +34,44 @@ import { ActiveStrategies } from "./strategy-active";
 import { V2EmergencyStop } from "./v2-stop";
 
 /**
- * Portfolio: the primary dashboard (DECISIONS D23). Everything on it is read from the chain for the connected wallet
- * (or is labelled example data): positions, the strategies acting on them, what those may still do, and the stop.
- * Nothing is estimated: a value that cannot be derived says "Unavailable", and there is no performance figure.
+ * Portfolio: the primary dashboard (DECISIONS D23).
+ * In Mainnet (196) mode, shows ONLY real read-only mainnet wallet portfolio via OKX Onchain OS, indicative mainnet
+ * quote, and Mainnet Pilot Availability — never testnet mock balances.
+ * In Testnet (1952) mode (default), shows live testnet Sentinel accounts, positions, strategies, budgets, and stops.
  */
 export function PortfolioHome() {
+  const { isMainnet } = useEnvironment();
+  if (isMainnet) return <MainnetPortfolio />;
+  return <TestnetPortfolio />;
+}
+
+function MainnetPortfolio() {
+  const { setEnv } = useEnvironment();
+  return (
+    <div className="space-y-6" data-testid="mainnet-portfolio" data-env="mainnet" data-writes-enabled="false">
+      <SentinelHeader
+        eyebrow="Personal · X Layer Mainnet (196)"
+        title="Portfolio"
+        description="Read-only mainnet wallet balances via OKX Onchain OS across X Layer, Ethereum and Solana (Base disabled). Testnet mock balances are completely excluded from this view."
+        actions={
+          <>
+            <ButtonLink href="/circuits" variant="secondary">
+              TapeOut Circuits (196)
+            </ButtonLink>
+            <Button onClick={() => setEnv("testnet")} data-testid="mainnet-portfolio-switch-testnet">
+              Switch to Testnet (1952)
+            </Button>
+          </>
+        }
+      />
+      <OtherNetworks mode="mainnet" />
+      <OkxQuote />
+      <MainnetPilotAvailability />
+    </div>
+  );
+}
+
+function TestnetPortfolio() {
   const accounts = useAccounts();
   const wallet = useWallet();
   const list = accounts.data?.status === "ok" ? accounts.data.value : null;

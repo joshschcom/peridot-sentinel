@@ -1,10 +1,12 @@
 "use client";
 import { LiveMainnetEval } from "./live-eval";
 import { PeridotMainnetCircuits } from "./native-eval";
+import { MainnetPilotAvailability } from "@/components/domain/mainnet-pilot";
 import { PolicyIdentity, PolicyRules, SourceTag, capText } from "@/components/domain/policy-card";
-import { Badge, Card, CardHeader, DefinitionRow, ExampleTag, Mono, PageHeader, Skeleton } from "@/components/ui/core";
+import { Badge, Button, Card, CardHeader, DefinitionRow, ExampleTag, Mono, PageHeader, Skeleton } from "@/components/ui/core";
 import { IconArrowUpRight, IconCheck, IconX } from "@/components/ui/icons";
 import { useRegisteredPolicies, useTemplates } from "@/hooks/use-data";
+import { useEnvironment } from "@/hooks/use-environment";
 import { explorerTxUrl } from "@/lib/chains";
 import { EVIDENCE, FORK_LABEL, PUBLIC_READ_LABEL } from "@/lib/evidence";
 import { resolveManifest } from "@/lib/manifest";
@@ -20,11 +22,43 @@ const LAYOUT = [
 ];
 
 export function Circuits() {
+  const { isMainnet, setEnv } = useEnvironment();
   const templates = useTemplates();
   const registered = useRegisteredPolicies();
   const fixture = services.policy.source === "fixture";
   const compiledHashes = new Set((templates.data ?? []).flatMap((template) => (template.sample.compiled.status === "ok" ? [template.sample.compiled.value.netlistHash] : [])));
   const local = resolveManifest(31337, RAW_MANIFESTS["31337"]);
+
+  if (isMainnet) {
+    return (
+      <div className="space-y-8" data-testid="mainnet-circuits" data-env="mainnet">
+        <PageHeader
+          eyebrow="Builders · X Layer Mainnet (196)"
+          title="Circuits"
+          description="Wallet-free native TapeOut circuit verification and evaluation on X Layer Mainnet (chain 196), reading directly from packages/chain-config/expansion/tapeout-196.json and the public mainnet RPC."
+          actions={
+            <Button size="sm" variant="secondary" onClick={() => setEnv("testnet")}>
+              Switch to Testnet (1952)
+            </Button>
+          }
+        />
+
+        <PeridotMainnetCircuits />
+        <LiveMainnetEval />
+
+        <Card as="article">
+          <CardHeader eyebrow="Public X Layer mainnet · recorded" title={PUBLIC_READ_LABEL} description="A circuit that already existed on the official TapeOut deployment. Read with eth_call only: no transaction was sent." action={<Badge tone="success">Public</Badge>} />
+          {EVIDENCE.publicSample.status === "ok" ? (
+            <PublicSample />
+          ) : (
+            <p className="p-5 text-sm text-faint sm:p-6">Unavailable: {EVIDENCE.publicSample.reason}</p>
+          )}
+        </Card>
+
+        <MainnetPilotAvailability />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-8">
