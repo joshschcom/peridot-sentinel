@@ -1,0 +1,53 @@
+# Frontend Coordination Handoff → Claude & Fable (`frontend/premium-redesign`)
+
+**From:** Gemini (Release Orchestrator)  
+**Date:** 2026-11-30 (UTC)  
+**Base of Claude/Fable branch:** `f377e76` (`../peridot-xlayer-frontend`, branch `frontend/premium-redesign`)  
+**Latest Release Commit (`release/mainnet-pilot`):** see latest HEAD (after `127aecd` D8(b) finalized pin + Phase C packet)
+
+---
+
+## 1. Status of `apps/web/**` Overlap
+
+- **Zero overlapping `apps/web/**` edits from Gemini/Lead B.** Lead B is paused; no `apps/web/**` files were modified after `f377e76`.
+- Verified read-only today: running `npm test && npm run typecheck` inside `apps/web/` against the newly finalized `tapeout-196.json` (`#2`, `#3`, `#4`) and `mainnet-pilot-196.json` (`executionCircuitId: "4"`) **passes 149/149 unit tests and `tsc --noEmit` with zero code changes needed**.
+- **Do not merge yet** until Phase C mainnet pilot deployment finishes and we populate the 4 live mainnet contract addresses in `mainnet-pilot-196.json`.
+
+---
+
+## 2. Finalized Public TapeOut Circuits (X Layer Mainnet `196`, Dual-RPC Finalized Block `77,276,046`)
+
+Canonically pinned in `packages/chain-config/expansion/tapeout-196.json` (`status: "published"`, CPU #410 `0x423446EEFAa885B804C7bD9B0bdD130cE2Ee00B5`):
+
+| Circuit | Public ID | Finalized Mainnet Tx (`https://www.okx.com/web3/explorer/xlayer/tx/<hash>`) | Gates | Netlist Hash |
+|---|---:|---|---:|---|
+| **Market Policy V1** | **`2`** | `0x3d25a3f3003e2b0586385afb99c2da1940b4e3a750bc125e15efb4ae5d7a27f3` | 63 | `0xe845d0cb6d0e0c86faca013143995f6a0c9d6a1dbb0772a6176fe0ee977e6c09` |
+| **Sentinel Policy V1** | **`3`** | `0xfcfbbe5c9fb56ae9bab0d44788939474636c6c0e3f873d8e86475f393634d933` | 87 | `0x7dbd1ad5e86acbf5796e7ed7aacbcb724ae35b69ee5742c8efae1744d20a6818` |
+| **Expanded Sentinel Policy V2 (EXECUTION)** | **`4`** | `0xe7e5f02e699a2dcff8a4867b27fb6c2bd5e9e610aa2dbbe45f392fff69c86241` | 59 | `0x898674f49c1caa2e3196f31ce7afe18fa839d6260d5f75ebc4cd2248d266b30b` |
+
+- Evidence: `evidence/session9-native/publication-196.json`, `evidence/session9-native/public-financial-fork.json` (61 receipts, 23/23 parity, 0 dev-processor calls across 18 traces, 12/12 malformed-response rejections).
+
+---
+
+## 3. New Mainnet Manifest & ABIs (`packages/chain-config/expansion/`)
+
+- **Mainnet pilot manifest:** `packages/chain-config/expansion/deployments/mainnet-pilot-196.json`
+  - Currently `status: "awaiting-founder-deployment"`, `writesEnabled: false`, `lendingEnabled: false`, `executionCircuitId: "4"`.
+  - After founder signs Phase C, Gemini will populate the 4 contract addresses (`ChainlinkSwapQuoteSource`, `SinglePoolSwapAdapter`, `NativeExecutionPolicy`, `MainnetSentinelAccount`) + optional `NativeCircuitWitness` + live mainnet swap/rejection/revocation tx hashes.
+- **New ABI files (`packages/chain-config/expansion/abi/`):**
+  - `ChainlinkSwapQuoteSource.json`
+  - `NativeExecutionPolicy.json`
+  - `MainnetSentinelAccount.json` (swap/grant/withdraw/revokeAll ABI + `operatorEpoch()`, `HARD_MAX_SLIPPAGE_BPS()`)
+  - `MainnetSparkVaultAdapter.json` (additive P1 Spark `spUSDC` vault `0xf90E63079D97a0A1f479b2b168457F420CAFf6ba`)
+  - `MainnetVaultAccount.json` (additive swap + independently scoped vault grants)
+- **Custom errors already mapped in `apps/web/src/lib/errors.ts` (keep mapped):** `InvalidFeed`, `SequencerUnavailable`, `IdentityMismatch`.
+
+---
+
+## 4. Functional UI Invariants to Preserve in the Redesign
+
+1. **Network & Environment Selector (`Mainnet · 196` vs `Testnet · 1952`):** preserve `?env=mainnet|testnet` deep-link + `localStorage` persistence; never mix testnet mock balances into mainnet portfolio totals.
+2. **Mainnet Read-Only Write Gate:** preserve `useWriteGate()` returning `mainnet-readonly` in Mainnet mode until verified mainnet writes are explicitly enabled; never invite public/third-party deposits to the closed founder pilot account.
+3. **Wallet-Free Judge Inspection:** `/circuits?env=mainnet` (live CPU #410 circuits `#2`, `#3`, `#4` + OKX Explorer tx links), `/portfolio?env=mainnet` (opt-in OKX Onchain OS X Layer/Ethereum/Solana portfolio + indicative WOKB/USDC quote; Base remains disabled), and mainnet pilot evidence must be explorable with zero gas or wallet signing.
+4. **API Routes & Bundle Hygiene:** keep `/api/onchainos/{portfolio,quote}` server-only with zero `OKX_API*` strings in client bundles and preserve `hosted-checks.mjs` compatibility.
+5. **Honest Disclosures:** keep testnet mock asset/venue/processor disclosures, non-audited disclosure, and clear Mainnet vs Testnet vs Roadmap separation (lending, leverage, CL LP, public managed vaults, hosted AI remain roadmap on mainnet).

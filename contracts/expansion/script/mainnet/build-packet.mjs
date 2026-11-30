@@ -57,9 +57,10 @@ const { values } = parseArgs({
     operator: { type: 'string' },
     'owner-nonce': { type: 'string' },
     'witness-ids': { type: 'string' },
-    'wrap-okb': { type: 'string', default: '0.20' },
+    'wrap-okb': { type: 'string', default: '0.08' },
+    'operator-gas-okb': { type: 'string', default: '0.005' },
     'grant-per-call': { type: 'string', default: '0.05' },
-    'grant-cumulative': { type: 'string', default: '0.10' },
+    'grant-cumulative': { type: 'string', default: '0.05' },
     'grant-ttl': { type: 'string', default: '86400' },
     'max-fee-gwei': { type: 'string', default: '0.05' },
     offline: { type: 'boolean', default: false },
@@ -79,6 +80,7 @@ const operator = getAddress(values.operator);
 assert.notEqual(owner, operator, 'Owner and operator must be distinct addresses');
 
 const wrapWokbWei = parseEther(values['wrap-okb']);
+const operatorGasWei = parseEther(values['operator-gas-okb']);
 const grantPerCallWei = parseEther(values['grant-per-call']);
 const grantCumulativeWei = parseEther(values['grant-cumulative']);
 const grantTtlSec = BigInt(values['grant-ttl']);
@@ -177,7 +179,9 @@ async function main() {
         client.readContract({ address: MAINNET.okbFeed, abi: feedAbi, functionName: 'latestRoundData', blockNumber: blk.number }),
       ]);
 
-    assert(!ownerCode || ownerCode === '0x', 'Founder owner must be an EOA for CREATE nonce determinism');
+    const isPlainEOA = !ownerCode || ownerCode === '0x';
+    const isEip7702EOA = typeof ownerCode === 'string' && /^0xef0100[0-9a-f]{40}$/i.test(ownerCode);
+    assert(isPlainEOA || isEip7702EOA, 'Founder owner must be an EOA (or EIP-7702 delegated EOA) for CREATE nonce determinism');
     assert.equal(keccak256(cpuCode), MAINNET.tapeout.cpuCodeHash, 'CPU codehash drift on 196');
     assert.equal(keccak256(beaconCode), MAINNET.tapeout.beaconCodeHash, 'Beacon codehash drift on 196');
     assert.equal(keccak256(implCode), MAINNET.tapeout.implementationCodeHash, 'Impl codehash drift on 196');
@@ -233,6 +237,7 @@ async function main() {
     deployWitness: 700_000n,
     wrapWokb: 80_000n,
     transferWokb: 80_000n,
+    fundOperator: 25_000n,
     setGrant: 240_000n,
     revokeAll: 80_000n,
     withdraw: 110_000n,
@@ -342,10 +347,21 @@ async function main() {
       capitalClass: 'recoverable-trading-capital',
     }),
     makeTx({
-      id: 'TX7_SET_OPERATOR_GRANT',
+      id: 'TX7_FUND_OPERATOR_GAS',
+      label: `Fund restricted operator (${operator.slice(0, 10)}…) with ${values['operator-gas-okb']} OKB gas`,
+      description: `Transfers ${values['operator-gas-okb']} OKB for execution & rejection gas ONLY to isolated restricted operator ${operator}. Operator holds zero trading capital and zero owner authority.`,
+      nonce: startNonce + 6n,
+      to: operator,
+      value: operatorGasWei,
+      data: '0x',
+      gas: GAS.fundOperator,
+      capitalClass: 'recoverable-operator-gas-reserve',
+    }),
+    makeTx({
+      id: 'TX8_SET_OPERATOR_GRANT',
       label: 'Grant bounded WOKB swap authority to operator',
       description: `Authorizes ${operator} for max ${values['grant-per-call']} WOKB/call, ${values['grant-cumulative']} WOKB cumulative, TTL ${values['grant-ttl']}s.`,
-      nonce: startNonce + 6n,
+      nonce: startNonce + 7n,
       to: predictedAccount,
       value: 0n,
       data: setGrantData,
@@ -357,17 +373,16 @@ async function main() {
   let optionalWitnessTransaction = null;
   let witnessGasCeiling = 0n;
   if (witnessIds) {
-    const witnessNonce = startNonce + 7n;
-    const predictedWitness = getContractAddress({ from: owner, nonce: witnessNonce });
+    const witnessNonce = startNonce + 8n;
     const witnessInit = encodeDeployData({ abi: artWitness.abi, bytecode: artWitness.bytecode.object, args: witnessIds });
     witnessGasCeiling = GAS.deployWitness;
     optionalWitnessTransaction = makeTx({
-      id: 'TX8_OPTIONAL_DEPLOY_WITNESS',
-      label: 'Deploy NativeCircuitWitness (optional read-only witness)',
-      description: `Optional standalone read-only witness pinning CPU #410 circuit IDs [${witnessIds.join(', ')}].`,
+      id: 'TX9_OPTIONAL_DEPLOY_WITNESS',
+      label: 'Deploy NativeCircuitWitness (separate expenditure approval)',
+      description: `Optional standalone read-only witness pinning CPU #410 published circuit IDs [${witnessIds.join(', ')}].`,
       nonce: witnessNonce,
       to: null,
-      predictedAddress: predictedWitness,
+      predictedAddress: null,
       value: 0n,
       data: witnessInit,
       gas: GAS.deployWitness,
@@ -381,12 +396,12 @@ async function main() {
   const withdraw1UsdcExampleData = encodeFunctionData({ abi: artAccount.abi, functionName: 'withdraw', args: [MAINNET.usdc, 1_000_000n] });
 
   const deployGasCeiling = GAS.deployQuote + GAS.deploySwap + GAS.deployPolicy + GAS.deployAccount;
-  const setupGasCeiling = GAS.wrapWokb + GAS.transferWokb + GAS.setGrant;
+  const setupGasCeiling = GAS.wrapWokb + GAS.transferWokb + GAS.fundOperator + GAS.setGrant;
   const recoveryGasCeiling = GAS.revokeAll + GAS.withdraw * 2n;
   const totalGasCeiling = deployGasCeiling + setupGasCeiling + recoveryGasCeiling + witnessGasCeiling;
 
   const nonrecoverableFeesCeilingWei = totalGasCeiling * maxFeePerGasWei;
-  const totalWalletCeilingWei = nonrecoverableFeesCeilingWei + wrapWokbWei;
+  const totalWalletCeilingWei = nonrecoverableFeesCeilingWei + wrapWokbWei + operatorGasWei;
 
   const packet = {
     schema: 'peridot-mainnet-deployment-packet-v1',
@@ -490,6 +505,9 @@ async function main() {
       recoverableTradingCapitalWei: wrapWokbWei.toString(),
       recoverableTradingCapitalWOKB: formatEther(wrapWokbWei),
       recoverableTradingCapitalUSD: Number((Number(formatEther(wrapWokbWei)) * okbPriceUsd).toFixed(2)),
+      recoverableOperatorGasWei: operatorGasWei.toString(),
+      recoverableOperatorGasOKB: formatEther(operatorGasWei),
+      recoverableOperatorGasUSD: Number((Number(formatEther(operatorGasWei)) * okbPriceUsd).toFixed(2)),
       totalWalletCeilingWei: totalWalletCeilingWei.toString(),
       totalWalletCeilingOKB: formatEther(totalWalletCeilingWei),
       totalWalletCeilingUSD: Number((Number(formatEther(totalWalletCeilingWei)) * okbPriceUsd).toFixed(2)),
