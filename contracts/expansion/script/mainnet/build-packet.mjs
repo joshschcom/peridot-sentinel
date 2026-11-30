@@ -54,10 +54,13 @@ const { values } = parseArgs({
   options: {
     'circuit-id': { type: 'string' },
     owner: { type: 'string' },
+    deployer: { type: 'string' },
     operator: { type: 'string' },
     'owner-nonce': { type: 'string' },
+    'deployer-nonce': { type: 'string' },
     'witness-ids': { type: 'string' },
     'wrap-okb': { type: 'string', default: '0.08' },
+    'deployer-gas-okb': { type: 'string', default: '0.001' },
     'operator-gas-okb': { type: 'string', default: '0.005' },
     'grant-per-call': { type: 'string', default: '0.05' },
     'grant-cumulative': { type: 'string', default: '0.05' },
@@ -76,10 +79,14 @@ assert(values.operator, 'Missing required --operator <OPERATOR_EOA>');
 
 const executionCircuitId = BigInt(values['circuit-id']);
 const owner = getAddress(values.owner);
+const deployer = values.deployer ? getAddress(values.deployer) : owner;
+const separateDeployer = deployer !== owner;
 const operator = getAddress(values.operator);
 assert.notEqual(owner, operator, 'Owner and operator must be distinct addresses');
+if (separateDeployer) assert.notEqual(deployer, operator, 'Deployer and operator must be distinct addresses');
 
 const wrapWokbWei = parseEther(values['wrap-okb']);
+const deployerGasWei = separateDeployer ? parseEther(values['deployer-gas-okb']) : 0n;
 const operatorGasWei = parseEther(values['operator-gas-okb']);
 const grantPerCallWei = parseEther(values['grant-per-call']);
 const grantCumulativeWei = parseEther(values['grant-cumulative']);
@@ -147,6 +154,7 @@ async function main() {
 
   // 2. Read-only live X Layer 196 verification (unless --offline)
   let startNonce;
+  let deployerStartNonce;
   let blockNumber = null;
   let blockHash = null;
   let blockTimestamp = BigInt(Math.floor(Date.now() / 1000));
@@ -157,6 +165,7 @@ async function main() {
   if (values.offline) {
     assert(values['owner-nonce'] !== undefined, '--offline requires --owner-nonce <N>');
     startNonce = BigInt(values['owner-nonce']);
+    deployerStartNonce = values['deployer-nonce'] !== undefined ? BigInt(values['deployer-nonce']) : startNonce;
   } else {
     const client = createPublicClient({ transport: http(PUBLIC_RPC, { retryCount: 2, timeout: 60_000 }), cacheTime: 0 });
     assert.equal(await client.getChainId(), 196, 'RPC must be X Layer 196');
@@ -166,10 +175,12 @@ async function main() {
     blockTimestamp = blk.timestamp;
     baseFeeWei = blk.baseFeePerGas ?? 20_000_000n;
 
-    const [ownerNonceLive, ownerCode, cpuCode, beaconCode, implCode, liveImpl, isCpu, cpu410, okbRound] =
+    const [ownerNonceLive, ownerCode, deployerNonceLive, deployerCode, cpuCode, beaconCode, implCode, liveImpl, isCpu, cpu410, okbRound] =
       await Promise.all([
         client.getTransactionCount({ address: owner, blockNumber: blk.number }),
         client.getCode({ address: owner, blockNumber: blk.number }),
+        client.getTransactionCount({ address: deployer, blockNumber: blk.number }),
+        client.getCode({ address: deployer, blockNumber: blk.number }),
         client.getCode({ address: MAINNET.tapeout.cpu, blockNumber: blk.number }),
         client.getCode({ address: MAINNET.tapeout.beacon, blockNumber: blk.number }),
         client.getCode({ address: MAINNET.tapeout.implementation, blockNumber: blk.number }),
@@ -181,7 +192,10 @@ async function main() {
 
     const isPlainEOA = !ownerCode || ownerCode === '0x';
     const isEip7702EOA = typeof ownerCode === 'string' && /^0xef0100[0-9a-f]{40}$/i.test(ownerCode);
-    assert(isPlainEOA || isEip7702EOA, 'Founder owner must be an EOA (or EIP-7702 delegated EOA) for CREATE nonce determinism');
+    assert(isPlainEOA || isEip7702EOA, 'Founder owner must be an EOA (or EIP-7702 delegated EOA)');
+    if (separateDeployer) {
+      assert(!deployerCode || deployerCode === '0x', 'Dedicated deployer must be a conventional code-free EOA');
+    }
     assert.equal(keccak256(cpuCode), MAINNET.tapeout.cpuCodeHash, 'CPU codehash drift on 196');
     assert.equal(keccak256(beaconCode), MAINNET.tapeout.beaconCodeHash, 'Beacon codehash drift on 196');
     assert.equal(keccak256(implCode), MAINNET.tapeout.implementationCodeHash, 'Impl codehash drift on 196');
@@ -191,6 +205,7 @@ async function main() {
 
     okbPriceUsd = Number(okbRound[1]) / 1e8;
     startNonce = values['owner-nonce'] !== undefined ? BigInt(values['owner-nonce']) : BigInt(ownerNonceLive);
+    deployerStartNonce = values['deployer-nonce'] !== undefined ? BigInt(values['deployer-nonce']) : BigInt(deployerNonceLive);
 
     // Check if executionCircuitId is already fabricated on 196
     try {
@@ -206,11 +221,11 @@ async function main() {
     }
   }
 
-  // 3. Deterministic CREATE addresses for the 4 core contracts
-  const predictedQuoteSource = getContractAddress({ from: owner, nonce: startNonce });
-  const predictedSwapAdapter = getContractAddress({ from: owner, nonce: startNonce + 1n });
-  const predictedExecutionPolicy = getContractAddress({ from: owner, nonce: startNonce + 2n });
-  const predictedAccount = getContractAddress({ from: owner, nonce: startNonce + 3n });
+  // 3. Deterministic CREATE addresses for the 4 core contracts (derived from deployer)
+  const predictedQuoteSource = getContractAddress({ from: deployer, nonce: deployerStartNonce });
+  const predictedSwapAdapter = getContractAddress({ from: deployer, nonce: deployerStartNonce + 1n });
+  const predictedExecutionPolicy = getContractAddress({ from: deployer, nonce: deployerStartNonce + 2n });
+  const predictedAccount = getContractAddress({ from: deployer, nonce: deployerStartNonce + 3n });
 
   const artQuote = loadArtifact('ChainlinkSwapQuoteSource.sol/ChainlinkSwapQuoteSource.json');
   const artSwap = loadArtifact('SinglePoolSwapAdapter.sol/SinglePoolSwapAdapter.json');
@@ -268,7 +283,7 @@ async function main() {
       id: 'TX1_DEPLOY_QUOTE_SOURCE',
       label: 'Deploy ChainlinkSwapQuoteSource',
       description: 'Deploys immutable Chainlink USDC/USD + OKB/USD + Sequencer Uptime quote source.',
-      nonce: startNonce,
+      nonce: deployerStartNonce,
       to: null,
       predictedAddress: predictedQuoteSource,
       value: 0n,
@@ -280,7 +295,7 @@ async function main() {
       id: 'TX2_DEPLOY_SWAP_ADAPTER',
       label: 'Deploy SinglePoolSwapAdapter',
       description: `Deploys immutable Uniswap V3 5bps WOKB/USDC adapter pinned to quote source ${predictedQuoteSource} (maxAge=86400s, hardSlippage=500bps).`,
-      nonce: startNonce + 1n,
+      nonce: deployerStartNonce + 1n,
       to: null,
       predictedAddress: predictedSwapAdapter,
       value: 0n,
@@ -292,7 +307,7 @@ async function main() {
       id: 'TX3_DEPLOY_EXECUTION_POLICY',
       label: 'Deploy NativeExecutionPolicy',
       description: `Deploys mainnet-only execution policy pinned to TapeOut CPU #410, Beacon, Implementation, codehashes, and EXECUTION circuit #${executionCircuitId}.`,
-      nonce: startNonce + 2n,
+      nonce: deployerStartNonce + 2n,
       to: null,
       predictedAddress: predictedExecutionPolicy,
       value: 0n,
@@ -303,8 +318,8 @@ async function main() {
     makeTx({
       id: 'TX4_DEPLOY_SENTINEL_ACCOUNT',
       label: 'Deploy MainnetSentinelAccount',
-      description: `Deploys standalone founder-owned account pinned to swapAdapter ${predictedSwapAdapter} and executionPolicy ${predictedExecutionPolicy}.`,
-      nonce: startNonce + 3n,
+      description: `Deploys standalone founder-owned account (owner=${owner}) pinned to swapAdapter ${predictedSwapAdapter} and executionPolicy ${predictedExecutionPolicy}.`,
+      nonce: deployerStartNonce + 3n,
       to: null,
       predictedAddress: predictedAccount,
       value: 0n,
@@ -313,6 +328,20 @@ async function main() {
       capitalClass: 'nonrecoverable-gas-only',
     }),
   ];
+
+  const deployerGasFundingTransaction = separateDeployer
+    ? makeTx({
+        id: 'TX0_FUND_DEPLOYER_GAS',
+        label: `Fund dedicated conventional deployer (${deployer.slice(0, 10)}…) with ${values['deployer-gas-okb']} OKB gas`,
+        description: `Transfers ${values['deployer-gas-okb']} OKB gas ONLY to conventional code-free deployer ${deployer}. Deployer receives zero custody and zero post-deploy admin authority.`,
+        nonce: startNonce,
+        to: deployer,
+        value: deployerGasWei,
+        data: '0x',
+        gas: GAS.fundOperator,
+        capitalClass: 'recoverable-deployer-gas-reserve',
+      })
+    : null;
 
   const grantExpiry = blockTimestamp + grantTtlSec;
   const wrapData = encodeFunctionData({ abi: erc20Abi, functionName: 'deposit' });
@@ -323,12 +352,13 @@ async function main() {
     args: [operator, predictedSwapAdapter, 5, MAINNET.wokb, grantPerCallWei, grantCumulativeWei, grantExpiry],
   });
 
+  const ownerSetupStart = separateDeployer ? startNonce + 1n : startNonce + 4n;
   const fundingAndGrantTransactions = [
     makeTx({
       id: 'TX5_WRAP_WOKB',
       label: `Wrap ${values['wrap-okb']} OKB into WOKB`,
       description: 'Wraps recoverable pilot trading capital into canonical X Layer WOKB in the founder wallet.',
-      nonce: startNonce + 4n,
+      nonce: ownerSetupStart,
       to: MAINNET.wokb,
       value: wrapWokbWei,
       data: wrapData,
@@ -339,7 +369,7 @@ async function main() {
       id: 'TX6_FUND_ACCOUNT_WOKB',
       label: `Fund MainnetSentinelAccount with ${values['wrap-okb']} WOKB`,
       description: `Transfers ${values['wrap-okb']} WOKB into MainnetSentinelAccount (${predictedAccount}). 100% owner-recoverable via withdraw().`,
-      nonce: startNonce + 5n,
+      nonce: ownerSetupStart + 1n,
       to: MAINNET.wokb,
       value: 0n,
       data: transferWokbData,
@@ -350,7 +380,7 @@ async function main() {
       id: 'TX7_FUND_OPERATOR_GAS',
       label: `Fund restricted operator (${operator.slice(0, 10)}…) with ${values['operator-gas-okb']} OKB gas`,
       description: `Transfers ${values['operator-gas-okb']} OKB for execution & rejection gas ONLY to isolated restricted operator ${operator}. Operator holds zero trading capital and zero owner authority.`,
-      nonce: startNonce + 6n,
+      nonce: ownerSetupStart + 2n,
       to: operator,
       value: operatorGasWei,
       data: '0x',
@@ -361,7 +391,7 @@ async function main() {
       id: 'TX8_SET_OPERATOR_GRANT',
       label: 'Grant bounded WOKB swap authority to operator',
       description: `Authorizes ${operator} for max ${values['grant-per-call']} WOKB/call, ${values['grant-cumulative']} WOKB cumulative, TTL ${values['grant-ttl']}s.`,
-      nonce: startNonce + 7n,
+      nonce: ownerSetupStart + 3n,
       to: predictedAccount,
       value: 0n,
       data: setGrantData,
@@ -373,7 +403,8 @@ async function main() {
   let optionalWitnessTransaction = null;
   let witnessGasCeiling = 0n;
   if (witnessIds) {
-    const witnessNonce = startNonce + 8n;
+    const witnessNonce = separateDeployer ? deployerStartNonce + 4n : startNonce + 8n;
+    const predictedWitness = separateDeployer ? getContractAddress({ from: deployer, nonce: witnessNonce }) : null;
     const witnessInit = encodeDeployData({ abi: artWitness.abi, bytecode: artWitness.bytecode.object, args: witnessIds });
     witnessGasCeiling = GAS.deployWitness;
     optionalWitnessTransaction = makeTx({
@@ -382,7 +413,7 @@ async function main() {
       description: `Optional standalone read-only witness pinning CPU #410 published circuit IDs [${witnessIds.join(', ')}].`,
       nonce: witnessNonce,
       to: null,
-      predictedAddress: null,
+      predictedAddress: predictedWitness,
       value: 0n,
       data: witnessInit,
       gas: GAS.deployWitness,
@@ -396,12 +427,12 @@ async function main() {
   const withdraw1UsdcExampleData = encodeFunctionData({ abi: artAccount.abi, functionName: 'withdraw', args: [MAINNET.usdc, 1_000_000n] });
 
   const deployGasCeiling = GAS.deployQuote + GAS.deploySwap + GAS.deployPolicy + GAS.deployAccount;
-  const setupGasCeiling = GAS.wrapWokb + GAS.transferWokb + GAS.fundOperator + GAS.setGrant;
+  const setupGasCeiling = GAS.wrapWokb + GAS.transferWokb + GAS.fundOperator + GAS.setGrant + (separateDeployer ? GAS.fundOperator : 0n);
   const recoveryGasCeiling = GAS.revokeAll + GAS.withdraw * 2n;
   const totalGasCeiling = deployGasCeiling + setupGasCeiling + recoveryGasCeiling + witnessGasCeiling;
 
   const nonrecoverableFeesCeilingWei = totalGasCeiling * maxFeePerGasWei;
-  const totalWalletCeilingWei = nonrecoverableFeesCeilingWei + wrapWokbWei + operatorGasWei;
+  const totalWalletCeilingWei = nonrecoverableFeesCeilingWei + wrapWokbWei + operatorGasWei + deployerGasWei;
 
   const packet = {
     schema: 'peridot-mainnet-deployment-packet-v1',
@@ -424,8 +455,11 @@ async function main() {
     },
     actors: {
       owner,
+      deployer,
+      separateDeployer,
       operator,
       expectedOwnerStartNonce: startNonce.toString(),
+      expectedDeployerStartNonce: deployerStartNonce.toString(),
     },
     tapeout: {
       ...MAINNET.tapeout,
@@ -488,6 +522,7 @@ async function main() {
           }
         : {}),
     },
+    deployerGasFundingTransaction,
     deploymentTransactions,
     fundingAndGrantTransactions,
     optionalWitnessTransaction,
@@ -505,6 +540,9 @@ async function main() {
       recoverableTradingCapitalWei: wrapWokbWei.toString(),
       recoverableTradingCapitalWOKB: formatEther(wrapWokbWei),
       recoverableTradingCapitalUSD: Number((Number(formatEther(wrapWokbWei)) * okbPriceUsd).toFixed(2)),
+      recoverableDeployerGasWei: deployerGasWei.toString(),
+      recoverableDeployerGasOKB: formatEther(deployerGasWei),
+      recoverableDeployerGasUSD: Number((Number(formatEther(deployerGasWei)) * okbPriceUsd).toFixed(4)),
       recoverableOperatorGasWei: operatorGasWei.toString(),
       recoverableOperatorGasOKB: formatEther(operatorGasWei),
       recoverableOperatorGasUSD: Number((Number(formatEther(operatorGasWei)) * okbPriceUsd).toFixed(2)),

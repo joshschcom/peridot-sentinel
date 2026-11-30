@@ -1,0 +1,112 @@
+{
+  "label": "FORK: revised dedicated conventional deployer + EIP-7702 founder owner + restricted operator rehearsal",
+  "upstream": {
+    "chainId": 196,
+    "block": "77292408",
+    "hash": "0x6897691291ca67210cb45b7be22ce7d7bbbc3eaeec14db72c25d24f01531926d"
+  },
+  "packetHash": "0x0b98c2e2560b2f7e23c3e1fb7c743884f1c58ed287cc4b7bc9e07798fdc315c8",
+  "actors": {
+    "owner": "0xEcC234FCe91fF2bb112f8f4a4aB4F235A5cE3937",
+    "deployer": "0x36664cC6D129181572C7EF1b9572828A048B3914",
+    "operator": "0x88D1EAD62979F500A7164e414C23463e825c3bb2"
+  },
+  "deployed": {
+    "ChainlinkSwapQuoteSource": "0xBA795472f88061Bc592a89b7640e5071D0295bA4",
+    "SinglePoolSwapAdapter": "0xEccBcD919d9A229CFb69D0a06696A2FAc7D9fC66",
+    "NativeExecutionPolicy": "0x5d27B559D483b56D674929958015c1A8D24eFb48",
+    "MainnetSentinelAccount": "0x3f78Fc245Bb93f0e669bD2EEd7eD2777e8bc80C2",
+    "NativeCircuitWitness": "0x7D53272a0885E5aA891De0a27f70f168881b2C34"
+  },
+  "verifiedBindings": {
+    "liveOwner": "0xEcC234FCe91fF2bb112f8f4a4aB4F235A5cE3937",
+    "liveAdapter": "0xEccBcD919d9A229CFb69D0a06696A2FAc7D9fC66",
+    "livePolicy": "0x5d27B559D483b56D674929958015c1A8D24eFb48",
+    "witnessChecked": {
+      "address": "0x7D53272a0885E5aA891De0a27f70f168881b2C34",
+      "ids": [
+        "2",
+        "3",
+        "4"
+      ],
+      "allow100Bps": true,
+      "deny101Bps": true
+    }
+  },
+  "deployerZeroAuthorityVerified": true,
+  "swapProof": {
+    "amountInWokb": "0.04",
+    "amountOutUsdc": "3.435524",
+    "remainingGrantWokb": "0.01",
+    "swapGasUsed": "456496",
+    "allowancesZero": true
+  },
+  "ownerFullRecoveryVerified": true,
+  "transactions": [
+    {
+      "id": "TX0_FUND_DEPLOYER_GAS",
+      "from": "0xEcC234FCe91fF2bb112f8f4a4aB4F235A5cE3937",
+      "hash": "0x48b93ef88ed0c41baceef1b2f716415d6f07201237d4d10d16e972a8aea2f8e2",
+      "gasUsed": "21000"
+    },
+    {
+      "id": "TX1_DEPLOY_QUOTE_SOURCE",
+      "from": "0x36664cC6D129181572C7EF1b9572828A048B3914",
+      "hash": "0xc29e2603f6c0e1e7ebb3d0bb2bce91a78923c6d93b857165e09d0b8ab353b893",
+      "created": "0xBA795472f88061Bc592a89b7640e5071D0295bA4",
+      "gasUsed": "386918"
+    },
+    {
+      "id": "TX2_DEPLOY_SWAP_ADAPTER",
+      "from": "0x36664cC6D129181572C7EF1b9572828A048B3914",
+      "hash": "0x97352ae16f1fae09e3026f72b925f87074e3a11b85c3a73a7f7202021969c48f",
+      "created": "0xEccBcD919d9A229CFb69D0a06696A2FAc7D9fC66",
+      "gasUsed": "1021761"
+    },
+    {
+      "id": "TX3_DEPLOY_EXECUTION_POLICY",
+      "from": "0x36664cC6D129181572C7EF1b9572828A048B3914",
+      "hash": "0xd5c270a00759b71d9598fe88fd3a13adb9b6694a600f860066e1221fa6d4c25e",
+      "created": "0x5d27B559D483b56D674929958015c1A8D24eFb48",
+      "gasUsed": "524496"
+    },
+    {
+      "id": "TX4_DEPLOY_SENTINEL_ACCOUNT",
+      "from": "0x36664cC6D129181572C7EF1b9572828A048B3914",
+      "hash": "0xf5d04590ded46650b7f00db00d698c1a40298719cdda1153f4454b1da31a9ee6",
+      "created": "0x3f78Fc245Bb93f0e669bD2EEd7eD2777e8bc80C2",
+      "gasUsed": "1507264"
+    },
+    {
+      "id": "TX9_OPTIONAL_DEPLOY_WITNESS",
+      "from": "0x36664cC6D129181572C7EF1b9572828A048B3914",
+      "hash": "0xf90ab7761bf7974bd06ef56ab4399aa4204f746d98a29184a1baec11bed1aeb6",
+      "created": "0x7D53272a0885E5aA891De0a27f70f168881b2C34",
+      "gasUsed": "477432"
+    },
+    {
+      "id": "TX5_WRAP_WOKB",
+      "from": "0xEcC234FCe91fF2bb112f8f4a4aB4F235A5cE3937",
+      "hash": "0xc4b1a1d000b6aa8a306330f7661e950878da321e42df7ac55815648d67aea897",
+      "gasUsed": "49054"
+    },
+    {
+      "id": "TX6_FUND_ACCOUNT_WOKB",
+      "from": "0xEcC234FCe91fF2bb112f8f4a4aB4F235A5cE3937",
+      "hash": "0xff715c440bdca0259637b2ceba3e063058027f77a0e48da6fefef40b5fbeac7e",
+      "gasUsed": "46827"
+    },
+    {
+      "id": "TX7_FUND_OPERATOR_GAS",
+      "from": "0xEcC234FCe91fF2bb112f8f4a4aB4F235A5cE3937",
+      "hash": "0x9f0eb3bf0c6987ab27daf1adc1811902fa408dc522660b1fedb8764f7c8e7834",
+      "gasUsed": "21000"
+    },
+    {
+      "id": "TX8_SET_OPERATOR_GRANT",
+      "from": "0xEcC234FCe91fF2bb112f8f4a4aB4F235A5cE3937",
+      "hash": "0x33aabe8e46e9f5437bfab3413970cca66db0d4a0246583954b501287be8ac3fc",
+      "gasUsed": "167851"
+    }
+  ]
+}

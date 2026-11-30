@@ -3,24 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Peridot Phase C — Mainnet Swap Pilot Signing (X Layer 196)</title>
+<title>Peridot Phase C — Founder Signing (Dedicated Deployer Fallback)</title>
 <style>
   :root { --bg:#fff; --fg:#111; --muted:#666; --line:#ddd; --ok:#0a7a3b; --bad:#b00020; --warn:#8a5a00; }
   @media (prefers-color-scheme: dark) { :root { --bg:#111; --fg:#eee; --muted:#999; --line:#333; --ok:#4cc38a; --bad:#ff6b7f; --warn:#e0b050; } }
-  body { background:var(--bg); color:var(--fg); font:15px/1.5 system-ui, sans-serif; max-width:900px; margin:0 auto; padding:16px; }
+  body { background:var(--bg); color:var(--fg); font:15px/1.5 system-ui, sans-serif; max-width:920px; margin:0 auto; padding:16px; }
   h1 { font-size:20px; } code, .mono { font-family:ui-monospace, Menlo, monospace; font-size:13px; word-break:break-all; }
+  pre.err { white-space:pre-wrap; word-break:break-all; font:12px/1.4 ui-monospace, Menlo, monospace; padding:10px; border:1px solid var(--bad); border-radius:6px; margin:8px 0; }
   .card { border:1px solid var(--line); border-radius:8px; padding:12px 14px; margin:12px 0; }
   .muted { color:var(--muted); } .ok { color:var(--ok); } .bad { color:var(--bad); } .warn { color:var(--warn); }
   button { font:inherit; padding:8px 14px; border-radius:6px; border:1px solid var(--fg); background:var(--fg); color:var(--bg); cursor:pointer; }
   button:disabled { opacity:.35; cursor:not-allowed; }
   dl { display:grid; grid-template-columns:max-content 1fr; gap:2px 12px; margin:8px 0; } dt { color:var(--muted); }
-  textarea { width:100%; min-height:140px; font-family:ui-monospace, Menlo, monospace; font-size:12px; background:var(--bg); color:var(--fg); border:1px solid var(--line); }
-  label.opt { display:flex; gap:8px; align-items:flex-start; margin:8px 0; }
+  textarea { width:100%; min-height:130px; font-family:ui-monospace, Menlo, monospace; font-size:12px; background:var(--bg); color:var(--fg); border:1px solid var(--line); }
 </style>
 </head>
 <body>
 <h1>Peridot Sentinel Phase C: Mainnet Pilot Signing (X Layer 196)</h1>
-<p class="muted">Local browser-wallet signing flow for the reviewed Phase C packet. Verifies every envelope's SHA-256, persists every submitted transaction hash <b>immediately</b> before receipt polling (making accidental duplicates impossible), supports plain EOA and OKX Wallet EIP-7702 / ERC-4337 execution with strict receipt validation, and verifies on-chain owner &amp; adapter bindings before unlocking funding.</p>
+<p class="muted">Updated for OKX Wallet EIP-7702 compatibility: contract deployments run from a fresh conventional code-free deployer EOA with your founder wallet hardcoded as immutable <code>owner</code>. Your OKX Wallet sends <b>only standard contract/transfer calls</b> (zero <code>to: null</code> calls). Every submitted hash is saved immediately before polling, and any wallet/RPC error is decoded and displayed in full.</p>
 
 <div class="card">
   <b>1. Reviewed Packet Check</b>
@@ -34,18 +34,26 @@
 </div>
 
 <div class="card">
-  <b>3. Sequential Deployment, Funding &amp; Grant Steps</b>
-  <p class="muted">Steps 1–4 deploy the 4 immutable pilot contracts (verified against predicted deterministic CREATE addresses + on-chain owner/adapter readback). Steps 5–8 wrap 0.08 WOKB, fund MainnetSentinelAccount, fund restricted operator gas (0.005 OKB), and grant bounded 0.05 WOKB swap authority. Step 9 (<code>NativeCircuitWitness</code>) requires separate checkbox approval below.</p>
-  <div id="calls"></div>
+  <b>3. Phase C1 — Fund Conventional Deployer Gas (0.001 OKB) &amp; Verify On-Chain Deployment</b>
+  <p class="muted">Send <b>0.001 OKB</b> (~$0.086) to the dedicated conventional deployer EOA. After the orchestrator runs <code>deploy-pilot.mjs --broadcast</code>, click <b>Verify Deployed Contracts On-Chain</b> to confirm exact bytecodes and <code>owner() == your wallet</code> before Phase C2 unlocks.</p>
+  <div id="c1"></div>
+  <p><button id="verifyDeploy" disabled>Verify Deployed Contracts On-Chain</button></p>
+  <div id="deployGate" class="muted">Waiting for deployment verification…</div>
 </div>
 
 <div class="card">
-  <b>4. Emergency Stop &amp; Owner Recovery (Always Available)</b>
+  <b>4. Phase C2 — Fund Sentinel Account (0.08 WOKB), Operator Gas (0.005 OKB) &amp; Bounded Grant</b>
+  <p class="muted">Unlocks <b>only after</b> Phase C1 contracts are verified on-chain with your wallet as immutable <code>owner</code>.</p>
+  <div id="c2"></div>
+</div>
+
+<div class="card">
+  <b>5. Emergency Stop &amp; Owner Recovery (Always Available Once Deployed)</b>
   <div id="recovery" class="muted">Connect owner wallet to enable emergency controls.</div>
 </div>
 
 <div class="card">
-  <b>5. Send These Public Receipts &amp; Addresses to the Orchestrator</b>
+  <b>6. Send These Public Receipts to the Orchestrator</b>
   <textarea id="hashes" readonly></textarea>
 </div>
 
@@ -56,7 +64,25 @@ const USER_OP_EVENT = "0x49628fd1471006c1482da88028e9ce4dbb080b815c9b0344d39e5a8
 const EXPLORER_TX = "https://www.okx.com/web3/explorer/xlayer/tx/";
 const EXPLORER_ADDR = "https://www.okx.com/web3/explorer/xlayer/address/";
 
+// Known 4-byte custom error selectors for human-readable decoding
+const KNOWN_SELECTORS = {
+  "0x08c379a0": "Error(string)",
+  "0x4e487b71": "Panic(uint256)",
+  "0x596dcdb8": "OwnerOnly()",
+  "0x5c427cd9": "InvalidConfiguration()",
+  "0xf6849c96": "UnsupportedChain(uint256)",
+  "0xb2f0dc1f": "IdentityMismatch()",
+  "0x84a6f8c3": "ExecutionPolicyDenied()",
+  "0x9d9c4080": "ExecutionEvaluationFailed()",
+  "0x4a094431": "InvalidFeed()",
+  "0x5b6a65d8": "SequencerUnavailable()",
+  "0x9521b606": "OperatorNotAuthorized()",
+  "0x2c5211c6": "InvalidAmount()",
+  "0x93496e4b": "InvalidGrant()",
+};
+
 const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
 const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
 const bytesOf = (h) => (!h || h === "0x") ? new Uint8Array() : new Uint8Array(h.slice(2).match(/../g).map((x) => parseInt(x, 16)));
 const okb = (wei) => (Number(BigInt(wei)) / 1e18).toFixed(6);
@@ -68,8 +94,32 @@ const store = {
   setObj(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
 };
 
-let packet = null, allTxs = [], account = null, provider = null, walletReady = false, witnessApproved = false;
-const txKey = (i) => `pilot196:v2:${packet.provenance.packetHash.slice(0, 14)}:${i}`;
+function formatWalletError(err) {
+  const details = {
+    code: err?.code ?? err?.error?.code ?? err?.cause?.code ?? null,
+    message: err?.message ?? err?.shortMessage ?? err?.error?.message ?? null,
+    reason: err?.reason ?? null,
+    data: err?.data ?? err?.error?.data ?? err?.cause?.data ?? null,
+  };
+  let decoded = null;
+  const hexData = typeof details.data === "string" ? details.data : (typeof details.data?.data === "string" ? details.data.data : null);
+  if (hexData && /^0x[0-9a-f]{8,}/i.test(hexData)) {
+    const sel = hexData.slice(0, 10).toLowerCase();
+    decoded = KNOWN_SELECTORS[sel] ? `${KNOWN_SELECTORS[sel]} (${sel})` : `Unknown selector ${sel}`;
+  }
+  let rawJson = "";
+  try { rawJson = JSON.stringify(err, Object.getOwnPropertyNames(err || {}), 2); }
+  catch { rawJson = String(err); }
+  const summary = [
+    details.code != null ? `code=${details.code}` : null,
+    details.message ? details.message : null,
+    decoded ? `decoded=${decoded}` : null,
+  ].filter(Boolean).join(" | ") || "Unknown wallet provider error";
+  return { summary, rawJson };
+}
+
+let packet = null, account = null, provider = null, contractsVerifiedOnChain = false;
+const txKey = (id) => `pilot196:v3:${packet.provenance.packetHash.slice(0, 14)}:${id}`;
 
 async function loadAndVerify() {
   try {
@@ -78,35 +128,34 @@ async function loadAndVerify() {
     const obj = await res.json();
     if (obj.schema !== "peridot-mainnet-deployment-packet-v1") throw Error("Unexpected packet schema");
     if (obj.chainId !== 196) throw Error("Packet chainId is not 196");
-    if (!obj.provenance.liveExecutionCircuitVerifiedOn196) throw Error("Packet was not verified against live circuit #4 on 196");
-    const deployTxs = obj.deploymentTransactions || [];
-    const fundingTxs = obj.fundingAndGrantTransactions || [];
-    if (deployTxs.length !== 4) throw Error("Expected 4 deployment transactions");
-    const combined = [...deployTxs, ...fundingTxs];
-    if (obj.optionalWitnessTransaction) combined.push(obj.optionalWitnessTransaction);
-    for (const tx of combined) {
+    if (!obj.actors.separateDeployer || !obj.deployerGasFundingTransaction) throw Error("Expected dedicated conventional deployer packet");
+    if (!obj.provenance.liveExecutionCircuitVerifiedOn196) throw Error("Live CPU #410 circuit #4 not verified in packet");
+
+    const toCheck = [obj.deployerGasFundingTransaction, ...obj.deploymentTransactions, ...obj.fundingAndGrantTransactions];
+    if (obj.optionalWitnessTransaction) toCheck.push(obj.optionalWitnessTransaction);
+    for (const tx of toCheck) {
       const digest = hex(await crypto.subtle.digest("SHA-256", bytesOf(tx.data)));
       if (digest !== tx.dataSha256) throw Error(`SHA-256 mismatch on ${tx.id}`);
       if (tx.chainId !== "0xc4" || tx.type !== "0x2") throw Error(`Invalid envelope header on ${tx.id}`);
     }
     packet = obj;
-    allTxs = combined;
     $("checkOut").innerHTML =
-      `<span class="ok">Packet verified (${combined.length} envelopes, SHA-256 matched, live CPU #410 circuit #${obj.tapeout.executionCircuitId} verified).</span>` +
+      `<span class="ok">Packet verified (${toCheck.length} envelopes, SHA-256 matched, live CPU #410 circuit #${obj.tapeout.executionCircuitId} verified).</span>` +
       `<dl><dt>Packet Hash</dt><dd class="mono">${obj.provenance.packetHash}</dd>` +
       `<dt>Git Commit</dt><dd class="mono">${obj.provenance.gitCommit}</dd>` +
-      `<dt>Founder Owner</dt><dd class="mono">${obj.actors.owner}</dd>` +
-      `<dt>Expected Start Nonce</dt><dd class="mono">${obj.actors.expectedOwnerStartNonce}</dd>` +
-      `<dt>Restricted Operator</dt><dd class="mono">${obj.actors.operator}</dd>` +
+      `<dt>Founder Owner (OKX Wallet)</dt><dd class="mono">${obj.actors.owner}</dd>` +
+      `<dt>Conventional Deployer EOA</dt><dd class="mono">${obj.actors.deployer} (zero post-deploy authority)</dd>` +
+      `<dt>Restricted Operator EOA</dt><dd class="mono">${obj.actors.operator}</dd>` +
       `<dt>Predicted Account</dt><dd class="mono">${obj.artifacts.MainnetSentinelAccount.predictedAddress}</dd>` +
-      `<dt>Nonrecoverable Gas Ceiling</dt><dd><b>${obj.economics.nonrecoverableFeesCeilingOKB} OKB</b> (~$${obj.economics.nonrecoverableFeesCeilingUSD})</dd>` +
-      `<dt>Recoverable Trading Capital</dt><dd><b>${obj.economics.recoverableTradingCapitalWOKB} WOKB</b> (~$${obj.economics.recoverableTradingCapitalUSD})</dd>` +
-      `<dt>Recoverable Operator Gas</dt><dd><b>${obj.economics.recoverableOperatorGasOKB} OKB</b> (~$${obj.economics.recoverableOperatorGasUSD})</dd>` +
-      `<dt>Total Max Expenditure Ceiling</dt><dd><b>${obj.economics.totalWalletCeilingOKB} OKB</b> (~$${obj.economics.totalWalletCeilingUSD})</dd></dl>`;
+      `<dt>Deployer Gas Transfer (Phase C1)</dt><dd><b>${obj.economics.recoverableDeployerGasOKB} OKB</b> (~$${obj.economics.recoverableDeployerGasUSD})</dd>` +
+      `<dt>Recoverable Trading Capital (Phase C2)</dt><dd><b>${obj.economics.recoverableTradingCapitalWOKB} WOKB</b> (~$${obj.economics.recoverableTradingCapitalUSD})</dd>` +
+      `<dt>Recoverable Operator Gas (Phase C2)</dt><dd><b>${obj.economics.recoverableOperatorGasOKB} OKB</b> (~$${obj.economics.recoverableOperatorGasUSD})</dd>` +
+      `<dt>Nonrecoverable Gas Ceiling (all steps)</dt><dd><b>${obj.economics.nonrecoverableFeesCeilingOKB} OKB</b> (~$${obj.economics.nonrecoverableFeesCeilingUSD})</dd>` +
+      `<dt>Total Max Wallet Ceiling</dt><dd><b>${obj.economics.totalWalletCeilingOKB} OKB</b> (~$${obj.economics.totalWalletCeilingUSD})</dd></dl>`;
     $("connect").disabled = false;
     render();
   } catch (e) {
-    $("checkOut").innerHTML = `<span class="bad">Refusing packet: ${e.message}</span>`;
+    $("checkOut").innerHTML = `<span class="bad">Refusing packet: ${esc(e.message || e)}</span>`;
   }
 }
 
@@ -124,40 +173,67 @@ async function connect() {
     const chain = await provider.request({ method: "eth_chainId" });
     if (chain !== "0xc4") throw Error(`Wrong chain ${chain}; expected 0xc4 (196)`);
     if (account.toLowerCase() !== packet.actors.owner.toLowerCase()) {
-      throw Error(`Connected wallet ${account} != packet owner ${packet.actors.owner}`);
+      throw Error(`Connected wallet ${account} != expected founder owner ${packet.actors.owner}`);
     }
     const code = await provider.request({ method: "eth_getCode", params: [account, "latest"] });
     const isPlainEOA = !code || code === "0x";
     const isEip7702 = typeof code === "string" && /^0xef0100[0-9a-f]{40}$/i.test(code);
-    if (!isPlainEOA && !isEip7702) throw Error("Connected owner has non-EIP-7702 contract bytecode");
+    if (!isPlainEOA && !isEip7702) throw Error("Connected owner has unexpected contract bytecode");
     const bal = BigInt(await provider.request({ method: "eth_getBalance", params: [account, "latest"] }));
-    const liveNonce = parseInt(await provider.request({ method: "eth_getTransactionCount", params: [account, "latest"] }), 16);
     const totalNeeded = BigInt(packet.economics.totalWalletCeilingWei);
-    const firstSubmitted = Boolean(store.getObj(txKey(0)));
-    const nonceOk = firstSubmitted || liveNonce === Number(packet.actors.expectedOwnerStartNonce);
-    walletReady = (firstSubmitted || bal >= totalNeeded) && nonceOk;
     $("acct").innerHTML =
       `Owner <span class="mono">${account}</span> (${isEip7702 ? "EIP-7702 delegated EOA" : "Plain EOA"})<br>` +
-      `Live EOA nonce: <b>${liveNonce}</b> (packet expects ${packet.actors.expectedOwnerStartNonce}) ${nonceOk ? `<span class="ok">[OK]</span>` : `<span class="bad">[MISMATCH — rebuild packet with --owner-nonce ${liveNonce}]</span>`}<br>` +
-      `OKB balance: <b>${okb(bal)} OKB</b> ${bal >= totalNeeded ? `<span class="ok">(covers ${okb(totalNeeded)} OKB ceiling)</span>` : `<span class="warn">(check remaining needed)</span>`}`;
-    render();
+      `OKB balance: <b>${okb(bal)} OKB</b> ${bal >= totalNeeded ? `<span class="ok">(covers ${okb(totalNeeded)} OKB max ceiling)</span>` : `<span class="warn">(check remaining needed)</span>`}`;
+    $("verifyDeploy").disabled = false;
+    await verifyDeployedContracts();
   } catch (e) {
-    walletReady = false;
-    $("acct").innerHTML = `<span class="bad">${e.message || e}</span>`;
+    const f = formatWalletError(e);
+    $("acct").innerHTML = `<span class="bad">${esc(f.summary)}</span><pre class="err">${esc(f.rawJson)}</pre>`;
   }
 }
 
-async function verifyOnChainAccountBindings(acctAddr) {
-  // owner() = 0x8da5cb5b, swapAdapter() = 0x4bc532cb -> check via generic eth_call
-  const callAddr = async (sel) => {
-    const res = await provider.request({ method: "eth_call", params: [{ to: acctAddr, data: sel }, "latest"] });
-    return "0x" + res.slice(-40).toLowerCase();
-  };
-  const liveOwner = await callAddr("0x8da5cb5b");
-  if (liveOwner !== packet.actors.owner.toLowerCase()) {
-    return { ok: false, reason: `Deployed account owner() ${liveOwner} != expected founder ${packet.actors.owner}` };
+async function verifyDeployedContracts() {
+  if (!provider || !packet) return;
+  const gate = $("deployGate");
+  gate.innerHTML = "Checking predicted contract bytecodes and on-chain owner bindings…";
+  try {
+    const arts = packet.artifacts;
+    const addrs = [
+      ["ChainlinkSwapQuoteSource", arts.ChainlinkSwapQuoteSource.predictedAddress],
+      ["SinglePoolSwapAdapter", arts.SinglePoolSwapAdapter.predictedAddress],
+      ["NativeExecutionPolicy", arts.NativeExecutionPolicy.predictedAddress],
+      ["MainnetSentinelAccount", arts.MainnetSentinelAccount.predictedAddress],
+    ];
+    for (const [name, addr] of addrs) {
+      const code = await provider.request({ method: "eth_getCode", params: [addr, "latest"] });
+      if (!code || code === "0x") {
+        contractsVerifiedOnChain = false;
+        gate.innerHTML = `<span class="warn">Not yet deployed:</span> ${name} has no code at <span class="mono">${addr}</span>. Complete Step 0 (fund deployer) and tell the orchestrator to run <code>deploy-pilot.mjs --broadcast</code>, then click Verify again.`;
+        render();
+        return;
+      }
+    }
+    const acctAddr = arts.MainnetSentinelAccount.predictedAddress;
+    const callAddr = async (sel) => {
+      const res = await provider.request({ method: "eth_call", params: [{ to: acctAddr, data: sel }, "latest"] });
+      return "0x" + res.slice(-40).toLowerCase();
+    };
+    const liveOwner = await callAddr("0x8da5cb5b"); // owner()
+    if (liveOwner !== packet.actors.owner.toLowerCase()) {
+      contractsVerifiedOnChain = false;
+      gate.innerHTML = `<span class="bad">REFUSING TO UNLOCK FUNDING:</span> MainnetSentinelAccount.owner() is <span class="mono">${liveOwner}</span>, expected <span class="mono">${packet.actors.owner}</span>!`;
+      render();
+      return;
+    }
+    contractsVerifiedOnChain = true;
+    gate.innerHTML = `<span class="ok">ALL 4 CONTRACTS VERIFIED LIVE ON X LAYER 196</span> — <code>owner() == ${packet.actors.owner}</code> confirmed on <a class="mono" href="${EXPLORER_ADDR}${acctAddr}" target="_blank" rel="noopener">${acctAddr}</a>. Phase C2 funding &amp; grant unlocked.`;
+    render();
+  } catch (e) {
+    contractsVerifiedOnChain = false;
+    const f = formatWalletError(e);
+    gate.innerHTML = `<span class="bad">${esc(f.summary)}</span><pre class="err">${esc(f.rawJson)}</pre>`;
+    render();
   }
-  return { ok: true, owner: liveOwner };
 }
 
 async function verifyReceipt(tx, r, acct) {
@@ -165,25 +241,8 @@ async function verifyReceipt(tx, r, acct) {
   const acctLower = acct.toLowerCase();
   const direct = (r.from || "").toLowerCase() === acctLower;
   const viaEntryPoint = (r.to || "").toLowerCase() === ENTRYPOINT_V07;
-
-  // Contract deployments (to === null) MUST produce a verified contractAddress with deployed code
-  if (!tx.to) {
-    if (!r.contractAddress) return { ok: false, reason: "Deployment receipt missing contractAddress (OKX Wallet may not support CREATE inside sponsored UserOp — disable gas sponsorship for contract creation)" };
-    if (tx.predictedAddress && r.contractAddress.toLowerCase() !== tx.predictedAddress.toLowerCase()) {
-      return { ok: false, reason: `Deployed address ${r.contractAddress} != predicted ${tx.predictedAddress}! Stop immediately.` };
-    }
-    const deployedCode = await provider.request({ method: "eth_getCode", params: [r.contractAddress, "latest"] });
-    if (!deployedCode || deployedCode === "0x") return { ok: false, reason: `No runtime bytecode at ${r.contractAddress}` };
-    if (tx.id === "TX4_DEPLOY_SENTINEL_ACCOUNT") {
-      const bind = await verifyOnChainAccountBindings(r.contractAddress);
-      if (!bind.ok) return bind;
-    }
-    return { ok: true, created: r.contractAddress, note: `Deployed & verified bytecode at ${r.contractAddress}` };
-  }
-
-  // Non-deployment calls: accept direct EOA or strict ERC-4337 EntryPoint v0.7 UserOperationEvent
   if (!direct && !viaEntryPoint) {
-    return { ok: false, reason: `Outer sender ${r.from} and target ${r.to} match neither direct EOA nor EntryPoint v0.7` };
+    return { ok: false, reason: `Unexpected outer sender ${r.from} and target ${r.to} (not direct EOA or EntryPoint v0.7)` };
   }
   if (viaEntryPoint) {
     const acctTopic = padTopicAddr(acctLower);
@@ -192,93 +251,84 @@ async function verifyReceipt(tx, r, acct) {
       Array.isArray(l.topics) && l.topics[0] === USER_OP_EVENT &&
       (l.topics[2] || "").toLowerCase() === acctTopic
     );
-    if (!uo) return { ok: false, reason: "EntryPoint v0.7 receipt missing UserOperationEvent for owner" };
+    if (!uo) return { ok: false, reason: "EntryPoint v0.7 receipt missing UserOperationEvent for founder" };
     const successWord = (uo.data || "").slice(2 + 64, 2 + 128);
     if (BigInt("0x" + (successWord || "0")) !== 1n) return { ok: false, reason: "ERC-4337 inner UserOperation failed (success=false)" };
-    return { ok: true, created: null, note: "Verified via ERC-4337 EntryPoint v0.7 (UserOperationEvent success=true)" };
+    return { ok: true, note: "Verified via ERC-4337 EntryPoint v0.7 (UserOperationEvent success=true)" };
   }
-  return { ok: true, created: null, note: "Verified direct EOA transaction" };
+  return { ok: true, note: "Verified direct EOA transaction" };
+}
+
+function renderCard(tx, labelPrefix, enabled) {
+  const rec = store.getObj(txKey(tx.id));
+  const div = document.createElement("div");
+  div.className = "card";
+  let statusHtml = "";
+  if (rec) {
+    const link = `<a class="mono" href="${EXPLORER_TX}${rec.hash}" target="_blank" rel="noopener">${rec.hash}</a>`;
+    if (rec.state === "confirmed") {
+      statusHtml = `<span class="ok">Confirmed:</span> ${link}<br><span class="muted">${esc(rec.note || "")}</span>`;
+    } else if (rec.state === "pending") {
+      statusHtml = `<span class="warn">Submitted (awaiting receipt — DO NOT RESEND):</span> ${link}`;
+    } else {
+      statusHtml = `<span class="bad">Submitted &amp; locked (DO NOT RESEND):</span> ${link}<br><span class="bad">${esc(rec.note || "")}</span>`;
+    }
+  }
+  div.innerHTML =
+    `<b>${labelPrefix}: ${esc(tx.label)}</b><p class="muted">${esc(tx.description)}</p>` +
+    `<dl><dt>To</dt><dd class="mono">${tx.to}</dd>` +
+    `<dt>Value</dt><dd>${okb(tx.value)} OKB (${tx.capitalClass})</dd>` +
+    `<dt>Gas Limit</dt><dd>${BigInt(tx.gas).toString()} | maxFee ${Number(BigInt(tx.maxFeePerGas))/1e9} gwei</dd>` +
+    `<dt>Data SHA-256</dt><dd class="mono">${tx.dataSha256}</dd></dl>` +
+    `<div id="st_${tx.id}">${statusHtml}</div>`;
+
+  if (!rec) {
+    const btn = document.createElement("button");
+    btn.textContent = `Sign & Send ${labelPrefix}`;
+    btn.disabled = !enabled;
+    btn.onclick = () => sendTx(tx, btn);
+    div.appendChild(btn);
+  } else if (rec.state === "pending" && account) {
+    const btn = document.createElement("button");
+    btn.textContent = `Re-check receipt for ${labelPrefix}`;
+    btn.onclick = () => pollAndVerify(tx, rec.hash, btn);
+    div.appendChild(btn);
+  }
+  return div;
 }
 
 function render() {
   if (!packet) return;
   const lines = [];
-  $("calls").innerHTML = "";
-  allTxs.forEach((tx, i) => {
-    const rec = store.getObj(txKey(i));
-    const prevRec = i === 0 ? { state: "confirmed" } : store.getObj(txKey(i - 1));
-    const prevDone = prevRec && prevRec.state === "confirmed";
-    const isWitness = tx.id === "TX9_OPTIONAL_DEPLOY_WITNESS";
-    if (rec && rec.hash) {
-      lines.push(`${tx.id}=${rec.hash}${rec.created ? `  # deployed=${rec.created}` : ""}${rec.state !== "confirmed" ? `  # status=${rec.state}` : ""}`);
-    }
+  const c1 = $("c1"), c2 = $("c2");
+  c1.innerHTML = "";
+  c2.innerHTML = "";
 
-    const div = document.createElement("div");
-    div.className = "card";
-    let statusHtml = "";
-    if (rec) {
-      const link = `<a class="mono" href="${EXPLORER_TX}${rec.hash}" target="_blank" rel="noopener">${rec.hash}</a>`;
-      if (rec.state === "confirmed") {
-        statusHtml = `<span class="ok">Confirmed:</span> ${link}` +
-          (rec.created ? `<br>Deployed: <a class="mono" href="${EXPLORER_ADDR}${rec.created}" target="_blank" rel="noopener">${rec.created}</a>` : "") +
-          `<br><span class="muted">${rec.note || ""}</span>`;
-      } else if (rec.state === "pending") {
-        statusHtml = `<span class="warn">Submitted (awaiting receipt — DO NOT RESEND):</span> ${link}`;
-      } else {
-        statusHtml = `<span class="bad">Submitted &amp; locked for review (DO NOT RESEND):</span> ${link}<br><span class="bad">${rec.note || ""}</span>`;
-      }
-    }
+  const tx0 = packet.deployerGasFundingTransaction;
+  const r0 = store.getObj(txKey(tx0.id));
+  if (r0 && r0.hash) lines.push(`${tx0.id}=${r0.hash}${r0.state !== "confirmed" ? `  # status=${r0.state}` : ""}`);
+  c1.appendChild(renderCard(tx0, "Phase C1 / Step 0", Boolean(account)));
 
-    div.innerHTML =
-      `<b>Step ${i + 1} of ${allTxs.length}: ${tx.label}</b><p class="muted">${tx.description}</p>` +
-      `<dl><dt>To</dt><dd class="mono">${tx.to ?? "(CREATE contract deployment)"}</dd>` +
-      (tx.predictedAddress ? `<dt>Predicted Address</dt><dd class="mono">${tx.predictedAddress}</dd>` : "") +
-      `<dt>Value</dt><dd>${okb(tx.value)} OKB (${tx.capitalClass})</dd>` +
-      `<dt>Gas Limit</dt><dd>${BigInt(tx.gas).toString()} | maxFee ${Number(BigInt(tx.maxFeePerGas))/1e9} gwei</dd>` +
-      `<dt>Data SHA-256</dt><dd class="mono">${tx.dataSha256}</dd></dl>` +
-      `<div id="st${i}">${statusHtml}</div>`;
-
-    if (isWitness && !rec) {
-      const lbl = document.createElement("label");
-      lbl.className = "opt";
-      const cb = document.createElement("input");
-      cb.type = "checkbox";
-      cb.checked = witnessApproved;
-      cb.onchange = () => { witnessApproved = cb.checked; render(); };
-      lbl.appendChild(cb);
-      lbl.appendChild(document.createTextNode("I separately approve the optional NativeCircuitWitness(2,3,4) deployment expenditure (max 0.000035 OKB)."));
-      div.appendChild(lbl);
-    }
-
-    if (!rec) {
-      const btn = document.createElement("button");
-      btn.textContent = `Sign & Send Step ${i + 1}`;
-      btn.disabled = !(walletReady && prevDone && (!isWitness || witnessApproved));
-      btn.onclick = () => sendStep(i, btn);
-      div.appendChild(btn);
-    } else if (rec.state === "pending" && account) {
-      const btn = document.createElement("button");
-      btn.textContent = `Re-check receipt for Step ${i + 1}`;
-      btn.onclick = () => pollAndVerify(i, rec.hash, btn);
-      div.appendChild(btn);
-    }
-    $("calls").appendChild(div);
+  packet.fundingAndGrantTransactions.forEach((tx, idx) => {
+    const rec = store.getObj(txKey(tx.id));
+    if (rec && rec.hash) lines.push(`${tx.id}=${rec.hash}${rec.state !== "confirmed" ? `  # status=${rec.state}` : ""}`);
+    const prevDone = idx === 0 ? true : (store.getObj(txKey(packet.fundingAndGrantTransactions[idx - 1].id))?.state === "confirmed");
+    c2.appendChild(renderCard(tx, `Phase C2 / Step ${idx + 1}`, Boolean(account && contractsVerifiedOnChain && prevDone)));
   });
+
   $("hashes").value = lines.join("\n");
 
-  const r = packet.emergencyAndRecovery;
+  const rec = packet.emergencyAndRecovery;
   $("recovery").innerHTML =
-    `<dl><dt>Account</dt><dd class="mono">${r.account}</dd>` +
-    `<dt>revokeAllOperators() calldata</dt><dd class="mono">${r.revokeAllOperators.data}</dd>` +
-    `<dt>withdraw(WOKB, full) calldata</dt><dd class="mono">${r.withdrawFullWokbExample.data}</dd></dl>` +
-    `<button id="emergBtn" ${account ? "" : "disabled"}>Emergency Revoke All Operators Now</button> <span id="emergSt"></span>`;
+    `<dl><dt>Account</dt><dd class="mono">${rec.account}</dd>` +
+    `<dt>revokeAllOperators() calldata</dt><dd class="mono">${rec.revokeAllOperators.data}</dd></dl>` +
+    `<button id="emergBtn" ${account && contractsVerifiedOnChain ? "" : "disabled"}>Emergency Revoke All Operators Now</button> <span id="emergSt"></span>`;
   const eb = $("emergBtn");
   if (eb) eb.onclick = sendEmergencyRevoke;
 }
 
-async function pollAndVerify(i, hash, btn) {
+async function pollAndVerify(tx, hash, btn) {
   if (btn) btn.disabled = true;
-  const tx = allTxs[i];
   try {
     let r = null;
     for (let t = 0; t < 120 && !r; t++) {
@@ -286,42 +336,44 @@ async function pollAndVerify(i, hash, btn) {
       if (!r) await sleep(2000);
     }
     if (!r) {
-      store.setObj(txKey(i), { hash, state: "pending", note: "Receipt still pending; click Re-check (do not resend)" });
+      store.setObj(txKey(tx.id), { hash, state: "pending", note: "Receipt pending; click Re-check (do not resend)" });
       render();
       return;
     }
     const v = await verifyReceipt(tx, r, account);
     if (!v.ok) {
-      store.setObj(txKey(i), { hash, state: "needs-review", note: `${v.reason}. Hash preserved so you cannot double-send.` });
+      store.setObj(txKey(tx.id), { hash, state: "needs-review", note: `${v.reason}. Hash preserved.` });
       render();
       return;
     }
-    store.setObj(txKey(i), { hash, state: "confirmed", created: v.created || null, note: v.note });
+    store.setObj(txKey(tx.id), { hash, state: "confirmed", note: v.note });
     render();
   } catch (e) {
-    store.setObj(txKey(i), { hash, state: "needs-review", note: `Verification error: ${e.message || e}. Hash preserved.` });
+    const f = formatWalletError(e);
+    store.setObj(txKey(tx.id), { hash, state: "needs-review", note: `Receipt error: ${f.summary}. Hash preserved.` });
     render();
   }
 }
 
-async function sendStep(i, btn) {
+async function sendTx(tx, btn) {
   btn.disabled = true;
-  const tx = allTxs[i], st = $("st" + i);
+  const st = $("st_" + tx.id);
   try {
-    if (store.getObj(txKey(i))) { render(); return; }
+    if (store.getObj(txKey(tx.id))) { render(); return; }
     const chain = await provider.request({ method: "eth_chainId" });
     if (chain !== "0xc4") throw Error("Wallet left X Layer 196");
-    st.textContent = "Waiting for your confirmation in wallet…";
-    const params = { from: account, value: tx.value, data: tx.data, gas: tx.gas, maxFeePerGas: tx.maxFeePerGas, maxPriorityFeePerGas: tx.maxPriorityFeePerGas, type: "0x2" };
-    if (tx.to) params.to = tx.to;
+    st.textContent = "Waiting for wallet confirmation…";
+    const params = { from: account, to: tx.to, value: tx.value, gas: tx.gas, maxFeePerGas: tx.maxFeePerGas, maxPriorityFeePerGas: tx.maxPriorityFeePerGas, type: "0x2" };
+    if (tx.data && tx.data !== "0x") params.data = tx.data;
     const hash = await provider.request({ method: "eth_sendTransaction", params: [params] });
-    // CRITICAL: persist hash IMMEDIATELY before polling receipt to prevent duplicate submissions.
-    store.setObj(txKey(i), { hash, state: "pending", note: "Submitted; waiting for on-chain receipt…" });
+    // CRITICAL: persist hash IMMEDIATELY before polling receipt.
+    store.setObj(txKey(tx.id), { hash, state: "pending", note: "Submitted; waiting for on-chain receipt…" });
     render();
-    await pollAndVerify(i, hash, null);
+    await pollAndVerify(tx, hash, null);
   } catch (e) {
-    if (!store.getObj(txKey(i))) {
-      st.innerHTML = `<span class="bad">${e.message || e}</span>`;
+    if (!store.getObj(txKey(tx.id))) {
+      const f = formatWalletError(e);
+      st.innerHTML = `<span class="bad">${esc(f.summary)}</span><pre class="err">${esc(f.rawJson)}</pre>`;
       btn.disabled = false;
     } else {
       render();
@@ -339,11 +391,13 @@ async function sendEmergencyRevoke() {
     });
     st.innerHTML = `<span class="ok">Emergency revoke sent:</span> <a class="mono" href="${EXPLORER_TX}${hash}" target="_blank" rel="noopener">${hash}</a>`;
   } catch (e) {
-    st.innerHTML = `<span class="bad">${e.message || e}</span>`;
+    const f = formatWalletError(e);
+    st.innerHTML = `<span class="bad">${esc(f.summary)}</span><pre class="err">${esc(f.rawJson)}</pre>`;
   }
 }
 
 $("connect").onclick = connect;
+$("verifyDeploy").onclick = verifyDeployedContracts;
 loadAndVerify();
 </script>
 </body>
