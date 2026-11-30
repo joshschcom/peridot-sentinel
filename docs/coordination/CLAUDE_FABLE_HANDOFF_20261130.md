@@ -84,6 +84,13 @@ ChatGPT accepted Phase C as the **flagship technical demonstration** for our hac
    - Always label clearly: **Public Mainnet** vs **Mainnet Fork** vs **Public Testnet** vs **Internal Security Verification** (never "audit").
    - Distinguish **genuine LLM-selected operation parameters** from **deliberate adversarial rejection tests**.
    - Never claim public RPC transaction traces on X Layer mainnet (`debug_traceTransaction` is unavailable on public RPC; trace proofs are labeled **Mainnet Fork**).
-5. **P2 / P3 Architecture Docs Available for Copy/UX Alignment:**
-   - [CUSTOMIZABLE_AI_PERMISSIONS.md](../CUSTOMIZABLE_AI_PERMISSIONS.md) — maps existing `setGrant` / `revokeAllOperators` controls to Read-Only, Approval-Required, and Independent Bounded Operator modes.
+5. **P2 / P3 Architecture Docs & Unified Agent Configuration (Updated Nov 30):**
+   - [CUSTOMIZABLE_AI_PERMISSIONS.md](../CUSTOMIZABLE_AI_PERMISSIONS.md) — **New P2 UX Requirement:** design customizable agent permissions around **one unified user-facing agent configuration** (even when swaps use `MainnetSentinelAccount` and Spark vault uses `MainnetVaultAccount`). Do **NOT** imply a new unified custody contract; each operation keeps its independent on-chain grant, budget, expiry, TapeOut circuit (`#4` swap vs `#5` vault), and `revokeAllOperators()` call (rendered as a clean per-account signing step when multiple accounts are affected).
+   - Controls to design into the unified Agent Configuration surface (keeping unsupported/mainnet-write-gated items explicitly **Disabled** or marked **Planned**):
+     - Allowed financial operations (independent toggles)
+     - Approved protocols & assets (Uniswap V3 WOKB/USDC, Spark `spUSDC`; unsupported protocols marked Planned)
+     - Individual execution budgets (`maxPerCall`, `cumulativeLimit` per op)
+     - Autonomy mode (`Read-Only`, `Approval-Required`, `Independent Bounded Execution`)
+     - Permission duration (`expiry`)
+     - Emergency revocation (`revokeAllOperators()` across active accounts)
    - [HOSTED_SENTINEL_AI.md](../HOSTED_SENTINEL_AI.md) — read-only & strategy-proposal assistant design (zero custodial signing, zero paid inference without approval).

@@ -6,9 +6,23 @@
 
 ---
 
-## 1. Executive Summary & Pre-Freeze Feasibility (Before December 2, 2026)
+## 1. Executive Summary & Unified User-Facing Agent Configuration (P2)
 
-**Key Finding:** The already-deployed `MainnetSentinelAccount` (`0x3f78Fc245Bb93f0e669bD2EEd7eD2777e8bc80C2`) and additive `MainnetVaultAccount` **already implement the core on-chain primitives required for user-customizable AI permissions** — with **zero contract redeployment** required for the live mainnet swap pilot:
+**Core Product Principle — One User Interface, Independent On-Chain Custody:**
+Users should configure and manage their AI agent through **one unified user-facing agent configuration screen**, even when swap execution (`MainnetSentinelAccount`) and ERC-4626 vault execution (`MainnetVaultAccount`) live in separate underlying smart accounts.
+
+- **No Custody Consolidation Required:** Do **not** introduce a new custody or monolithic account architecture merely to unify the frontend experience. Each financial operation retains its own independent on-chain smart account, grant tuple `(operator, adapter, op, inputAsset)`, per-call/cumulative budget, expiry timestamp, native TapeOut CPU #410 circuit (`#4` for swaps; `#5` for Spark vault), and revocation path.
+- **Unified Frontend Abstraction:** The UI aggregates active state across supported accounts into a single **Agent Configuration** panel where the user selects:
+  1. **Autonomy Mode:** `Read-Only` | `Approval-Required (Owner Signs)` | `Independent Bounded Execution`
+  2. **Allowed Financial Operations:** independent toggles for Swap (`WOKB↔USDC`), Spark Vault Deposit (`USDC→spUSDC`), Spark Vault Redeem (`spUSDC→USDC`), and planned/disabled future operations
+  3. **Approved Protocols & Assets:** Uniswap V3 5bps (`WOKB`/`USDC`) and Spark Savings (`spUSDC`/`USDC`) enabled where deployed; unsupported protocols/chains explicitly disabled or marked **Planned**
+  4. **Individual Execution Budgets:** independent `maxPerCall` and `cumulativeLimit` inputs per operation/asset
+  5. **Permission Duration:** per-operation or synchronized `expiry` window (`1h`, `24h`, `7d`, custom)
+  6. **Emergency Revocation:** single **Emergency Stop** flow that clearly lists every affected underlying account and submits explicit `revokeAllOperators()` per active account (bumping each account's `operatorEpoch` in O(1))
+- **Transparent Multi-Account Signing:** When a unified configuration change spans two underlying smart accounts (e.g., updating a swap grant on `MainnetSentinelAccount` and a vault grant on `MainnetVaultAccount`), the UI presents a clean numbered signing checklist — one reviewed wallet signature per affected account — rather than hiding custody boundaries.
+
+**Key Pre-Freeze Feasibility Finding (Before December 2, 2026):**
+The already-deployed `MainnetSentinelAccount` (`0x3f78Fc245Bb93f0e669bD2EEd7eD2777e8bc80C2`) and additive `MainnetVaultAccount` **already implement every on-chain primitive required for this unified configuration** — with **zero contract redeployment** required for the live mainnet swap pilot:
 
 ```solidity
 mapping(uint256 epoch =>
