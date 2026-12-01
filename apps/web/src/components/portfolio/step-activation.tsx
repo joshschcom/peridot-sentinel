@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { WalletButton } from "@/components/shell/wallet-button";
 import { Button } from "@/components/ui/core";
 import { useWriteGate } from "@/hooks/use-wallet";
@@ -29,9 +30,10 @@ export function StepActivation({ draft, plan, view, go }: StepProps) {
       <section>
         <h3 className="font-semibold">Activation status</h3>
         <dl className={`mt-3 ${ROWS}`} data-testid="builder-activation-status">
-          {[["Funding confirmation", "Not tracked for this draft"], ["Initial allocation", "Not tracked for this draft"], ["Financial authority", "Review grants in Strategies"]].map(([label, state]) => (
-            <div key={label} className="flex flex-wrap justify-between gap-2 py-3 text-sm"><dt>{label}</dt><dd className="text-muted">{state}</dd></div>
+          {["Funding confirmation", "Initial allocation"].map((label) => (
+            <div key={label} className="flex flex-wrap justify-between gap-2 py-3 text-sm"><dt>{label}</dt><dd className="text-muted">Not tracked for this draft</dd></div>
           ))}
+          <div className="flex flex-wrap justify-between gap-2 py-3 text-sm"><dt>Financial authority</dt><dd><Link className="underline underline-offset-4" href="/strategies/agent">Review agent permissions</Link></dd></div>
         </dl>
       </section>
       {view.environment === "mainnet" ? <p className="rounded-card bg-subtle p-5 text-sm">Your plan is available on this device. Public mainnet activation is closed.</p>

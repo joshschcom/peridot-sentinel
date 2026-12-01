@@ -19,7 +19,7 @@
 // Read-only. The wallet is the watch-only test provider with a PUBLIC address; it refuses to sign or send.
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import { chromium } from "playwright";
 import { connectWallet, installTestWallet } from "./lib/test-wallet.mjs";
 import { disclosureProblems, hasDisclosures } from "./lib/disclosures.mjs";
@@ -59,11 +59,25 @@ if (NEXT_DIR) {
   // two route entries load and no other entry (page or route) loads. Everywhere else they are forbidden like every
   // other credential name: in every client chunk, every prerendered document and every other server file.
   const OKX_NAMES = /OKX_API|OK-ACCESS-/i;
-  const entryChunks = (entry) => [...readFileSync(entry, "utf8").matchAll(/R\.c\("([^"]+)"\)/g)].map((match) => match[1]);
+  function entryChunks(entry, directOnly) {
+    const source = readFileSync(entry, "utf8");
+    const chunks = [...source.matchAll(/R\.c\("([^"]+)"\)/g)].map((match) => match[1]);
+    // Webpack names its direct entry dependencies by numeric ID. Verify ownership against
+    // Next's per-entry file trace and exclude transitive use by any unrelated entry.
+    const trace = entry + ".nft.json";
+    if (!existsSync(trace)) return chunks;
+    const webpackIds = new Set((/\.X\(0,\[([\d,]+)\]/.exec(source)?.[1] ?? "").split(","));
+    for (const file of JSON.parse(readFileSync(trace, "utf8")).files) {
+      const path = relative(NEXT_DIR, resolve(dirname(entry), file));
+      const numeric = /^server\/chunks\/(\d+)\.js$/.exec(path);
+      if (numeric && (!directOnly || webpackIds.has(numeric[1]))) chunks.push(path);
+    }
+    return chunks;
+  }
   const serverEntries = files.filter((file) => file.startsWith(join(NEXT_DIR, "server", "app") + "/") && /\/(route|page)\.js$/.test(file));
   const okxEntries = serverEntries.filter((file) => /\/server\/app\/api\/onchainos\/(portfolio|quote)\/route\.js$/.test(file));
-  const okxChunks = new Set(okxEntries.flatMap(entryChunks));
-  const otherChunks = new Set(serverEntries.filter((file) => !okxEntries.includes(file)).flatMap(entryChunks));
+  const okxChunks = new Set(okxEntries.flatMap((entry) => entryChunks(entry, true)));
+  const otherChunks = new Set(serverEntries.filter((file) => !okxEntries.includes(file)).flatMap((entry) => entryChunks(entry, false)));
   const okxServerFiles = [];
   const okxClientFiles = [];
   // The strategy SDK REJECTS imported template text that mentions a secret: its validator carries a deny-list regex

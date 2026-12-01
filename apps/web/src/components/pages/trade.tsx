@@ -125,11 +125,11 @@ function MainnetTrade() {
   return (
     <div className="mx-auto max-w-widget space-y-4" data-testid="mainnet-trade" data-env="mainnet" data-writes-enabled="false">
       <TradeHeader scope="X Layer Mainnet · read-only" />
-      <OkxQuote variant="widget" />
+      <VenuePreview venue="uniswap" />
       <Button size="lg" className="w-full" onClick={() => setEnv("testnet")} data-testid="mainnet-trade-switch-testnet">
         Try a swap on Testnet (1952)
       </Button>
-      <VenuePreview venue="uniswap" />
+      <OkxQuote />
       <MainnetPilotNotice focus="swap" />
     </div>
   );

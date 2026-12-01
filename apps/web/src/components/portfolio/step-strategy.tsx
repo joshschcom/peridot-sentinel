@@ -8,13 +8,13 @@
  * Nothing chosen here grants anything. The plan keeps a category and a content hash; the strategy wizard is where
  * the exact operation, budget and expiry are reviewed and signed.
  */
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Button, cx } from "@/components/ui/core";
 import { IconChevronDown } from "@/components/ui/icons";
 import { Help } from "@/components/ui/tooltip";
 import { handoff } from "@/lib/portfolio/capabilities";
 import { percentText } from "@/lib/portfolio/plan";
-import { IMPORT_LIMIT, parseStrategy, refusalHints } from "@/lib/strategy";
+import { type CheckedStrategy, IMPORT_LIMIT, parseStrategy, refusalHints } from "@/lib/strategy";
 import { Glyph, HandoffLink, ROWS, StatusMark, TEXT_LINK } from "./bits";
 import { type StepProps, assetOf, categoryOf, docsHref, itemOf, strategyKey, strategyOptions } from "./model";
 
@@ -112,7 +112,22 @@ export function StepStrategy({ draft, update, view, imported, go }: StepProps) {
           <Way title="Create a custom strategy" body={modes.custom?.reason ?? ""} item={modes.custom} action={modes.custom?.activatable ? <HandoffLink to={handoff("strategy")} label="Strategy wizard" /> : null} />
           <Way title="Pick from Discover" body={modes.curated?.reason ?? ""} item={modes.curated} action={modes.curated?.activatable ? <HandoffLink to={handoff("discover")} label="Discover" /> : null} />
           <li className="py-4" data-way="import">
-            <ImportFile status={modes.import ? <StatusMark item={modes.import} /> : null} loaded={imported.length} onLoaded={(canonical) => update((now) => (now.imports.includes(canonical) ? now : { ...now, imports: [...now.imports, canonical].slice(-10) }))} />
+            <ImportFile
+              status={modes.import ? <StatusMark item={modes.import} /> : null}
+              imported={imported}
+              onLoaded={(canonical) => update((now) => now.imports.includes(canonical) ? now : { ...now, imports: [...now.imports, canonical] })}
+              assignments={(strategy) => draft.allocations.flatMap((entry) => {
+                const asset = assetOf(view, entry.assetId);
+                if (!asset) return [];
+                const option = strategyOptions(asset, view, [strategy]).find((item) => item.key === `import:${strategy.hash}`);
+                return option ? [{
+                  assetId: entry.assetId,
+                  label: asset.symbol,
+                  selected: strategyKey(entry.strategy) === option.key,
+                  apply: () => update((now) => ({ ...now, allocations: now.allocations.map((row) => row.assetId === entry.assetId ? { ...row, strategy: option.strategy } : row) })),
+                }] : [];
+              })}
+            />
           </li>
           <Way title="Hold without automation" body="Keep the asset. Nothing acts for you and nothing needs a grant." item={null} action={null} />
         </ul>
@@ -158,14 +173,28 @@ function Way({ title, body, item, action }: { title: string; body: string; item:
  * Import a strategy file for planning. The text goes through the app's existing `parseStrategy` (the SDK's own
  * validator) and through nothing else. Imported text is untrusted: it is never rendered here, only its content hash.
  */
-function ImportFile({ onLoaded, loaded, status }: { onLoaded: (canonical: string) => void; loaded: number; status: React.ReactNode }) {
+function ImportFile({ onLoaded, imported, assignments, status }: {
+  onLoaded: (canonical: string) => void;
+  imported: CheckedStrategy[];
+  assignments: (strategy: CheckedStrategy) => { assetId: string; label: string; selected: boolean; apply: () => void }[];
+  status: React.ReactNode;
+}) {
   const [text, setText] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [hints, setHints] = useState<string[]>([]);
   const [last, setLast] = useState<string | null>(null);
-  const check = () => {
-    const outcome = parseStrategy(text);
+  const revision = useRef(0);
+  const loadedStrategy = imported.find((entry) => entry.hash === last);
+  const matches = loadedStrategy ? assignments(loadedStrategy) : [];
+  const check = (source: string) => {
+    const outcome = parseStrategy(source);
     if (outcome.ok) {
+      if (imported.length >= 10 && !imported.some((entry) => entry.hash === outcome.strategy.hash)) {
+        setError("This draft already contains ten strategy files");
+        setLast(null);
+        setHints([]);
+        return;
+      }
       onLoaded(outcome.strategy.canonical);
       setLast(outcome.strategy.hash);
       setError(null);
@@ -173,8 +202,25 @@ function ImportFile({ onLoaded, loaded, status }: { onLoaded: (canonical: string
       setText("");
     } else {
       setError(outcome.error);
-      setHints(refusalHints(text));
+      setHints(refusalHints(source));
       setLast(null);
+    }
+  };
+  const openFile = async (file?: File) => {
+    if (!file) return;
+    const current = ++revision.current;
+    setError(null);
+    setLast(null);
+    setHints([]);
+    if (file.size > IMPORT_LIMIT) {
+      setError(`Choose a JSON file smaller than ${IMPORT_LIMIT.toLocaleString("en-US")} bytes`);
+      return;
+    }
+    try {
+      const source = await file.text();
+      if (current === revision.current) check(source);
+    } catch {
+      if (current === revision.current) setError("The browser could not read this file. Paste its JSON below");
     }
   };
   return (
@@ -185,23 +231,35 @@ function ImportFile({ onLoaded, loaded, status }: { onLoaded: (canonical: string
             Import a strategy file
             {status}
           </span>
-          <span className="mt-0.5 block text-sm text-muted">A compatible JSON strategy. It is checked in your browser and grants nothing.{loaded > 0 ? ` ${loaded} loaded on this device.` : ""}</span>
+          <span className="mt-0.5 block text-sm text-muted">A compatible JSON strategy. It is checked in your browser and grants nothing.{imported.length > 0 ? ` ${imported.length} loaded on this device.` : ""}</span>
         </span>
         <IconChevronDown size={16} className="shrink-0 text-muted transition-transform group-open:rotate-180" />
       </summary>
       <div className="mt-4 space-y-3">
         <label className="block text-sm">
-          <span className="font-medium">Strategy file (JSON)</span>
-          <textarea value={text} onChange={(event) => setText(event.target.value)} rows={4} spellCheck={false} autoComplete="off" maxLength={IMPORT_LIMIT * 2} placeholder='{"schema":"peridot.strategy/v1", …}' className="mt-1.5 w-full min-w-0 rounded-control border border-line-strong bg-bg p-3 font-mono text-xs outline-none focus:border-fg" data-testid="builder-import-text" />
+          <span className="font-medium">Choose a JSON file</span>
+          <input type="file" accept=".json,application/json" className="mt-2 block w-full text-sm file:mr-3 file:cursor-pointer file:rounded-full file:border file:border-line-strong file:bg-bg file:px-4 file:py-2 file:text-fg" data-testid="builder-import-file" onChange={(event) => {
+            const file = event.target.files?.[0];
+            event.target.value = "";
+            void openFile(file);
+          }} />
         </label>
-        <Button variant="secondary" size="sm" disabled={text.trim() === ""} onClick={check} data-testid="builder-import-submit">
-          Check the file
+        <label className="block text-sm">
+          <span className="font-medium">Or paste strategy JSON</span>
+          <textarea value={text} onChange={(event) => { revision.current++; setText(event.target.value); setError(null); setLast(null); }} rows={4} spellCheck={false} autoComplete="off" maxLength={IMPORT_LIMIT * 2} placeholder='{"schema":"peridot.strategy/v1", …}' className="mt-1.5 w-full min-w-0 rounded-control border border-line-strong bg-bg p-3 font-mono text-xs outline-none focus:border-fg" data-testid="builder-import-text" />
+        </label>
+        <Button variant="secondary" size="sm" disabled={text.trim() === ""} onClick={() => check(text)} data-testid="builder-import-submit">
+          Check pasted JSON
         </Button>
         {last ? (
-          <p className="text-sm" role="status" data-testid="builder-import-ok" data-hash={last}>
-            <span className="font-medium">Loaded for planning. No authority was granted.</span> <span className="text-muted">Choose it for an asset above. To adopt it you import it again in the strategy wizard, review and sign.</span>
-            <span className="mt-1 block font-mono text-xs break-all text-faint">{last}</span>
-          </p>
+          <div className="space-y-2 text-sm" role="status" data-testid="builder-import-ok" data-hash={last}>
+            <p className="font-medium">Loaded for planning. No authority was granted.</p>
+            {matches.length === 0 ? <p className="text-muted">None of your selected assets supports this template. Return to Assets to change your mix.</p> :
+              <div className="flex flex-wrap gap-2">{matches.map((target) => (
+                <Button key={target.assetId} size="sm" variant="secondary" disabled={target.selected} onClick={target.apply} data-testid={`builder-apply-import-${target.assetId}`}>{target.selected ? "Assigned to" : "Use for"} {target.label}</Button>
+              ))}</div>}
+            <details><summary className="cursor-pointer text-xs text-muted">Template hash</summary><p className="mt-1 break-all font-mono text-xs">{last}</p></details>
+          </div>
         ) : null}
         {error ? (
           <div className="rounded-control border border-danger bg-danger-soft p-3.5 text-sm" role="alert" data-testid="builder-import-error">

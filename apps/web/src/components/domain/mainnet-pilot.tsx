@@ -9,7 +9,7 @@
  *   3. No testnet mock balance or write action ever leaks into Mainnet view.
  */
 import Link from "next/link";
-import { PILOT_RECEIPTS } from "@/services/chain/venue-preview";
+import { PILOT_RECEIPTS, SPARK_PILOT_VERIFIED, SPARK_RECEIPTS } from "@/services/chain/venue-preview";
 import { VenuePreview } from "./venue-preview";
 import { Badge, Button, ButtonLink, Card, CardHeader, Mono, Notice, type Tone } from "@/components/ui/core";
 import { IconAlert, IconArrowRight, IconArrowUpRight, IconLock } from "@/components/ui/icons";
@@ -30,15 +30,49 @@ const STATUS_TONE: Record<MainnetCapabilityStatus, Tone> = {
 const PILOT_DISCLOSURE_TITLE = "Restricted founder-funded pilot — no third-party deposits";
 const PILOT_DISCLOSURE = {
   swap: "The X Layer Mainnet (196) Sentinel swap pilot is a strictly restricted, founder-funded demonstration. Public visitors and third parties are NOT invited to deposit funds or create mainnet pilot accounts, and browser swap writes on mainnet are disabled.",
-  default: "The X Layer Mainnet (196) Sentinel swap pilot is a restricted, founder-funded demonstration only. Third-party deposits are NOT invited, no public mainnet account or lending market holds user funds, and all unverified mainnet writes are strictly disabled. Unaudited experimental software.",
+  default: "The X Layer Mainnet (196) pilots use founder funds. Third-party deposits are NOT invited. Public browser access is read-only. The pilot contracts are experimental and unaudited.",
 } as const;
 
 const TESTNET_SWITCH_LABEL = TARGET_KIND === "local" ? `Switch to ${TARGET_LABEL} (31337)` : "Switch to X Layer Testnet (1952)";
+
+function ReceiptList({ title, receipts }: { title: string; receipts: typeof PILOT_RECEIPTS }) {
+  if (!receipts.length) return null;
+  return (
+    <details className="mt-3 border-t border-line pt-3">
+      <summary className="cursor-pointer font-medium">{title} ({receipts.length})</summary>
+      <ul className="mt-2 divide-y divide-line">
+        {receipts.map((receipt) => (
+          <li key={receipt.id}>
+            <a className="flex flex-wrap items-baseline justify-between gap-2 py-2 underline-offset-4 hover:underline" href={receipt.href} target="_blank" rel="noreferrer">
+              <span>{receipt.label}{receipt.amounts && <span className="num ml-2 text-muted">{receipt.amounts}</span>}</span>
+              <span className="num text-xs text-muted">Block {receipt.blockNumber.toLocaleString("en-US")} ↗</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}
 
 export function MainnetPilotAvailability({ focus }: { focus?: "swap" }) {
   const { setEnv } = useEnvironment();
   const summary = mainnetStatusSummary(TAPEOUT, OKX_SWITCHES);
   const rows = mainnetCapabilityMatrix(TAPEOUT, OKX_SWITCHES);
+  rows.push(
+    {
+      id: "spark-savings", title: "Spark Savings", status: SPARK_PILOT_VERIFIED ? "restricted-pilot" : "live-readonly",
+      badge: SPARK_PILOT_VERIFIED ? "Executed · closed pilot" : "Read-only",
+      detail: SPARK_PILOT_VERIFIED
+        ? "The founder’s account deposited USDC and redeemed spUSDC shares. Anyone can inspect the vault conversion."
+        : "Inspect how much spUSDC the vault previews for a USDC deposit.",
+      href: "/markets?view=earn&env=mainnet", cta: "Inspect vault",
+    },
+    {
+      id: "aave-reserve", title: "Aave V3", status: "live-readonly", badge: "Read-only",
+      detail: "Inspect native USDC reserve liquidity. Sentinel supply and withdrawal are planned. Borrowing requires a separate release.",
+      href: "/markets?view=borrow&env=mainnet", cta: "Inspect reserve",
+    },
+  );
 
   return (
     <Card as="section" id="mainnet-pilot" className="scroll-mt-28" data-testid="mainnet-pilot-card" data-writes-enabled="false">
@@ -66,7 +100,7 @@ export function MainnetPilotAvailability({ focus }: { focus?: "swap" }) {
                 <p className="text-[0.8125rem] text-muted">{row.detail}</p>
               </div>
               {row.href && row.cta ? (
-                <ButtonLink href={row.href} size="sm" variant="secondary" className="shrink-0 self-start">
+                <ButtonLink href={row.href} onNavigate={() => setEnv("mainnet")} size="sm" variant="secondary" className="shrink-0 self-start">
                   {row.cta} <IconArrowRight size={14} />
                 </ButtonLink>
               ) : row.status === "disabled" ? (
@@ -81,7 +115,7 @@ export function MainnetPilotAvailability({ focus }: { focus?: "swap" }) {
         {summary.pilot ? (
           <div className="rounded-control border border-line bg-subtle p-4 text-[0.8125rem]" data-testid="mainnet-pilot-manifest" data-status={summary.pilot.status} data-deployed={summary.pilot.deployedCount}>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-medium text-fg">Pinned Mainnet Pilot Specification (chain 196)</span>
+              <span className="font-medium text-fg">Uniswap swap pilot (chain 196)</span>
               <Badge tone={summary.pilot.deployedCount === summary.pilot.contracts.length ? "success" : "warning"}>
                 {summary.pilot.deployedCount === summary.pilot.contracts.length ? `${summary.pilot.deployedCount} of ${summary.pilot.contracts.length} deployed` : "Awaiting founder deployment"}
               </Badge>
@@ -96,21 +130,7 @@ export function MainnetPilotAvailability({ focus }: { focus?: "swap" }) {
               ) : null}
               .
             </p>
-            {PILOT_RECEIPTS.length > 0 && (
-              <details className="mt-3 border-y border-line py-3">
-                <summary className="cursor-pointer font-medium">Public mainnet receipts ({PILOT_RECEIPTS.length})</summary>
-                <p className="mt-2 text-xs text-muted">The founder pilot records one agent-directed swap and separate tests of spending, slippage and revocation limits.</p>
-                <ul className="mt-2 divide-y divide-line">
-                  {PILOT_RECEIPTS.map((receipt) => (
-                    <li key={receipt.id}>
-                      <a className="flex flex-wrap items-baseline justify-between gap-2 py-2 underline-offset-4 hover:underline" href={receipt.href} target="_blank" rel="noreferrer">
-                        {receipt.label} <span className="num text-xs text-muted">Block {receipt.blockNumber.toLocaleString("en-US")} ↗</span>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </details>
-            )}
+            <ReceiptList title="Uniswap pilot receipts" receipts={PILOT_RECEIPTS} />
             <dl className="mt-3 grid gap-2 text-xs sm:grid-cols-2">
               <div className="rounded-control border border-line bg-surface p-2.5">
                 <dt className="text-faint">Pinned Swap Pool (Uniswap V3 · {summary.pilot.uniswapV3.fee / 100} bps)</dt>
@@ -149,10 +169,18 @@ export function MainnetPilotAvailability({ focus }: { focus?: "swap" }) {
           </div>
         ) : null}
 
+        {SPARK_RECEIPTS.length > 0 && (
+          <section className="rounded-control border border-line bg-subtle p-4 text-[0.8125rem]" data-testid="mainnet-spark-pilot">
+            <h3 className="font-semibold">Spark Savings pilot</h3>
+            <p className="mt-1 text-muted">Settlement and policy checks from the founder-funded spUSDC account on X Layer mainnet.</p>
+            <ReceiptList title="Spark pilot receipts" receipts={SPARK_RECEIPTS} />
+          </section>
+        )}
+
         {summary.tapeoutConfigured ? (
           <div className="rounded-control border border-line bg-subtle p-4 text-[0.8125rem]" data-testid="mainnet-tapeout-summary">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-medium text-fg">TapeOut native policy circuits (chain 196)</span>
+              <span className="font-medium text-fg">TapeOut lending and swap policy circuits (chain 196)</span>
               <Badge tone={summary.publishedCircuits > 0 ? "success" : "outline"}>
                 {summary.publishedCircuits > 0 ? `${summary.publishedCircuits} of ${summary.totalCircuits} published` : "Awaiting D8(b) publication"}
               </Badge>

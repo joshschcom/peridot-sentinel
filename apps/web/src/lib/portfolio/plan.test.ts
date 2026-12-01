@@ -7,6 +7,7 @@ import {
   type DraftAllocation,
   PORTFOLIO_SCHEMA_VERSION,
   type PortfolioDraft,
+  addDraftAsset,
   allocationProblem,
   bpsFromAmounts,
   candidateConfig,
@@ -313,4 +314,20 @@ test("local persistence omits secret-like names and nonnumeric budget input", ()
     assert.equal(JSON.parse(saved).targetAmount, "");
     assert.notEqual(readDraft(JSON.stringify(draft), KNOWN)?.name, unsafe);
   }
+});
+
+test("adding assets preserves a usable allocation, the explicit reserve and prior strategy choices", () => {
+  const first = addDraftAsset(emptyDraft(), MUSDC);
+  const two = addDraftAsset(first, MCOL);
+  assert.deepEqual(two.allocations.map((row) => row.weightBps), [5000, 5000]);
+  assert.equal(addDraftAsset(two, MUSDC), two);
+  const weighted = { ...base(), reserveBps: 1000, allocations: [hold(MCOL, 8999), hold(MUSDC, 1)] };
+  const three = addDraftAsset(weighted, MWOKB);
+  assert.deepEqual(three.allocations.map((row) => row.weightBps), [5999, 1, 3000]);
+  assert.equal(three.reserveBps, 1000);
+  assert.equal(allocationProblem(three), null);
+  const partial = { ...base(), allocations: [hold(MCOL, 3000)], reserveBps: 1000 };
+  assert.deepEqual(addDraftAsset(partial, MUSDC).allocations.map((row) => row.weightBps), [3000, 6000]);
+  const over = { ...two, reserveBps: 300 };
+  assert.equal(addDraftAsset(over, MWOKB), over);
 });

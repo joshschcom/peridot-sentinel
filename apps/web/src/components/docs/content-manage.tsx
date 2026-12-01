@@ -46,7 +46,7 @@ export const automation: DocContent = {
       </Block>
     </>
   ),
-  today: ["Operation, budget and expiry on every grant. Debt protection. The 1% swap price limit. The emergency stop.", "All of it on X Layer testnet."],
+  today: ["Operation, budget and expiry on every grant. Debt protection. The 1% swap price limit. The emergency stop.", "On mainnet, the founder pilot separately demonstrated bounded Uniswap swaps and Spark vault deposits and redemptions."],
   planned: ["Scheduled checks, rebalancing, drift and cost limits, reward compounding, reserves.", "Leverage and lending loops."],
   risks: [
     "Automation is not a guarantee: prices, liquidity and the network can prevent an action in time.",
@@ -104,7 +104,7 @@ export const sentinelAi: DocContent = {
 };
 
 export const sentinelConnect: DocContent = {
-  lede: "Give your AI a strategy, not your wallet.",
+  lede: "Choose what your agent can read and which actions it may take.",
   body: (
     <>
       <Block id="what" title="What it is">
@@ -167,7 +167,7 @@ export const sentinelConnect: DocContent = {
   risks: ["Whoever holds the operator key can use the whole grant. Give it only to a server you run yourself.", "The account can change between a simulation and the transaction, so a simulated result is not a promise.", "Keep grants small and short."],
   links: [
     { href: "/connect", label: "Open Connect" },
-    { href: "/strategies", label: "Set permissions on Strategies" },
+    { href: "/strategies/agent", label: "Review agent permissions" },
   ],
 };
 
@@ -199,6 +199,10 @@ export const fundingAndWithdrawals: DocContent = {
         <P>
           On mainnet nothing can be funded here. The mainnet pilot is closed and founder-funded, and no deposits are invited.
         </P>
+      </Block>
+
+      <Block id="fees" title="Transaction fees">
+        <P>Saving a plan is free. When you send a transaction, your wallet shows the network fee. A swap can also include a venue fee in its quoted price.</P>
       </Block>
 
       <Block id="withdraw" title="Withdrawals">

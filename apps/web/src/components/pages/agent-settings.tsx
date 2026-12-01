@@ -58,7 +58,7 @@ function Settings({ mainnet, art }: { mainnet: boolean; art: ReactNode }) {
             ))}
           </fieldset>
           <section hidden={mode !== "bounded"}>
-              <h2 className="section-title">Operations<Help label="Operation permissions" href="/docs/sentinel-connect">Each signed grant applies to one account and a specific operation.</Help></h2>
+              <h2 className="section-title">Operations<Help label="Operation permissions" href="/docs/sentinel-connect#agent-permissions">Each signed grant applies to one account and a specific operation.</Help></h2>
               <p className="mt-2 mb-4 text-sm text-muted">{mainnet ? "Explore limits for the closed pilot. Public signing is disabled." : "Review each account separately. Editing a limit takes effect only after you sign."}</p>
               {mainnet ? PILOT_OPERATIONS.map(op => <PilotOperation key={op.title} operation={op} enabled={pilotSelections.includes(op.title)}
                 onToggle={checked => setPilotSelections(selected => checked ? [...selected, op.title] : selected.filter(title => title !== op.title))} />) : CURATED.map(entry => <TestnetOperation key={entry.hash} entry={entry} />)}
