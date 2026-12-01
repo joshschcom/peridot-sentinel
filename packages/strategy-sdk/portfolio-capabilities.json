@@ -296,7 +296,7 @@
     "rewardCompounding": { "status": "planned", "note": "Planned alongside persistent automation runtime." },
     "debtProtection": { "status": "executable-testnet-demo", "mainnetStatus": "planned", "note": "Live auto-repay keeper & circuit proven on X Layer Testnet (1952); mainnet lending out of pilot scope." },
     "maxTransactionCostBps": { "status": "executable-mainnet-closed-pilot", "note": "Enforced via 100 bps TapeOut CPU #410 slippage circuit and MCP gas fee ceilings." },
-    "approvedProtocols": { "status": "executable-mainnet-closed-pilot", "note": "Immutable codehash-pinned Uniswap V3 5bps adapter (mainnet live); Spark spUSDC adapter (P1 prepared)." },
+    "approvedProtocols": { "status": "executable-mainnet-closed-pilot", "note": "Immutable codehash-pinned Uniswap V3 5bps adapter (mainnet live, closed pilot) and Spark spUSDC adapter (mainnet P1 executed under TapeOut circuit #5; public browser writes disabled); Aave V3 supply/withdraw awaiting founder approval." },
     "minLiquidReserveBps": { "status": "planned", "note": "Stored in declarative portfolio draft; enforced via operator cumulative/position caps." },
     "leveragePermissions": { "status": "planned", "requiresExplicitOptIn": true, "note": "Disabled on mainnet; requires separate opt-in and explicit liquidation risk disclosure." }
   },
