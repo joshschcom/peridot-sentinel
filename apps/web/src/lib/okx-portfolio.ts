@@ -156,6 +156,7 @@ export const LOCAL_REASONS = {
   route: "route-error",
   refused: "request-refused",
   failed: "request-failed",
+  timeout: "request-timeout",
 } as const;
 
 const REASON = /^[a-z0-9-]{1,48}$/;
@@ -262,7 +263,8 @@ const UNAVAILABLE_DETAIL: Record<string, string> = {
   [LOCAL_REASONS.invalid]: "The answer was not in the expected format for this address, so nothing of it is shown.",
   [LOCAL_REASONS.route]: "This app's server could not complete the lookup.",
   [LOCAL_REASONS.refused]: "This app's server refused the request as malformed. Nothing was sent to OKX.",
-  [LOCAL_REASONS.failed]: "The request did not reach this app's server.",
+  [LOCAL_REASONS.failed]: "The lookup did not return a response.",
+  [LOCAL_REASONS.timeout]: "The balance lookup timed out. Try again.",
 };
 
 /** What a network's status means, in words. `what` is "balances" on Portfolio and "quotes" on Trade. */

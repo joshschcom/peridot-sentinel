@@ -96,7 +96,12 @@ function readToken(address: Address): Promise<TokenInfo> {
       ]).then(([symbol, name, decimals]) => ({ symbol, name, decimals, address: ok(address), mock: isMockToken(address) })),
     );
   }
-  return tokens.get(key)!;
+  const pending = tokens.get(key)!;
+  // A transient metadata failure must allow a new read on Retry.
+  return pending.catch(error => {
+    if (tokens.get(key) === pending) tokens.delete(key);
+    throw error;
+  });
 }
 
 export async function listControllers(): Promise<Address[]> {
@@ -217,8 +222,8 @@ export async function accountOf(owner: Address, controller: Address): Promise<Ad
   return account === zeroAddress ? null : account;
 }
 
-export async function readAccount(market: Market, owner: Address): Promise<SentinelAccount | null> {
-  const account = await accountOf(owner, addr(market.controller));
+export async function readAccount(market: Market, owner: Address, knownAccount?: Address): Promise<SentinelAccount | null> {
+  const account = knownAccount ?? await accountOf(owner, addr(market.controller));
   if (!account) return null;
   const rpc = client();
   const [policyId, trigger, position, grantScan, block] = await Promise.all([

@@ -23,6 +23,7 @@ import { isAddress } from "viem";
 import { StrategyBadge } from "@/components/domain/strategy-bits";
 import { Badge, Button, Card, ExampleTag, Mono, Notice, Skeleton, cx } from "@/components/ui/core";
 import { IconAlert } from "@/components/ui/icons";
+import { useOnline } from "@/hooks/use-online";
 import { useWallet } from "@/hooks/use-wallet";
 import { PUBLIC_DEMO_EVM_ADDRESS, mainnetStatusSummary } from "@/lib/environment";
 import { shortAddress } from "@/lib/format";
@@ -89,6 +90,7 @@ type LookupState = { phase: "idle" } | { phase: "loading"; subjects: OkxSubject[
 
 function Lookup({ networks, scenario, example, mode, renderSnapshot }: { networks: OkxChainIndex[]; scenario: OkxFixtureScenario | null; example: boolean; mode: "testnet" | "mainnet"; renderSnapshot?: SnapshotRenderer }) {
   const wallet = useWallet();
+  const online = useOnline();
   const connected = wallet.status === "connected" ? wallet.address : null;
   // On the testnet Portfolio this is a side feature: one row until the visitor opens it. The mainnet Portfolio is
   // this lookup, and an example scenario is there to be looked at, so both start open.
@@ -259,18 +261,19 @@ function Lookup({ networks, scenario, example, mode, renderSnapshot }: { network
             )}
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-2">
-            <Button size="sm" disabled={subjects.length === 0 || solanaError || manualEvmError || state.phase === "loading"} onClick={() => void lookup()} data-testid="other-networks-lookup" data-subjects={asked.join(",")}>
+            <Button size="sm" disabled={!online || subjects.length === 0 || solanaError || manualEvmError || state.phase === "loading"} onClick={() => void lookup()} data-testid="other-networks-lookup" data-subjects={asked.join(",")}>
               {state.phase === "loading" ? "Looking up…" : state.phase === "done" ? "Look up again" : subjects.length <= 1 ? "Look up" : `Look up ${subjects.length} networks`}
             </Button>
-            {state.phase === "done" ? (
+            {state.phase !== "idle" ? (
               <Button size="sm" variant="ghost" onClick={clear} data-testid="other-networks-clear">
-                Clear
+                {state.phase === "loading" ? "Cancel" : "Clear"}
               </Button>
             ) : null}
           </div>
         </div>
 
-        {state.phase === "loading" ? <Skeleton className="h-32" data-loading /> : null}
+        {!online && <p role="status" className="text-sm text-muted">Reconnect to look up mainnet balances.</p>}
+        {online && state.phase === "loading" ? <Skeleton className="h-32" data-loading /> : null}
         {view && state.phase === "done" ? <Result view={view} now={now} example={example} mode={mode} /> : null}
         {planned.length > 0 ? (
           <p className="text-[0.8125rem] text-faint" data-testid="other-networks-planned">

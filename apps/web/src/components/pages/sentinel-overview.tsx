@@ -1,5 +1,8 @@
 "use client";
 import Link from "next/link";
+import { useQuery } from "@tanstack/react-query";
+import { useOnline } from "@/hooks/use-online";
+import { readPortfolioBalances } from "@/services/chain/portfolio-balances";
 import { PortfolioDraftLink } from "@/components/portfolio/draft-link";
 import { useEffect, useState } from "react";
 import { AmountInput } from "@/components/domain/amount-input";
@@ -20,7 +23,7 @@ import { FAUCET_URL, WRITE_CHAIN_ID } from "@/lib/chains";
 import { services } from "@/services";
 import { createAccountPlan, withdrawPlan } from "@/services/chain/plans";
 import { useWallet, useWriteGate } from "@/hooks/use-wallet";
-import { formatBps, formatUsd, parseAmount } from "@/lib/amount";
+import { formatAmount, formatBps, formatUsd, parseAmount } from "@/lib/amount";
 import { formatDay, formatTime, shortAddress } from "@/lib/format";
 import { type Maybe, all2, mapMaybe, ok, unavailable } from "@/lib/maybe";
 import { Op } from "@/lib/policy";
@@ -64,6 +67,7 @@ function MainnetPortfolio({ introduction }: { introduction: React.ReactNode }) {
         </div>
         <div className="flex shrink-0 flex-wrap gap-2">
           <PortfolioDraftLink />
+          <ButtonLink href="/strategies" variant="secondary">My strategies</ButtonLink>
           <ButtonLink href="/circuits" variant="secondary">
             TapeOut Circuits (196)
           </ButtonLink>
@@ -82,57 +86,98 @@ function MainnetPortfolio({ introduction }: { introduction: React.ReactNode }) {
 }
 
 function TestnetPortfolio({ introduction }: { introduction: React.ReactNode }) {
-  const markets = useMarkets();
-  const accounts = useAccounts();
   const wallet = useWallet();
+  if (services.account.source === "chain" && wallet.status !== "connected") return <div data-testid="portfolio-home">{introduction}</div>;
+  const owner = wallet.status === "connected" ? wallet.address : null;
+  return <ConnectedPortfolio key={owner} owner={owner} />;
+}
+
+function ConnectedPortfolio({ owner }: { owner: `0x${string}` | null }) {
+  const online = useOnline();
+  const accounts = useAccounts();
+  const chain = services.account.source === "chain";
   const list = accounts.data?.status === "ok" ? accounts.data.value : null;
+  const snapshot = useQuery({
+    queryKey: ["portfolio-balances", WRITE_CHAIN_ID, owner],
+    enabled: chain && owner !== null,
+    queryFn: ({ signal }) => readPortfolioBalances(owner!, signal),
+    retry: false,
+  });
+  const retry = () => { void accounts.refetch(); if (chain && owner) void snapshot.refetch(); };
+  const observations = snapshot.data ? <ObservedBalances snapshot={snapshot.data} /> : null;
+  if (!list || (chain && !online)) {
+    const waiting = online && accounts.isPending && (!chain || snapshot.isPending) && accounts.fetchStatus !== "paused";
+    return <div className="space-y-7" data-testid="portfolio-home">
+      <header className="flex items-center justify-between gap-3"><h1 className="title">Portfolio</h1><PortfolioDraftLink /></header>
+      {observations}
+      <section aria-live="polite" data-testid="portfolio-read-status" className="space-y-3 border-t border-line pt-5">
+        <h2 className="section-title">{!online ? "Portfolio offline" : waiting ? "Reading your portfolio" : observations ? "Account details" : "Balances unavailable"}</h2>
+        <p className="text-sm text-muted">{!online ? "Reconnect to refresh your testnet balances." : waiting ? "Checking your accounts and token balances on the selected network." : accounts.data?.status === "unavailable" ? accounts.data.reason : observations && accounts.isFetching ? "Checking your strategies and account history." : "The testnet balance read could not finish. You can try it again."}</p>
+        {waiting ? <Skeleton className="h-20 max-w-sm" /> : <Button size="sm" variant="secondary" disabled={!online || (snapshot.isFetching && accounts.isFetching)} onClick={retry}>Retry portfolio reads</Button>}
+      </section>
+    </div>;
+  }
+  return <AccountDashboard list={list} observations={observations} />;
+}
+
+function ObservedBalances({ snapshot }: { snapshot: Awaited<ReturnType<typeof readPortfolioBalances>> }) {
+  return <section aria-labelledby="observed-balance-heading" data-testid="portfolio-observed-balances" data-block={snapshot.block.toString()}>
+    <h2 id="observed-balance-heading" className="section-title">Testnet account balances</h2>
+    <p className="mt-1 text-xs text-muted">V1 lending accounts · Wallet <span title={snapshot.owner}>{shortAddress(snapshot.owner)}</span> · Block {snapshot.block.toLocaleString("en-US")} · {new Date(snapshot.timestamp).toISOString().replace("T", " ").replace(".000Z", " UTC")}</p>
+    {snapshot.accounts.length === 0 ? <p className="mt-4 text-sm">The market registry returned no v1 lending accounts for this wallet at this block.</p> :
+      <ul className="mt-4 divide-y divide-line border-y border-line">{snapshot.accounts.map(row => {
+        const {collateral, debtAsset} = row;
+        const amount = (quantity: bigint, token: typeof collateral) => `${formatAmount(quantity, token.decimals)} ${token.symbol}`;
+        return <li key={row.account} className="py-4">
+          <h3 className="font-medium">Market #{row.index} <span title={row.account} className="ml-1 font-mono text-xs font-normal text-muted">{shortAddress(row.account)}</span></h3>
+          <dl className="mt-3 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
+            <Fact label="Supplied collateral" value={amount(collateral.supplied, collateral)} />
+            <Fact label="Supplied lending asset" value={amount(debtAsset.supplied, debtAsset)} />
+            <Fact label="Debt" value={amount(row.borrowed, debtAsset)} />
+            <Fact label="Idle balance" value={amount(debtAsset.idle, debtAsset)} sub={collateral.idle > 0n ? amount(collateral.idle, collateral) : undefined} />
+          </dl>
+        </li>;
+      })}</ul>}
+  </section>;
+}
+
+function AccountDashboard({ list, observations }: { list: SentinelAccount[]; observations: React.ReactNode }) {
+  const wallet = useWallet();
+  const markets = useMarkets();
   const chain = services.account.source === "chain";
   const active = useActiveStrategies();
   const connected = wallet.status === "connected";
+  const discoveryIncomplete = Boolean(active.v1Partial || active.unavailable || active.v2 === "error");
   const stoppable = (list ?? []).filter((account) => account.autoRepayTriggerBps > 0 || account.operators.some((grant) => !grant.revoked));
 
   return (
     <div className="space-y-14" data-testid="portfolio-home">
-      {!connected && chain ? introduction : accounts.isPending ? (
-        <div className="space-y-6" data-loading>
-          <h1 className={PAGE_LABEL}>Portfolio</h1>
-          <Skeleton className="h-20 max-w-sm" />
-          <Skeleton className="h-64" />
+      <Summary accounts={list} />
+      {observations}
+      {!active.loading && !discoveryIncomplete && active.strategies.length === 0 ? <Onboarding connected={connected || !chain} accounts={active.hasAccount ? Math.max(1, list.length) : list.length} strategies={active.loading || discoveryIncomplete ? null : active.strategies.length} supplied={list.some((account) => account.position.collateralSupplied > 0n || account.position.debt > 0n)} /> : null}
+      <ActiveStrategies compact />
+      <Portfolio accounts={list} />
+      <PortfolioAnalytics snapshot={chain && connected && wallet.chainId === 1952 && markets.data?.status === "ok" ? accountSnapshot(list,markets.data.value) : null} message="Connect a testnet account with observed balances to inspect its allocation." />
+      <RecentOperations />
+      <section id="stop" className="scroll-mt-28" data-testid="portfolio-stop">
+        <h2 className="section-title">Emergency stop</h2>
+        {chain && stoppable.length === 0 ? <p className="mt-2 text-sm text-muted" data-testid="portfolio-stop-empty">{list.length === 0 ? "No v1 lending account was found for this wallet." : list.some(account => account.operatorDiscovery && !account.operatorDiscovery.complete) ? "Grant discovery is incomplete. Additional operators may exist." : "No v1 operator or trigger was found."} A stop is always one page away on <Link href="/strategies#stop" className="text-fg underline underline-offset-4">Strategies</Link>.</p> : null}
+        {chain ? null : <p className="mt-2 text-sm text-muted">Example data: the emergency stop sends real transactions and is available once the app reads a deployment. See <Link href="/strategies#stop" className="text-fg underline underline-offset-4">Strategies</Link>.</p>}
+        {/* One group, one row per account: the control is always on the overview, the explanation one tap away. */}
+        <div className="mt-2 divide-y divide-line border-y border-line empty:hidden" data-testid="portfolio-stop-controls">
+          {chain ? stoppable.map((account) => <EmergencyStop key={account.marketId} account={account} compact />) : null}
+          <V2EmergencyStop compact />
         </div>
+      </section>
+      <section id="accounts" className="scroll-mt-28 space-y-6">
+        <h2 className="section-title">Accounts</h2>
+        {list.length === 0 && !chain ? <p className="text-sm text-muted">No example account.</p> : null}
+        {list.map((account) => (
+          <AccountView key={account.marketId} account={account} />
+        ))}
+        {chain ? <CreateAccounts existing={list.map((account) => account.marketId)} /> : null}
+      </section>
 
-      ) : list === null ? (
-        <>
-          <h1 className={PAGE_LABEL}>Portfolio</h1>
-          <EmptyState title="Account data unavailable">{accounts.data?.status === "unavailable" ? accounts.data.reason : "Your accounts could not be loaded."}</EmptyState>
-        </>
-      ) : (
-        <>
-          <Summary accounts={list} />
-          {list.length === 0 || (!active.loading && active.strategies.length === 0) ? <Onboarding connected={connected || !chain} accounts={list.length} strategies={active.loading ? null : active.strategies.length} supplied={list.some((account) => account.position.collateralSupplied > 0n || account.position.debt > 0n)} /> : null}
-          <ActiveStrategies compact />
-          <Portfolio accounts={list} />
-          <PortfolioAnalytics snapshot={chain && connected && wallet.chainId === 1952 && markets.data?.status === "ok" ? accountSnapshot(list,markets.data.value) : null} message="Connect a testnet account with observed balances to inspect its allocation." />
-          <RecentOperations />
-          <section id="stop" className="scroll-mt-28" data-testid="portfolio-stop">
-            <h2 className="section-title">Emergency stop</h2>
-            {chain && stoppable.length === 0 ? <p className="mt-2 text-sm text-muted" data-testid="portfolio-stop-empty">{list.length === 0 ? "You have no Sentinel account, so nothing can act for you." : "Nothing to stop on your v1 accounts: no operator was found and no trigger is set."} A stop is always one page away on <Link href="/strategies#stop" className="text-fg underline underline-offset-4">Strategies</Link>.</p> : null}
-            {chain ? null : <p className="mt-2 text-sm text-muted">Example data: the emergency stop sends real transactions and is available once the app reads a deployment. See <Link href="/strategies#stop" className="text-fg underline underline-offset-4">Strategies</Link>.</p>}
-            {/* One group, one row per account: the control is always on the overview, the explanation one tap away. */}
-            <div className="mt-2 divide-y divide-line border-y border-line empty:hidden" data-testid="portfolio-stop-controls">
-              {chain ? stoppable.map((account) => <EmergencyStop key={account.marketId} account={account} compact />) : null}
-              <V2EmergencyStop compact />
-            </div>
-          </section>
-          <section id="accounts" className="scroll-mt-28 space-y-6">
-            <h2 className="section-title">Accounts</h2>
-            {list.length === 0 && !chain ? <p className="text-sm text-muted">No example account.</p> : null}
-            {list.map((account) => (
-              <AccountView key={account.marketId} account={account} />
-            ))}
-            {chain ? <CreateAccounts existing={list.map((account) => account.marketId)} /> : null}
-          </section>
-        </>
-      )}
       <OtherNetworks />
     </div>
   );
@@ -216,11 +261,12 @@ function Summary({ accounts }: { accounts: SentinelAccount[] }) {
     parts = mapMaybe(all2(parts, each), ([[sc, si, sd], [[c, i], d]]) => [sc + c, si + i, sd + d] as [bigint, bigint, bigint]);
   }
   const running = active.strategies.filter((entry) => entry.status === "active");
+  const incomplete = Boolean(active.v1Partial || active.unavailable || active.v2 === "error");
   const operators = new Set(active.strategies.map((entry) => entry.operator ?? entry.id)).size;
   const assets = parts.status === "ok" ? parts.value[0] + parts.value[1] : 0n;
   const share = (part: bigint) => `${Number((part * 10_000n) / assets) / 100}%`;
   return (
-    <section data-testid="portfolio-summary" data-accounts={accounts.length} data-strategies={active.loading ? "" : active.strategies.length} data-active={active.loading ? "" : running.length}>
+    <section data-testid="portfolio-summary" data-accounts={accounts.length} data-strategies={active.loading || incomplete ? "" : active.strategies.length} data-active={active.loading || incomplete ? "" : running.length}>
       <div className="flex items-center justify-between gap-4">
         <h1 className={PAGE_LABEL}>Portfolio</h1>
         <PortfolioDraftLink existing={accounts.length > 0} />
@@ -229,7 +275,7 @@ function Summary({ accounts }: { accounts: SentinelAccount[] }) {
         {accounts.length === 0 ? <span className="text-faint">—</span> : <Value of={net}>{(v) => formatUsd(v)}</Value>}
       </div>
       <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted" data-testid="portfolio-value-name">
-        {accounts.length === 0 ? "No Sentinel account yet." : "Sentinel accounts, net of debt, at mock test prices."} Test tokens have no real value. {chain ? null : <ExampleTag />}
+        {accounts.length === 0 ? "No v1 lending account was found for this wallet." : "Sentinel lending accounts, net of debt, at mock test prices."} Test tokens have no real value. {chain ? null : <ExampleTag />}
       </p>
       {accounts.length > 0 ? (
         <details className="group mt-1 text-[0.8125rem]" data-testid="portfolio-value-details">
@@ -282,8 +328,8 @@ function Summary({ accounts }: { accounts: SentinelAccount[] }) {
 
       <dl className="mt-10 grid grid-cols-2 gap-x-8 gap-y-6 border-t border-line pt-6 md:grid-cols-4">
         <Fact label="Accounts" value={accounts.length} />
-        <Fact label="Active strategies" value={active.loading ? "…" : running.length} sub={active.loading || active.strategies.length <= running.length ? undefined : `${active.strategies.length - running.length} expired, spent or without a trigger`} />
-        <Fact label="Automation" value={active.loading ? "…" : operators === 0 ? "Off" : `${operators} operator${operators === 1 ? "" : "s"}`} />
+        <Fact label="Active strategies" value={active.loading ? "…" : incomplete ? (running.length ? `At least ${running.length}` : "Unavailable") : running.length} sub={active.loading || active.strategies.length <= running.length ? undefined : `${active.strategies.length - running.length} expired, spent or without a trigger`} />
+        <Fact label="Automation" value={active.loading ? "…" : incomplete && operators === 0 ? "Unavailable" : operators === 0 ? "Off" : `${operators} operator${operators === 1 ? "" : "s"}`} />
         <Fact label="Withdrawals" value="Only you" />
       </dl>
 
