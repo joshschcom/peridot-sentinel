@@ -29,6 +29,8 @@ const TXS = {
   llmBoundedSwap: '0x3a78295bc8205d0b8bc0b9e5d5f06adf99fbca3ee904bb97842286d23bb6c655',
   llmPolicySlippageReject: '0xf34e38e9fae670045655c7b48b9bfbfa36c51f845a9fd166d36795ab3d08a2b9',
   llmExcessBudgetReject: '0xcfc95f36629bb2da888abce21fca1f5b753c892e9e00ca3bd49e7692c611b402',
+  founderEmergencyRevokeAll: '0x4bf6c1c343e57a319f9669ba19a8b25d98b574509b4bab036935ef0eb4b454ea',
+  postRevokeOperatorReject: '0x6320f04233dff3f47f37a37daee72b3a291778ca370b1d10bf00576a41b7b310',
 }
 
 const erc20Abi = [
@@ -178,7 +180,8 @@ const transcriptSha256 = createHash('sha256').update(readFileSync(transcriptPath
 const totalOperatorGasWei =
   BigInt(receipts.llmBoundedSwap.feeWei) +
   BigInt(receipts.llmPolicySlippageReject.feeWei) +
-  BigInt(receipts.llmExcessBudgetReject.feeWei)
+  BigInt(receipts.llmExcessBudgetReject.feeWei) +
+  BigInt(receipts.postRevokeOperatorReject.feeWei)
 
 const report = {
   evidenceType: 'PUBLIC-MAINNET',

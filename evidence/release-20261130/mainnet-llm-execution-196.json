@@ -1,8 +1,8 @@
 {
   "evidenceType": "PUBLIC-MAINNET",
   "chainId": 196,
-  "verifiedAtUtc": "2026-11-30T18:37:53.516Z",
-  "verifiedAtBlock": 77294829,
+  "verifiedAtUtc": "2026-12-01T08:06:19.238Z",
+  "verifiedAtBlock": 77343334,
   "rpcs": [
     "https://rpc.xlayer.tech",
     "https://xlayerrpc.okx.com"
@@ -144,6 +144,32 @@
       "feeWei": "1141220057061",
       "feeOKB": "0.000001141220057061",
       "dualRpcMatch": true
+    },
+    "founderEmergencyRevokeAll": {
+      "hash": "0x4bf6c1c343e57a319f9669ba19a8b25d98b574509b4bab036935ef0eb4b454ea",
+      "blockNumber": 77342518,
+      "blockHash": "0xbf100ebdfa3314a2349e08737c3eec34eaa82bf9a10651872d2a1f5b17097a40",
+      "from": "0xe5beee7677ab4bf891f13717292a7432073e38dc",
+      "to": "0x0000000071727de22e5e9d8baf0edac6f37da032",
+      "status": "success",
+      "gasUsed": "119085",
+      "effectiveGasPriceWei": "0",
+      "feeWei": "0",
+      "feeOKB": "0",
+      "dualRpcMatch": true
+    },
+    "postRevokeOperatorReject": {
+      "hash": "0x6320f04233dff3f47f37a37daee72b3a291778ca370b1d10bf00576a41b7b310",
+      "blockNumber": 77343235,
+      "blockHash": "0xaf4fb67f19da9ba87551b69b6e1e7311e0dca8c02bb30a24f5e69506dba0ae74",
+      "from": "0x88d1ead62979f500a7164e414c23463e825c3bb2",
+      "to": "0x3f78fc245bb93f0e669bd2eed7ed2777e8bc80c2",
+      "status": "reverted",
+      "gasUsed": "54838",
+      "effectiveGasPriceWei": "20000001",
+      "feeWei": "1096760054838",
+      "feeOKB": "0.000001096760054838",
+      "dualRpcMatch": true
     }
   },
   "traceEvidence": {
@@ -152,7 +178,7 @@
   },
   "postExecutionState": {
     "ownerOnChain": "0xEcC234FCe91fF2bb112f8f4a4aB4F235A5cE3937",
-    "operatorEpoch": 0,
+    "operatorEpoch": 1,
     "accountBalances": {
       "WOKB": {
         "raw": "50000000000000000",
@@ -176,18 +202,18 @@
       "allZeroVerified": true
     },
     "remainingWokbGrant": {
-      "maxPerCallRaw": "50000000000000000",
-      "remainingRaw": "20000000000000000",
-      "remainingFormatted": "0.02",
-      "expiry": 1796147673,
-      "expiryIso": "2026-12-01T17:54:33.000Z"
+      "maxPerCallRaw": "0",
+      "remainingRaw": "0",
+      "remainingFormatted": "0",
+      "expiry": 0,
+      "expiryIso": "1970-01-01T00:00:00.000Z"
     },
     "nativeOkbBalances": {
       "founderOwnerOKB": "0.03648695",
-      "restrictedOperatorOKB": "0.004983656039182802",
+      "restrictedOperatorOKB": "0.004982559279127964",
       "dedicatedDeployerOKB": "0.000921644076082204"
     },
-    "operatorSessionGasTotalWei": "16343960817198",
-    "operatorSessionGasTotalOKB": "0.000016343960817198"
+    "operatorSessionGasTotalWei": "17440720872036",
+    "operatorSessionGasTotalOKB": "0.000017440720872036"
   }
 }

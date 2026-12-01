@@ -120,6 +120,19 @@
         "status": "reverted",
         "decodedError": "BudgetExceeded",
         "attemptedAmountInRaw": "50000000000000001"
+      },
+      "emergencyRevokeAll": {
+        "hash": "0x4bf6c1c343e57a319f9669ba19a8b25d98b574509b4bab036935ef0eb4b454ea",
+        "blockNumber": 77342518,
+        "status": "success",
+        "newOperatorEpoch": 1
+      },
+      "postRevokeOperatorReject": {
+        "hash": "0x6320f04233dff3f47f37a37daee72b3a291778ca370b1d10bf00576a41b7b310",
+        "blockNumber": 77343235,
+        "status": "reverted",
+        "decodedError": "OperatorNotAuthorized",
+        "attemptedAmountInRaw": "1"
       }
     }
   }
