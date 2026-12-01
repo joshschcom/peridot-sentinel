@@ -45,9 +45,9 @@ const bps = (value: number) => `${(value / 100).toLocaleString("en-US", { maximu
 /** v2 reads exist for the public testnet only. */
 export const V2_READS_ON = TARGET_KIND === "testnet" && !FORCE_FIXTURE;
 
-export function Trade() {
+export function Trade({ poolArt }: { poolArt?: ReactNode } = {}) {
   const { isMainnet } = useEnvironment();
-  if (isMainnet) return <MainnetTrade />;
+  if (isMainnet) return <MainnetTrade poolArt={poolArt} />;
   if (TARGET_KIND === "local") return <LocalTrade />;
   return <TestnetTrade />;
 }
@@ -124,7 +124,7 @@ function LocalTrade() {
 
 /* ---------- mainnet (196): indicative price only ---------- */
 
-function MainnetTrade() {
+function MainnetTrade({ poolArt }: { poolArt?: ReactNode }) {
   const { setEnv } = useEnvironment();
   return (
     <div className="mx-auto max-w-widget space-y-4" data-testid="mainnet-trade" data-env="mainnet" data-writes-enabled="false">
@@ -133,7 +133,7 @@ function MainnetTrade() {
       <div className="divide-y divide-line border-y border-line">
         <details className="group">
           <summary className="flex items-center justify-between gap-3 py-4 text-sm font-medium">Uniswap V3 pool reference <IconChevronDown size={16} className="transition-transform group-open:rotate-180" /></summary>
-          <div className="pb-4"><VenuePreview venue="uniswap" /></div>
+          <div className="pb-4">{poolArt && <div className="mx-auto mb-2 w-32">{poolArt}</div>}<VenuePreview venue="uniswap" /></div>
         </details>
         <details className="group">
           <summary className="flex items-center justify-between gap-3 py-4 text-sm font-medium">Pilot access and receipts <IconChevronDown size={16} className="transition-transform group-open:rotate-180" /></summary>

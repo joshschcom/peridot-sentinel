@@ -1,40 +1,32 @@
-/**
- * The one place artwork is rendered (run 10). Server component.
- *
- * Each subject of the Sentinel collection lives in public/art as a light and a dark variant with a stable name:
- *   public/art/<name>-light.<ext>   public/art/<name>-dark.<ext>
- * Today those are the SVGs written by scripts/build-art.mjs. To replace one with a raster render, drop
- * <name>-light.avif or .webp (and the dark one) next to it and rebuild: the best format present wins, AVIF first,
- * then WebP, PNG and SVG. No code changes. Briefs for the renders: evidence/fable/run10/ART_BRIEF.md.
- *
- * Static files cannot read the page's theme, so both variants are in the document and CSS shows the matching one
- * (.only-light / .only-dark in globals.css follow the manual theme choice and the system preference).
- * A client component cannot import this file; its server page passes <Art /> in as a prop or as children.
- */
 import { existsSync } from "node:fs";
 import { join } from "node:path";
+import { artworkSource, type ArtName, type ArtSource } from "./subjects";
 
-export const ART = ["automation", "strategies", "protection", "liquidity", "vaults", "studio", "connect", "multichain"] as const;
-export type ArtName = (typeof ART)[number];
+export { ART, FOUNDATION, PRODUCTS, FAMILIES, type ArtName } from "./subjects";
 
-const FORMATS = ["avif", "webp", "png", "svg"] as const;
-const ART_DIR = join(process.cwd(), "public", "art");
-
-function source(name: ArtName, theme: "light" | "dark"): string {
-  const format = FORMATS.find((ext) => existsSync(join(ART_DIR, `${name}-${theme}.${ext}`))) ?? "svg";
-  return `/art/${name}-${theme}.${format}`;
-}
+const localDir = join(process.cwd(), "public", "art");
+const artDir = existsSync(localDir) ? localDir : join(process.cwd(), "apps", "web", "public", "art");
+const exists = (file: string) => existsSync(join(artDir, file));
 
 /**
- * `tile` puts the object on the studio tile (the default). Without it the image is bare, for a caller that brings
- * its own surface. Decorative by default; pass `alt` only where the picture carries meaning the text does not.
+ * The server resolves original theme renders, a transparent candidate, or the slot's documented fallback.
+ * Every source occupies the same six-by-five frame. Theme-specific reflection and contrast stay in the image.
  */
 export function Art({ name, alt = "", tile = true, eager = false, className = "" }: { name: ArtName; alt?: string; tile?: boolean; eager?: boolean; className?: string }) {
-  const image = (theme: "light" | "dark") => <img src={source(name, theme)} alt={alt} width={960} height={800} loading={eager ? "eager" : "lazy"} decoding="async" className={`only-${theme} aspect-[6/5] h-auto w-full object-contain`} />;
+  const light = artworkSource(name, "light", exists);
+  const dark = artworkSource(name, "dark", exists);
+  const singleSource = "src" in light && "src" in dark ? light.src === dark.src : light.kind === "type" && dark.kind === "type";
+  function content(source: ArtSource, themeClass = "") {
+    if (source.kind === "type") {
+      return <div className={`${themeClass} aspect-[6/5] w-full content-center px-[8%] text-center [container-type:inline-size]`} data-art-source="type" role={alt ? "img" : undefined} aria-label={alt || undefined}>
+        <span className="block font-serif text-[clamp(0.7rem,18cqw,5.25rem)] leading-none tracking-[-0.06em] text-fg italic">{source.label}</span>
+      </div>;
+    }
+    return <img src={source.src} alt={alt} width={source.kind === "render" ? 1920 : 960} height={source.kind === "render" ? 1600 : 800} loading={eager ? "eager" : "lazy"} decoding="async" data-art-source={source.kind} className={`${themeClass || "block"} aspect-[6/5] h-auto w-full object-contain`} />;
+  }
   return (
     <div className={`${tile ? "overflow-hidden rounded-tile bg-subtle" : ""} ${className}`} aria-hidden={alt ? undefined : "true"} data-art={name}>
-      {image("light")}
-      {image("dark")}
+      {singleSource ? content(light) : <>{content(light, "only-light")}{content(dark, "only-dark")}</>}
     </div>
   );
 }

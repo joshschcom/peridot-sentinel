@@ -15,7 +15,7 @@ import { Help } from "@/components/ui/tooltip";
 import { Choice, StatusMark, TEXT_LINK } from "./bits";
 import { type StepProps, docsHref, itemOf } from "./model";
 
-const MANAGER_ART = {"hosted-ai":"studio","byo-ai":"connect","rule-based":"automation",manual:"strategies"} as const;
+const MANAGER_ART = {"hosted-ai":"product-intelligence","byo-ai":"product-connect","rule-based":"product-automation",manual:"product-portfolio"} as const;
 const BODY: Record<string, string> = {
   "hosted-ai": "An AI run by Peridot that would look after the plan for you.",
   "byo-ai": "Your own AI client works for you through Sentinel Connect, inside limits you sign.",

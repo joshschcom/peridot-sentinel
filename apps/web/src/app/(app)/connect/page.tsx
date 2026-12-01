@@ -5,5 +5,5 @@ import { Connect } from "@/components/pages/connect";
 export const metadata: Metadata = { title: "Connect" };
 
 export default function ConnectPage() {
-  return <Connect art={<Art name="connect" eager />} />;
+  return <Connect art={<Art name="product-connect" eager />} />;
 }

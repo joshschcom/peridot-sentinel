@@ -27,7 +27,7 @@ export function MarketsList({ art, poolArt }: { art?: React.ReactNode; poolArt?:
   const view = useSearchParams().get("view") === "borrow" ? "borrow" : "earn";
   const { isMainnet } = useEnvironment();
   if (isMainnet) return view === "earn" ? <MainnetEarn vaultArt={art} poolArt={poolArt} /> : <MainnetBorrow />;
-  return <TestnetMarketsList view={view} art={art} />;
+  return <TestnetMarketsList view={view} art={poolArt} />;
 }
 
 function TestnetMarketsList({ view, art }: { view: "earn" | "borrow"; art?: React.ReactNode }) {

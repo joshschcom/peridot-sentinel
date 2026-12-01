@@ -10,7 +10,7 @@ export default function StrategiesPage() {
   // The illustration is a server component; the page shows it only in the empty state of "My strategies".
   return (
     <Suspense fallback={null}>
-      <Strategies art={<Art name="automation" />} />
+      <Strategies art={<Art name="product-automation" />} />
     </Suspense>
   );
 }
