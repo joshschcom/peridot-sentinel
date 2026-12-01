@@ -33,6 +33,12 @@
   <div id="acct" class="muted"></div>
 </div>
 
+<div class="card" style="border-color: var(--ok);">
+  <b>2B. Phase C Closeout — Owner Asset Recovery (Withdraw WOKB &amp; USDC)</b>
+  <p class="muted">Emergency revoke is already confirmed on-chain (<code>operatorEpoch == 1</code>). Use these two owner-only buttons to withdraw 100% of remaining <b>WOKB</b> and <b>USDC</b> from <code>MainnetSentinelAccount</code> back to your founder wallet.</p>
+  <div id="closeoutWithdraw" class="muted">Connect owner wallet to read live WOKB &amp; USDC balances and unlock withdrawal.</div>
+</div>
+
 <div class="card">
   <b>3. Phase C1 — Fund Conventional Deployer Gas (0.001 OKB) &amp; Verify On-Chain Deployment</b>
   <p class="muted">Send <b>0.001 OKB</b> (~$0.086) to the dedicated conventional deployer EOA. After the orchestrator runs <code>deploy-pilot.mjs --broadcast</code>, click <b>Verify Deployed Contracts On-Chain</b> to confirm exact bytecodes and <code>owner() == your wallet</code> before Phase C2 unlocks.</p>
@@ -119,7 +125,18 @@ function formatWalletError(err) {
 }
 
 let packet = null, account = null, provider = null, contractsVerifiedOnChain = false;
+let liveAcctWokb = null, liveAcctUsdc = null;
+const WOKB_ADDR = "0xe538905cf8410324e03A5A23C1c177a474D59b2b";
+const USDC_ADDR = "0xB6CEceAB302E2E4948951eE7843FC24E92933061";
 const txKey = (id) => `pilot196:v3:${packet.provenance.packetHash.slice(0, 14)}:${id}`;
+const pad32 = (hexNo0x) => hexNo0x.toLowerCase().replace(/^0x/, "").padStart(64, "0");
+const encodeWithdraw = (asset, amountBig) => "0xf3fef3a3" + pad32(asset) + pad32(amountBig.toString(16));
+const fmtUnits = (v, dec) => {
+  const s = v.toString().padStart(dec + 1, "0");
+  const whole = s.slice(0, -dec);
+  const frac = s.slice(-dec).replace(/0+$/, "");
+  return frac ? `${whole}.${frac}` : whole;
+};
 
 async function loadAndVerify() {
   try {
@@ -227,6 +244,11 @@ async function verifyDeployedContracts() {
     }
     contractsVerifiedOnChain = true;
     gate.innerHTML = `<span class="ok">ALL 4 CONTRACTS VERIFIED LIVE ON X LAYER 196</span> — <code>owner() == ${packet.actors.owner}</code> confirmed on <a class="mono" href="${EXPLORER_ADDR}${acctAddr}" target="_blank" rel="noopener">${acctAddr}</a>. Phase C2 funding &amp; grant unlocked.`;
+    const readBal = async (tok) => {
+      const res = await provider.request({ method: "eth_call", params: [{ to: tok, data: "0x70a08231" + pad32(acctAddr) }, "latest"] });
+      return BigInt(res || "0x0");
+    };
+    [liveAcctWokb, liveAcctUsdc] = await Promise.all([readBal(WOKB_ADDR), readBal(USDC_ADDR)]);
     render();
   } catch (e) {
     contractsVerifiedOnChain = false;
@@ -316,7 +338,36 @@ function render() {
     c2.appendChild(renderCard(tx, `Phase C2 / Step ${idx + 1}`, Boolean(account && contractsVerifiedOnChain && prevDone)));
   });
 
+  for (const wId of ["WITHDRAW_WOKB", "WITHDRAW_USDC"]) {
+    const wr = store.getObj(txKey(wId));
+    if (wr && wr.hash) lines.push(`${wId}=${wr.hash}${wr.state !== "confirmed" ? `  # status=${wr.state}` : ""}`);
+  }
   $("hashes").value = lines.join("\n");
+
+  const cw = $("closeoutWithdraw");
+  if (cw) {
+    if (!account || !contractsVerifiedOnChain || liveAcctWokb === null || liveAcctUsdc === null) {
+      cw.innerHTML = `<span class="muted">Connect owner wallet to read live WOKB &amp; USDC balances and unlock withdrawal.</span>`;
+    } else {
+      const acctAddr = packet.artifacts.MainnetSentinelAccount.predictedAddress;
+      const wWokbRec = store.getObj(txKey("WITHDRAW_WOKB"));
+      const wUsdcRec = store.getObj(txKey("WITHDRAW_USDC"));
+      cw.innerHTML =
+        `<dl><dt>MainnetSentinelAccount</dt><dd class="mono">${acctAddr}</dd>` +
+        `<dt>Recoverable WOKB</dt><dd><b>${fmtUnits(liveAcctWokb, 18)} WOKB</b> (${liveAcctWokb.toString()} raw)</dd>` +
+        `<dt>Recoverable USDC</dt><dd><b>${fmtUnits(liveAcctUsdc, 6)} USDC</b> (${liveAcctUsdc.toString()} raw)</dd></dl>` +
+        `<p>` +
+        `<button id="btnWithdrawWokb" ${liveAcctWokb > 0n && !wWokbRec ? "" : "disabled"}>Withdraw All WOKB (${fmtUnits(liveAcctWokb, 18)})</button> ` +
+        `<button id="btnWithdrawUsdc" ${liveAcctUsdc > 0n && !wUsdcRec ? "" : "disabled"}>Withdraw All USDC (${fmtUnits(liveAcctUsdc, 6)})</button> ` +
+        `<button id="btnRefreshBal">Refresh Balances</button>` +
+        `</p>` +
+        `<div id="st_WITHDRAW_WOKB">${wWokbRec ? `<span class="${wWokbRec.state === "confirmed" ? "ok" : "warn"}">WOKB withdraw (${wWokbRec.state}):</span> <a class="mono" href="${EXPLORER_TX}${wWokbRec.hash}" target="_blank" rel="noopener">${wWokbRec.hash}</a>` : ""}</div>` +
+        `<div id="st_WITHDRAW_USDC">${wUsdcRec ? `<span class="${wUsdcRec.state === "confirmed" ? "ok" : "warn"}">USDC withdraw (${wUsdcRec.state}):</span> <a class="mono" href="${EXPLORER_TX}${wUsdcRec.hash}" target="_blank" rel="noopener">${wUsdcRec.hash}</a>` : ""}</div>`;
+      $("btnWithdrawWokb").onclick = () => sendOwnerWithdraw("WITHDRAW_WOKB", WOKB_ADDR, liveAcctWokb);
+      $("btnWithdrawUsdc").onclick = () => sendOwnerWithdraw("WITHDRAW_USDC", USDC_ADDR, liveAcctUsdc);
+      $("btnRefreshBal").onclick = () => verifyDeployedContracts();
+    }
+  }
 
   const rec = packet.emergencyAndRecovery;
   $("recovery").innerHTML =
@@ -375,6 +426,33 @@ async function sendTx(tx, btn) {
       const f = formatWalletError(e);
       st.innerHTML = `<span class="bad">${esc(f.summary)}</span><pre class="err">${esc(f.rawJson)}</pre>`;
       btn.disabled = false;
+    } else {
+      render();
+    }
+  }
+}
+
+async function sendOwnerWithdraw(id, assetAddr, amountBig) {
+  const st = $("st_" + id);
+  if (!amountBig || amountBig <= 0n) return;
+  try {
+    const chain = await provider.request({ method: "eth_chainId" });
+    if (chain !== "0xc4") throw Error("Wallet left X Layer 196");
+    const acctAddr = packet.artifacts.MainnetSentinelAccount.predictedAddress;
+    const data = encodeWithdraw(assetAddr, amountBig);
+    st.textContent = "Waiting for wallet confirmation…";
+    const hash = await provider.request({
+      method: "eth_sendTransaction",
+      params: [{ from: account, to: acctAddr, value: "0x0", data, gas: "0x30d40", maxFeePerGas: "0x2faf080", maxPriorityFeePerGas: "0x1", type: "0x2" }],
+    });
+    store.setObj(txKey(id), { hash, state: "pending", note: "Submitted; waiting for on-chain receipt…" });
+    render();
+    await pollAndVerify({ id, to: acctAddr }, hash, null);
+    await verifyDeployedContracts();
+  } catch (e) {
+    if (!store.getObj(txKey(id))) {
+      const f = formatWalletError(e);
+      st.innerHTML = `<span class="bad">${esc(f.summary)}</span><pre class="err">${esc(f.rawJson)}</pre>`;
     } else {
       render();
     }
