@@ -4,6 +4,8 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { type ReactNode, Suspense, useEffect, useRef, useState } from "react";
 import { cx } from "@/components/ui/core";
 import { IconActivity, IconBorrow, IconChevronDown, IconCircuit, IconConnect, IconDiscover, IconDocs, IconEarn, IconEvidence, IconMore, IconPortfolio, IconShield, IconStrategy, IconStudio, IconTrade } from "@/components/ui/icons";
+import { InstallButton } from "@/components/pwa/install";
+import { useOnline } from "@/hooks/use-online";
 import { AssistantEntry } from "@/components/intelligence/assistant-panel";
 import { Sheet } from "@/components/ui/sheet";
 import { AVAILABILITY_LABEL, type Availability } from "@/lib/brand";
@@ -174,6 +176,7 @@ function MoreMenu({ view }: { view: string | null }) {
       {open ? (
         <div className="absolute top-12 left-0 z-40 w-60 rounded-card border border-line bg-surface p-2" data-testid="more-menu">
           <MenuGroups groups={groups} view={view} onNavigate={() => setOpen(false)} />
+          <InstallButton />
         </div>
       ) : null}
     </div>
@@ -233,6 +236,7 @@ function TabBar({ view }: { view: string | null }) {
       <Sheet open={more} onClose={() => setMore(false)} title="More">
         <div data-testid="more-nav">
           <MenuGroups groups={SHEET_GROUPS} view={view} onNavigate={() => setMore(false)} />
+          <InstallButton />
         </div>
       </Sheet>
     </>
@@ -281,6 +285,7 @@ function DraftReturn() {
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
+  const online = useOnline();
   const onboarding = usePathname() === "/portfolio/create";
   const { isMainnet } = useEnvironment();
   return (
@@ -288,7 +293,8 @@ export function AppShell({ children }: { children: ReactNode }) {
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-full focus:bg-inverse focus:px-4 focus:py-2 focus:text-sm focus:text-on-inverse">
         Skip to content
       </a>
-      <div className="sticky top-0 z-30">
+      <div className="sticky top-0 z-30 bg-bg pt-[env(safe-area-inset-top)]">
+        {!online && <p role="status" className="border-b border-line bg-subtle px-4 py-2 text-center text-sm">You’re offline. Reconnect for current balances and transactions.</p>}
         <MainnetPilotBanner />
         <FixtureBanner />
         <DeploymentBanner />

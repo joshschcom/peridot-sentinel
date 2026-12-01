@@ -25,6 +25,8 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
   const toggle = () => {
     const next: Theme = currentTheme() === "dark" ? "light" : "dark";
     document.documentElement.dataset.theme = next;
+    const background = getComputedStyle(document.documentElement).backgroundColor;
+    document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach(meta => { meta.content = background; });
     try {
       localStorage.setItem("peridot-theme", next);
     } catch {
