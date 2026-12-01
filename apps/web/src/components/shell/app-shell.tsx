@@ -4,6 +4,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { type ReactNode, Suspense, useEffect, useRef, useState } from "react";
 import { cx } from "@/components/ui/core";
 import { IconActivity, IconBorrow, IconChevronDown, IconCircuit, IconConnect, IconDiscover, IconDocs, IconEarn, IconEvidence, IconMore, IconPortfolio, IconShield, IconStrategy, IconStudio, IconTrade } from "@/components/ui/icons";
+import { AssistantEntry } from "@/components/intelligence/assistant-panel";
 import { Sheet } from "@/components/ui/sheet";
 import { AVAILABILITY_LABEL, type Availability } from "@/lib/brand";
 import { connectVerified } from "@/lib/connect";
@@ -305,6 +306,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <div className="mr-1.5 hidden md:block">
                 <EnvironmentSwitcher labels="short" />
               </div>
+              <Suspense fallback={null}><AssistantEntry /></Suspense>
               <ThemeToggle />
               <WalletButton />
             </div>
