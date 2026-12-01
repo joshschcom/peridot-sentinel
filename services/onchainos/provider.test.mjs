@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import {createHmac} from 'node:crypto'
 import test from 'node:test'
 import {createProvider} from './provider.mjs'
-import {portfolioPlan, quotePlan} from './portfolio-prep/reads.mjs'
+import {marketBasicInfoPlan, marketHotTokensPlan, marketPriceInfoPlan, portfolioPlan, quotePlan} from './portfolio-prep/reads.mjs'
 
 // Injected fixture object only. No test reads or changes the process environment.
 const env = {OKX_API_KEY:'fixture-key-A4', OKX_API_SECRET:'fixture-secret-A4', OKX_API_PASSPHRASE:'fixture-pass-A4'}
@@ -99,4 +99,36 @@ test('malformed, truncated and oversized bodies plus thrown fetch failures retur
   }
   const bad = await synthetic(()=>{throw Error(env.OKX_API_SECRET)}).read(plan)
   assert.deepEqual(bad,{status:'unavailable',reason:'provider-unavailable'})
+})
+
+test('signs allowlisted POST market plans with canonical JSON body in HMAC preimage and rejects altered bodies', async () => {
+  const basic = marketBasicInfoPlan('196', '0xe538905cf8410324e03a5a23c1c177a474d59b2b')
+  const price = marketPriceInfoPlan('196', '0xe538905cf8410324e03a5a23c1c177a474d59b2b')
+  const hot = marketHotTokensPlan('196')
+  assert.equal(hot.method, 'GET')
+  assert.equal(basic.method, 'POST')
+  assert.equal(price.method, 'POST')
+
+  let calls = 0
+  const provider = synthetic(async (url, options) => {
+    calls++
+    const timestamp = new Date(initial).toISOString()
+    assert.equal(url, 'https://web3.okx.com' + basic.path)
+    assert.equal(options.method, 'POST')
+    assert.equal(options.body, basic.body)
+    assert.equal(options.headers['content-type'], 'application/json')
+    assert.equal(
+      options.headers['OK-ACCESS-SIGN'],
+      createHmac('sha256', env.OKX_API_SECRET).update(timestamp + 'POST' + basic.path + basic.body).digest('base64'),
+    )
+    return ok()
+  })
+
+  // Tampered body, method, or path must fail closed BEFORE fetch
+  for (const altered of [{body: '[]'}, {method: 'GET'}, {path: '/api/v6/dex/market/other'}]) {
+    assert.equal((await provider.read({...basic, ...altered})).status, 'unavailable')
+  }
+  assert.equal(calls, 0)
+  assert.deepEqual(await provider.read(basic), {status: 'ok', body: {code: '0', data: []}})
+  assert.equal(calls, 1)
 })

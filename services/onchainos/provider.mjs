@@ -72,7 +72,7 @@ export function createProvider({env, fetch:request, now}) {
   const budget = budgetFor(request, now)
   const {waiters, starts} = budget
 
-  async function attempt(path, subjectBudget) {
+  async function attempt(method, path, rawBody, subjectBudget) {
     if (budget.active < 2) budget.active++
     else {
       if (waiters.length >= 28) return {result:rateLimited()}
@@ -83,16 +83,18 @@ export function createProvider({env, fetch:request, now}) {
       while (starts.length && starts[0] <= clock - 60000) starts.shift()
       if (starts.length >= 30 || subjectBudget?.remaining === 0) return {result:rateLimited()}
       const timestamp = new Date(clock).toISOString()
+      const bodyStr = method === 'POST' ? (rawBody ?? '') : ''
       const headers = {
         'OK-ACCESS-KEY':env.OKX_API_KEY,
         'OK-ACCESS-PASSPHRASE':env.OKX_API_PASSPHRASE,
         'OK-ACCESS-TIMESTAMP':timestamp,
-        'OK-ACCESS-SIGN':createHmac('sha256', env.OKX_API_SECRET).update(timestamp + 'GET' + path).digest('base64'),
+        'OK-ACCESS-SIGN':createHmac('sha256', env.OKX_API_SECRET).update(timestamp + method + path + bodyStr).digest('base64'),
+        ...(method === 'POST' ? {'content-type':'application/json'} : {}),
       }
       starts.push(clock)
       if (subjectBudget) subjectBudget.remaining--
-      const res = await request(origin + path, {method:'GET', redirect:'error', cache:'no-store',
-        signal:AbortSignal.timeout(6000), headers})
+      const res = await request(origin + path, {method, redirect:'error', cache:'no-store',
+        signal:AbortSignal.timeout(6000), headers, ...(method === 'POST' ? {body:bodyStr} : {})})
       if (res.status === 401 || res.status === 403 || res.status === 429 || res.status >= 500) {
         await res.body?.cancel()
         if (res.status === 401 || res.status === 403) return {result:notEntitled()}
@@ -125,14 +127,14 @@ export function createProvider({env, fetch:request, now}) {
     if (!hasCredentials(env)) return {status:'unavailable', reason:'credentials-missing'}
     try {
       // Derive the entire target from the same allowlist as the request planner.
-      const {kind, method, path} = canonical(plan)
-      if (plan.origin !== origin || plan.method !== method || plan.path !== path) return malformed()
-      const first = await attempt(path, subjectBudget)
+      const {kind, method, path, body: rawBody} = canonical(plan)
+      if (plan.origin !== origin || plan.method !== method || plan.path !== path || (method === 'POST' ? plan.body !== rawBody : plan.body !== undefined)) return malformed()
+      const first = await attempt(method, path, rawBody, subjectBudget)
       // Capability discovery has a strict daily call budget. A long Retry-After
       // is respected by returning the failure instead of retrying early.
       if (kind === 'chains' || subjectBudget?.remaining === 0 || first.retryMs === undefined || first.retryMs > 1500) return first.result
       await delay(first.retryMs)
-      return (await attempt(path, subjectBudget)).result
+      return (await attempt(method, path, rawBody, subjectBudget)).result
     } catch {
       return unavailable()
     }

@@ -1,0 +1,13 @@
+{
+  "name": "@peridot/automation-runner",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "start": "node src/cli.mjs serve",
+    "once": "node src/cli.mjs once",
+    "test": "node --test test/*.test.mjs"
+  }
+}

@@ -1,0 +1,46 @@
+[Unit]
+Description=Peridot Sentinel Continuous Automation Runner (X Layer Testnet 1952 ONLY)
+Documentation=file:///opt/peridot-runner/README.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=peridot
+Group=peridot
+WorkingDirectory=/opt/peridot-runner
+Environment=NODE_ENV=production
+Environment=RUNNER_CHAIN_ID=1952
+Environment=RUNNER_HOST=127.0.0.1
+Environment=RUNNER_PORT=8788
+Environment=RUNNER_RPC_PRIMARY=https://testrpc.xlayer.tech
+Environment=RUNNER_RPC_WITNESS=https://xlayertestrpc.okx.com
+Environment=RUNNER_OPERATOR_KEY_FILE=/etc/peridot/d9-operator.key
+Environment=RUNNER_STATE_DIR=/var/lib/peridot-runner
+Environment=RUNNER_TICK_MS=5000
+Environment=RUNNER_MAX_RETRIES=3
+Environment=RUNNER_MAX_GAS_PRICE_WEI=1000000000
+Environment=RUNNER_MAX_FEE_WEI=1000000000000000
+ExecStart=/usr/bin/node /opt/peridot-runner/src/cli.mjs serve --execute
+Restart=on-failure
+RestartSec=5
+KillSignal=SIGTERM
+TimeoutStopSec=30
+
+# Systemd sandboxing & least-privilege hardening (matches ops/price-refresher/)
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/peridot-runner
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+RestrictAddressFamilies=AF_INET AF_INET6
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target

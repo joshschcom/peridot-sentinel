@@ -13,7 +13,12 @@ const endpoints = Object.freeze({
   inventory: '/api/v6/dex/balance/all-token-balances-by-address',
   walletUsd: '/api/v6/dex/balance/total-value-by-address',
   quote: '/api/v6/dex/aggregator/quote',
+  marketHotTokens: '/api/v6/dex/market/token/hot-token',
+  marketBasicInfo: '/api/v6/dex/market/token/basic-info',
+  marketAdvancedInfo: '/api/v6/dex/market/token/advanced-info',
+  marketPriceInfo: '/api/v6/dex/market/price-info',
 })
+const marketChains = ['196', '1', '501']
 const chains = ['196', '1', '8453', '501']
 
 function address(chainIndex, value) {
@@ -72,9 +77,42 @@ export function quotePlan(from, amount) {
   })
 }
 
+export function marketHotTokensPlan(chainIndex) {
+  assert(marketChains.includes(chainIndex), 'Unsupported market chain')
+  return request('marketHotTokens', {chainIndex}, {
+    rankingType: '4', chainIndex, rankingTimeFrame: '4', riskFilter: 'true',
+  })
+}
+
+export function marketBasicInfoPlan(chainIndex, tokenContractAddress) {
+  assert(marketChains.includes(chainIndex), 'Unsupported market chain')
+  const addr = address(chainIndex, tokenContractAddress)
+  const body = JSON.stringify([{chainIndex, tokenContractAddress: addr}])
+  return {kind: 'marketBasicInfo', scope: {chainIndex, tokenContractAddress: addr}, method: 'POST', origin, path: endpoints.marketBasicInfo, body}
+}
+
+export function marketAdvancedInfoPlan(chainIndex, tokenContractAddress) {
+  assert(marketChains.includes(chainIndex), 'Unsupported market chain')
+  const addr = address(chainIndex, tokenContractAddress)
+  return request('marketAdvancedInfo', {chainIndex, tokenContractAddress: addr}, {
+    chainIndex, tokenContractAddress: addr,
+  })
+}
+
+export function marketPriceInfoPlan(chainIndex, tokenContractAddress) {
+  assert(marketChains.includes(chainIndex), 'Unsupported market chain')
+  const addr = address(chainIndex, tokenContractAddress)
+  const body = JSON.stringify([{chainIndex, tokenContractAddress: addr}])
+  return {kind: 'marketPriceInfo', scope: {chainIndex, tokenContractAddress: addr}, method: 'POST', origin, path: endpoints.marketPriceInfo, body}
+}
+
 export function canonical(req) {
   if (req.kind === 'chains') return request('chains', null, {})
   if (req.kind === 'quote') return quotePlan(req.scope.from, req.scope.amountIn)
+  if (req.kind === 'marketHotTokens') return marketHotTokensPlan(req.scope.chainIndex)
+  if (req.kind === 'marketBasicInfo') return marketBasicInfoPlan(req.scope.chainIndex, req.scope.tokenContractAddress)
+  if (req.kind === 'marketAdvancedInfo') return marketAdvancedInfoPlan(req.scope.chainIndex, req.scope.tokenContractAddress)
+  if (req.kind === 'marketPriceInfo') return marketPriceInfoPlan(req.scope.chainIndex, req.scope.tokenContractAddress)
   assert(req.kind === 'inventory' || req.kind === 'walletUsd', 'Unsupported request kind')
   return walletRequest(req.kind, req.scope)
 }

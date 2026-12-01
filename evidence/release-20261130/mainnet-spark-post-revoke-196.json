@@ -1,0 +1,34 @@
+{
+  "label": "PUBLIC-MAINNET-196",
+  "schema": "peridot-spark-p1-post-revoke-v1",
+  "verifiedAtUtc": "2026-12-01T14:19:29.752Z",
+  "account": "0x0B7A33dda3d94867d3cB91A51022Bf2116CF3d81",
+  "operator": "0x88D1EAD62979F500A7164e414C23463e825c3bb2",
+  "simulatedError": "OperatorNotAuthorized",
+  "minedPostRevokeTx": {
+    "hash": "0x9e7d8ffc611b7fe8246dc28e88934e6cb89166ca051fc0dad30f7c39642e99eb",
+    "block": "77365728",
+    "blockHash": "0x2a38813bd2cb6c1205e2d96f496934d35b27401b3fc33f29bdf097b64f8e5e66",
+    "status": "reverted",
+    "gasUsed": "54688",
+    "effectiveGasPrice": "20000001",
+    "feeOKB": "0.000001093760054688",
+    "dualRpcMatched": true
+  },
+  "finalOnChainState": {
+    "operatorEpoch": "1",
+    "operatorCount": "0",
+    "accountUsdcRaw": "0",
+    "accountSpUsdcRaw": "0",
+    "residualAllowances": {
+      "usdcToVaultAdapter": "0",
+      "usdcToSpUsdcVault": "0",
+      "spUsdcToVaultAdapter": "0"
+    },
+    "operatorCustody": {
+      "usdcRaw": "0",
+      "spUsdcRaw": "0",
+      "okb": "0.004960131378006569"
+    }
+  }
+}

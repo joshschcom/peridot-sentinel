@@ -1,0 +1,891 @@
+{
+  "schema": "peridot.continuous-automation-demo/v1",
+  "label": "PUBLIC-TESTNET",
+  "executionModel": "deterministic-onchain-bounded",
+  "honestDisclosure": "Live headless deterministic automation runner demonstration on X Layer Testnet (chainId 1952). Pure deterministic scheduled policy execution with zero LLM API keys, zero continuous LLM reasoning claims, and zero mainnet (196) transactions.",
+  "startedAtUtc": "2026-12-01T14:26:13.695Z",
+  "completedAtUtc": "2026-12-01T14:27:16.973Z",
+  "network": {
+    "name": "X Layer Testnet",
+    "chainId": 1952,
+    "rpcWitnesses": [
+      "https://testrpc.xlayer.tech",
+      "https://xlayertestrpc.okx.com"
+    ],
+    "mainnet196RefusalVerified": true,
+    "mainnet196RefusalMessage": "MAINNET_FORBIDDEN: chainId 196 (X Layer Mainnet) is strictly refused by Peridot Automation Runner"
+  },
+  "identities": {
+    "sentinelAccountV2": "0x7dC8DD13f3C73DaeecAa37cB1f321A08AF741b5f",
+    "accountOwner": "0x8C1741a53d5FB97D74C1d105b0fbFbb4740d5D67",
+    "dedicatedTestnetOperator": "0x2c7E78e47deBC84eFac28D336f98d54b4c1FCE88",
+    "operatorDistinctFromOwner": true,
+    "swapAdapter": "0xf2e6D955158FE77252713d982F9d376F467E7cD3",
+    "executionPolicy": "0xc72a18670C185f6a5e39dfbf10C27f025aa96D9c",
+    "inputToken": {
+      "symbol": "mWOKB",
+      "address": "0x3a5F909912c4adbEE8776264E6b9faD130321b26"
+    },
+    "outputToken": {
+      "symbol": "mUSDC",
+      "address": "0x3A6cb8BEdc251C37dc8258a27575127990A67E95"
+    }
+  },
+  "step1_portfolioAndJobRegistration": {
+    "jobId": "demo-1952-v2-rebalance-01",
+    "chainId": 1952,
+    "kind": "v2-bounded-swap",
+    "portfolioHash": "0xd379ad6447a18a71354b5a9a15fefd9262b5d0c96bc54fff91d077452a8efab9",
+    "portfolioDescriptor": {
+      "version": "1",
+      "chainId": 1952,
+      "account": "0x7dC8DD13f3C73DaeecAa37cB1f321A08AF741b5f",
+      "strategy": "bounded-wokb-usdc-rebalance",
+      "targetAllocationBps": {
+        "mWOKB": 5000,
+        "mUSDC": 5000
+      },
+      "maxPerCallWei": "50000000000000000",
+      "policyMaxSlippageBps": 100
+    },
+    "intervalSec": 5,
+    "sqliteTablesUsed": [
+      "jobs",
+      "leases",
+      "decisions",
+      "pending_txs"
+    ]
+  },
+  "step2_onChainBoundedGrant": {
+    "preGrantState": {
+      "blockNumber": "47676336",
+      "mWokbWei": "1500000000000000000",
+      "mWokbFormatted": "1.5",
+      "mUsdcRaw": "199900000",
+      "mUsdcFormatted": "199.9",
+      "grant": {
+        "maxPerCall": "0",
+        "remaining": "0",
+        "expiry": "0"
+      },
+      "quote0_05Wokb": {
+        "expectedOutRaw": "4000000",
+        "expectedOutUsdc": "4",
+        "floorOutRaw": "3800000",
+        "floorOutUsdc": "3.8",
+        "timestamp": "1796111657",
+        "ageSec": 23521
+      }
+    },
+    "grantTx": {
+      "hash": "0xe496ee74417bc282d8929fa92f4c4ae546994923c41c26f0314ebce90be4327e",
+      "primaryStatus": "success",
+      "primaryBlock": "47676344",
+      "witnessStatus": "success",
+      "witnessBlock": "47676344",
+      "dualRpcMatched": true,
+      "gasUsed": "165598",
+      "effectiveGasPriceWei": "20000001",
+      "owner": "0x8C1741a53d5FB97D74C1d105b0fbFbb4740d5D67",
+      "operator": "0x2c7E78e47deBC84eFac28D336f98d54b4c1FCE88",
+      "adapter": "0xf2e6D955158FE77252713d982F9d376F467E7cD3",
+      "op": 5,
+      "inputAsset": "0x3a5F909912c4adbEE8776264E6b9faD130321b26",
+      "maxPerCallWei": "50000000000000000",
+      "cumulativeLimitWei": "100000000000000000",
+      "expiryUnix": "1796138778",
+      "grantSetEvents": [
+        {
+          "operator": "0x2c7E78e47deBC84eFac28D336f98d54b4c1FCE88",
+          "adapter": "0xf2e6D955158FE77252713d982F9d376F467E7cD3",
+          "op": 5,
+          "inputAsset": "0x3a5F909912c4adbEE8776264E6b9faD130321b26",
+          "maxPerCall": "50000000000000000",
+          "cumulativeLimit": "100000000000000000",
+          "expiry": "1796138778"
+        }
+      ]
+    }
+  },
+  "step3_headlessNoOpEvaluation": {
+    "browserIndependent": true,
+    "decision": {
+      "seq": 1,
+      "decisionId": "0xdc31b49d04689b874639770aff3903b3ae5fa12a0aaa6e60677321127ed3b4ad",
+      "jobId": "demo-1952-v2-rebalance-01",
+      "chainId": 1952,
+      "account": "0x7dC8DD13f3C73DaeecAa37cB1f321A08AF741b5f",
+      "operator": "0x2c7E78e47deBC84eFac28D336f98d54b4c1FCE88",
+      "evaluatedAt": 1796135182719,
+      "evaluatedAtIso": "2026-12-01T14:26:22.719Z",
+      "blockNumber": "47676343",
+      "outcome": "no-op",
+      "observed": {
+        "tokenIn": "0x3a5F909912c4adbEE8776264E6b9faD130321b26",
+        "tokenOut": "0x3A6cb8BEdc251C37dc8258a27575127990A67E95",
+        "amountIn": "50000000000000000",
+        "expectedOut": "4000000",
+        "floorOut": "3800000",
+        "minOut": "3980000",
+        "effectiveSlippageBps": 50,
+        "policyLimitBps": 100,
+        "balanceIn": "1500000000000000000",
+        "grantRemaining": "100000000000000000",
+        "grantMaxPerCall": "50000000000000000",
+        "minExpectedOut": "5000000",
+        "maxExpectedOut": null,
+        "reason": "TriggerThresholdNotMet"
+      },
+      "txHash": null,
+      "receiptStatus": null,
+      "beforeAfter": null,
+      "errorCode": null
+    },
+    "httpHealthSnapshot": {
+      "schemaVersion": 1,
+      "service": "peridot-automation-runner",
+      "executionModel": "deterministic-onchain-bounded",
+      "chainId": 1952,
+      "execute": true,
+      "heartbeatAt": "2026-12-01T14:26:28.283Z",
+      "uptimeSec": 6,
+      "activeJobs": 1,
+      "pausedJobs": 0,
+      "revokedJobs": 0,
+      "expiredJobs": 0,
+      "pausedAfterRevertJobs": 0,
+      "lastEvaluatedAt": "2026-12-01T14:26:22.719Z",
+      "nextRunAt": "2026-12-01T14:26:27.719Z",
+      "rpcHeadBlock": "47676343"
+    },
+    "httpJobsSnapshot": {
+      "schemaVersion": 1,
+      "chainId": 1952,
+      "jobs": [
+        {
+          "jobId": "demo-1952-v2-rebalance-01",
+          "chainId": 1952,
+          "kind": "v2-bounded-swap",
+          "account": "0x7dC8DD13f3C73DaeecAa37cB1f321A08AF741b5f",
+          "operator": "0x2c7E78e47deBC84eFac28D336f98d54b4c1FCE88",
+          "portfolioHash": "0xd379ad6447a18a71354b5a9a15fefd9262b5d0c96bc54fff91d077452a8efab9",
+          "triggerParamsJson": "{\"tokenIn\":\"0x3a5F909912c4adbEE8776264E6b9faD130321b26\",\"tokenOut\":\"0x3A6cb8BEdc251C37dc8258a27575127990A67E95\",\"amountInRaw\":\"50000000000000000\",\"slippageBps\":50,\"minExpectedOutRaw\":\"5000000\",\"deadlineOffsetSec\":300}",
+          "triggerParams": {
+            "tokenIn": "0x3a5F909912c4adbEE8776264E6b9faD130321b26",
+            "tokenOut": "0x3A6cb8BEdc251C37dc8258a27575127990A67E95",
+            "amountInRaw": "50000000000000000",
+            "slippageBps": 50,
+            "minExpectedOutRaw": "5000000",
+            "deadlineOffsetSec": 300
+          },
+          "intervalSec": 5,
+          "state": "active",
+          "nextRunAt": 1796135187719,
+          "lastEvaluatedAt": 1796135182719,
+          "createdAt": 1796135182103,
+          "updatedAt": 1796135182719
+        }
+      ]
+    },
+    "httpDecisionsSnapshot": {
+      "schemaVersion": 1,
+      "chainId": 1952,
+      "jobId": "demo-1952-v2-rebalance-01",
+      "items": [
+        {
+          "seq": 1,
+          "decisionId": "0xdc31b49d04689b874639770aff3903b3ae5fa12a0aaa6e60677321127ed3b4ad",
+          "jobId": "demo-1952-v2-rebalance-01",
+          "chainId": 1952,
+          "account": "0x7dC8DD13f3C73DaeecAa37cB1f321A08AF741b5f",
+          "operator": "0x2c7E78e47deBC84eFac28D336f98d54b4c1FCE88",
+          "evaluatedAt": 1796135182719,
+          "evaluatedAtIso": "2026-12-01T14:26:22.719Z",
+          "blockNumber": "47676343",
+          "outcome": "no-op",
+          "observed": {
+            "tokenIn": "0x3a5F909912c4adbEE8776264E6b9faD130321b26",
+            "tokenOut": "0x3A6cb8BEdc251C37dc8258a27575127990A67E95",
+            "amountIn": "50000000000000000",
+            "expectedOut": "4000000",
+            "floorOut": "3800000",
+            "minOut": "3980000",
+            "effectiveSlippageBps": 50,
+            "policyLimitBps": 100,
+            "balanceIn": "1500000000000000000",
+            "grantRemaining": "100000000000000000",
+            "grantMaxPerCall": "50000000000000000",
+            "minExpectedOut": "5000000",
+            "maxExpectedOut": null,
+            "reason": "TriggerThresholdNotMet"
+          },
+          "txHash": null,
+          "receiptStatus": null,
+          "beforeAfter": null,
+          "errorCode": null
+        }
+      ]
+    }
+  },
+  "step4_scheduledBoundedExecution": {
+    "beforeExecutionState": {
+      "blockNumber": "47676350",
+      "mWokbWei": "1500000000000000000",
+      "mWokbFormatted": "1.5",
+      "mUsdcRaw": "199900000",
+      "mUsdcFormatted": "199.9",
+      "grant": {
+        "maxPerCall": "50000000000000000",
+        "remaining": "100000000000000000",
+        "expiry": "1796138778"
+      },
+      "quote0_05Wokb": {
+        "expectedOutRaw": "4000000",
+        "expectedOutUsdc": "4",
+        "floorOutRaw": "3800000",
+        "floorOutUsdc": "3.8",
+        "timestamp": "1796111657",
+        "ageSec": 23534
+      }
+    },
+    "pendingTxPersistedBeforeBroadcastProof": {
+      "pendingRowPresentBeforeBroadcast": true,
+      "reservedHash": "0x81b7a2d627df88e97f274737f9e4015f04e4451c1cec07523b54f0cfc783492b",
+      "reservedNonce": 5,
+      "reservedDecisionId": "0x206fca15565aa2a0531c6cb344b2905ce852441fafaa041453fb54044bd2dd2c",
+      "capturedAtUtc": "2026-12-01T14:26:43.718Z"
+    },
+    "pendingSlotClearedAfterConfirmation": true,
+    "txReceiptDualRpc": {
+      "hash": "0x81b7a2d627df88e97f274737f9e4015f04e4451c1cec07523b54f0cfc783492b",
+      "primaryStatus": "success",
+      "primaryBlock": "47676368",
+      "witnessStatus": "success",
+      "witnessBlock": "47676368",
+      "dualRpcMatched": true,
+      "gasUsed": "248235",
+      "effectiveGasPriceWei": "20000001"
+    },
+    "decision": {
+      "seq": 2,
+      "decisionId": "0x206fca15565aa2a0531c6cb344b2905ce852441fafaa041453fb54044bd2dd2c",
+      "jobId": "demo-1952-v2-rebalance-01",
+      "chainId": 1952,
+      "account": "0x7dC8DD13f3C73DaeecAa37cB1f321A08AF741b5f",
+      "operator": "0x2c7E78e47deBC84eFac28D336f98d54b4c1FCE88",
+      "evaluatedAt": 1796135194010,
+      "evaluatedAtIso": "2026-12-01T14:26:34.010Z",
+      "blockNumber": "47676368",
+      "outcome": "executed",
+      "observed": {
+        "tokenIn": "0x3a5F909912c4adbEE8776264E6b9faD130321b26",
+        "tokenOut": "0x3A6cb8BEdc251C37dc8258a27575127990A67E95",
+        "amountIn": "50000000000000000",
+        "expectedOut": "4000000",
+        "floorOut": "3800000",
+        "minOut": "3980000",
+        "effectiveSlippageBps": 50,
+        "policyLimitBps": 100,
+        "balanceIn": "1500000000000000000",
+        "grantRemaining": "100000000000000000",
+        "grantMaxPerCall": "50000000000000000",
+        "nonce": 5,
+        "gasLimit": "421526",
+        "gasPrice": "20000001",
+        "gasUsed": "248235"
+      },
+      "txHash": "0x81b7a2d627df88e97f274737f9e4015f04e4451c1cec07523b54f0cfc783492b",
+      "receiptStatus": "success",
+      "beforeAfter": {
+        "before": {
+          "balanceIn": "1500000000000000000",
+          "balanceOut": "199900000",
+          "grantRemaining": "100000000000000000"
+        },
+        "after": {
+          "balanceIn": "1450000000000000000",
+          "balanceOut": "203898000",
+          "grantRemaining": "50000000000000000"
+        },
+        "events": [
+          {
+            "operator": "0x2c7E78e47deBC84eFac28D336f98d54b4c1FCE88",
+            "tokenIn": "0x3a5F909912c4adbEE8776264E6b9faD130321b26",
+            "tokenOut": "0x3A6cb8BEdc251C37dc8258a27575127990A67E95",
+            "amountIn": "50000000000000000",
+            "amountOut": "3998000",
+            "slippageBps": 50
+          }
+        ]
+      },
+      "errorCode": null
+    },
+    "afterExecutionState": {
+      "blockNumber": "47676372",
+      "mWokbWei": "1450000000000000000",
+      "mWokbFormatted": "1.45",
+      "mUsdcRaw": "203898000",
+      "mUsdcFormatted": "203.898",
+      "grant": {
+        "maxPerCall": "50000000000000000",
+        "remaining": "50000000000000000",
+        "expiry": "1796138778"
+      },
+      "quote0_05Wokb": {
+        "expectedOutRaw": "4000000",
+        "expectedOutUsdc": "4",
+        "floorOutRaw": "3800000",
+        "floorOutUsdc": "3.8",
+        "timestamp": "1796111657",
+        "ageSec": 23557
+      }
+    },
+    "deltas": {
+      "mWokbDeltaWei": "-50000000000000000",
+      "mUsdcDeltaRaw": "3998000",
+      "grantRemainingDeltaWei": "-50000000000000000"
+    }
+  },
+  "step5_returningUserHttpApiSnapshot": {
+    "health": {
+      "schemaVersion": 1,
+      "service": "peridot-automation-runner",
+      "executionModel": "deterministic-onchain-bounded",
+      "chainId": 1952,
+      "execute": true,
+      "heartbeatAt": "2026-12-01T14:26:52.220Z",
+      "uptimeSec": 32,
+      "activeJobs": 1,
+      "pausedJobs": 0,
+      "revokedJobs": 0,
+      "expiredJobs": 0,
+      "pausedAfterRevertJobs": 0,
+      "lastEvaluatedAt": "2026-12-01T14:26:34.010Z",
+      "nextRunAt": "2026-12-01T14:26:39.010Z",
+      "rpcHeadBlock": "47676368"
+    },
+    "jobs": {
+      "schemaVersion": 1,
+      "chainId": 1952,
+      "jobs": [
+        {
+          "jobId": "demo-1952-v2-rebalance-01",
+          "chainId": 1952,
+          "kind": "v2-bounded-swap",
+          "account": "0x7dC8DD13f3C73DaeecAa37cB1f321A08AF741b5f",
+          "operator": "0x2c7E78e47deBC84eFac28D336f98d54b4c1FCE88",
+          "portfolioHash": "0xd379ad6447a18a71354b5a9a15fefd9262b5d0c96bc54fff91d077452a8efab9",
+          "triggerParamsJson": "{\"tokenIn\":\"0x3a5F909912c4adbEE8776264E6b9faD130321b26\",\"tokenOut\":\"0x3A6cb8BEdc251C37dc8258a27575127990A67E95\",\"amountInRaw\":\"50000000000000000\",\"slippageBps\":50,\"minExpectedOutRaw\":\"3900000\",\"deadlineOffsetSec\":300}",
+          "triggerParams": {
+            "tokenIn": "0x3a5F909912c4adbEE8776264E6b9faD130321b26",
+            "tokenOut": "0x3A6cb8BEdc251C37dc8258a27575127990A67E95",
+            "amountInRaw": "50000000000000000",
+            "slippageBps": 50,
+            "minExpectedOutRaw": "3900000",
+            "deadlineOffsetSec": 300
+          },
+          "intervalSec": 5,
+          "state": "active",
+          "nextRunAt": 1796135199010,
+          "lastEvaluatedAt": 1796135194010,
+          "createdAt": 1796135182103,
+          "updatedAt": 1796135194010
+        }
+      ]
+    },
+    "decisions": {
+      "schemaVersion": 1,
+      "chainId": 1952,
+      "jobId": "demo-1952-v2-rebalance-01",
+      "items": [
+        {
+          "seq": 2,
+          "decisionId": "0x206fca15565aa2a0531c6cb344b2905ce852441fafaa041453fb54044bd2dd2c",
+          "jobId": "demo-1952-v2-rebalance-01",
+          "chainId": 1952,
+          "account": "0x7dC8DD13f3C73DaeecAa37cB1f321A08AF741b5f",
+          "operator": "0x2c7E78e47deBC84eFac28D336f98d54b4c1FCE88",
+          "evaluatedAt": 1796135194010,
+          "evaluatedAtIso": "2026-12-01T14:26:34.010Z",
+          "blockNumber": "47676368",
+          "outcome": "executed",
+          "observed": {
+            "tokenIn": "0x3a5F909912c4adbEE8776264E6b9faD130321b26",
+            "tokenOut": "0x3A6cb8BEdc251C37dc8258a27575127990A67E95",
+            "amountIn": "50000000000000000",
+            "expectedOut": "4000000",
+            "floorOut": "3800000",
+            "minOut": "3980000",
+            "effectiveSlippageBps": 50,
+            "policyLimitBps": 100,
+            "balanceIn": "1500000000000000000",
+            "grantRemaining": "100000000000000000",
+            "grantMaxPerCall": "50000000000000000",
+            "nonce": 5,
+            "gasLimit": "421526",
+            "gasPrice": "20000001",
+            "gasUsed": "248235"
+          },
+          "txHash": "0x81b7a2d627df88e97f274737f9e4015f04e4451c1cec07523b54f0cfc783492b",
+          "receiptStatus": "success",
+          "beforeAfter": {
+            "before": {
+              "balanceIn": "1500000000000000000",
+              "balanceOut": "199900000",
+              "grantRemaining": "100000000000000000"
+            },
+            "after": {
+              "balanceIn": "1450000000000000000",
+              "balanceOut": "203898000",
+              "grantRemaining": "50000000000000000"
+            },
+            "events": [
+              {
+                "operator": "0x2c7E78e47deBC84eFac28D336f98d54b4c1FCE88",
+                "tokenIn": "0x3a5F909912c4adbEE8776264E6b9faD130321b26",
+                "tokenOut": "0x3A6cb8BEdc251C37dc8258a27575127990A67E95",
+                "amountIn": "50000000000000000",
+                "amountOut": "3998000",
+                "slippageBps": 50
+              }
+            ]
+          },
+          "errorCode": null
+        },
+        {
+          "seq": 1,
+          "decisionId": "0xdc31b49d04689b874639770aff3903b3ae5fa12a0aaa6e60677321127ed3b4ad",
+          "jobId": "demo-1952-v2-rebalance-01",
+          "chainId": 1952,
+          "account": "0x7dC8DD13f3C73DaeecAa37cB1f321A08AF741b5f",
+          "operator": "0x2c7E78e47deBC84eFac28D336f98d54b4c1FCE88",
+          "evaluatedAt": 1796135182719,
+          "evaluatedAtIso": "2026-12-01T14:26:22.719Z",
+          "blockNumber": "47676343",
+          "outcome": "no-op",
+          "observed": {
+            "tokenIn": "0x3a5F909912c4adbEE8776264E6b9faD130321b26",
+            "tokenOut": "0x3A6cb8BEdc251C37dc8258a27575127990A67E95",
+            "amountIn": "50000000000000000",
+            "expectedOut": "4000000",
+            "floorOut": "3800000",
+            "minOut": "3980000",
+            "effectiveSlippageBps": 50,
+            "policyLimitBps": 100,
+            "balanceIn": "1500000000000000000",
+            "grantRemaining": "100000000000000000",
+            "grantMaxPerCall": "50000000000000000",
+            "minExpectedOut": "5000000",
+            "maxExpectedOut": null,
+            "reason": "TriggerThresholdNotMet"
+          },
+          "txHash": null,
+          "receiptStatus": null,
+          "beforeAfter": null,
+          "errorCode": null
+        }
+      ]
+    },
+    "statusCompat": {
+      "schemaVersion": 1,
+      "environment": "xlayer-testnet",
+      "chainId": 1952,
+      "account": "0x7dC8DD13f3C73DaeecAa37cB1f321A08AF741b5f",
+      "operator": "0x2c7E78e47deBC84eFac28D336f98d54b4c1FCE88",
+      "execute": true,
+      "intervalMs": 2000,
+      "maxRetries": 3,
+      "phase": "evaluating",
+      "cycles": 4,
+      "startedAt": "2026-12-01T14:26:22.104Z",
+      "heartbeatAt": "2026-12-01T14:26:52.220Z",
+      "lastAt": "2026-12-01T14:26:34.010Z",
+      "lastOutcome": "executed",
+      "nextAt": "2026-12-01T14:26:39.010Z",
+      "activeJobs": 1,
+      "rpcHeadBlock": "47676368"
+    },
+    "activityCompat": {
+      "schemaVersion": 1,
+      "chainId": 1952,
+      "items": [
+        {
+          "at": "2026-12-01T14:26:34.010Z",
+          "jobId": "demo-1952-v2-rebalance-01",
+          "state": "executed",
+          "hash": "0x81b7a2d627df88e97f274737f9e4015f04e4451c1cec07523b54f0cfc783492b",
+          "block": "47676368",
+          "reason": null,
+          "receiptStatus": "success",
+          "observed": {
+            "tokenIn": "0x3a5F909912c4adbEE8776264E6b9faD130321b26",
+            "tokenOut": "0x3A6cb8BEdc251C37dc8258a27575127990A67E95",
+            "amountIn": "50000000000000000",
+            "expectedOut": "4000000",
+            "floorOut": "3800000",
+            "minOut": "3980000",
+            "effectiveSlippageBps": 50,
+            "policyLimitBps": 100,
+            "balanceIn": "1500000000000000000",
+            "grantRemaining": "100000000000000000",
+            "grantMaxPerCall": "50000000000000000",
+            "nonce": 5,
+            "gasLimit": "421526",
+            "gasPrice": "20000001",
+            "gasUsed": "248235"
+          },
+          "beforeAfter": {
+            "before": {
+              "balanceIn": "1500000000000000000",
+              "balanceOut": "199900000",
+              "grantRemaining": "100000000000000000"
+            },
+            "after": {
+              "balanceIn": "1450000000000000000",
+              "balanceOut": "203898000",
+              "grantRemaining": "50000000000000000"
+            },
+            "events": [
+              {
+                "operator": "0x2c7E78e47deBC84eFac28D336f98d54b4c1FCE88",
+                "tokenIn": "0x3a5F909912c4adbEE8776264E6b9faD130321b26",
+                "tokenOut": "0x3A6cb8BEdc251C37dc8258a27575127990A67E95",
+                "amountIn": "50000000000000000",
+                "amountOut": "3998000",
+                "slippageBps": 50
+              }
+            ]
+          }
+        },
+        {
+          "at": "2026-12-01T14:26:22.719Z",
+          "jobId": "demo-1952-v2-rebalance-01",
+          "state": "no-op",
+          "hash": null,
+          "block": "47676343",
+          "reason": null,
+          "receiptStatus": null,
+          "observed": {
+            "tokenIn": "0x3a5F909912c4adbEE8776264E6b9faD130321b26",
+            "tokenOut": "0x3A6cb8BEdc251C37dc8258a27575127990A67E95",
+            "amountIn": "50000000000000000",
+            "expectedOut": "4000000",
+            "floorOut": "3800000",
+            "minOut": "3980000",
+            "effectiveSlippageBps": 50,
+            "policyLimitBps": 100,
+            "balanceIn": "1500000000000000000",
+            "grantRemaining": "100000000000000000",
+            "grantMaxPerCall": "50000000000000000",
+            "minExpectedOut": "5000000",
+            "maxExpectedOut": null,
+            "reason": "TriggerThresholdNotMet"
+          },
+          "beforeAfter": null
+        }
+      ],
+      "truncated": false
+    }
+  },
+  "step6_ownerOnChainRevocation": {
+    "revokeTx": {
+      "hash": "0x54bff975e622dea59e6f71ad95583bb0938764de27e0e46e0c43ec19d9353165",
+      "primaryStatus": "success",
+      "primaryBlock": "47676382",
+      "witnessStatus": "success",
+      "witnessBlock": "47676382",
+      "dualRpcMatched": true,
+      "gasUsed": "49669",
+      "effectiveGasPriceWei": "20000001",
+      "owner": "0x8C1741a53d5FB97D74C1d105b0fbFbb4740d5D67",
+      "operator": "0x2c7E78e47deBC84eFac28D336f98d54b4c1FCE88",
+      "adapter": "0xf2e6D955158FE77252713d982F9d376F467E7cD3",
+      "op": 5,
+      "inputAsset": "0x3a5F909912c4adbEE8776264E6b9faD130321b26",
+      "grantRevokedEvents": [
+        {
+          "operator": "0x2c7E78e47deBC84eFac28D336f98d54b4c1FCE88",
+          "adapter": "0xf2e6D955158FE77252713d982F9d376F467E7cD3",
+          "op": 5,
+          "inputAsset": "0x3a5F909912c4adbEE8776264E6b9faD130321b26"
+        }
+      ]
+    }
+  },
+  "step7_postRevocationDetectionAndHalt": {
+    "runnerDecision": {
+      "seq": 3,
+      "decisionId": "0x501efa48922096906d5ead4e26251f199a91aea9d8f9e6e10c9f0e967c0548b9",
+      "jobId": "demo-1952-v2-rebalance-01",
+      "chainId": 1952,
+      "account": "0x7dC8DD13f3C73DaeecAa37cB1f321A08AF741b5f",
+      "operator": "0x2c7E78e47deBC84eFac28D336f98d54b4c1FCE88",
+      "evaluatedAt": 1796135214805,
+      "evaluatedAtIso": "2026-12-01T14:26:54.805Z",
+      "blockNumber": "47676375",
+      "outcome": "blocked-revoked",
+      "observed": {
+        "grant": {
+          "maxPerCall": "0",
+          "remaining": "0",
+          "expiry": "0"
+        },
+        "owner": "0x8C1741a53d5FB97D74C1d105b0fbFbb4740d5D67",
+        "transitionedJobState": "revoked"
+      },
+      "txHash": null,
+      "receiptStatus": null,
+      "beforeAfter": null,
+      "errorCode": "OperatorNotAuthorized"
+    },
+    "persistedJobStateAfterRevoke": "revoked",
+    "futureDueJobsCount": 0,
+    "neverExtendedGrant": true,
+    "onChainSimulationProof": {
+      "method": "eth_call",
+      "reverted": true,
+      "errorName": "OperatorNotAuthorized",
+      "shortMessage": "The contract function \"swapExactIn\" reverted."
+    },
+    "onChainMinedRejectionProof": {
+      "hash": "0x3bf90708be8f956a10f6620a07db6d702bdc5e2de41b000006a18f5c700960fb",
+      "primaryStatus": "reverted",
+      "primaryBlock": "47676394",
+      "witnessStatus": "reverted",
+      "witnessBlock": "47676394",
+      "dualRpcMatched": true,
+      "gasUsed": "55201",
+      "effectiveGasPriceWei": "20000001",
+      "revertedOnChain": true,
+      "balancesUnchangedAfterRevoke": true
+    },
+    "postRevokeAccountState": {
+      "blockNumber": "47676392",
+      "mWokbWei": "1450000000000000000",
+      "mWokbFormatted": "1.45",
+      "mUsdcRaw": "203898000",
+      "mUsdcFormatted": "203.898",
+      "grant": {
+        "maxPerCall": "0",
+        "remaining": "0",
+        "expiry": "0"
+      },
+      "quote0_05Wokb": {
+        "expectedOutRaw": "4000000",
+        "expectedOutUsdc": "4",
+        "floorOutRaw": "3800000",
+        "floorOutUsdc": "3.8",
+        "timestamp": "1796111657",
+        "ageSec": 23576
+      }
+    },
+    "finalHttpSnapshots": {
+      "health": {
+        "schemaVersion": 1,
+        "service": "peridot-automation-runner",
+        "executionModel": "deterministic-onchain-bounded",
+        "chainId": 1952,
+        "execute": true,
+        "heartbeatAt": "2026-12-01T14:27:13.058Z",
+        "uptimeSec": 51,
+        "activeJobs": 0,
+        "pausedJobs": 0,
+        "revokedJobs": 1,
+        "expiredJobs": 0,
+        "pausedAfterRevertJobs": 0,
+        "lastEvaluatedAt": "2026-12-01T14:26:54.805Z",
+        "nextRunAt": "2026-12-01T14:27:13.057Z",
+        "rpcHeadBlock": "47676390"
+      },
+      "jobs": {
+        "schemaVersion": 1,
+        "chainId": 1952,
+        "jobs": [
+          {
+            "jobId": "demo-1952-v2-rebalance-01",
+            "chainId": 1952,
+            "kind": "v2-bounded-swap",
+            "account": "0x7dC8DD13f3C73DaeecAa37cB1f321A08AF741b5f",
+            "operator": "0x2c7E78e47deBC84eFac28D336f98d54b4c1FCE88",
+            "portfolioHash": "0xd379ad6447a18a71354b5a9a15fefd9262b5d0c96bc54fff91d077452a8efab9",
+            "triggerParamsJson": "{\"tokenIn\":\"0x3a5F909912c4adbEE8776264E6b9faD130321b26\",\"tokenOut\":\"0x3A6cb8BEdc251C37dc8258a27575127990A67E95\",\"amountInRaw\":\"50000000000000000\",\"slippageBps\":50,\"minExpectedOutRaw\":\"3900000\",\"deadlineOffsetSec\":300}",
+            "triggerParams": {
+              "tokenIn": "0x3a5F909912c4adbEE8776264E6b9faD130321b26",
+              "tokenOut": "0x3A6cb8BEdc251C37dc8258a27575127990A67E95",
+              "amountInRaw": "50000000000000000",
+              "slippageBps": 50,
+              "minExpectedOutRaw": "3900000",
+              "deadlineOffsetSec": 300
+            },
+            "intervalSec": 5,
+            "state": "revoked",
+            "nextRunAt": 1796135227230,
+            "lastEvaluatedAt": 1796135214805,
+            "createdAt": 1796135182103,
+            "updatedAt": 1796135214805
+          }
+        ]
+      },
+      "decisions": {
+        "schemaVersion": 1,
+        "chainId": 1952,
+        "jobId": "demo-1952-v2-rebalance-01",
+        "items": [
+          {
+            "seq": 3,
+            "decisionId": "0x501efa48922096906d5ead4e26251f199a91aea9d8f9e6e10c9f0e967c0548b9",
+            "jobId": "demo-1952-v2-rebalance-01",
+            "chainId": 1952,
+            "account": "0x7dC8DD13f3C73DaeecAa37cB1f321A08AF741b5f",
+            "operator": "0x2c7E78e47deBC84eFac28D336f98d54b4c1FCE88",
+            "evaluatedAt": 1796135214805,
+            "evaluatedAtIso": "2026-12-01T14:26:54.805Z",
+            "blockNumber": "47676375",
+            "outcome": "blocked-revoked",
+            "observed": {
+              "grant": {
+                "maxPerCall": "0",
+                "remaining": "0",
+                "expiry": "0"
+              },
+              "owner": "0x8C1741a53d5FB97D74C1d105b0fbFbb4740d5D67",
+              "transitionedJobState": "revoked"
+            },
+            "txHash": null,
+            "receiptStatus": null,
+            "beforeAfter": null,
+            "errorCode": "OperatorNotAuthorized"
+          },
+          {
+            "seq": 2,
+            "decisionId": "0x206fca15565aa2a0531c6cb344b2905ce852441fafaa041453fb54044bd2dd2c",
+            "jobId": "demo-1952-v2-rebalance-01",
+            "chainId": 1952,
+            "account": "0x7dC8DD13f3C73DaeecAa37cB1f321A08AF741b5f",
+            "operator": "0x2c7E78e47deBC84eFac28D336f98d54b4c1FCE88",
+            "evaluatedAt": 1796135194010,
+            "evaluatedAtIso": "2026-12-01T14:26:34.010Z",
+            "blockNumber": "47676368",
+            "outcome": "executed",
+            "observed": {
+              "tokenIn": "0x3a5F909912c4adbEE8776264E6b9faD130321b26",
+              "tokenOut": "0x3A6cb8BEdc251C37dc8258a27575127990A67E95",
+              "amountIn": "50000000000000000",
+              "expectedOut": "4000000",
+              "floorOut": "3800000",
+              "minOut": "3980000",
+              "effectiveSlippageBps": 50,
+              "policyLimitBps": 100,
+              "balanceIn": "1500000000000000000",
+              "grantRemaining": "100000000000000000",
+              "grantMaxPerCall": "50000000000000000",
+              "nonce": 5,
+              "gasLimit": "421526",
+              "gasPrice": "20000001",
+              "gasUsed": "248235"
+            },
+            "txHash": "0x81b7a2d627df88e97f274737f9e4015f04e4451c1cec07523b54f0cfc783492b",
+            "receiptStatus": "success",
+            "beforeAfter": {
+              "before": {
+                "balanceIn": "1500000000000000000",
+                "balanceOut": "199900000",
+                "grantRemaining": "100000000000000000"
+              },
+              "after": {
+                "balanceIn": "1450000000000000000",
+                "balanceOut": "203898000",
+                "grantRemaining": "50000000000000000"
+              },
+              "events": [
+                {
+                  "operator": "0x2c7E78e47deBC84eFac28D336f98d54b4c1FCE88",
+                  "tokenIn": "0x3a5F909912c4adbEE8776264E6b9faD130321b26",
+                  "tokenOut": "0x3A6cb8BEdc251C37dc8258a27575127990A67E95",
+                  "amountIn": "50000000000000000",
+                  "amountOut": "3998000",
+                  "slippageBps": 50
+                }
+              ]
+            },
+            "errorCode": null
+          },
+          {
+            "seq": 1,
+            "decisionId": "0xdc31b49d04689b874639770aff3903b3ae5fa12a0aaa6e60677321127ed3b4ad",
+            "jobId": "demo-1952-v2-rebalance-01",
+            "chainId": 1952,
+            "account": "0x7dC8DD13f3C73DaeecAa37cB1f321A08AF741b5f",
+            "operator": "0x2c7E78e47deBC84eFac28D336f98d54b4c1FCE88",
+            "evaluatedAt": 1796135182719,
+            "evaluatedAtIso": "2026-12-01T14:26:22.719Z",
+            "blockNumber": "47676343",
+            "outcome": "no-op",
+            "observed": {
+              "tokenIn": "0x3a5F909912c4adbEE8776264E6b9faD130321b26",
+              "tokenOut": "0x3A6cb8BEdc251C37dc8258a27575127990A67E95",
+              "amountIn": "50000000000000000",
+              "expectedOut": "4000000",
+              "floorOut": "3800000",
+              "minOut": "3980000",
+              "effectiveSlippageBps": 50,
+              "policyLimitBps": 100,
+              "balanceIn": "1500000000000000000",
+              "grantRemaining": "100000000000000000",
+              "grantMaxPerCall": "50000000000000000",
+              "minExpectedOut": "5000000",
+              "maxExpectedOut": null,
+              "reason": "TriggerThresholdNotMet"
+            },
+            "txHash": null,
+            "receiptStatus": null,
+            "beforeAfter": null,
+            "errorCode": null
+          }
+        ]
+      }
+    }
+  },
+  "step8_hygieneAndOracleFreshness": {
+    "daemonStoppedCleanly": true,
+    "noStrayGrantsRemaining": true,
+    "oracleFreshness": {
+      "checkedAtUtc": "2026-12-01T14:27:16.973Z",
+      "maxAgeSec": 86400,
+      "allFresh": true,
+      "feeds": {
+        "mWOKB": {
+          "price": "80000000000000000000",
+          "updatedAt": "1796111657",
+          "ageSec": 23577
+        },
+        "mUSDC": {
+          "price": "1000000000000000000",
+          "updatedAt": "1796111661",
+          "ageSec": 23573
+        },
+        "MockCollateral": {
+          "price": "1600000000000000000",
+          "updatedAt": "1796111664",
+          "ageSec": 23570
+        },
+        "MockDebt": {
+          "price": "1000000000000000000",
+          "updatedAt": "1796111669",
+          "ageSec": 23565
+        }
+      }
+    }
+  },
+  "safetyCompliance": {
+    "mainnetTransactionsSent": 0,
+    "testnet1952TransactionsSent": 4,
+    "testnetTxHashes": {
+      "setGrant": "0xe496ee74417bc282d8929fa92f4c4ae546994923c41c26f0314ebce90be4327e",
+      "boundedSwapExecutedByRunner": "0x81b7a2d627df88e97f274737f9e4015f04e4451c1cec07523b54f0cfc783492b",
+      "revokeGrant": "0x54bff975e622dea59e6f71ad95583bb0938764de27e0e46e0c43ec19d9353165",
+      "postRevokeMinedRejectionProof": "0x3bf90708be8f956a10f6620a07db6d702bdc5e2de41b000006a18f5c700960fb"
+    },
+    "secretsPrintedOrLogged": false
+  }
+}
