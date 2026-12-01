@@ -6,5 +6,5 @@ export const metadata: Metadata = { title: "Docs" };
 
 /** /docs is the first documentation section. Art is a server component, so the illustration is rendered here. */
 export default function Docs() {
-  return <DocsPage art={<Art name="multichain" eager />} />;
+  return <DocsPage art={<Art name="product-docs" eager />} />;
 }

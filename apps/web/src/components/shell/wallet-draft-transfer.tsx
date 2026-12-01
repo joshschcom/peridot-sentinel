@@ -2,17 +2,21 @@
 import { useState } from "react";
 import { KNOWN_ASSET_IDS } from "@/components/portfolio/model";
 import { Button } from "@/components/ui/core";
-import { DRAFT_STEP_KEY, DRAFT_STORAGE_KEY } from "@/lib/portfolio/plan";
+import { readDeviceDraft, readDeviceStep, saveDeviceDraft, saveDeviceStep } from "@/lib/portfolio/device-draft";
+import { serialiseDraft, readDraft } from "@/lib/portfolio/plan";
+import { useEnvironment } from "@/hooks/use-environment";
 import { draftBackup, MAX_BACKUP_BYTES, parseDraftBackup } from "@/lib/wallet-draft";
 
 export default function WalletDraftTransfer() {
+  const { env } = useEnvironment();
   const [backup, setBackup] = useState<ReturnType<typeof parseDraftBackup>>(null);
   const [message, setMessage] = useState("");
   const download = () => {
     try {
       const current = new URL(window.location.href);
-      const step = current.searchParams.get("step") ?? current.searchParams.get("builderStep") ?? localStorage.getItem(DRAFT_STEP_KEY);
-      const text = draftBackup(localStorage.getItem(DRAFT_STORAGE_KEY) ?? "", step, KNOWN_ASSET_IDS);
+      const step = current.searchParams.get("step") ?? current.searchParams.get("builderStep") ?? readDeviceStep(localStorage, env);
+      const draft = readDeviceDraft(localStorage, env);
+      const text = draft && draftBackup(serialiseDraft(draft), step, KNOWN_ASSET_IDS);
       if (!text) { setMessage("This browser has no saved portfolio draft."); return; }
       const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
       const link = document.createElement("a");
@@ -39,7 +43,10 @@ export default function WalletDraftTransfer() {
   const restore = () => {
     if (!backup) return;
     try {
-      localStorage.setItem(DRAFT_STORAGE_KEY, backup.text);
+      const draft = readDraft(backup.text, KNOWN_ASSET_IDS);
+      if (!draft) return;
+      saveDeviceDraft(localStorage, draft);
+      saveDeviceStep(localStorage, draft.environment, backup.step);
       window.location.assign(`/portfolio/create?step=${backup.step}&env=${backup.environment}`);
     } catch { setMessage("This browser could not save the draft."); }
   };

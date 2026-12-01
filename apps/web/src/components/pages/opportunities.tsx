@@ -4,8 +4,9 @@ import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Button, ButtonLink } from "@/components/ui/core";
 import type { DiscoveryResponse as Feed } from "@onchainos/discovery.mjs";
-import { DRAFT_STORAGE_KEY, readDraft, toPortfolioConfig, type PortfolioDraft } from "@/lib/portfolio/plan";
-import { KNOWN_ASSET_IDS } from "@/components/portfolio/model";
+import { readDeviceDraft } from "@/lib/portfolio/device-draft";
+import { toPortfolioConfig, type PortfolioDraft } from "@/lib/portfolio/plan";
+import { useEnvironment } from "@/hooks/use-environment";
 import { researchScreen } from "@/lib/portfolio/screen";
 import { Help } from "@/components/ui/tooltip";
 
@@ -25,6 +26,7 @@ const STATUS: Record<Exclude<Status, "ok">, string> = {
 const field = "mt-1.5 h-11 w-full rounded-control border border-line-strong bg-bg px-3 text-fg";
 
 export function Opportunities() {
+  const { env } = useEnvironment();
   const [chain, setChain] = useState<Chain>("196");
   const [category, setCategory] = useState<Category>("trending");
   const [saved, setSaved] = useState<PortfolioDraft | null>(null);
@@ -32,7 +34,7 @@ export function Opportunities() {
   useEffect(() => {
     const load = () => {
       try {
-        const draft = readDraft(localStorage.getItem(DRAFT_STORAGE_KEY) ?? "", KNOWN_ASSET_IDS);
+        const draft = readDeviceDraft(localStorage, env);
         const plan = draft && toPortfolioConfig(draft);
         setSaved(plan?.ok && plan.config.alphaAllocation?.enabled ? draft : null);
       } catch { setSaved(null); }
@@ -40,7 +42,7 @@ export function Opportunities() {
     load();
     window.addEventListener("storage",load);
     return () => window.removeEventListener("storage",load);
-  }, []);
+  }, [env]);
   const result = useQuery({
     queryKey: ["opportunities", chain, category],
     queryFn: async ({ signal }): Promise<Feed> => {

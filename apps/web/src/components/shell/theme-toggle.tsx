@@ -10,11 +10,21 @@ function currentTheme(): Theme {
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
+function applyTheme(next: Theme) {
+  document.documentElement.dataset.theme = next;
+  const background = getComputedStyle(document.documentElement).backgroundColor;
+  document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach(meta => { meta.content = background; });
+}
+
 /** Persists an explicit choice in localStorage; until then the page follows the system preference. */
 export function ThemeToggle({ className = "" }: { className?: string }) {
   const [theme, setTheme] = useState<Theme | null>(null);
 
   useEffect(() => {
+    try {
+      const preference = localStorage.getItem("peridot-theme");
+      if (preference === "dark" || preference === "light") applyTheme(preference);
+    } catch { /* The system theme still works without device storage. */ }
     setTheme(currentTheme());
     const media = window.matchMedia("(prefers-color-scheme: dark)");
     const onChange = () => setTheme(currentTheme());
@@ -24,7 +34,7 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
 
   const toggle = () => {
     const next: Theme = currentTheme() === "dark" ? "light" : "dark";
-    document.documentElement.dataset.theme = next;
+    applyTheme(next);
     try {
       localStorage.setItem("peridot-theme", next);
     } catch {

@@ -38,7 +38,7 @@ export function StepAutomation(props: StepProps) {
 
   return (
     <div className="space-y-3">
-      <AutomationPanel title="Automate" line="Rebalancing, drift and reward preferences" image={art?.automation}>
+      <AutomationPanel title="Automate" line="Rebalancing, drift and reward preferences" image={art?.["product-automation"]}>
       <section aria-labelledby="builder-planned-automation" data-testid="builder-planned-automation">
         <h3 id="builder-planned-automation" className="text-[0.9375rem] font-semibold">
           Allocation rules
@@ -78,10 +78,10 @@ export function StepAutomation(props: StepProps) {
       </section>
 
       </AutomationPanel>
-      <AutomationPanel title="Alpha Hunting" line={draft.alpha ? "Research allocation enabled" : "Optional market research allocation"} image={art?.studio} initial={Boolean(draft.alpha)}>
+      <AutomationPanel title="Alpha Hunting" line={draft.alpha ? "Research allocation enabled" : "Optional market research allocation"} image={art?.["product-alpha"]} initial={Boolean(draft.alpha)}>
         <AlphaPreferences {...props}/>
       </AutomationPanel>
-      <AutomationPanel title="Protect" line="Debt protection, spending limits and reserve" image={art?.protection} initial={a.leverageOptIn || a.loopsOptIn}>
+      <AutomationPanel title="Protect" line="Debt protection, spending limits and reserve" image={art?.["product-protection"]} initial={a.leverageOptIn || a.loopsOptIn}>
       <section aria-labelledby="builder-enforced" data-testid="builder-enforced">
         <h3 id="builder-enforced" className="text-[0.9375rem] font-semibold">
           Debt and operator limits

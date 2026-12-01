@@ -22,7 +22,7 @@ export function StepFunding(props: StepProps) {
     <div className="space-y-6">
       <div role="radiogroup" aria-label="Funding method" className="grid gap-3 sm:grid-cols-2">
         {view.funding.map((rail) => (
-          <Choice key={rail.id} image={art?.[rail.id === "wallet" ? "liquidity" : rail.id === "crypto-transfer" ? "multichain" : "vaults"]} selected={draft.funding === rail.id} onSelect={() => update((now) => ({ ...now, funding: rail.id as FundingRail }))} title={rail.label} body={rail.reason} aside={<StatusMark item={rail} />} quiet={!rail.activatable} testid={`builder-funding-${rail.id}`} />
+          <Choice key={rail.id} image={art?.[rail.id === "wallet" ? "product-connect" : rail.id === "crypto-transfer" ? "multichain" : "product-banking"]} selected={draft.funding === rail.id} onSelect={() => update((now) => ({ ...now, funding: rail.id as FundingRail }))} title={rail.label} body={rail.reason} aside={<StatusMark item={rail} />} quiet={!rail.activatable} testid={`builder-funding-${rail.id}`} />
         ))}
       </div>
       {draft.funding === "bridge-sepa" && <BankFunding status={{state:"planned"}} />}

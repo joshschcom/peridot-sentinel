@@ -41,13 +41,18 @@ export function legacyProviders(browser: unknown) {
   return { okx, ethereum: provider(globals?.ethereum) };
 }
 
+export const OKX_CONNECT_ID = "sentinel-okx-connect";
+export const OKX_CONNECT_NAME = "OKX Connect";
 export const LEGACY_OKX = "sentinel-okx-injected";
 
 export function availableConnectors<T extends { id: string; name: string }>(configured: readonly T[], browser: unknown) {
   const { okx, ethereum } = legacyProviders(browser);
-  const announced = configured.filter((c) => c.id !== LEGACY_OKX && c.id !== "injected");
+  const announced = configured.filter((c) => c.id !== LEGACY_OKX && c.id !== OKX_CONNECT_ID && c.id !== "injected");
+  const device = browser as {location?:{protocol?:string};navigator?:{userAgent?:string;maxTouchPoints?:number}} | undefined;
+  const mobile = device?.location?.protocol === "https:" && mobileWalletBrowser(device.navigator?.userAgent ?? "", device.navigator?.maxTouchPoints ?? 0);
   const namedOkx = announced.some((c) => /(?:^|\.)okx(?:\.|$)/i.test(c.id) || /^okx wallet$/i.test(c.name));
   return configured.filter((c) => {
+    if (c.id === OKX_CONNECT_ID) return Boolean(mobile && !namedOkx && !okx);
     if (c.id === LEGACY_OKX) return Boolean(okx) && !namedOkx;
     if (c.id === "injected") return Boolean(ethereum) && ethereum !== okx && announced.length === 0;
     return true;
@@ -60,6 +65,8 @@ export function walletConnectMessage(error: unknown) {
   for (let depth = 0; depth < 8 && current && typeof current === "object"; depth++) {
     const item = current as { code?: unknown; name?: string; cause?: unknown };
     if (item.code === 4001 || item.name === "UserRejectedRequestError") return "Connection declined. You can try again when you’re ready.";
+    if (item.code === 500 || item.code === 4902) return "This network is unavailable in OKX Wallet. Open its DApp browser for testnet access.";
+    if (item.code === 700) return "OKX Wallet could not connect. Return here and try again, or open the wallet browser.";
     if (item.code === -32002) return "A connection request is already open. Check your wallet, then return here.";
     current = item.cause;
   }

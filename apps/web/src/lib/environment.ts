@@ -5,7 +5,7 @@
  * Pure module: safe to import from both Server Components, Client Components and `node --test` unit tests.
  *
  * Safety invariants:
- *   - Default environment is "testnet" so existing interactive testnet workflows and checks stay deterministic.
+ *   - The release build selects the initial network; an explicit choice can switch the read view.
  *   - Mainnet (196) view NEVER mixes testnet mock balances into mainnet portfolio totals or account cards.
  *   - Unverified mainnet writes are strictly disabled (`writesEnabled: false`).
  *   - The mainnet Sentinel swap pilot is strictly a closed founder-funded demonstration; no third-party deposits are invited.
@@ -17,11 +17,10 @@ import { OKX_NETWORKS } from "./okx-portfolio.ts";
 import { OKX_CHAIN_INDEXES, type OkxChainIndex, type OkxSwitches, enabledNetworks } from "./okx-switches.ts";
 import type { TapeoutConfig } from "./tapeout.ts";
 
-export type AppEnvironment = "mainnet" | "testnet";
+export { DEFAULT_ENVIRONMENT, ENVIRONMENT_STORAGE_KEY, parseAppEnvironment, resolveInitialEnvironment, type AppEnvironment } from "./network-selection.ts";
+import { type AppEnvironment, parseAppEnvironment } from "./network-selection.ts";
 
-export const ENVIRONMENT_STORAGE_KEY = "peridot-env";
 export const LOCKED_ENVIRONMENT: AppEnvironment | null = parseAppEnvironment(process.env.NEXT_PUBLIC_PERIDOT_ENV_LOCK);
-export const DEFAULT_ENVIRONMENT: AppEnvironment = LOCKED_ENVIRONMENT ?? "testnet";
 
 /** Returns an environment-scoped localStorage key so mainnet (196) and testnet (1952) browser state never mix. */
 export function envStorageKey(env: AppEnvironment, key: string): string {
@@ -135,30 +134,6 @@ export function parseMainnetPilotManifest(json: unknown, file: string): Maybe<Ma
 }
 
 export const MAINNET_PILOT: Maybe<MainnetPilotManifest> = parseMainnetPilotManifest(RAW_CONFIG.mainnetPilot.json, RAW_CONFIG.mainnetPilot.file);
-
-export function parseAppEnvironment(value: string | null | undefined): AppEnvironment | null {
-  if (!value) return null;
-  const normalized = value.trim().toLowerCase();
-  if (normalized === "mainnet" || normalized === "196") return "mainnet";
-  if (normalized === "testnet" || normalized === "1952") return "testnet";
-  return null;
-}
-
-/**
- * Resolves initial environment with strict precedence:
- *   0. Build/project environment lock (`NEXT_PUBLIC_PERIDOT_ENV_LOCK=mainnet|testnet`) — cannot be overridden
- *   1. Explicit URL query parameter (`?env=mainnet` or `?env=testnet`)
- *   2. Stored user preference in localStorage
- *   3. Default ("testnet", or locked env)
- */
-export function resolveInitialEnvironment(
-  urlParam: string | null | undefined,
-  stored: string | null | undefined,
-  lockedEnv: AppEnvironment | null = LOCKED_ENVIRONMENT,
-): AppEnvironment {
-  if (lockedEnv) return lockedEnv;
-  return parseAppEnvironment(urlParam) ?? parseAppEnvironment(stored) ?? DEFAULT_ENVIRONMENT;
-}
 
 export type MainnetCapabilityStatus = "live-readonly" | "restricted-pilot" | "disabled";
 

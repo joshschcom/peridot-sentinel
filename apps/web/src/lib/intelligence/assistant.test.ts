@@ -56,3 +56,18 @@ test("strategy limits come from matching curated template; missing feeds, unknow
   const feedContext=readAssistantContext(inputs({page:"Discover",pathname:"/discover/opportunities"}));
   assert.match((await localAssistant.answer(feedContext,"discovery")).lines.join(" "),/curated templates/);
 });
+
+test("product detail answers use its own risk, handoff and release status",async()=>{
+  for (const [slug,expected,action] of [
+    ["everyday-savings","Spark","/portfolio/create?step=2&product=everyday-savings"],
+    ["alpha-hunter","market","/discover/opportunities"],
+    ["monthly-investor","roadmap","/discover/monthly-investor"],
+  ]) {
+    const context=readAssistantContext(inputs({page:"Strategy",pathname:"/discover/"+slug}));
+    const overview=await localAssistant.answer(context,"overview");
+    assert.match(overview.lines.join(" "),new RegExp(expected!,"i"));
+    assert.equal(overview.sources[0]?.href,action);
+    const risk=await localAssistant.answer(context,"risk");
+    assert.equal(risk.sources[0]?.href,"/discover/"+slug);
+  }
+});

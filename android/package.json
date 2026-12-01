@@ -1,0 +1,13 @@
+{
+  "name": "peridot-sentinel-android",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "prepare:twa": "node prepare.mjs",
+    "test": "node --test android.test.mjs route.test.mjs"
+  },
+  "dependencies": {
+    "@bubblewrap/core": "1.28.1"
+  }
+}

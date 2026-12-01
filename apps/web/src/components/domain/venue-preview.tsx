@@ -5,7 +5,7 @@ import { getPublicClient } from "wagmi/actions";
 import { Button } from "@/components/ui/core";
 import { IconArrowUpRight } from "@/components/ui/icons";
 import { xLayerMainnet } from "@/lib/chains";
-import { PILOT_RECEIPTS, SPARK_PILOT_VERIFIED, SPARK_RECEIPTS, readVenuePreview, recordedVenuePreview, type Venue } from "@/services/chain/venue-preview";
+import { AAVE_RECEIPTS, PILOT_RECEIPTS, SPARK_PILOT_VERIFIED, SPARK_RECEIPTS, readVenuePreview, recordedVenuePreview, type Venue } from "@/services/chain/venue-preview";
 import { wagmiConfig } from "@/services/chain/wagmi";
 import { FORCE_FIXTURE } from "@/services/runtime";
 
@@ -18,7 +18,7 @@ const DETAILS = {
       ? "The founder pilot deposited USDC and redeemed vault shares. Public access is read-only."
       : "Preview the vault’s share conversion. Public access is read-only.",
   },
-  aave: { name: "Lending pool · Aave", label: "USDC in the reserve", description: "See how much USDC the Aave V3 pool holds. Supply and withdrawal through Sentinel are planned." },
+  aave: { name: "Lending pool · Aave", label: "USDC in the reserve", description: "Inspect USDC reserve liquidity and recorded pilot evidence. Public mainnet access is read-only." },
 } as const;
 
 export function VenuePreview({ venue }: { venue: Venue }) {
@@ -39,7 +39,7 @@ export function VenuePreview({ venue }: { venue: Venue }) {
   const result = query.data ?? snapshot;
   const receipts = venue === "spark"
     ? SPARK_RECEIPTS.filter(({ id }) => id === "boundedDeposit" || id === "boundedRedeem")
-    : venue === "uniswap" ? PILOT_RECEIPTS.filter(({ id }) => id === "boundedSwap") : [];
+    : venue === "uniswap" ? PILOT_RECEIPTS.filter(({ id }) => id === "boundedSwap") : AAVE_RECEIPTS;
   return (
     <section aria-labelledby={headingId} className="rounded-card border border-line p-5 sm:p-6" data-testid={`venue-preview-${venue}`}>
       <h2 id={headingId} className="section-title">{name}</h2>

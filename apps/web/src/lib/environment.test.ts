@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { DEFAULT_ENVIRONMENT, MAINNET_PILOT, envStorageKey, mainnetCapabilityMatrix, mainnetStatusSummary, parseAppEnvironment, parseMainnetPilotManifest, resolveInitialEnvironment } from "./environment.ts";
+import { createNetworkPreference } from "./network-selection.ts";
 import { ok, unavailable } from "./maybe.ts";
 import { OKX_SWITCHES, okxSwitches } from "./okx-switches.ts";
 import { TAPEOUT, type TapeoutConfig } from "./tapeout.ts";
@@ -17,19 +18,29 @@ test("parseAppEnvironment accepts mainnet/196 and testnet/1952 and rejects unkno
   assert.equal(parseAppEnvironment(undefined), null);
 });
 
-test("resolveInitialEnvironment prefers URL param over storage and defaults to testnet", () => {
-  assert.equal(DEFAULT_ENVIRONMENT, "testnet");
-  assert.equal(resolveInitialEnvironment(null, null), "testnet");
+test("URL and stored selections override the build default independently", () => {
+  assert.equal(DEFAULT_ENVIRONMENT, parseAppEnvironment(process.env.NEXT_PUBLIC_SENTINEL_ENVIRONMENT) ?? "testnet");
+  assert.equal(resolveInitialEnvironment(null, null), DEFAULT_ENVIRONMENT);
+  assert.equal(resolveInitialEnvironment(null, null, "mainnet"), "mainnet");
+  assert.equal(resolveInitialEnvironment("testnet", null, "mainnet"), "testnet");
   assert.equal(resolveInitialEnvironment(undefined, "mainnet"), "mainnet");
   assert.equal(resolveInitialEnvironment("testnet", "mainnet"), "testnet");
   assert.equal(resolveInitialEnvironment("mainnet", "testnet"), "mainnet");
   assert.equal(resolveInitialEnvironment("invalid", "mainnet"), "mainnet");
-  assert.equal(resolveInitialEnvironment("invalid", "garbage"), "testnet");
-  // Environment-locked deployments (separate mainnet vs testnet Vercel projects) cannot be overridden by URL or storage
-  assert.equal(resolveInitialEnvironment("testnet", "testnet", "mainnet"), "mainnet");
-  assert.equal(resolveInitialEnvironment("mainnet", "mainnet", "testnet"), "testnet");
+  assert.equal(resolveInitialEnvironment("invalid", "garbage"), DEFAULT_ENVIRONMENT);
   assert.equal(envStorageKey("mainnet", "draft"), "peridot-196:draft");
   assert.equal(envStorageKey("testnet", "draft"), "peridot-1952:draft");
+});
+
+test("the wallet and UI keep an explicit session network when persistent storage is blocked", () => {
+  const preference = createNetworkPreference();
+  const blocked = () => { throw new Error("storage blocked"); };
+  assert.equal(preference.read(null, blocked), DEFAULT_ENVIRONMENT);
+  preference.select("mainnet", blocked);
+  assert.equal(preference.read(null, blocked), "mainnet");
+  assert.equal(preference.read("1952", blocked), "testnet");
+  preference.select("testnet", blocked);
+  assert.equal(preference.read(null, blocked), "testnet");
 });
 
 test("mainnetStatusSummary reflects current repo config: X Layer/Ethereum/Solana on, Base disabled, TapeOut pending or published, writes strictly disabled", () => {

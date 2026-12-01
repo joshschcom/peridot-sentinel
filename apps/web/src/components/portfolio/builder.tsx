@@ -17,9 +17,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Button, ButtonLink, cx } from "@/components/ui/core";
 import { useEnvironment } from "@/hooks/use-environment";
 import { CAPABILITIES } from "@/lib/portfolio/capabilities";
-import { DRAFT_STORAGE_KEY, DRAFT_STEP_KEY, type PortfolioDraft, allocationProblem, emptyDraft, evaluatePortfolioFeasibility, optInProblem, parseMoney, readDraft, serialiseDraft, toPortfolioConfig } from "@/lib/portfolio/plan";
+import { type PortfolioDraft, allocationProblem, emptyDraft, evaluatePortfolioFeasibility, optInProblem, parseMoney, toPortfolioConfig } from "@/lib/portfolio/plan";
 import { type CheckedStrategy, parseStrategy } from "@/lib/strategy";
-import { BUILDER_STEPS, type BuilderStepId, KNOWN_ASSET_IDS, type StepProps, isStepId } from "./model";
+import { BUILDER_STEPS, type BuilderStepId, type StepProps, isStepId } from "./model";
+import { clearDeviceDraft, readDeviceDraft, saveDeviceDraft, saveDeviceStep } from "@/lib/portfolio/device-draft";
 import { DraftPlanner } from "./draft-planner";
 import { StepActivation } from "./step-activation";
 import { StepAssets } from "./step-assets";
@@ -31,19 +32,28 @@ import { StepReview } from "./step-review";
 import { StepStrategy } from "./step-strategy";
 import { PlanSummary, StepPreview } from "./summary";
 
-/** One draft per device. It holds the plan only: no address, no key, nothing a wallet gave. */
+/** One draft per network on this device. It holds the plan only: no address, no key, nothing a wallet gave. */
 const newSeed = () => `${Date.now().toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`;
 
 export function PortfolioBuilder({ art = {} }: { art?: StepProps["art"] }) {
+  const { env } = useEnvironment();
+  const sessionDrafts = useRef<Partial<Record<PortfolioDraft["environment"], PortfolioDraft>>>({});
+  return <NetworkBuilder key={env} env={env} art={art} sessionDrafts={sessionDrafts.current} />;
+}
+
+function NetworkBuilder({ env, art = {}, sessionDrafts }: {
+  env: PortfolioDraft["environment"];
+  art: StepProps["art"];
+  sessionDrafts: Partial<Record<PortfolioDraft["environment"], PortfolioDraft>>;
+}) {
   const params = useSearchParams();
   const requested = params.get("step");
   const step: BuilderStepId = isStepId(requested) ? requested : "1";
   const at = BUILDER_STEPS.findIndex((entry) => entry.id === step);
   const current = BUILDER_STEPS[at]!;
-  const { env } = useEnvironment();
   const view = CAPABILITIES[env];
 
-  const [draft, setDraft] = useState<PortfolioDraft>(() => emptyDraft("testnet"));
+  const [draft, setDraft] = useState<PortfolioDraft>(() => emptyDraft(env));
   // "loading" until the device's storage has been read; the page renders an empty plan meanwhile and never waits.
   const [storage, setStorage] = useState<"loading" | "empty" | "restored" | "saved" | "unavailable">("loading");
   const [savedAt, setSavedAt] = useState<string | null>(null);
@@ -55,23 +65,24 @@ export function PortfolioBuilder({ art = {} }: { art?: StepProps["art"] }) {
     let restored: PortfolioDraft | null = null;
     let available = true;
     try {
-      const text = window.localStorage.getItem(DRAFT_STORAGE_KEY);
-      restored = text ? readDraft(text, KNOWN_ASSET_IDS) : null;
+      restored = readDeviceDraft(window.localStorage, env);
     } catch {
       available = false;
+      restored = sessionDrafts[env] ?? null;
     }
-    setDraft(restored ?? emptyDraft("testnet", newSeed()));
+    setDraft(restored ?? emptyDraft(env, newSeed()));
     setStorage(!available ? "unavailable" : restored ? "restored" : "empty");
-  }, []);
+  }, [env, sessionDrafts]);
 
   const persist = useCallback((next: PortfolioDraft): boolean => {
+    sessionDrafts[next.environment] = next;
     try {
-      window.localStorage.setItem(DRAFT_STORAGE_KEY, serialiseDraft(next));
+      saveDeviceDraft(window.localStorage, next);
       return true;
     } catch {
       return false;
     }
-  }, []);
+  }, [sessionDrafts]);
 
   // Every change is kept on the device as it is made. Without storage the Builder works the same for this visit.
   useEffect(() => {
@@ -84,15 +95,10 @@ export function PortfolioBuilder({ art = {} }: { art?: StepProps["art"] }) {
     dirty.current = true;
     setDraft((now) => change(now));
   }, []);
-  // The plan follows the network the app is showing.
-  useEffect(() => {
-    if (storage !== "loading" && draft.environment !== env) setDraft((now) => ({ ...now, environment: env }));
-  }, [env, draft.environment, storage]);
-
   useEffect(() => {
     if (storage !== "saved" && storage !== "restored") return;
-    try { window.localStorage.setItem(DRAFT_STEP_KEY, step); } catch { /* In-memory navigation still works. */ }
-  }, [step, storage]);
+    try { saveDeviceStep(window.localStorage, env, step); } catch { /* In-memory navigation still works. */ }
+  }, [env, step, storage]);
 
   const go = useCallback((next: BuilderStepId) => {
     const query = new URLSearchParams(window.location.search);
@@ -116,12 +122,12 @@ export function PortfolioBuilder({ art = {} }: { art?: StepProps["art"] }) {
   };
   const startOver = () => {
     try {
-      window.localStorage.removeItem(DRAFT_STORAGE_KEY);
-      window.localStorage.removeItem(DRAFT_STEP_KEY);
+      clearDeviceDraft(window.localStorage, env);
     } catch {
       // Nothing was stored, so there is nothing to clear.
     }
     dirty.current = false;
+    delete sessionDrafts[env];
     setDraft(emptyDraft(env, newSeed()));
     setStorage((now) => (now === "unavailable" ? now : "empty"));
     setSavedAt(null);
@@ -211,13 +217,13 @@ export function PortfolioBuilder({ art = {} }: { art?: StepProps["art"] }) {
             {step === "2" ? <StepStrategy {...props} requestedProfile={params.get("template")} /> : null}
             {step === "3" ? <StepAutomation {...props} /> : null}
             {step === "4" ? <div className="space-y-10"><StepManagement {...props} /><MonitoringPreferences {...props} /></div> : null}
-            {step === "5" ? <StepReview {...props} reviewArt={art.multichain} onSave={save} savedAt={savedAt} storage={storage} /> : null}
+            {step === "5" ? <StepReview {...props} reviewArt={art?.["product-portfolio"]} onSave={save} savedAt={savedAt} storage={storage} /> : null}
             {step === "6" ? <StepFunding {...props} /> : null}
             {step === "7" ? <StepActivation {...props} /> : null}
           </div>
         </section>
 
-        <footer className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:sticky lg:inset-x-auto lg:bottom-0 lg:mt-7 lg:rounded-t-card lg:border lg:px-4">
+        <footer className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface pl-[max(1.25rem,env(safe-area-inset-left))] pr-[max(1.25rem,env(safe-area-inset-right))] pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:sticky lg:inset-x-auto lg:bottom-0 lg:mt-7 lg:rounded-t-card lg:border lg:px-4">
           {blocked ? (
             <p className="mb-3 text-sm text-muted sm:text-right" id="builder-blocked" data-testid="builder-blocked">
               {blocked}
@@ -248,7 +254,7 @@ export function PortfolioBuilder({ art = {} }: { art?: StepProps["art"] }) {
       </div>
 
       <aside className="hidden min-w-0 overflow-hidden rounded-widget border border-line bg-surface lg:sticky lg:top-20 lg:block lg:self-start" aria-label="Your plan">
-        {step === "1" ? <div className="p-6"><PlanSummary draft={draft} view={view} env={env} art={art.strategies} /></div> : <StepPreview {...props} step={step} />}
+        {step === "1" ? <div className="p-6"><PlanSummary draft={draft} view={view} env={env} art={art?.["product-portfolio"]} /></div> : <StepPreview {...props} step={step} />}
       </aside>
     </div>
   );

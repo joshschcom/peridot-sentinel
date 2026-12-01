@@ -4,6 +4,8 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { type ReactNode, Suspense, useEffect, useRef, useState } from "react";
 import { cx } from "@/components/ui/core";
 import { IconActivity, IconBorrow, IconChevronDown, IconCircuit, IconConnect, IconDiscover, IconDocs, IconEarn, IconEvidence, IconMore, IconPortfolio, IconShield, IconStrategy, IconStudio, IconTrade } from "@/components/ui/icons";
+import { InstallButton } from "@/components/pwa/install";
+import { useOnline } from "@/hooks/use-online";
 import { AssistantEntry } from "@/components/intelligence/assistant-panel";
 import { Sheet } from "@/components/ui/sheet";
 import { AVAILABILITY_LABEL, type Availability } from "@/lib/brand";
@@ -174,6 +176,7 @@ function MoreMenu({ view }: { view: string | null }) {
       {open ? (
         <div className="absolute top-12 left-0 z-40 w-60 rounded-card border border-line bg-surface p-2" data-testid="more-menu">
           <MenuGroups groups={groups} view={view} onNavigate={() => setOpen(false)} />
+          <InstallButton />
         </div>
       ) : null}
     </div>
@@ -202,7 +205,7 @@ function TabBar({ view }: { view: string | null }) {
   const tab = (active: boolean, enabled = true) => cx("flex h-16 w-full flex-col items-center justify-center gap-1 text-[0.6875rem] font-medium", active ? "text-fg" : enabled ? "text-faint" : "cursor-default text-faint opacity-60");
   return (
     <>
-      <nav aria-label="Primary" className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-line bg-bg xl:hidden" data-testid="tab-bar">
+      <nav aria-label="Primary" className="screen-insets pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-line bg-bg xl:hidden" data-testid="tab-bar">
         <ul className="mx-auto grid max-w-xl grid-cols-5">
           {TABS.map((item) => {
             const active = item.active(pathname, view);
@@ -233,6 +236,7 @@ function TabBar({ view }: { view: string | null }) {
       <Sheet open={more} onClose={() => setMore(false)} title="More">
         <div data-testid="more-nav">
           <MenuGroups groups={SHEET_GROUPS} view={view} onNavigate={() => setMore(false)} />
+          <InstallButton />
         </div>
       </Sheet>
     </>
@@ -281,6 +285,7 @@ function DraftReturn() {
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
+  const online = useOnline();
   const onboarding = usePathname() === "/portfolio/create";
   const { isMainnet } = useEnvironment();
   return (
@@ -288,32 +293,31 @@ export function AppShell({ children }: { children: ReactNode }) {
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-full focus:bg-inverse focus:px-4 focus:py-2 focus:text-sm focus:text-on-inverse">
         Skip to content
       </a>
-      <div className="sticky top-0 z-30">
+      <div className="sticky top-0 z-30 bg-bg pt-[env(safe-area-inset-top)]">
+        {!online && <p role="status" className="border-b border-line bg-subtle px-4 py-2 text-center text-sm">You’re offline. Reconnect for current balances and transactions.</p>}
         <MainnetPilotBanner />
-        <FixtureBanner />
-        <DeploymentBanner />
-        <WrongNetworkBanner />
-        <GasBanner />
-        <header className="border-b border-line bg-bg" data-testid="app-header">
+        {!isMainnet && <>
+          <FixtureBanner />
+          <DeploymentBanner />
+          <WrongNetworkBanner />
+          <GasBanner />
+        </>}
+        <header className="screen-insets border-b border-line bg-bg" data-testid="app-header">
           <div className="mx-auto flex h-16 max-w-[90rem] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
             <div className="flex min-w-0 items-center gap-6">
-              <Brand compact />
+              <div className="flex flex-col items-start md:block"><Brand compact /><span className="md:hidden"><EnvironmentSwitcher compact /></span></div>
               {viewAware((view) => (
                 <TopNav view={view} />
               ))}
             </div>
             <div className="flex shrink-0 items-center gap-1.5">
               <div className="mr-1.5 hidden md:block">
-                <EnvironmentSwitcher labels="short" />
+                <EnvironmentSwitcher />
               </div>
               <Suspense fallback={null}><AssistantEntry /></Suspense>
               <ThemeToggle />
               <WalletButton />
             </div>
-          </div>
-          {/* Below the tablet width the selector gets its own row, so the active network is never truncated. */}
-          <div className="px-4 pb-2.5 sm:px-6 md:hidden">
-            <EnvironmentSwitcher compact />
           </div>
         </header>
       </div>

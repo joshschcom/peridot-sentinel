@@ -7,6 +7,7 @@
 import { type Abi, type Hex, type TransactionReceipt, decodeErrorResult, encodeFunctionData } from "viem";
 import { getConnection, simulateContract, waitForTransactionReceipt, writeContract } from "wagmi/actions";
 import type { TxResult, TxState, TxStep } from "../../components/domain/tx-feedback.tsx";
+import { browserOnline } from "../../lib/connectivity.ts";
 import { WRITE_CHAIN } from "../../lib/chains.ts";
 import { mapContractError } from "../../lib/errors.ts";
 import { retryRead } from "../../lib/retry.ts";
@@ -105,6 +106,7 @@ export async function runPlan(plan: TxPlanStep[], successSummary: string, onStat
     return { ok: false, hashes, receipts };
   };
 
+  if (!browserOnline()) return fail(0, { name: "BrowserOffline" });
   const connection = getConnection(wagmiConfig);
   if (connection.status !== "connected" || !connection.address) return fail(0, { name: "WalletNotConnected", message: "Connect a wallet first" });
   if (connection.chainId !== WRITE_CHAIN.id) return fail(0, { name: "ChainMismatchError" });
@@ -130,7 +132,9 @@ export async function runPlan(plan: TxPlanStep[], successSummary: string, onStat
       // a supply depends on). Only the SIMULATION, which is a read, is asked again. A write is never re-sent.
       const simulation = receipts.length > 0 ? await retryRead(simulate, { attempts: 4, baseDelayMs: 700 }) : await simulate();
       if (call.returnsCode && typeof simulation.result === "bigint" && simulation.result !== 0n) return fail(index, { name: "MarketOperationFailed", args: [simulation.result] });
-      const hash = await writeContract(wagmiConfig, { ...simulation.request, gas: await gasWithHeadroom(wallet, call) } as never);
+      const gas = await gasWithHeadroom(wallet, call);
+      if (!browserOnline()) return fail(index, { name: "BrowserOffline" });
+      const hash = await writeContract(wagmiConfig, { ...simulation.request, gas } as never);
       hashes.push(hash);
       const receipt = await waitForTransactionReceipt(wagmiConfig, { hash, chainId: WRITE_CHAIN.id });
       receipts.push(receipt);

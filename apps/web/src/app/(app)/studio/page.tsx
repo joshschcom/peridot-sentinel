@@ -9,10 +9,10 @@ export default function StudioPage() {
   return (
     <StudioHome
       art={{
-        strategy: <Art name="strategies" tile={false} eager />,
-        market: <Art name="liquidity" tile={false} eager />,
-        circuit: <Art name="protection" tile={false} eager />,
-        vault: <Art name="vaults" tile={false} eager />,
+        strategy: <Art name="product-studio" tile={false} eager />,
+        market: <Art name="product-lending" tile={false} eager />,
+        circuit: <Art name="product-protection" tile={false} eager />,
+        vault: <Art name="product-savings" tile={false} eager />,
       }}
     />
   );

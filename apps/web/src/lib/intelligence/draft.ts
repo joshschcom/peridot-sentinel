@@ -35,6 +35,12 @@ export function proposePortfolio(text: string, environment: EnvironmentKey, seed
   const once = (key: string) => { if (seen.has(key)) throw Error("Specify a single " + key + "."); seen.add(key); };
   // Only remove commas inside valid thousand-grouped amounts. Never repair malformed decimals or weights.
   let normalized = text.trim().replace(/\b\d{1,3}(?:,\d{3})+(?=\b)/g, digits => digits.replaceAll(",", ""));
+  // Accept explicit currency units and dictated percentages without inferring an exchange rate.
+  normalized = normalized
+    .replace(/\b(USD|EUR)\s+(\d+(?:\.\d{1,2})?)\b/gi, (_all,unit:string,value:string) => (unit.toUpperCase()==="USD" ? "$" : "€") + value)
+    .replace(/\b(\d+(?:\.\d{1,2})?)\s+(USD|US dollars?|EUR|euros?)\b/gi, (_all,value:string,unit:string) => (/^eu/i.test(unit) ? "€" : "$") + value)
+    .replace(/(\d)\s+percent\b/gi,"$1%")
+    .replace(/\brebalance every (day|week|month)\b/gi, (_all,period:string) => "rebalance " + ({day:"daily",week:"weekly",month:"monthly"}[period.toLowerCase()]));
   // Equal shares are explicit in this phrasing. Never guess a risk profile or an unstated asset.
   normalized = normalized.replace(/(?:split|divide) ([$€]\s*\d+(?:\.\d{1,2})?) (?:equally|evenly|50\/50) between (\w+) and (\w+)(?=[.;!?]|$)/gi,
     (_all,amount:string,first:string,second:string) => "invest " + amount + ". Hold 50% " + first + " and 50% " + second);

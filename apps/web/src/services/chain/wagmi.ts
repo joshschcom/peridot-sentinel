@@ -1,6 +1,7 @@
 "use client";
 import { createConfig, http } from "wagmi";
 import { LEGACY_OKX, legacyProviders } from "../../lib/mobile-wallet.ts";
+import { okxConnect } from "./okx-connector.ts";
 import { injected } from "wagmi/connectors";
 import { TARGET_KIND, localDevChain, xLayerMainnet, xLayerTestnet } from "../../lib/chains.ts";
 
@@ -11,6 +12,7 @@ import { TARGET_KIND, localDevChain, xLayerMainnet, xLayerTestnet } from "../../
 export const wagmiConfig = createConfig({
   chains: TARGET_KIND === "local" ? [localDevChain, xLayerTestnet, xLayerMainnet] : [xLayerTestnet, xLayerMainnet, localDevChain],
   connectors: [
+    okxConnect,
     injected({ unstable_shimAsyncInject: 1_000 }),
     injected({ target: { id: LEGACY_OKX, name: "OKX Wallet", provider: (browser) => legacyProviders(browser).okx } }),
   ],
