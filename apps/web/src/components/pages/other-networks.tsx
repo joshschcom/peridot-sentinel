@@ -18,7 +18,7 @@
  *   - A build pinned to example data never calls the route (src/services/okx.ts). There, `?okx=<scenario>` shows a
  *     synthetic answer of every kind, labelled as an example.
  */
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { isAddress } from "viem";
 import { StrategyBadge } from "@/components/domain/strategy-bits";
 import { Badge, Button, Card, ExampleTag, Mono, Notice, Skeleton, cx } from "@/components/ui/core";
@@ -65,27 +65,29 @@ const names = (indexes: readonly OkxChainIndex[]): string => {
   return list.length <= 1 ? (list[0] ?? "") : `${list.slice(0, -1).join(", ")} and ${list[list.length - 1]}`;
 };
 
-export function OtherNetworks({ mode = "testnet" }: { mode?: "testnet" | "mainnet" }) {
+type SnapshotRenderer = (view: OkxPortfolioView | null, now: number) => ReactNode;
+
+export function OtherNetworks({ mode = "testnet", renderSnapshot }: { mode?: "testnet" | "mainnet"; renderSnapshot?: SnapshotRenderer }) {
   const scenario = useOkxScenario();
   const example = OKX_SOURCE === "example";
   const networks = example && scenario ? [...OKX_CHAIN_INDEXES] : enabledNetworks(OKX_SWITCHES);
   if (networks.length === 0) {
     // One line, in the style of the "Planned" bands: dashed, muted, no control.
     return (
-      <section aria-label={OTHER_NETWORKS_TITLE} className="rounded-card border border-dashed border-line-strong bg-subtle px-5 py-4 sm:px-6" data-testid="other-networks" data-state="planned" data-networks="">
+      <><section aria-label={OTHER_NETWORKS_TITLE} className="rounded-card border border-dashed border-line-strong bg-subtle px-5 py-4 sm:px-6" data-testid="other-networks" data-state="planned" data-networks="">
         <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-sm text-muted">
           <StrategyBadge status="planned" />
           <span>{OTHER_NETWORKS_TITLE}. Not available yet: nothing on this page reads another network.</span>
         </p>
-      </section>
+      </section>{renderSnapshot?.(null,0)}</>
     );
   }
-  return <Lookup networks={networks} scenario={scenario} example={example} mode={mode} />;
+  return <Lookup networks={networks} scenario={scenario} example={example} mode={mode} renderSnapshot={renderSnapshot} />;
 }
 
 type LookupState = { phase: "idle" } | { phase: "loading"; subjects: OkxSubject[] } | { phase: "done"; subjects: OkxSubject[]; view: OkxPortfolioView };
 
-function Lookup({ networks, scenario, example, mode }: { networks: OkxChainIndex[]; scenario: OkxFixtureScenario | null; example: boolean; mode: "testnet" | "mainnet" }) {
+function Lookup({ networks, scenario, example, mode, renderSnapshot }: { networks: OkxChainIndex[]; scenario: OkxFixtureScenario | null; example: boolean; mode: "testnet" | "mainnet"; renderSnapshot?: SnapshotRenderer }) {
   const wallet = useWallet();
   const connected = wallet.status === "connected" ? wallet.address : null;
   // On the testnet Portfolio this is a side feature: one row until the visitor opens it. The mainnet Portfolio is
@@ -160,7 +162,7 @@ function Lookup({ networks, scenario, example, mode }: { networks: OkxChainIndex
   }
 
   return (
-    <Card as="section" aria-labelledby="other-networks-title" data-testid="other-networks" data-mode={mode} data-open="true" data-state={state.phase} data-networks={networks.join(",")} data-source={OKX_SOURCE} data-credentials={view?.credentials ?? ""}>
+    <><Card as="section" aria-labelledby="other-networks-title" data-testid="other-networks" data-mode={mode} data-open="true" data-state={state.phase} data-networks={networks.join(",")} data-source={OKX_SOURCE} data-credentials={view?.credentials ?? ""}>
       <div className="px-5 pt-5 sm:px-6 sm:pt-6">
         <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
           <h2 id="other-networks-title" className="min-w-0 text-base font-semibold tracking-tight">
@@ -278,6 +280,8 @@ function Lookup({ networks, scenario, example, mode }: { networks: OkxChainIndex
         ) : null}
       </div>
     </Card>
+    {renderSnapshot?.(state.phase === "done" && !example && state.subjects.every((subject,i) => subjects[i]?.address === subject.address && subjects[i]?.chainIndex === subject.chainIndex) && state.subjects.length === subjects.length ? state.view : null,now)}
+    </>
   );
 }
 
