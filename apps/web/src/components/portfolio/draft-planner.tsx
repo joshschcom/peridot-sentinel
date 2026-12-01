@@ -1,4 +1,5 @@
 "use client";
+import { AssetIcon } from "@/components/marks";
 import { useState } from "react";
 import { Button } from "@/components/ui/core";
 import { CAPABILITIES } from "@/lib/portfolio/capabilities";
@@ -36,7 +37,7 @@ export function DraftPlanner({environment, existing, restoring, onClose, onApply
     {proposal?.ok && draft && <section aria-label="Proposed portfolio" aria-live="polite" className="space-y-4 rounded-widget border border-line bg-surface p-5 sm:p-7">
       <h2 className="section-title">Your proposed portfolio</h2>
       <p className="text-sm text-muted">{draft.targetAmount ? draft.displayCurrency + " " + draft.targetAmount + " · Wallet funding selected for review" : "No target budget set"}</p>
-      <ul className="divide-y divide-line border-y border-line">{draft.allocations.map(a => <li key={a.assetId} className="flex items-center justify-between gap-3 py-3"><span>{catalogue.assets.find(item => item.id === a.assetId)?.symbol ?? a.assetId}<small className="ml-2 text-muted">{a.strategy.choice === "planned" ? a.strategy.category + " · planned" : "Hold"}</small></span><b className="num">{a.weightBps / 100}%</b></li>)}
+      <ul className="divide-y divide-line border-y border-line">{draft.allocations.map(a => <li key={a.assetId} className="flex items-center justify-between gap-3 py-3"><span className="flex flex-wrap items-center gap-2"><AssetIcon assetId={a.assetId} size={22}/>{catalogue.assets.find(item => item.id === a.assetId)?.symbol ?? a.assetId}<small className="ml-2 text-muted">{a.strategy.choice === "planned" ? a.strategy.category + " · planned" : "Hold"}</small></span><b className="num">{a.weightBps / 100}%</b></li>)}
       {draft.reserveBps > 0 && <li className="flex justify-between py-3">Reserve <b>{draft.reserveBps/100}%</b></li>}</ul>
       <p className="text-sm">{catalogue.management.find(m => m.id === draft.management.method)?.label} · {draft.automation.rebalancingEnabled ? draft.automation.checkCadence + " rebalancing at " + draft.automation.maxDriftBps/100 + "% drift" : "Rebalancing off"} · Cost limit {draft.automation.maxTransactionCostBps/100}%</p>
       {draft.automation.minLiquidReserveBps > 0 && <p className="text-sm">Minimum liquid reserve · {draft.automation.minLiquidReserveBps / 100}%</p>}

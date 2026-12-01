@@ -6,6 +6,7 @@
  * "Save draft" keeps the plan on this device and needs no wallet. The plan is judged by the SDK
  * (`toPortfolioConfig`): a complete plan gets its content hash, an incomplete one is still saved and says why.
  */
+import { AssetNetworkBadge } from "@/components/marks";
 import { modeLabels, runtimeLabels } from "@/lib/portfolio/alpha";
 import type { ReactNode } from "react";
 import { Button, cx } from "@/components/ui/core";
@@ -14,7 +15,7 @@ import { Help } from "@/components/ui/tooltip";
 import { EXPANSION } from "@/lib/expansion";
 import { CAPABILITIES } from "@/lib/portfolio/capabilities";
 import { NAME_LIMIT, PORTFOLIO_SCHEMA_VERSION, formatMoney, parseMoney, percentText, budgetPortions } from "@/lib/portfolio/plan";
-import { Glyph, INPUT, ROWS, StatusMark, TEXT_LINK } from "./bits";
+import { INPUT, ROWS, StatusMark, TEXT_LINK } from "./bits";
 import { type BuilderStepId, type StepProps, assetOf, allocationStanding, categoryOf, docsHref, itemOf, strategyLabel } from "./model";
 
 export function StepReview({ draft, update, view, env, plan, feasibility, go, reviewArt, onSave, savedAt, storage }: StepProps & { reviewArt?: ReactNode; onSave: () => void; savedAt: string | null; storage: string }) {
@@ -77,7 +78,7 @@ export function StepReview({ draft, update, view, env, plan, feasibility, go, re
             {rows.map(({ entry, standing }, index) => (
               <li key={entry.assetId} className="flex items-center justify-between gap-4 py-3.5" data-review-asset={entry.assetId} data-runs={String(standing.runs)}>
                 <span className="flex min-w-0 items-center gap-3">
-                  <Glyph symbol={standing.asset?.symbol ?? "?"} assetClass={standing.asset?.assetClass ?? ""} size={32} muted={!standing.runs} />
+                  <AssetNetworkBadge assetId={entry.assetId} size={32} />
                   <span className="min-w-0">
                     <span className="block truncate text-[0.9375rem] font-medium">
                       {standing.asset?.symbol ?? entry.assetId} <span className="font-normal text-muted">· {strategyLabel(view, entry.strategy)}</span>

@@ -1,12 +1,12 @@
 "use client";
 /**
- * Small shared pieces of the Portfolio Builder: the status mark, an option card, a switch row, a monogram glyph
+ * Small shared pieces of the Portfolio Builder: the status mark, an option card, a switch row
  * and the link into an existing flow. Presentation only.
  */
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { buttonClass, cx } from "@/components/ui/core";
-import { IconArrowRight, IconCheck, IconCircuit, IconMarkets, IconPortfolio } from "@/components/ui/icons";
+import { IconArrowRight, IconCheck } from "@/components/ui/icons";
 import type { BuilderStepId } from "./model";
 import type { CapabilityStatus, Handoff, ItemView } from "@/lib/portfolio/capabilities";
 
@@ -33,29 +33,6 @@ export function StatusMark({ item, className }: { item: Pick<ItemView, "status" 
       {stuck ? "Not in this app yet" : item.statusLabel}
     </span>
   );
-}
-
-/** Mock assets retain a small test marker. Fund, equity and collateral icons describe the asset class. */
-export function Glyph({ symbol, assetClass, size = 36 }: { symbol: string; assetClass: string; size?: number; muted?: boolean }) {
-  const mock = /^m[A-Z]/.test(symbol);
-  const code = mock ? symbol.slice(1) : symbol;
-  const logo = (paths: ReactNode) => <svg width="66%" height="66%" viewBox="0 0 24 24" fill="currentColor">{paths}</svg>;
-  let mark: ReactNode;
-  switch (code) {
-    case "ETH": mark = logo(<><path d="M12 1 5 12l7 4 7-4Z" /><path opacity=".6" d="m5 14 7 9 7-9-7 4Z" /></>); break;
-    case "SOL": mark = logo(<path d="M6 4h16l-4 4H2zm-4 6h16l4 4H6zm4 6h16l-4 4H2z" />); break;
-    case "WOKB": mark = logo(<><circle cx="7" cy="12" r="5"/><circle cx="13" cy="6" r="5" opacity=".8"/><circle cx="18" cy="14" r="5" opacity=".65"/><circle cx="11" cy="18" r="5" opacity=".78"/></>); break;
-    case "USDC": mark = logo(<><path d="M7.4 3.8a9 9 0 0 0 0 16.4m9.2-16.4a9 9 0 0 1 0 16.4m-1.6-12c-1-2.8-7-2.4-7 .6 0 3.6 8 1.8 8 5.7 0 3.1-6.7 3.6-8 .4m4-11v2.3m0 9.8v2.4" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/></>); break;
-    case "BTC": mark = <b className="rotate-12">₿</b>; break;
-    case "EUR": mark = "€"; break;
-    case "spUSDC": mark = logo(<path d="m14 1-12 13h8l-1 9L22 9h-9z"/>); break;
-    case "COL": mark = <IconCircuit size={Math.round(size*.6)}/>; break;
-    case "NVDAx": mark = <IconMarkets size={Math.round(size*.6)}/>; break;
-    default: mark = <IconPortfolio size={Math.round(size*.6)}/>;
-  }
-  return <span aria-hidden="true" data-glyph={assetClass} className="relative grid shrink-0 place-items-center rounded-full border border-line-strong bg-inverse font-medium text-on-inverse" style={{width:size,height:size,fontSize:size*.62}}>
-    {mark}{mock && <span className="absolute -right-1 -bottom-0.5 rounded-full border border-line-strong bg-surface px-1 text-[8px] font-semibold leading-3 text-fg">T</span>}
-  </span>;
 }
 
 /** One option of a single choice, as a card. Used inside an element with role="radiogroup". */

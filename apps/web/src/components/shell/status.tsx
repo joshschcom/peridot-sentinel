@@ -1,4 +1,5 @@
 "use client";
+import { NetworkIcon } from "@/components/marks";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getBalance } from "wagmi/actions";
 import { useState } from "react";
@@ -24,7 +25,7 @@ export function NetworkPill({ className }: { className?: string }) {
         data-testid="network-pill"
         data-env="mainnet"
       >
-        <span className="size-1.5 rounded-full bg-success" aria-hidden="true" />
+        <NetworkIcon chainId={196} size={16} />
         <span className="sm:hidden">Mainnet</span>
         <span className="hidden sm:inline">Mainnet · Read-only</span>
         <span className="num hidden text-faint sm:inline">X Layer · 196</span>
@@ -33,7 +34,7 @@ export function NetworkPill({ className }: { className?: string }) {
   }
   return (
     <span className={cx("inline-flex h-8 items-center gap-2 rounded-full border border-line-strong px-3 text-xs font-medium whitespace-nowrap", className)} title={`${WRITE_CHAIN.name}, chain ${WRITE_CHAIN_ID}. Test tokens only.`} data-testid="network-pill" data-env="testnet">
-      <span className="size-1.5 rounded-full bg-warning" aria-hidden="true" />
+      <NetworkIcon chainId={WRITE_CHAIN_ID} size={16} />
       <span className="sm:hidden">{TARGET_LABEL_SHORT}</span>
       <span className="hidden sm:inline">{TARGET_LABEL}</span>
       <span className="num hidden text-faint sm:inline">{TARGET_DETAIL}</span>

@@ -3,6 +3,7 @@
  * Real wallet implementation on wagmi core actions (injected / EIP-6963: OKX Wallet, MetaMask, ...).
  * The OKX app opens this site in its injected browser.
  */
+import { OKX_CONNECT_ID } from "../../lib/mobile-wallet.ts";
 import { connect, disconnect, getConnection, getConnectors, switchChain, watchConnection, watchConnectors } from "wagmi/actions";
 import { availableConnectors } from "../../lib/mobile-wallet.ts";
 import { WRITE_CHAIN } from "../../lib/chains.ts";
@@ -44,7 +45,9 @@ export const chainWalletService: WalletService = {
   listConnectors: () => {
     const connectors = getConnectors(wagmiConfig);
     if (typeof window === "undefined") return [];
-    return availableConnectors(connectors, window).map((connector) => ({ id: connector.uid, name: connector.name, icon: connector.icon }));
+    return availableConnectors(connectors, window).map((connector) => ({ id: connector.uid, name: connector.name, icon: connector.icon,
+      brand: connector.type === "okxConnect" && connector.id === OKX_CONNECT_ID ? "okx" : undefined,
+    }));
   },
   connect: async (connectorId) => {
     const connector = getConnectors(wagmiConfig).find((entry) => entry.uid === connectorId);

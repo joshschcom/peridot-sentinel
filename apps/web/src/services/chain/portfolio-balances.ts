@@ -42,7 +42,7 @@ export function readPortfolioBalances(owner: Address, signal: AbortSignal) {
           rpc.readContract({ ...at, address: token, abi: ABI.token, functionName: "decimals" }),
           rpc.readContract({ ...at, address: token, abi: ABI.token, functionName: "symbol" }),
         ]);
-        return { supplied: shares * exchangeRate / 10n ** 18n, idle, decimals, symbol };
+        return { address: token, supplied: shares * exchangeRate / 10n ** 18n, idle, decimals, symbol };
       };
       const [collateral, debtAsset, borrowed] = await Promise.all([position(collateralMarket, collateralToken), position(debtMarket, debtToken),
         rpc.readContract({ ...at, address: debtMarket, abi: ABI.pToken, functionName: "borrowBalanceStored", args: [account] })]);

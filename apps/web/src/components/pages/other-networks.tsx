@@ -18,6 +18,7 @@
  *   - A build pinned to example data never calls the route (src/services/okx.ts). There, `?okx=<scenario>` shows a
  *     synthetic answer of every kind, labelled as an example.
  */
+import { AssetNetworkBadge, NetworkIcon, ProtocolIcon } from "@/components/marks";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { isAddress } from "viem";
 import { StrategyBadge } from "@/components/domain/strategy-bits";
@@ -330,7 +331,7 @@ function NetworkCard({ network, now, example }: { network: OkxNetworkView; now: 
   return (
     <li className="min-w-0 rounded-control border border-line p-4" data-testid="other-network" data-network={network.chainIndex} data-status={network.status} data-reason={network.reason ?? ""} data-stale={String(seen.stale)} data-usd={network.walletUsd ?? ""}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-sm font-semibold">
+        <h3 className="inline-flex items-center gap-1.5 text-sm font-semibold"><NetworkIcon chainId={Number(network.chainIndex)} size={18} />
           {OKX_NETWORKS[network.chainIndex].name} <span className="font-normal text-muted">mainnet</span>
         </h3>
         <Badge tone={words.tone === "success" ? "success" : words.tone === "warning" ? "warning" : "neutral"} wrap>
@@ -346,10 +347,10 @@ function NetworkCard({ network, now, example }: { network: OkxNetworkView; now: 
             <span className="num text-xl font-semibold tracking-tight" data-testid="other-network-usd">
               {network.walletUsd === null ? <span className="font-normal text-faint">No estimate</span> : formatUsdString(network.walletUsd)}
             </span>
-            <span className="text-[0.8125rem] text-muted">OKX estimate · wallet tokens only</span>
+            <span className="text-[0.8125rem] text-muted"><ProtocolIcon protocol="okx" size={14} className="mr-1 align-middle"/>OKX estimate · wallet tokens only</span>
             {example ? <ExampleTag /> : null}
           </div>
-          <TokenList tokens={network.tokens} />
+          <TokenList tokens={network.tokens} chainId={network.chainIndex} />
         </>
       ) : (
         <p className="mt-3 text-sm text-muted" data-testid="other-network-detail">
@@ -366,14 +367,14 @@ function NetworkCard({ network, now, example }: { network: OkxNetworkView; now: 
   );
 }
 
-function TokenList({ tokens }: { tokens: OkxTokenView[] }) {
+function TokenList({ tokens, chainId }: { tokens: OkxTokenView[]; chainId: OkxChainIndex }) {
   const first = tokens.slice(0, TOKENS_SHOWN);
   const rest = tokens.slice(TOKENS_SHOWN);
   return (
     <div className="mt-3 text-sm" data-testid="other-network-tokens" data-count={tokens.length}>
       <ul className="divide-y divide-line">
         {first.map((token, index) => (
-          <TokenRow key={`${token.tokenAddress ?? "native"}-${index}`} token={token} />
+          <TokenRow key={`${token.tokenAddress ?? "native"}-${index}`} token={token} chainId={chainId} />
         ))}
       </ul>
       {rest.length > 0 ? (
@@ -383,7 +384,7 @@ function TokenList({ tokens }: { tokens: OkxTokenView[] }) {
           </summary>
           <ul className="divide-y divide-line border-t border-line">
             {rest.map((token, index) => (
-              <TokenRow key={`${token.tokenAddress ?? "native"}-${index}`} token={token} />
+              <TokenRow key={`${token.tokenAddress ?? "native"}-${index}`} token={token} chainId={chainId} />
             ))}
           </ul>
         </details>
@@ -393,12 +394,12 @@ function TokenList({ tokens }: { tokens: OkxTokenView[] }) {
 }
 
 /** The symbol is the provider's text for a token anyone can create: plain text, cut to a line, never a link. */
-function TokenRow({ token }: { token: OkxTokenView }) {
+function TokenRow({ token, chainId }: { token: OkxTokenView; chainId: OkxChainIndex }) {
   const symbol = token.symbol.length > 20 ? `${token.symbol.slice(0, 20)}…` : token.symbol;
   return (
     <li className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 py-2" data-token={token.tokenAddress ?? "native"}>
       <span className="min-w-0">
-        <span className="font-medium [overflow-wrap:anywhere]">{symbol}</span>{" "}
+        <span className="inline-flex items-center gap-2 font-medium [overflow-wrap:anywhere]"><AssetNetworkBadge chainId={Number(chainId)} address={token.tokenAddress ?? undefined} isNative={token.isNative} size={24} />{symbol}</span>{" "}
         <span className="text-xs text-faint">{token.isNative ? "native" : token.tokenAddress ? <span className="font-mono">{shortAddress(token.tokenAddress)}</span> : null}</span>
       </span>
       <span className="num ml-auto min-w-0 text-right">

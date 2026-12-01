@@ -180,7 +180,8 @@ function parseToken(chainIndex: OkxChainIndex, value: unknown): OkxTokenView | n
   const token = record(value);
   if (!token || typeof token.isNative !== "boolean") return null;
   const { tokenAddress, symbol, balance, rawBalance, priceUsd } = token;
-  if (tokenAddress === null ? !token.isNative : typeof tokenAddress !== "string" || !(OKX_NETWORKS[chainIndex].kind === "evm" ? isEvmAddress(tokenAddress) : isSolanaAddress(tokenAddress))) return null;
+  if (token.isNative !== (tokenAddress === null)) return null;
+  if (tokenAddress !== null && (typeof tokenAddress !== "string" || !(OKX_NETWORKS[chainIndex].kind === "evm" ? isEvmAddress(tokenAddress) : isSolanaAddress(tokenAddress)))) return null;
   // The symbol is somebody's text. It is kept only as printable characters of a bounded length, and rendered as text.
   if (typeof symbol !== "string" || symbol.length === 0 || symbol.length > 64 || !printable(symbol)) return null;
   if (!isDecimalString(balance)) return null;

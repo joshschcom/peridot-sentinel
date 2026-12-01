@@ -300,6 +300,7 @@ export interface WalletConnectorInfo {
   id: string;
   name: string;
   icon?: string;
+  brand?: "okx";
 }
 
 export type WalletState =

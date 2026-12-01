@@ -1,4 +1,5 @@
 "use client";
+import { ProtocolIcon } from "@/components/marks";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { Button, Notice, buttonClass } from "@/components/ui/core";
@@ -150,7 +151,7 @@ export function WalletButton({ prominent = false }: { prominent?: boolean } = {}
                 disabled={pending !== null || wallet.status === "connecting"}
                 className="flex min-h-14 w-full items-center gap-3 rounded-control border border-line px-4 text-left text-[0.9375rem] font-medium hover:border-line-strong hover:bg-raised disabled:opacity-50"
               >
-                {connector.icon?.startsWith("data:image/") ? (
+                {connector.brand === "okx" ? <ProtocolIcon protocol="okx" size={24} label="" /> : connector.icon?.startsWith("data:image/") ? (
                   // eslint-disable-next-line @next/next/no-img-element -- EIP-6963 icons are data URIs announced by the wallet
                   <img src={connector.icon} alt="" width={24} height={24} className="size-6 rounded" />
                 ) : (

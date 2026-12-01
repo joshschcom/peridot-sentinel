@@ -8,6 +8,7 @@
  * Nothing chosen here grants anything. The plan keeps a category and a content hash; the strategy wizard is where
  * the exact operation, budget and expiry are reviewed and signed.
  */
+import { AssetIcon, ProtocolIcon } from "@/components/marks";
 import { consumerStrategy, type ConsumerStrategy } from "@/lib/consumer-strategies";
 import { useSearchParams } from "next/navigation";
 import { CatalogueChoices } from "./catalogue-choices";
@@ -18,7 +19,7 @@ import { IconCheck, IconChevronDown, IconDiscover } from "@/components/ui/icons"
 import type { DraftStrategy } from "@/lib/portfolio/plan";
 import { percentText } from "@/lib/portfolio/plan";
 import { CURATED, type CheckedStrategy, IMPORT_LIMIT, parseStrategy, refusalHints } from "@/lib/strategy";
-import { Glyph, INPUT, StatusMark, TEXT_LINK } from "./bits";
+import { INPUT, StatusMark, TEXT_LINK } from "./bits";
 import { type StepProps, assetOf, itemOf, strategyKey, strategyLabel, strategyOptions } from "./model";
 
 type StrategyStepProps = StepProps & {requestedProfile?: string | null};
@@ -68,13 +69,13 @@ function StrategyChoices({initialProduct,...props}: StrategyStepProps & {initial
         {reviewLink}
       </div>
       <div className="mb-4 hidden flex-wrap gap-2 sm:flex" role="group" aria-label="Choose an allocation">{draft.allocations.map((row) => {
-        const target=assetOf(view,row.assetId); return target && <button key={row.assetId} type="button" aria-pressed={row.assetId === entry.assetId} onClick={() => setPicked(row.assetId)} className={cx("flex min-h-11 items-center gap-2 rounded-full border px-3 text-sm",row.assetId === entry.assetId ? "border-fg bg-subtle font-semibold" : "border-line")}><Glyph symbol={target.symbol} assetClass={target.assetClass} size={22}/>{target.symbol}<span className="num text-muted">{percentText(row.weightBps)}%</span></button>;
+        const target=assetOf(view,row.assetId); return target && <button key={row.assetId} type="button" aria-pressed={row.assetId === entry.assetId} onClick={() => setPicked(row.assetId)} className={cx("flex min-h-11 items-center gap-2 rounded-full border px-3 text-sm",row.assetId === entry.assetId ? "border-fg bg-subtle font-semibold" : "border-line")}><AssetIcon assetId={target.id} size={22}/>{target.symbol}<span className="num text-muted">{percentText(row.weightBps)}%</span></button>;
       })}{reviewLink}</div>
       <div data-testid={`builder-strategy-row-${entry.assetId}`} data-strategy={pickedKey}>
         <div className="grid grid-cols-2 gap-3" role="group" aria-label={`Strategy products for ${asset.symbol}`}>{cards.map((card) => {
           const option = optionsWithPlans.find((opt) => opt.key === card.key);
           const active = pickedKey === card.key || (card.label === "Custom strategy" && pickedKey.startsWith("custom:"));
-          return <button key={card.label} type="button" data-testid={`builder-product-${card.image}`} disabled={!option} aria-pressed={active} onClick={() => option && assign(entry.assetId,option.strategy)} className={cx("group relative flex flex-col items-stretch overflow-hidden rounded-card border bg-surface p-3 text-left sm:p-4",active ? "border-fg" : "border-line hover:border-line-strong")}><span className="absolute top-3 right-3 z-10 grid size-5 place-items-center rounded-full border border-line-strong bg-surface" aria-hidden="true">{active && <IconCheck size={13}/>}</span>{art?.[card.slot] && <span className="mb-2 flex h-20 items-center justify-center overflow-hidden rounded-control bg-subtle sm:mb-3 sm:h-24 [&>*]:w-24">{art[card.slot]}</span>}<span className="block font-semibold">{card.label}</span><span className="mt-1 block text-xs text-muted sm:text-sm">{card.body}</span>{option?.group === "Planned" && <span className="mt-2 block text-xs font-medium text-muted">Planning only</span>}</button>;
+          return <button key={card.label} type="button" data-testid={`builder-product-${card.image}`} disabled={!option} aria-pressed={active} onClick={() => option && assign(entry.assetId,option.strategy)} className={cx("group relative flex flex-col items-stretch overflow-hidden rounded-card border bg-surface p-3 text-left sm:p-4",active ? "border-fg" : "border-line hover:border-line-strong")}><span className="absolute top-3 right-3 z-10 grid size-5 place-items-center rounded-full border border-line-strong bg-surface" aria-hidden="true">{active && <IconCheck size={13}/>}</span>{art?.[card.slot] && <span className="mb-2 flex h-20 items-center justify-center overflow-hidden rounded-control bg-subtle sm:mb-3 sm:h-24 [&>*]:w-24">{art[card.slot]}</span>}<span className="block font-semibold">{card.image === "strategies" && mainUsdc && <ProtocolIcon protocol="aave" size={16} className="mr-1 align-middle"/>}{card.image === "vaults" && spark && <ProtocolIcon protocol="spark" size={16} className="mr-1 align-middle"/>}{card.label}</span><span className="mt-1 block text-xs text-muted sm:text-sm">{card.body}</span>{option?.group === "Planned" && <span className="mt-2 block text-xs font-medium text-muted">Planning only</span>}</button>;
         })}</div>
         <details className="mt-3 rounded-control border border-line p-3 text-sm"><summary className="cursor-pointer font-medium">All templates for {asset.symbol}</summary><label className="mt-3 block">Assigned strategy<select className={INPUT+" mt-1"} value={pickedKey} onChange={(e) => {const option=optionsWithPlans.find((opt) => opt.key === e.target.value);if(option) assign(entry.assetId,option.strategy);}} data-testid={`builder-strategy-${entry.assetId}`}>{optionsWithPlans.map((opt) => <option value={opt.key} key={opt.key}>{opt.label}{opt.group ? ` · ${opt.group}` : ""}</option>)}</select></label></details>
         <p className="mt-2 text-sm text-muted" role="status">{asset.symbol} · {strategyLabel(view,entry.strategy)}</p>

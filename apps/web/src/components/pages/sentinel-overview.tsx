@@ -1,4 +1,5 @@
 "use client";
+import { AssetIcon } from "@/components/marks";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { useOnline } from "@/hooks/use-online";
@@ -136,7 +137,9 @@ function ObservedBalances({ snapshot }: { snapshot: Awaited<ReturnType<typeof re
     {snapshot.accounts.length === 0 ? <p className="mt-4 text-sm">The market registry returned no v1 lending accounts for this wallet at this block.</p> :
       <ul className="mt-4 divide-y divide-line border-y border-line">{snapshot.accounts.map(row => {
         const {collateral, debtAsset} = row;
-        const amount = (quantity: bigint, token: typeof collateral) => `${formatAmount(quantity, token.decimals)} ${token.symbol}`;
+        const amount = (quantity: bigint, token: typeof collateral) => (
+          <span className="inline-flex items-center gap-1.5"><AssetIcon chainId={WRITE_CHAIN_ID} address={token.address} size={22} />{formatAmount(quantity, token.decimals)} {token.symbol}</span>
+        );
         return <li key={row.account} className="py-4">
           <h3 className="font-medium">Market #{row.index} <span title={row.account} className="ml-1 font-mono text-xs font-normal text-muted">{shortAddress(row.account)}</span></h3>
           <dl className="mt-3 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
@@ -346,7 +349,7 @@ function Summary({ accounts }: { accounts: SentinelAccount[] }) {
   );
 }
 
-function Fact({ label, value, sub }: { label: string; value: React.ReactNode; sub?: string }) {
+function Fact({ label, value, sub }: { label: string; value: React.ReactNode; sub?: React.ReactNode }) {
   return (
     <div className="min-w-0">
       <dt className="text-[0.8125rem] text-muted">{label}</dt>
@@ -591,7 +594,7 @@ function WithdrawSheet({ account, market, open, onClose }: { account: SentinelAc
             const t = option === "debt" ? market.debt.token : market.collateral.token;
             return (
               <button key={option} type="button" aria-pressed={asset === option} onClick={() => { setAsset(option); setText(""); }} className={`min-h-11 rounded-control border px-3 py-2 text-left font-medium ${asset === option ? "border-fg" : "border-line text-muted hover:text-fg"}`} data-testid={`withdraw-asset-${option}`}>
-                {t.symbol}
+                <span className="inline-flex items-center gap-2"><AssetIcon chainId={WRITE_CHAIN_ID} address={t.address.status === "ok" ? t.address.value : undefined} size={20} />{t.symbol}</span>
                 <span className="num block text-xs font-normal text-muted">Idle: {tokenAmount(option === "debt" ? account.position.idleDebtAsset : account.position.idleCollateral, t)}</span>
               </button>
             );

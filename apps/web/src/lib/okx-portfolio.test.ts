@@ -164,6 +164,7 @@ test("fail closed per network: an answer for another address, a wrong shape or a
     ["number balance", net(SUBJECTS[0]!, { tokens: [token({ balance: 1.5 })] })],
     ["negative balance", net(SUBJECTS[0]!, { tokens: [token({ balance: "-1" })] })],
     ["price with a currency sign", net(SUBJECTS[0]!, { tokens: [token({ priceUsd: "$2" })] })],
+    ["contract masquerading as native", net(SUBJECTS[0]!, { tokens: [token({ isNative: true, symbol: "OKB" })] })],
     ["raw units with a fraction", net(SUBJECTS[0]!, { tokens: [token({ rawBalance: "1.5" })] })],
     ["exponent estimate", net(SUBJECTS[0]!, { walletUsd: "1e20" })],
     ["number estimate", net(SUBJECTS[0]!, { walletUsd: 3 })],
