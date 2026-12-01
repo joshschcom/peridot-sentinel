@@ -93,6 +93,10 @@ export function pilotReceiptLinks(value: unknown, venue: "uniswap" | "spark" = "
   });
 }
 export const PILOT_RECEIPTS = pilotReceiptLinks(RAW_CONFIG.mainnetPilot.json);
+export const AAVE_RECEIPTS = RAW_CONFIG.aaveReceipts.flatMap(receipt => {
+  const href = explorerTxUrl(196,receipt.hash);
+  return href ? [{...receipt,href,amounts:null}] : [];
+});
 export const SPARK_RECEIPTS = pilotReceiptLinks(RAW_CONFIG.sparkPilot.json, "spark");
 export const SPARK_PILOT_VERIFIED = SPARK_RECEIPTS.some(({ id }) => id === "boundedDeposit") &&
   SPARK_RECEIPTS.some(({ id }) => id === "boundedRedeem");
