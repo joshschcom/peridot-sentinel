@@ -1,0 +1,66 @@
+{
+  "label": "PUBLIC-MAINNET-196",
+  "schema": "peridot-mainnet-spark-p1-deployment-v1",
+  "chainId": 196,
+  "deployedAtUtc": "2026-12-01T09:35:57.588Z",
+  "deployer": "0x36664cC6D129181572C7EF1b9572828A048B3914",
+  "owner": "0xEcC234FCe91fF2bb112f8f4a4aB4F235A5cE3937",
+  "p1aFabricationReceipt": {
+    "hash": "0xd5f1ddec21f4ee9d21fc9ab4418df59434cbb832ab357275c5bf65cd3e30d54b",
+    "block": "77346823",
+    "blockHash": "0x8df06a63f57a8ae4330d2c6e198bbca8161972a651f81031dadbc572d2973706"
+  },
+  "vaultCircuitId": "5",
+  "nativeParityVectorsVerified": 10,
+  "contracts": {
+    "NativeVaultPolicy": "0x64E7A8e38EfA5941a035b4595C589826495764Af",
+    "MainnetSparkVaultAdapter": "0x6d1ace638a5eEe3E2B473266CFe58ec8D49e94b5",
+    "MainnetVaultAccount": "0x0B7A33dda3d94867d3cB91A51022Bf2116CF3d81"
+  },
+  "dualRpcVerification": {
+    "primary": {
+      "rpc": "https://rpc.xlayer.tech",
+      "runtimeHashes": {
+        "NativeVaultPolicy": "0xa15a584446238b2d04cfcee5c2310ee6dbc96b2ae1ce12eadcf9801e44c4bf54",
+        "MainnetSparkVaultAdapter": "0x585a303b180ed337ab592ceced4f48338d65ba3d655b44e4ecf478c7bd2d6c6e",
+        "MainnetVaultAccount": "0xb8f9aa3de5c684d6e83ef0a79250a6e22ea6e42dc2e2c25b0b05f014dfb5f03d"
+      },
+      "verified": true
+    },
+    "secondary": {
+      "rpc": "https://xlayerrpc.okx.com",
+      "runtimeHashes": {
+        "NativeVaultPolicy": "0xa15a584446238b2d04cfcee5c2310ee6dbc96b2ae1ce12eadcf9801e44c4bf54",
+        "MainnetSparkVaultAdapter": "0x585a303b180ed337ab592ceced4f48338d65ba3d655b44e4ecf478c7bd2d6c6e",
+        "MainnetVaultAccount": "0xb8f9aa3de5c684d6e83ef0a79250a6e22ea6e42dc2e2c25b0b05f014dfb5f03d"
+      },
+      "verified": true
+    }
+  },
+  "receipts": [
+    {
+      "id": "P1B_TX1_DEPLOY_NATIVE_VAULT_POLICY",
+      "hash": "0x92df67b6cfe1d82a8fa8e495d62393bdac4d86c4097cb27838d15a72938f0151",
+      "block": "77348695",
+      "contractAddress": "0x64E7A8e38EfA5941a035b4595C589826495764Af",
+      "gasUsed": "541731",
+      "effectiveGasPrice": "20000001"
+    },
+    {
+      "id": "P1B_TX2_DEPLOY_SPARK_VAULT_ADAPTER",
+      "hash": "0x8c381210f2e9f3b11dc53888a0ccdeb67b0908c48ad39ae0ceb08d65a05f5db7",
+      "block": "77348702",
+      "contractAddress": "0x6d1ace638a5eEe3E2B473266CFe58ec8D49e94b5",
+      "gasUsed": "720258",
+      "effectiveGasPrice": "20000001"
+    },
+    {
+      "id": "P1B_TX3_DEPLOY_MAINNET_VAULT_ACCOUNT",
+      "hash": "0x901a11bd3d255a8508f006440c78ff16f4b201f6cfe0c16b95d9852ac04b8dd0",
+      "block": "77348709",
+      "contractAddress": "0x0B7A33dda3d94867d3cB91A51022Bf2116CF3d81",
+      "gasUsed": "3082168",
+      "effectiveGasPrice": "20000001"
+    }
+  ]
+}

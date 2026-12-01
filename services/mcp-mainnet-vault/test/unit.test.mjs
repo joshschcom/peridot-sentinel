@@ -16,8 +16,19 @@ import { catalog, validate } from '../server.mjs'
 const TEST_OP_KEY = '0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d'
 const TEST_OP_ADDR = '0x70997970C51812dc3A010C7d01b50e0d17dc79C8'
 
-test('loadVaultProfile fails closed on unpublished mainnet-spark-vault-196.json', () => {
-  assert.throws(() => loadVaultProfile({ env: {} }), (err) => err.code === 'NOT_DEPLOYED')
+test('loadVaultProfile loads deployed mainnet-spark-vault-196.json and fails closed on unpublished fixture', () => {
+  const deployed = loadVaultProfile({ env: {} })
+  assert.equal(deployed.mode, 'mainnet-196')
+  assert.equal(deployed.chainId, 196)
+  assert.equal(deployed.tapeout.vaultCircuitId, 5n)
+  assert.throws(
+    () =>
+      loadVaultProfile({
+        manifestOverride: { schema: 'peridot-mainnet-spark-vault-manifest-v1', chainId: 196, status: 'awaiting-founder-approval', contracts: {} },
+        env: {},
+      }),
+    (err) => err.code === 'NOT_DEPLOYED',
+  )
 })
 
 test('assertLoopbackForkRpc rejects non-loopback or authenticated URLs', () => {

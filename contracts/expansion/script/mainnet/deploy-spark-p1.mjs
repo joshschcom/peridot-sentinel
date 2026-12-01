@@ -79,7 +79,7 @@ assert.equal(predicted.MainnetSparkVaultAdapter, getAddress(packet.proposalP1B_C
 assert.equal(predicted.MainnetVaultAccount, getAddress(packet.proposalP1B_ContractDeployment.predictedAddresses.MainnetVaultAccount));
 
 const cpuAbi = parseAbi([
-  'event TapedOut(uint256 indexed id, address indexed creator, uint32 nIn, uint32 nOut, uint32 nState, uint32 nGates)',
+  'event TapedOut(uint256 indexed circuitId, address indexed author, uint32 gateCount, uint32 nState)',
   'function nextId() view returns (uint256)',
   'function circuitInfo(uint256 id) view returns (uint32, uint32, uint32, uint32)',
   'function netlist(uint256 id) view returns (bytes)',
@@ -114,11 +114,10 @@ async function resolveConfirmedCircuitFromReceipt(hash) {
     try {
       const ev = decodeEventLog({ abi: cpuAbi, data: log.data, topics: log.topics });
       if (ev.eventName === 'TapedOut') {
-        assert.equal(ev.args.nIn, 20);
-        assert.equal(ev.args.nOut, 1);
+        assert.equal(getAddress(ev.args.author), EXPECTED_OWNER, 'Unexpected TapedOut author');
+        assert.equal(ev.args.gateCount, EXPECTED_GATES);
         assert.equal(ev.args.nState, 0);
-        assert.equal(ev.args.nGates, EXPECTED_GATES);
-        confirmedId = BigInt(ev.args.id);
+        confirmedId = BigInt(ev.args.circuitId);
       }
     } catch {}
   }

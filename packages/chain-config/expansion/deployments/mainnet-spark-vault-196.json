@@ -5,7 +5,7 @@
   "rpcUrl": "https://rpc.xlayer.tech",
   "secondaryRpcUrl": "https://xlayerrpc.okx.com",
   "explorerUrl": "https://www.okx.com/web3/explorer/xlayer",
-  "status": "awaiting-founder-approval",
+  "status": "deployed",
   "writesEnabled": false,
   "scope": "P1 Spark ERC-4626 spUSDC vault pilot on MainnetVaultAccount gated by dedicated TapeOut CPU #410 circuit #5 (VAULT_POLICY_V1).",
   "pinnedDependencies": {
@@ -49,7 +49,8 @@
       "implementationCodeHash": "0x7a15c353205e5245f40f5f5524542a982a4bb3b9a28476e4f10845163f941b30",
       "vaultNetlistHash": "0x21afff026c30f62835dcd916c58562b56c9d9cf791e1737adda6bd91b503147c",
       "vaultGateCount": 66,
-      "vaultCircuitId": null
+      "vaultCircuitId": "5",
+      "vaultPublicReceipt": "0xd5f1ddec21f4ee9d21fc9ab4418df59434cbb832ab357275c5bf65cd3e30d54b"
     }
   },
   "predictedContracts": {
@@ -58,13 +59,14 @@
     "MainnetVaultAccount": "0x0B7A33dda3d94867d3cB91A51022Bf2116CF3d81"
   },
   "contracts": {
-    "NativeVaultPolicy": null,
-    "MainnetSparkVaultAdapter": null,
-    "MainnetVaultAccount": null
+    "NativeVaultPolicy": "0x64E7A8e38EfA5941a035b4595C589826495764Af",
+    "MainnetSparkVaultAdapter": "0x6d1ace638a5eEe3E2B473266CFe58ec8D49e94b5",
+    "MainnetVaultAccount": "0x0B7A33dda3d94867d3cB91A51022Bf2116CF3d81"
   },
   "owner": "0xEcC234FCe91fF2bb112f8f4a4aB4F235A5cE3937",
   "deployer": "0x36664cC6D129181572C7EF1b9572828A048B3914",
   "restrictedOperator": "0x88D1EAD62979F500A7164e414C23463e825c3bb2",
   "forkRehearsalEvidence": "evidence/release-20261130/contracts/mainnet-spark-p1-fork.json",
-  "packetEvidence": "evidence/release-20261130/contracts/mainnet-spark-p1-packet.json"
+  "packetEvidence": "evidence/release-20261130/contracts/mainnet-spark-p1-packet.json",
+  "deploymentEvidence": "evidence/release-20261130/contracts/mainnet-spark-p1-deployment-196.json"
 }
