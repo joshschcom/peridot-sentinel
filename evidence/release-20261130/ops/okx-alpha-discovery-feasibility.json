@@ -1,0 +1,142 @@
+{
+  "schema": "peridot.okx-alpha-discovery-feasibility/v1",
+  "label": "READ-ONLY-FEASIBILITY-AUDIT",
+  "auditedAtUtc": "2026-12-01T13:18:00.000Z",
+  "safetyCompliance": {
+    "mainnetTransactionsSent": 0,
+    "paidTierActivated": false,
+    "secretsPrintedOrLogged": false
+  },
+  "existingAuthenticatedClient": {
+    "files": [
+      "services/onchainos/provider.mjs",
+      "services/onchainos/reader.mjs",
+      "services/onchainos/quote.mjs",
+      "services/onchainos/with-okx-env.sh",
+      "docs/OKX_CREDENTIALS.md"
+    ],
+    "baseOrigin": "https://web3.okx.com",
+    "authScheme": {
+      "envVars": ["OKX_API_KEY", "OKX_API_SECRET", "OKX_API_PASSPHRASE"],
+      "headers": ["OK-ACCESS-KEY", "OK-ACCESS-PASSPHRASE", "OK-ACCESS-TIMESTAMP", "OK-ACCESS-SIGN"],
+      "signatureFormulaCurrent": "base64(HMAC-SHA256(OKX_API_SECRET, isoTimestamp + 'GET' + path))",
+      "signatureFormulaForPostEndpoints": "base64(HMAC-SHA256(OKX_API_SECRET, isoTimestamp + 'POST' + path + rawJsonBody))"
+    },
+    "rateLimiterAndGuards": {
+      "maxConcurrentInFlight": 2,
+      "maxQueuedWaiters": 28,
+      "rollingWindowLimit": "30 requests / 60s",
+      "timeoutMs": 6000,
+      "maxResponseBytes": 8388608,
+      "singleRetryOn429Or5xxIfRetryAfterLteMs": 1500,
+      "recognizedEntitlementDeniedCodes": ["50030", "50102", "50103", "50104", "50105", "50106", "50107", "50110", "50111", "50112", "50113", "50114", "50119", "50120", "50125"],
+      "recognizedRateLimitCode": "50011",
+      "recognizedUnsupportedChainCodes": ["50038", "81104", "82105"],
+      "currentAllowlistedPaths": [
+        "GET /api/v6/dex/balance/supported/chain",
+        "GET /api/v6/dex/balance/all-token-balances-by-address",
+        "GET /api/v6/dex/balance/total-value-by-address",
+        "GET /api/v6/dex/aggregator/quote"
+      ]
+    },
+    "verifiedLiveProductionStatus": {
+      "source": "evidence/release-20261130/ops/okx-live-20261130.json",
+      "vercelOrigin": "https://peridot-sentinel.vercel.app",
+      "credentialsPresentOnVercel": true,
+      "verifiedChains": ["196", "1", "501"],
+      "verifiedRoutes": ["/api/onchainos/quote (196 WOKB->USDC ok)", "/api/onchainos/portfolio (196, 1, 501 agree with independent RPCs; 8453 Base disabled)"]
+    }
+  },
+  "localCredentialAvailabilityCheck": {
+    "localCredentialsPresent": false,
+    "checkedLocations": [
+      { "location": "process.env (OKX_API_KEY, OKX_API_SECRET, OKX_API_PASSPHRASE)", "present": false },
+      { "location": "../.okx-credentials/onchainos.env (default for services/onchainos/with-okx-env.sh)", "present": false }
+    ],
+    "blocker": "OKX_API_KEY, OKX_API_SECRET, and OKX_API_PASSPHRASE currently exist ONLY in Vercel server-side Production environment variables and are NOT present on local disk. Therefore, live authenticated probes of OKX Market Discovery endpoints could not be executed from this local session without either (a) founder placing the three read-only credentials in ../.okx-credentials/onchainos.env (mode 600, outside repo) per docs/OKX_CREDENTIALS.md, or (b) adding a server-only probe route in a protected Vercel preview.",
+    "liveProbesExecuted": 0
+  },
+  "documentedMarketDiscoveryEndpoints": [
+    {
+      "name": "Hot Tokens / Trending Discovery",
+      "path": "/api/v6/dex/market/token/hot-token",
+      "method": "GET",
+      "documentedPricingTier": "Basic API (monthly free quota, e.g. 100k free calls/mo; pay-per-call only after quota exhaustion)",
+      "fitsCurrentGetOnlySigner": true,
+      "supportedChainsRelevant": ["196 (X Layer)", "1 (Ethereum)", "501 (Solana)"],
+      "keyRequestParams": {
+        "rankingType": "Required ('4' = Trending by token score; '5' = X/Twitter mentioned)",
+        "chainIndex": "Optional ('196', '1', '501'; omit for cross-chain)",
+        "rankBy": "Optional ('1'=price, '2'=priceChange%, '5'=volume, '6'=marketCap, '15'=tokenScore)",
+        "rankingTimeFrame": "Optional ('1'=5m, '2'=1h [default], '3'=4h, '4'=24h)",
+        "riskFilter": "Optional boolean (default true — hides high-risk tokens)",
+        "protocolId": "Optional protocol filter"
+      },
+      "keyResponseFields": ["chainIndex", "tokenContractAddress", "tokenSymbol", "tokenLogoUrl", "marketCap", "volume", "firstTradeTime", "cursor"],
+      "sentinelAlphaUseCase": "Primary free/basic discovery feed for candidate tokens on X Layer (196), Ethereum (1), and Solana (501), always with riskFilter=true and strict output sanitization."
+    },
+    {
+      "name": "Token Basic Info",
+      "path": "/api/v6/dex/market/token/basic-info",
+      "method": "POST",
+      "documentedPricingTier": "Basic API (monthly free quota)",
+      "fitsCurrentGetOnlySigner": false,
+      "signerExtensionNeeded": "Extend provider.mjs to support allowlisted POST with canonical JSON array body included in HMAC preimage (timestamp + 'POST' + path + body).",
+      "supportedChainsRelevant": ["196 (X Layer)", "1 (Ethereum)", "501 (Solana)"],
+      "keyRequestBody": "[{ chainIndex: '196' | '1' | '501', tokenContractAddress: '...' }]",
+      "keyResponseFields": ["chainIndex", "tokenContractAddress", "tokenName", "tokenSymbol", "tokenLogoUrl", "decimal", "tagList.communityRecognized"],
+      "sentinelAlphaUseCase": "Batch metadata & communityRecognized verification for discovered tokens before displaying in Alpha cards."
+    },
+    {
+      "name": "Token Advanced Info (Risk / Holder / Dev Analytics)",
+      "path": "/api/v6/dex/market/token/advanced-info",
+      "method": "GET",
+      "documentedPricingTier": "Premium API (may return HTTP 401/403 or entitlement denied code on standard free keys; MUST be verified via 1 read-only probe before relying on it)",
+      "fitsCurrentGetOnlySigner": true,
+      "supportedChainsRelevant": ["196 (X Layer)", "1 (Ethereum)", "501 (Solana)"],
+      "keyRequestParams": {
+        "chainIndex": "Required ('196', '1', '501')",
+        "tokenContractAddress": "Required"
+      },
+      "keyResponseFields": [
+        "riskControlLevel (0..5)",
+        "top10HoldPercent",
+        "devHoldingPercent",
+        "bundleHoldingPercent",
+        "sniperHoldingPercent",
+        "suspiciousHoldingPercent",
+        "devCreateTokenCount",
+        "devRugPullTokenCount",
+        "devLaunchedTokenCount",
+        "tagFlags (smartMoneyBuy, devAddLiquidity, devBurnToken, devHoldingStatusSellAll)"
+      ],
+      "sentinelAlphaUseCase": "Optional progressive-enhancement risk gate (block tokens with devRugPullTokenCount > 0 or riskControlLevel >= 3); fail closed to 'not-entitled' without activating paid billing."
+    },
+    {
+      "name": "Token Real-Time Price Info",
+      "path": "/api/v6/dex/market/price-info",
+      "method": "POST",
+      "documentedPricingTier": "Premium API (confirm entitlement before enabling)",
+      "fitsCurrentGetOnlySigner": false,
+      "signerExtensionNeeded": "Allowlisted POST JSON array body in HMAC preimage.",
+      "supportedChainsRelevant": ["196 (X Layer)", "1 (Ethereum)", "501 (Solana)"],
+      "keyRequestBody": "[{ chainIndex: '196' | '1' | '501', tokenContractAddress: '...' }]",
+      "keyResponseFields": ["price", "marketCap", "priceChange metrics", "volume metrics"],
+      "sentinelAlphaUseCase": "Optional real-time pricing enrichment; note Chainlink + DEX quote remain mandatory for on-chain execution safety."
+    }
+  ],
+  "entitlementAndRateLimitRisks": [
+    "Basic vs Premium split: hot-token and basic-info are documented under Basic API (free monthly allowance), whereas advanced-info and price-info are documented under Premium API. Live probe is required to confirm whether the current OKX project key has Premium entitlement or returns 401/403/denied code.",
+    "Rate limit code 50011 / HTTP 429: shared across all endpoints on the same API key; Alpha discovery MUST share the existing 30 req/min rolling budget and cache aggressively (60s-300s CDN + in-memory TTL).",
+    "Prompt-injection & hostile metadata risk: Trending token names/symbols on DEXs frequently contain URLs, unicode tricks, or prompt-injection strings. Reuse services/onchainos/reader.mjs strict regex sanitization (replacing non-matching symbols with 'UNKNOWN' and never interpolating untrusted strings into calldata or LLM system instructions).",
+    "Execution boundary: OKX Market Discovery is strictly informational/discovery-only. Any on-chain swap MUST still pass deterministic allowlists, MainnetSentinelAccount operator grant bounds, Chainlink/adapter quotes, and TapeOut CPU #410 policy enforcement."
+  ],
+  "reproducibleOneCommandProbeOnceCredentialsPresent": {
+    "prerequisite": "Founder populates ../.okx-credentials/onchainos.env (mode 600, outside repo) per docs/OKX_CREDENTIALS.md",
+    "command": "sh services/onchainos/with-okx-env.sh node --input-type=module -e 'import {createHmac} from \"node:crypto\"; async function probe(method, path, body=null){ const ts=new Date().toISOString(); const raw=body?JSON.stringify(body):\"\"; const sign=createHmac(\"sha256\",process.env.OKX_API_SECRET).update(ts+method+path+raw).digest(\"base64\"); const res=await fetch(\"https://web3.okx.com\"+path,{method,headers:{\"OK-ACCESS-KEY\":process.env.OKX_API_KEY,\"OK-ACCESS-PASSPHRASE\":process.env.OKX_API_PASSPHRASE,\"OK-ACCESS-TIMESTAMP\":ts,\"OK-ACCESS-SIGN\":sign,...(body?{\"content-type\":\"application/json\"}:{})},...(body?{body:raw}:{})}); const j=await res.json().catch(()=>null); console.log(JSON.stringify({method,path,http:res.status,code:j?.code??null,count:Array.isArray(j?.data)?j.data.length:null})); } await probe(\"GET\",\"/api/v6/dex/market/token/hot-token?rankingType=4&chainIndex=196&rankingTimeFrame=4&riskFilter=true\"); await probe(\"GET\",\"/api/v6/dex/market/token/hot-token?rankingType=4&chainIndex=501&rankingTimeFrame=4&riskFilter=true\"); await probe(\"GET\",\"/api/v6/dex/market/token/advanced-info?chainIndex=196&tokenContractAddress=0xe538905cf8410324e03A5A23C1c177a474D59b2b\"); await probe(\"POST\",\"/api/v6/dex/market/token/basic-info\",[{chainIndex:\"196\",tokenContractAddress:\"0xe538905cf8410324e03A5A23C1c177a474D59b2b\"}]);'"
+  },
+  "verdict": {
+    "feasibility": "FEASIBLE_WITH_CREDENTIAL_PROBE_GATE",
+    "recommendedPhase1Scope": "Wire GET /api/v6/dex/market/token/hot-token (Basic tier, GET signer already built) behind a cached server route /api/onchainos/alpha?chain=196|1|501 with strict symbol sanitization, and probe advanced-info/basic-info entitlement via 1-command local probe before adding Premium risk metrics."
+  }
+}
