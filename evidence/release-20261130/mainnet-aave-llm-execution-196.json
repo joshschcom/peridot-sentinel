@@ -93,5 +93,67 @@
     "operatorATokenRaw": "0",
     "operatorOkb": "0.004934645956732298",
     "awaitingFounderCloseout": "revokeAllOperators() + exitAavePosition + withdraw USDC"
-  }
+  },
+  "founderSetupReceipts": [
+    {
+      "id": "P2A_FABRICATE_AAVE_LENDING_POLICY_V1",
+      "hash": "0xa29454f1a4f60e7d6e2733d0d38b019aa3855fec49a357787946be821499ca94",
+      "block": "77363998",
+      "blockHash": "0x56fa9ca8b0533725e1296632e6ede8ce37f4b5680d86cc3673fc48a4fdabb074",
+      "status": "success",
+      "gasUsed": "451350",
+      "effectiveGasPrice": "0",
+      "feeOKB": "0",
+      "dualRpcMatched": true,
+      "explorerUrl": "https://www.okx.com/web3/explorer/xlayer/tx/0xa29454f1a4f60e7d6e2733d0d38b019aa3855fec49a357787946be821499ca94"
+    },
+    {
+      "id": "P2C_TX1_FUND_2_USDC",
+      "hash": "0xf67882343d7b35a8596230072831d028c5d2f965bc46a24e53c336f566894da1",
+      "block": "77365166",
+      "blockHash": "0x4ad4fda92aa66a5e3ac9dc3f2dff348dcc01b0ca41c61de6519fcd279fdaf818",
+      "status": "success",
+      "gasUsed": "62159",
+      "effectiveGasPrice": "0",
+      "feeOKB": "0",
+      "dualRpcMatched": true,
+      "explorerUrl": "https://www.okx.com/web3/explorer/xlayer/tx/0xf67882343d7b35a8596230072831d028c5d2f965bc46a24e53c336f566894da1"
+    },
+    {
+      "id": "P2C_TX2_SET_SUPPLY_LIMIT",
+      "hash": "0xa3f77373c2659ebac2da2cecba68d555f64ab4d82980b23ccabd6f077eac8ab8",
+      "block": "77365182",
+      "blockHash": "0x4214c00869dad65d8184f7fedbbee8976d8a4fc46d06baab494727edb1976229",
+      "status": "success",
+      "gasUsed": "119023",
+      "effectiveGasPrice": "0",
+      "feeOKB": "0",
+      "dualRpcMatched": true,
+      "explorerUrl": "https://www.okx.com/web3/explorer/xlayer/tx/0xa3f77373c2659ebac2da2cecba68d555f64ab4d82980b23ccabd6f077eac8ab8"
+    },
+    {
+      "id": "P2C_TX3_GRANT_AAVE_SUPPLY",
+      "hash": "0x09fed778db589e37fb09b5f70f98a4cf0f836b07ab61018aa11a922b51b12372",
+      "block": "77365189",
+      "blockHash": "0x615d217227e9b28c328480cee8d62aa51594c27f84badce661b1f4421f884a49",
+      "status": "success",
+      "gasUsed": "240579",
+      "effectiveGasPrice": "0",
+      "feeOKB": "0",
+      "dualRpcMatched": true,
+      "explorerUrl": "https://www.okx.com/web3/explorer/xlayer/tx/0x09fed778db589e37fb09b5f70f98a4cf0f836b07ab61018aa11a922b51b12372"
+    },
+    {
+      "id": "P2C_TX4_GRANT_AAVE_WITHDRAW",
+      "hash": "0x5b4ad1fd89a4878bb51f129a3c6415afc8ddbca363b5bd6b0426ea634449386e",
+      "block": "77365196",
+      "blockHash": "0x6c8106c1db094ed52cad17da173a0665f9faf041639afc969296e7ce52ad2c34",
+      "status": "success",
+      "gasUsed": "176698",
+      "effectiveGasPrice": "0",
+      "feeOKB": "0",
+      "dualRpcMatched": true,
+      "explorerUrl": "https://www.okx.com/web3/explorer/xlayer/tx/0x5b4ad1fd89a4878bb51f129a3c6415afc8ddbca363b5bd6b0426ea634449386e"
+    }
+  ]
 }

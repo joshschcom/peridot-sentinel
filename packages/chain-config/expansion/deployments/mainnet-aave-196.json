@@ -89,5 +89,37 @@
         "status": "reverted"
       }
     ]
-  }
+  },
+  "founderSetupReceipts": [
+    {
+      "id": "P2A_FABRICATE_AAVE_LENDING_POLICY_V1",
+      "hash": "0xa29454f1a4f60e7d6e2733d0d38b019aa3855fec49a357787946be821499ca94",
+      "block": "77363998",
+      "status": "success"
+    },
+    {
+      "id": "P2C_TX1_FUND_2_USDC",
+      "hash": "0xf67882343d7b35a8596230072831d028c5d2f965bc46a24e53c336f566894da1",
+      "block": "77365166",
+      "status": "success"
+    },
+    {
+      "id": "P2C_TX2_SET_SUPPLY_LIMIT",
+      "hash": "0xa3f77373c2659ebac2da2cecba68d555f64ab4d82980b23ccabd6f077eac8ab8",
+      "block": "77365182",
+      "status": "success"
+    },
+    {
+      "id": "P2C_TX3_GRANT_AAVE_SUPPLY",
+      "hash": "0x09fed778db589e37fb09b5f70f98a4cf0f836b07ab61018aa11a922b51b12372",
+      "block": "77365189",
+      "status": "success"
+    },
+    {
+      "id": "P2C_TX4_GRANT_AAVE_WITHDRAW",
+      "hash": "0x5b4ad1fd89a4878bb51f129a3c6415afc8ddbca363b5bd6b0426ea634449386e",
+      "block": "77365196",
+      "status": "success"
+    }
+  ]
 }
