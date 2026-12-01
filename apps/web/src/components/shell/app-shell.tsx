@@ -205,7 +205,7 @@ function TabBar({ view }: { view: string | null }) {
   const tab = (active: boolean, enabled = true) => cx("flex h-16 w-full flex-col items-center justify-center gap-1 text-[0.6875rem] font-medium", active ? "text-fg" : enabled ? "text-faint" : "cursor-default text-faint opacity-60");
   return (
     <>
-      <nav aria-label="Primary" className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-line bg-bg xl:hidden" data-testid="tab-bar">
+      <nav aria-label="Primary" className="screen-insets pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-line bg-bg xl:hidden" data-testid="tab-bar">
         <ul className="mx-auto grid max-w-xl grid-cols-5">
           {TABS.map((item) => {
             const active = item.active(pathname, view);
@@ -300,7 +300,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <DeploymentBanner />
         <WrongNetworkBanner />
         <GasBanner />
-        <header className="border-b border-line bg-bg" data-testid="app-header">
+        <header className="screen-insets border-b border-line bg-bg" data-testid="app-header">
           <div className="mx-auto flex h-16 max-w-[90rem] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
             <div className="flex min-w-0 items-center gap-6">
               <Brand compact />

@@ -217,7 +217,7 @@ export function PortfolioBuilder({ art = {} }: { art?: StepProps["art"] }) {
           </div>
         </section>
 
-        <footer className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:sticky lg:inset-x-auto lg:bottom-0 lg:mt-7 lg:rounded-t-card lg:border lg:px-4">
+        <footer className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface pl-[max(1.25rem,env(safe-area-inset-left))] pr-[max(1.25rem,env(safe-area-inset-right))] pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:sticky lg:inset-x-auto lg:bottom-0 lg:mt-7 lg:rounded-t-card lg:border lg:px-4">
           {blocked ? (
             <p className="mb-3 text-sm text-muted sm:text-right" id="builder-blocked" data-testid="builder-blocked">
               {blocked}
