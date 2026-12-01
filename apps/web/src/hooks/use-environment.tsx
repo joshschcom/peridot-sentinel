@@ -9,17 +9,19 @@
  * and hydration never diverges before mount.
  */
 import { type ReactNode, createContext, useCallback, useContext, useEffect, useState } from "react";
-import { type AppEnvironment, DEFAULT_ENVIRONMENT, ENVIRONMENT_STORAGE_KEY, parseAppEnvironment, resolveInitialEnvironment } from "@/lib/environment";
+import { type AppEnvironment, DEFAULT_ENVIRONMENT, ENVIRONMENT_STORAGE_KEY, LOCKED_ENVIRONMENT, parseAppEnvironment, resolveInitialEnvironment } from "@/lib/environment";
 
 interface EnvironmentContextValue {
   env: AppEnvironment;
   isMainnet: boolean;
+  locked: boolean;
   setEnv: (next: AppEnvironment) => void;
 }
 
 const EnvironmentContext = createContext<EnvironmentContextValue>({
   env: DEFAULT_ENVIRONMENT,
-  isMainnet: false,
+  isMainnet: DEFAULT_ENVIRONMENT === "mainnet",
+  locked: LOCKED_ENVIRONMENT !== null,
   setEnv: () => {},
 });
 
@@ -43,6 +45,10 @@ export function EnvironmentProvider({ children }: { children: ReactNode }) {
   const [env, setEnvState] = useState<AppEnvironment>(DEFAULT_ENVIRONMENT);
 
   useEffect(() => {
+    if (LOCKED_ENVIRONMENT) {
+      setEnvState(LOCKED_ENVIRONMENT);
+      return;
+    }
     const params = new URLSearchParams(window.location.search);
     const fromUrl = parseAppEnvironment(params.get("env"));
     const resolved = resolveInitialEnvironment(fromUrl, readStoredEnvironment());
@@ -51,6 +57,7 @@ export function EnvironmentProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const setEnv = useCallback((next: AppEnvironment) => {
+    if (LOCKED_ENVIRONMENT) return;
     setEnvState(next);
     writeStoredEnvironment(next);
     try {
@@ -64,7 +71,7 @@ export function EnvironmentProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  return <EnvironmentContext.Provider value={{ env, isMainnet: env === "mainnet", setEnv }}>{children}</EnvironmentContext.Provider>;
+  return <EnvironmentContext.Provider value={{ env, isMainnet: env === "mainnet", locked: LOCKED_ENVIRONMENT !== null, setEnv }}>{children}</EnvironmentContext.Provider>;
 }
 
 export function useEnvironment(): EnvironmentContextValue {

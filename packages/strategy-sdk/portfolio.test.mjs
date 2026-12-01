@@ -198,3 +198,23 @@ test('monitoring schedule augments the selected runtime without changing authori
   assert.throws(() => validatePortfolioConfig({...source,management:{...source.management,runtimeChoice:'none'}}))
   assert.throws(() => validatePortfolioConfig({...source,alpha:{},monitoring:{}}))
 })
+
+test('authoritative per-environment 4-axis capability flags and 7 consumer strategies enforce honest boundaries', () => {
+  const cap = PORTFOLIO_CAPABILITIES
+  assert.equal(cap.environmentExecutionAxes['mainnet-196'].chainId, 196)
+  assert.equal(cap.environmentExecutionAxes['testnet-1952'].chainId, 1952)
+  for (const p of cap.environmentExecutionAxes['mainnet-196'].products) {
+    assert.equal(p.persistentHostedAutomation, false, `mainnet ${p.id} must keep persistentHostedAutomation=false`)
+  }
+  const borrow = cap.environmentExecutionAxes['mainnet-196'].products.find((p) => p.id === 'borrowing-and-leverage')
+  assert.equal(borrow.ownerSignedOps, false)
+  assert.equal(borrow.delegatedAgentExecution, false)
+  assert.deepEqual(
+    cap.consumerStrategies.map((s) => s.id),
+    ['everyday-savings', 'passive-income', 'balanced-portfolio', 'stay-balanced', 'alpha-hunter', 'debt-protection', 'smart-yield'],
+  )
+  for (const s of cap.consumerStrategies) {
+    assert.equal(s.autoRebalancingImplemented, false)
+    assert.equal(s.crossAccountMigrationImplemented, false)
+  }
+})

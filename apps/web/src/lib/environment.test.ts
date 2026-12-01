@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { DEFAULT_ENVIRONMENT, MAINNET_PILOT, mainnetCapabilityMatrix, mainnetStatusSummary, parseAppEnvironment, parseMainnetPilotManifest, resolveInitialEnvironment } from "./environment.ts";
+import { DEFAULT_ENVIRONMENT, MAINNET_PILOT, envStorageKey, mainnetCapabilityMatrix, mainnetStatusSummary, parseAppEnvironment, parseMainnetPilotManifest, resolveInitialEnvironment } from "./environment.ts";
 import { ok, unavailable } from "./maybe.ts";
 import { OKX_SWITCHES, okxSwitches } from "./okx-switches.ts";
 import { TAPEOUT, type TapeoutConfig } from "./tapeout.ts";
@@ -25,6 +25,11 @@ test("resolveInitialEnvironment prefers URL param over storage and defaults to t
   assert.equal(resolveInitialEnvironment("mainnet", "testnet"), "mainnet");
   assert.equal(resolveInitialEnvironment("invalid", "mainnet"), "mainnet");
   assert.equal(resolveInitialEnvironment("invalid", "garbage"), "testnet");
+  // Environment-locked deployments (separate mainnet vs testnet Vercel projects) cannot be overridden by URL or storage
+  assert.equal(resolveInitialEnvironment("testnet", "testnet", "mainnet"), "mainnet");
+  assert.equal(resolveInitialEnvironment("mainnet", "mainnet", "testnet"), "testnet");
+  assert.equal(envStorageKey("mainnet", "draft"), "peridot-196:draft");
+  assert.equal(envStorageKey("testnet", "draft"), "peridot-1952:draft");
 });
 
 test("mainnetStatusSummary reflects current repo config: X Layer/Ethereum/Solana on, Base disabled, TapeOut pending or published, writes strictly disabled", () => {

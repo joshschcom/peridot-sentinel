@@ -4,6 +4,9 @@ import { publicHealth } from "@/lib/runner-status";
 export const dynamic = "force-dynamic";
 export async function GET() {
   const headers = { "Cache-Control": "no-store" };
+  if (process.env.NEXT_PUBLIC_PERIDOT_ENV_LOCK === "mainnet" || process.env.SENTINEL_DEPLOYMENT_ENV === "mainnet") {
+    return Response.json({ state: "disabled", ownerControls: false }, { headers });
+  }
   const upstream = runnerEndpoint("/v1/status");
   const ownerControls = Boolean(runnerEndpoint("/v1/control") && process.env.SENTINEL_RUNNER_WEB_CONTROL === "1" && process.env.SENTINEL_RUNNER_APP_ORIGIN);
   if (!upstream || process.env.SENTINEL_RUNNER_STATUS_ENABLED !== "true") return Response.json({ state: "disabled", ownerControls }, { headers });

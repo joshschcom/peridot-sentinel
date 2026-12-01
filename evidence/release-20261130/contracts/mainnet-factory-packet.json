@@ -1,0 +1,83 @@
+{
+  "schema": "peridot-mainnet-user-factory-packet-v1",
+  "status": "unsigned-awaiting-founder-approval",
+  "label": "UNSIGNED-MAINNET-PROPOSAL",
+  "chainId": 196,
+  "network": "X Layer Mainnet",
+  "generatedAtUtc": "2026-12-01T18:04:35.472Z",
+  "liveSnapshot": {
+    "blockNumber": "77379238",
+    "blockHash": "0x89e0fc668d90e55158089949f6ae868acdf60aed432a0f44e0e702583c6e01b5",
+    "deployer": "0x36664cC6D129181572C7EF1b9572828A048B3914",
+    "deployerCodeFree": true,
+    "deployerNonce": 11,
+    "deployerBalanceOKB": "0.000760492308024616",
+    "founderAdmin": "0xEcC234FCe91fF2bb112f8f4a4aB4F235A5cE3937"
+  },
+  "newNandRequired": 0,
+  "newTapeoutFeeOKB": "0",
+  "reusedLiveInfrastructure": {
+    "swapAdapter": "0xEccBcD919d9A229CFb69D0a06696A2FAc7D9fC66",
+    "executionPolicy": "0x5d27B559D483b56D674929958015c1A8D24eFb48",
+    "sparkAdapter": "0x6d1ace638a5eEe3E2B473266CFe58ec8D49e94b5",
+    "sparkPolicy": "0x64E7A8e38EfA5941a035b4595C589826495764Af",
+    "aaveAdapter": "0x756Ee54795Ac1A7D03c73a7B7Bf1AAdE2BAB3eaB",
+    "aavePolicy": "0x9706B667D05FCde7F92157e6A2957F8593013FD1",
+    "tapeoutCpu410": "0x423446EEFAa885B804C7bD9B0bdD130cE2Ee00B5",
+    "reusedCircuits": [
+      "#4 Execution V2 (59 NAND)",
+      "#5 Spark Vault V1 (66 NAND)",
+      "#6 Aave Lending V1 (58 NAND)"
+    ]
+  },
+  "rolloutControls": {
+    "betaAllowlistEnabledInitially": true,
+    "initialMaxAccounts": "10",
+    "adminAuthorityOverUserAccounts": "NONE (cannot access funds, grants, or recovery on any clone)",
+    "perUserCloneGasEstimate": "~105,000 gas (< 0.000003 OKB at 0.02 gwei)"
+  },
+  "predictedAddresses": {
+    "UserMainnetPortfolioAccountImpl": "0xe9707caaC3eC48838A4e093FB98c032593e308e4",
+    "MainnetAccountFactory": "0xdc430cf29AC3745c433792CAd45F8c69f22F6818"
+  },
+  "budgetCeiling": {
+    "maxFeePerGasWei": "50000000",
+    "totalGasCeiling": "5800000",
+    "totalCeilingWei": "290000000000000",
+    "totalCeilingOKB": "0.00029",
+    "extraDeployerFundingNeededOKB": "0",
+    "existingDeployerCoversCeiling": true
+  },
+  "unsignedTransactions": [
+    {
+      "id": "FACTORY_TX1_DEPLOY_USER_ACCOUNT_IMPL",
+      "label": "Deploy immutable UserMainnetPortfolioAccount EIP-1167 implementation (owner locked 0x...dEaD)",
+      "chainId": "0xc4",
+      "from": "0x36664cC6D129181572C7EF1b9572828A048B3914",
+      "expectedNonce": "11",
+      "to": null,
+      "predictedAddress": "0xe9707caaC3eC48838A4e093FB98c032593e308e4",
+      "value": "0x0",
+      "gasLimit": "5000000",
+      "maxFeePerGas": "50000000",
+      "dataBytes": 21867,
+      "dataSha256": "f8f209d3ae9a75770d192d5c425b0ca3bb9e00eda085683bf9f4912c0f52d410",
+      "dataKeccak256": "0x3a212e15bc7ea451c3640b25c03dab19791c612ea5984a630ae30f147a20ba35"
+    },
+    {
+      "id": "FACTORY_TX2_DEPLOY_MAINNET_ACCOUNT_FACTORY",
+      "label": "Deploy MainnetAccountFactory (admin=founder, capped beta maxAccounts=10)",
+      "chainId": "0xc4",
+      "from": "0x36664cC6D129181572C7EF1b9572828A048B3914",
+      "expectedNonce": "12",
+      "to": null,
+      "predictedAddress": "0xdc430cf29AC3745c433792CAd45F8c69f22F6818",
+      "value": "0x0",
+      "gasLimit": "800000",
+      "maxFeePerGas": "50000000",
+      "dataBytes": 2478,
+      "dataSha256": "3e24903bc6749db80a247548f6eed5d5ed7111e2521465ab4c66724f889ae2e8",
+      "dataKeccak256": "0xb9c5aef87eb6a9b04b388ce461b20b27162ec72d9e2ea12549ddc04d463c4f29"
+    }
+  ]
+}

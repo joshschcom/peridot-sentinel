@@ -418,5 +418,186 @@
     { "slug": "security-and-risks", "title": "Security and financial risks" },
     { "slug": "creator-and-developer-tools", "title": "Creator and developer tools" },
     { "slug": "technical-evidence", "title": "Technical evidence" }
+  ],
+  "environmentExecutionAxes": {
+    "mainnet-196": {
+      "hostedOrigin": "https://peridot-sentinel.vercel.app",
+      "chainId": 196,
+      "products": [
+        {
+          "id": "uniswap-v3-swap",
+          "label": "Uniswap V3 Bounded Spot Swap (WOKB / USDC)",
+          "publicReads": true,
+          "ownerSignedOps": "planned-via-user-factory",
+          "delegatedAgentExecution": "founder-closed-pilot-only",
+          "persistentHostedAutomation": false,
+          "tapeoutCircuitId": 4,
+          "policyEnforced": true,
+          "note": "Live Chainlink + Uniswap quotes. Founder pilot closed; user-owned owner-signed execution requires MainnetAccountFactory deployment & canary beta approval."
+        },
+        {
+          "id": "spark-spusdc",
+          "label": "Spark Savings USDC Vault (ERC-4626 spUSDC)",
+          "publicReads": true,
+          "ownerSignedOps": "planned-via-user-factory",
+          "delegatedAgentExecution": "founder-closed-pilot-only",
+          "persistentHostedAutomation": false,
+          "tapeoutCircuitId": 5,
+          "policyEnforced": true,
+          "note": "Live vault conversion reads. Founder pilot closed; user-owned owner-signed deposits & redemptions require MainnetAccountFactory deployment & canary beta approval."
+        },
+        {
+          "id": "aave-v3-usdc",
+          "label": "Aave V3 USDC Supply & Withdraw (aXlrUSDC)",
+          "publicReads": true,
+          "ownerSignedOps": "planned-via-user-factory",
+          "delegatedAgentExecution": "founder-closed-pilot-only",
+          "persistentHostedAutomation": false,
+          "tapeoutCircuitId": 6,
+          "policyEnforced": true,
+          "note": "Live Aave V3 supply APY & liquidity reads. Zero borrowing. User-owned owner-signed supply/withdraw requires MainnetAccountFactory deployment & canary beta approval."
+        },
+        {
+          "id": "alpha-discovery",
+          "label": "Sentinel Alpha Opportunity Discovery",
+          "publicReads": true,
+          "ownerSignedOps": false,
+          "delegatedAgentExecution": false,
+          "persistentHostedAutomation": false,
+          "tapeoutCircuitId": null,
+          "policyEnforced": false,
+          "note": "Strictly read-only opportunity discovery. Never broadens swap permissions to arbitrary discovered tokens."
+        },
+        {
+          "id": "borrowing-and-leverage",
+          "label": "Mainnet Borrowing, Leverage & Lending Loops",
+          "publicReads": true,
+          "ownerSignedOps": false,
+          "delegatedAgentExecution": false,
+          "persistentHostedAutomation": false,
+          "tapeoutCircuitId": null,
+          "policyEnforced": false,
+          "note": "Calculator/oracle reads only. Mainnet borrowing, leverage, and lending loops are strictly disabled."
+        }
+      ]
+    },
+    "testnet-1952": {
+      "hostedOrigin": "https://peridot-sentinel-testnet.vercel.app",
+      "chainId": 1952,
+      "products": [
+        {
+          "id": "v1-debt-protection",
+          "label": "Lending & Debt Protection Auto-Repay (Mock Assets)",
+          "publicReads": true,
+          "ownerSignedOps": true,
+          "delegatedAgentExecution": true,
+          "persistentHostedAutomation": true,
+          "tapeoutCircuitId": null,
+          "policyEnforced": true,
+          "note": "Full interactive judge experience on X Layer Testnet (1952) with DevelopmentReferenceProcessor and dedicated testnet-only automation runner."
+        },
+        {
+          "id": "v2-bounded-swap",
+          "label": "Bounded Spot Swap & Stay Balanced (Mock Assets)",
+          "publicReads": true,
+          "ownerSignedOps": true,
+          "delegatedAgentExecution": true,
+          "persistentHostedAutomation": true,
+          "tapeoutCircuitId": null,
+          "policyEnforced": true,
+          "note": "Verified live 10-step Testnet 1952 continuous automation demo with pre-broadcast SQLite nonce reservation and revocation halt."
+        },
+        {
+          "id": "alpha-discovery",
+          "label": "Sentinel Alpha Opportunity Discovery",
+          "publicReads": true,
+          "ownerSignedOps": false,
+          "delegatedAgentExecution": false,
+          "persistentHostedAutomation": false,
+          "tapeoutCircuitId": null,
+          "policyEnforced": false,
+          "note": "Read-only research surface; never grants trade execution."
+        }
+      ]
+    }
+  },
+  "consumerStrategies": [
+    {
+      "id": "everyday-savings",
+      "name": "Everyday Savings",
+      "protocol": "Spark Savings (spUSDC)",
+      "mainnetStatus": "read-only-preview",
+      "testnetStatus": "executable-testnet-demo",
+      "ownerSignedTarget": "UserMainnetPortfolioAccount.ownerDepositToSpark / ownerRedeemFromSpark (TapeOut #5)",
+      "autoRebalancingImplemented": false,
+      "crossAccountMigrationImplemented": false,
+      "summary": "ERC-4626 savings vault exposure in USDC. Live read-only share conversion on mainnet today; user-owned owner-signed execution pending MainnetAccountFactory canary rollout."
+    },
+    {
+      "id": "passive-income",
+      "name": "Passive Income",
+      "protocol": "Aave V3 (USDC / aXlrUSDC)",
+      "mainnetStatus": "read-only-preview",
+      "testnetStatus": "read-only-preview",
+      "ownerSignedTarget": "UserMainnetPortfolioAccount.ownerSupplyToAave / ownerWithdrawFromAave (TapeOut #6)",
+      "autoRebalancingImplemented": false,
+      "crossAccountMigrationImplemented": false,
+      "summary": "Supply-only Aave V3 USDC yield with zero borrowing. Live APY & liquidity reads on mainnet today; user-owned owner-signed supply/withdraw pending MainnetAccountFactory canary rollout."
+    },
+    {
+      "id": "balanced-portfolio",
+      "name": "Balanced Portfolio",
+      "protocol": "Allocation Planning (Multi-Asset Draft)",
+      "mainnetStatus": "planning-only",
+      "testnetStatus": "planning-only",
+      "ownerSignedTarget": "Declarative portfolio plan + manual per-operation funding",
+      "autoRebalancingImplemented": false,
+      "crossAccountMigrationImplemented": false,
+      "summary": "Target-weight portfolio planner and drift monitor. Portfolio-wide automatic rebalancing is NOT yet implemented."
+    },
+    {
+      "id": "stay-balanced",
+      "name": "Stay Balanced",
+      "protocol": "Bounded Swap Automation (SentinelAccountV2)",
+      "mainnetStatus": "disabled",
+      "testnetStatus": "executable-testnet-demo",
+      "ownerSignedTarget": "Testnet 1952 services/automation-runner (v2-bounded-swap)",
+      "autoRebalancingImplemented": false,
+      "crossAccountMigrationImplemented": false,
+      "summary": "Supported Testnet (1952) threshold-triggered bounded swap automation with pre-broadcast nonce lock and instant revocation halt. Mainnet autonomous runner disabled."
+    },
+    {
+      "id": "alpha-hunter",
+      "name": "Alpha Hunter",
+      "protocol": "Read-Only Opportunity Discovery (Aave, Spark, OKX Onchain OS)",
+      "mainnetStatus": "read-only",
+      "testnetStatus": "read-only",
+      "ownerSignedTarget": "Read-only research only (zero autonomous unknown-token execution)",
+      "autoRebalancingImplemented": false,
+      "crossAccountMigrationImplemented": false,
+      "summary": "Strictly read-only opportunity discovery across live X Layer venues and opt-in OKX market feeds. Never broadens swap permissions to unknown tokens."
+    },
+    {
+      "id": "debt-protection",
+      "name": "Debt Protection",
+      "protocol": "Automated Debt Repayment (SentinelAccount v1)",
+      "mainnetStatus": "disabled",
+      "testnetStatus": "executable-testnet-demo",
+      "ownerSignedTarget": "Testnet 1952 services/automation-runner (v1-auto-repay)",
+      "autoRebalancingImplemented": false,
+      "crossAccountMigrationImplemented": false,
+      "summary": "Supported Testnet (1952) LTV-triggered repay-only protection. Mainnet borrowing and lending remain strictly disabled."
+    },
+    {
+      "id": "smart-yield",
+      "name": "Smart Yield",
+      "protocol": "Aave V3 vs Spark spUSDC Comparison",
+      "mainnetStatus": "read-only",
+      "testnetStatus": "read-only",
+      "ownerSignedTarget": "Read-only side-by-side yield & liquidity comparison",
+      "autoRebalancingImplemented": false,
+      "crossAccountMigrationImplemented": false,
+      "summary": "Live read-only comparison of observed Aave V3 supply APR vs Spark spUSDC trailing share value change. Cross-account automatic yield migration is NOT implemented."
+    }
   ]
 }

@@ -20,7 +20,13 @@ import type { TapeoutConfig } from "./tapeout.ts";
 export type AppEnvironment = "mainnet" | "testnet";
 
 export const ENVIRONMENT_STORAGE_KEY = "peridot-env";
-export const DEFAULT_ENVIRONMENT: AppEnvironment = "testnet";
+export const LOCKED_ENVIRONMENT: AppEnvironment | null = parseAppEnvironment(process.env.NEXT_PUBLIC_PERIDOT_ENV_LOCK);
+export const DEFAULT_ENVIRONMENT: AppEnvironment = LOCKED_ENVIRONMENT ?? "testnet";
+
+/** Returns an environment-scoped localStorage key so mainnet (196) and testnet (1952) browser state never mix. */
+export function envStorageKey(env: AppEnvironment, key: string): string {
+  return `${env === "mainnet" ? "peridot-196" : "peridot-1952"}:${key}`;
+}
 
 /** Public demo owner address (AGENTS.md). Used only for opt-in, wallet-free read-only inspection; no key exists in the app. */
 export const PUBLIC_DEMO_EVM_ADDRESS = "0x8C1741a53d5FB97D74C1d105b0fbFbb4740d5D67" as const;
@@ -140,11 +146,17 @@ export function parseAppEnvironment(value: string | null | undefined): AppEnviro
 
 /**
  * Resolves initial environment with strict precedence:
+ *   0. Build/project environment lock (`NEXT_PUBLIC_PERIDOT_ENV_LOCK=mainnet|testnet`) — cannot be overridden
  *   1. Explicit URL query parameter (`?env=mainnet` or `?env=testnet`)
  *   2. Stored user preference in localStorage
- *   3. Default ("testnet")
+ *   3. Default ("testnet", or locked env)
  */
-export function resolveInitialEnvironment(urlParam: string | null | undefined, stored: string | null | undefined): AppEnvironment {
+export function resolveInitialEnvironment(
+  urlParam: string | null | undefined,
+  stored: string | null | undefined,
+  lockedEnv: AppEnvironment | null = LOCKED_ENVIRONMENT,
+): AppEnvironment {
+  if (lockedEnv) return lockedEnv;
   return parseAppEnvironment(urlParam) ?? parseAppEnvironment(stored) ?? DEFAULT_ENVIRONMENT;
 }
 

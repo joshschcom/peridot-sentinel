@@ -8,6 +8,9 @@ const headers = { "Cache-Control": "no-store", "X-Content-Type-Options": "nosnif
 const fail = (status: number, error: string) => Response.json({ error }, { status, headers });
 
 export async function POST(request: Request) {
+  if (process.env.NEXT_PUBLIC_PERIDOT_ENV_LOCK === "mainnet" || process.env.SENTINEL_DEPLOYMENT_ENV === "mainnet") {
+    return fail(503, "Mainnet persistent automation is disabled.");
+  }
   const upstream = runnerEndpoint("/v1/control");
   const origin = process.env.SENTINEL_RUNNER_APP_ORIGIN;
   if (!upstream || !origin || process.env.SENTINEL_RUNNER_WEB_CONTROL !== "1") return fail(503, "Browser monitoring controls are unavailable.");
