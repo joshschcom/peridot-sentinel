@@ -6,22 +6,31 @@
  * page, because none exists: the assets are test tokens and nobody has earned anything.
  * A label is derived from what this build lets a user do with the template (src/lib/strategy.ts), never typed in.
  */
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { Disclosures } from "@/components/domain/disclosures";
 import { MainnetAreaNotice } from "@/components/domain/mainnet-pilot";
-import { StrategyBadge, TemplateFacts, TemplateIdentity, TemplateText } from "@/components/domain/strategy-bits";
+import { StrategyBadge, TemplateFacts, TemplateIdentity } from "@/components/domain/strategy-bits";
 import { useEnvironment } from "@/hooks/use-environment";
 import { PLANNED_STRATEGIES, STRATEGY_CONTEXT } from "@/lib/strategy-context";
-import { Advanced, Badge, Button, ButtonLink, Card, PageHeader } from "@/components/ui/core";
+import { Advanced, Button, ButtonLink } from "@/components/ui/core";
 import { IconArrowRight, IconArrowUpRight } from "@/components/ui/icons";
 import { explorerTxUrl } from "@/lib/chains";
 import { EVIDENCE } from "@/lib/evidence";
 import { EXPANSION } from "@/lib/expansion";
 import { shortHash } from "@/lib/format";
-import { PublishedBand } from "./discover-published";
-import { CURATED, type CheckedStrategy, STRATEGY_AVAILABILITY_LABEL, modeLabel, templateAvailability, templateFacts } from "@/lib/strategy";
+import { Fold, PublishedBand, StrategyBrief, strategyCategory, suggestedLimits } from "./discover-published";
+import { CURATED, type CheckedStrategy, STRATEGY_AVAILABILITY_LABEL, modeLabel, templateAvailability } from "@/lib/strategy";
 
-export function Discover() {
+/** Illustrations rendered by the server route (the Art component reads the filesystem), keyed by subject. */
+type ArtSet = Partial<Record<string, ReactNode>>;
+
+/** Which subject stands for a planned category. Its picture is dimmed on the tile. */
+const PLANNED_ART: Record<string, string> = { "Vault strategies": "vaults", "Liquidity positions": "strategies", "Peridot-hosted AI": "automation" };
+
+/** One sentence per planned tile: the first of the catalogue's own description. */
+const firstSentence = (text: string) => (text.includes(". ") ? text.slice(0, text.indexOf(". ") + 1) : text);
+
+export function Discover({ art = {}, plannedArt = {} }: { art?: ArtSet; plannedArt?: ArtSet }) {
   const { isMainnet } = useEnvironment();
   if (isMainnet) {
     return (
@@ -42,43 +51,64 @@ export function Discover() {
   // The heading over the cards is derived like every label on them: it says "available" only when each can be signed here.
   const allAvailable = CURATED.length > 0 && CURATED.every((entry) => templateAvailability(entry.template, STRATEGY_CONTEXT).status === "available");
   return (
-    <div className="space-y-6" data-testid="discover">
-      <PageHeader
-        eyebrow="Personal"
-        title="Discover"
-        description="Discover reusable financial strategies. See exactly what each one may do, set your own limits, and adopt it while keeping control of your account."
-        actions={
-          <ButtonLink href="/strategies#import" variant="secondary">
-            Adopt a shared strategy
-          </ButtonLink>
-        }
-      />
-      <Disclosures className="max-w-4xl" />
+    <div className="space-y-14" data-testid="discover">
+      <header className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0">
+          <h1 className="text-[0.9375rem] font-medium text-muted">Discover</h1>
+          <p className="headline mt-4">Find your strategy.</p>
+          <p className="lede mt-4 max-w-3xl">Read exactly what each one may do, then adopt it with your own limits.</p>
+        </div>
+        <ButtonLink href="/strategies#import" variant="secondary" className="shrink-0 self-start sm:self-auto">
+          Import a shared strategy
+        </ButtonLink>
+      </header>
 
-      <section aria-labelledby="discover-available" className="space-y-3" data-testid="discover-available" data-all-available={String(allAvailable)}>
-        <div>
-          <h2 id="discover-available" className="flex flex-wrap items-center gap-2.5 text-lg font-semibold tracking-tight">
+      <section aria-labelledby="discover-available" data-testid="discover-available" data-all-available={String(allAvailable)}>
+        <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-8">
+          <h2 id="discover-available" className="section-title">
             {allAvailable ? "Available on testnet" : "Strategies in this build"}
-            <span className="num rounded-full bg-raised px-2 py-0.5 text-xs font-medium text-muted">{CURATED.length}</span>
           </h2>
-          <p className="mt-1 max-w-3xl text-sm text-muted" data-testid="discover-no-metrics">
-            {allAvailable ? "Adopt these today with your own wallet. " : ""}Performance figures are not shown, because none exist yet. What you can check instead is exactly what each strategy may do.
+          <p className="text-sm text-muted" data-testid="discover-no-metrics">
+            Performance figures are not shown, because none exist yet.
           </p>
         </div>
-        {CURATED.length === 0 ? <p className="text-sm text-muted">The curated strategies are not available in this build.</p> : null}
-        <ul className="grid gap-4 lg:grid-cols-2">
+        {CURATED.length === 0 ? <p className="mt-3 text-sm text-muted">The curated strategies are not available in this build.</p> : null}
+        <ul className="mt-6 grid items-start gap-x-6 gap-y-12 lg:grid-cols-2">
           {CURATED.map((entry) => (
-            <TemplateCard key={entry.hash} entry={entry} />
+            <TemplateCard key={entry.hash} entry={entry} art={art[strategyCategory(entry.template).art] ?? art.strategies} />
           ))}
         </ul>
+        <Disclosures className="mt-10" />
       </section>
 
       {/* Third tier: what anyone has posted to the public registry. Rendered only when this build reads it. */}
       <PublishedBand />
 
-      <section aria-labelledby="discover-labels" className="rounded-card border border-line p-5 sm:p-6">
-        <h2 id="discover-labels" className="text-base font-semibold tracking-tight">What the labels mean</h2>
-        <dl className="mt-4 grid gap-4 text-sm sm:grid-cols-3">
+      {/* Future categories: a separate band of muted tiles (the Studio tile, dimmed), with no link or button anywhere in it. */}
+      <section aria-labelledby="discover-planned" data-testid="discover-planned">
+        <h2 id="discover-planned" className="section-title text-muted">
+          Planned
+        </h2>
+        <p className="mt-1 text-sm text-muted">Not available yet. Nothing in this section can be adopted.</p>
+        <ul className="mt-6 grid grid-cols-2 gap-x-3 gap-y-9 sm:gap-x-5 md:grid-cols-3">
+          {PLANNED_STRATEGIES.map((item) => (
+            <li key={item.name} className="min-w-0" data-planned={item.name}>
+              <div className="overflow-hidden rounded-[1.5rem] bg-subtle sm:rounded-tile">
+                <div className="opacity-45">{plannedArt[PLANNED_ART[item.name] ?? "strategies"] ?? null}</div>
+              </div>
+              <h3 className="mt-4 text-base font-semibold tracking-tight text-muted sm:text-lg">{item.name}</h3>
+              <p className="mt-1 text-sm text-muted">{firstSentence(item.body)}</p>
+              <p className="mt-3 inline-flex items-center gap-2 text-[0.8125rem] text-muted">
+                <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full border border-current" />
+                <span data-strategy-availability="planned">{STRATEGY_AVAILABILITY_LABEL.planned}</span>
+              </p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <Fold label="What the labels mean" className="border-b">
+        <dl className="grid gap-5 sm:grid-cols-3">
           <div>
             <dt><StrategyBadge status="available" /></dt>
             <dd className="mt-2 text-muted">Review exactly what you approve and sign it with your own wallet, on X Layer testnet.</dd>
@@ -92,24 +122,7 @@ export function Discover() {
             <dd className="mt-2 text-muted">On the roadmap. Nothing to adopt yet, and no date is promised.</dd>
           </div>
         </dl>
-      </section>
-
-      {/* Future categories: a separate band, dashed and muted, with no button anywhere in it. */}
-      <section aria-labelledby="discover-planned" className="rounded-card border border-dashed border-line-strong bg-subtle p-5 sm:p-6" data-testid="discover-planned">
-        <h2 id="discover-planned" className="flex flex-wrap items-center gap-2.5 text-lg font-semibold tracking-tight text-muted">
-          Planned
-          <span className="text-sm font-normal">Not available yet. Nothing in this section can be adopted.</span>
-        </h2>
-        <ul className="mt-4 grid gap-3 md:grid-cols-3">
-          {PLANNED_STRATEGIES.map((item) => (
-            <li key={item.name} className="rounded-card border border-dashed border-line-strong p-5" data-planned={item.name}>
-              <StrategyBadge status="planned" />
-              <h3 className="mt-3 font-medium text-muted">{item.name}</h3>
-              <p className="mt-1.5 text-sm text-muted">{item.body}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
+      </Fold>
     </div>
   );
 }
@@ -124,74 +137,75 @@ function recorded(entry: CheckedStrategy): { text: string; hash: string; url: st
   return swap ? { text: "An operator has executed this kind of swap on testnet through the mock venue, on a demonstration account", hash: swap.hash, url: explorerTxUrl(1952, swap.hash) } : null;
 }
 
-function TemplateCard({ entry }: { entry: CheckedStrategy }) {
+/** One product of the catalogue: the illustration, what it is, and one way in. The detail view opens in place. */
+function TemplateCard({ entry, art }: { entry: CheckedStrategy; art: ReactNode }) {
   const [open, setOpen] = useState(false);
   const template = entry.template;
   const availability = templateAvailability(template, STRATEGY_CONTEXT);
-  const facts = templateFacts(template);
-  const pick = (label: string) => facts.find((fact) => fact.label === label)?.value ?? "";
   const proof = recorded(entry);
   return (
-    <Card as="li" className="flex flex-col" data-testid="discover-card" data-profile={template.profile} data-availability={availability.status} data-can-sign={String(availability.canSign)}>
-      <div className="flex-1 space-y-4 p-5 sm:p-6">
-        <div className="flex flex-wrap items-center gap-2">
+    <li className="min-w-0" data-testid="discover-card" data-profile={template.profile} data-availability={availability.status} data-can-sign={String(availability.canSign)}>
+      {/* The tile opens the same detail view as the Details button below, which is the keyboard control. */}
+      <div className="relative cursor-pointer" onClick={() => setOpen((value) => !value)}>
+        {art}
+        <div className="absolute top-4 left-4 sm:top-5 sm:left-5">
           <StrategyBadge status={availability.status} />
-          <Badge tone="outline">{modeLabel(template)}</Badge>
-          <Badge tone="outline">Account {template.deployment.accountVersion}</Badge>
         </div>
-        <div>
-          <h2 className="text-xl font-semibold tracking-tight">{template.name}</h2>
-          <p className="mt-1.5 text-[0.9375rem] text-muted">{template.description}</p>
-        </div>
-        <dl className="num divide-y divide-line text-sm">
-          {["Operation", "Budget", "Grant lifetime"].map((label) => (
-            <div key={label} className="flex flex-col gap-0.5 py-2 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
-              <dt className="shrink-0 text-muted">{label}</dt>
-              <dd className="min-w-0 break-words sm:text-right">{pick(label)}</dd>
-            </div>
-          ))}
-        </dl>
-        <p className="text-xs text-faint">Budget and time limit are suggestions: set your own before you sign. Test tokens, mock prices{template.profile === "restricted-swap-v2" ? ", mock swap venue" : ""}.</p>
-        {availability.reason ? <p className="text-[0.8125rem] text-warning" data-testid="discover-reason">{availability.reason}</p> : null}
-        {proof ? (
-          <p className="text-[0.8125rem] text-muted" data-testid="discover-recorded">
-            {proof.text}:{" "}
-            {proof.url ? (
-              <a href={proof.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-mono text-fg underline underline-offset-4">
-                {shortHash(proof.hash)} <IconArrowUpRight size={12} />
-              </a>
-            ) : (
-              <span className="font-mono">{shortHash(proof.hash)}</span>
-            )}
-            . Shown as proof that it works, not as a result to expect.
-          </p>
-        ) : null}
+      </div>
+      <div className="mt-5">
+        <p className="text-[0.8125rem] text-muted">
+          Curated · {strategyCategory(template).label} · {modeLabel(template)}
+        </p>
+        <h3 className="mt-1.5 text-2xl font-semibold tracking-tight sm:text-[1.75rem]">{template.name}</h3>
+        <p className="mt-2 text-[0.9375rem] text-muted lg:min-h-12">{template.description}</p>
+        <p className="num mt-3 text-[0.8125rem] text-muted">Suggested limits: {suggestedLimits(template)}</p>
+        <p className="mt-1 text-xs text-faint">Test tokens, mock prices{template.profile === "restricted-swap-v2" ? ", mock swap venue" : ""}. Set your own budget and time limit before you sign.</p>
+        {availability.reason ? <p className="mt-2 text-[0.8125rem] text-warning" data-testid="discover-reason">{availability.reason}</p> : null}
         {open ? (
-          <div className="space-y-4 border-t border-line pt-4" data-testid="discover-details">
-            <TemplateText label="Objective" text={template.objective} untrusted={false} />
-            <TemplateText label="Instructions for the agent" text={template.agentInstructions} untrusted={false} />
-            <TemplateFacts template={template} />
-            <TemplateIdentity strategy={entry} />
-            <Advanced label="Canonical JSON">
-              <pre className="max-h-64 overflow-auto font-mono text-xs break-all whitespace-pre-wrap">{entry.canonical}</pre>
-            </Advanced>
+          <div className="mt-6 space-y-5 border-t border-line pt-5" data-testid="discover-details">
+            <StrategyBrief
+              template={template}
+              source="curated"
+              proof={
+                proof ? (
+                  <p className="text-[0.8125rem] text-muted" data-testid="discover-recorded">
+                    {proof.text}:{" "}
+                    {proof.url ? (
+                      <a href={proof.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-mono text-fg underline underline-offset-4">
+                        {shortHash(proof.hash)} <IconArrowUpRight size={12} />
+                      </a>
+                    ) : (
+                      <span className="font-mono">{shortHash(proof.hash)}</span>
+                    )}
+                    . Shown as proof that it works, not as a result to expect.
+                  </p>
+                ) : null
+              }
+            />
+            <Fold label="Technical details and export" className="border-b">
+              <TemplateFacts template={template} />
+              <TemplateIdentity strategy={entry} />
+              <Advanced label="Canonical JSON">
+                <pre className="max-h-64 overflow-auto font-mono text-xs break-all whitespace-pre-wrap">{entry.canonical}</pre>
+              </Advanced>
+            </Fold>
           </div>
         ) : null}
+        <div className="mt-5 flex flex-wrap items-center gap-2">
+          {availability.canReview ? (
+            <ButtonLink href={`/strategies?template=${template.profile}#create`} data-testid="discover-adopt">
+              {availability.canSign ? "Adopt" : "Review the transaction"} <IconArrowRight size={16} />
+            </ButtonLink>
+          ) : (
+            <span className="inline-flex min-h-11 items-center text-sm text-muted" data-testid="discover-adopt-off">
+              {STRATEGY_AVAILABILITY_LABEL[availability.status]}: adoption is not offered in this build
+            </span>
+          )}
+          <Button variant="secondary" onClick={() => setOpen((value) => !value)} aria-expanded={open} data-testid="discover-inspect">
+            {open ? "Hide details" : "Details"}
+          </Button>
+        </div>
       </div>
-      <div className="flex flex-wrap gap-2 border-t border-line p-5 sm:px-6">
-        <Button variant="secondary" onClick={() => setOpen((value) => !value)} aria-expanded={open} data-testid="discover-inspect">
-          {open ? "Hide details" : "Inspect"}
-        </Button>
-        {availability.canReview ? (
-          <ButtonLink href={`/strategies?template=${template.profile}#create`} data-testid="discover-adopt">
-            {availability.canSign ? "Adopt" : "Review the transaction"} <IconArrowRight size={16} />
-          </ButtonLink>
-        ) : (
-          <span className="inline-flex h-11 items-center text-sm text-muted" data-testid="discover-adopt-off">
-            {STRATEGY_AVAILABILITY_LABEL[availability.status]}: adoption is not offered in this build
-          </span>
-        )}
-      </div>
-    </Card>
+    </li>
   );
 }

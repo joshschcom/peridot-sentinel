@@ -4,12 +4,12 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { MainnetAreaNotice } from "@/components/domain/mainnet-pilot";
 import { tokenAmount } from "@/components/domain/market-bits";
-import { Advanced, Badge, Button, Card, CardHeader, EmptyState, ExampleTag, Mono, Skeleton, type Tone, cx } from "@/components/ui/core";
-import { IconArrowUpRight, IconBot, IconUser } from "@/components/ui/icons";
+import { Badge, Card, CardHeader, ExampleTag, Mono, cx } from "@/components/ui/core";
+import { IconArrowUpRight } from "@/components/ui/icons";
 import { useActivity } from "@/hooks/use-data";
 import { useEnvironment } from "@/hooks/use-environment";
 import { formatAmount, formatBps } from "@/lib/amount";
-import { LogCoverageText, MergedCoverageText } from "@/components/domain/log-coverage";
+import { type DotTone, Fold, LogCoverageText, MergedCoverageText, More, ROWS, Reading, StatusDot } from "@/components/domain/log-coverage";
 import { WRITE_CHAIN_ID, explorerTxUrl } from "@/lib/chains";
 import { type ErrorCategory, mapContractError, rawErrorText } from "@/lib/errors";
 import { EVIDENCE, FORK_LABEL, LOCAL_LABEL, TESTNET_LABEL } from "@/lib/evidence";
@@ -20,7 +20,6 @@ import { verifyKeeperReceipts } from "@/services/chain/reads";
 import type { ActivityEntry, ActivityEvidence } from "@/services/types";
 import { KeeperPanel } from "./keeper-panel";
 import { ActivitySnapshot, MinedRejections } from "./public-records";
-import { SentinelHeader } from "./sentinel-common";
 
 type Filter = "all" | "allowed" | "rejected";
 
@@ -30,7 +29,7 @@ const EVIDENCE_LABEL: Record<ActivityEvidence, string> = {
   "mined-revert": "Mined revert",
 };
 
-const REJECTION_BADGE: Partial<Record<ErrorCategory, { label: string; tone: Tone }>> = {
+const REJECTION_BADGE: Partial<Record<ErrorCategory, { label: string; tone: DotTone }>> = {
   "account-policy": { label: "Stopped by your policy", tone: "warning" },
   "market-policy": { label: "Blocked by market policy", tone: "danger" },
   "policy-unavailable": { label: "Policy unavailable", tone: "neutral" },
@@ -95,48 +94,67 @@ function TestnetSentinelActivity() {
   const fixture = services.activity.source === "fixture";
 
   return (
-    <div className="space-y-6">
-      <SentinelHeader title="Activity" eyebrow="Personal" description="Everything your account and its operator attempted: what was allowed, what was stopped, by which rule, and how we know." />
-
-      <div role="group" aria-label="Filter activity" className="flex gap-2">
-        {(["all", "allowed", "rejected"] as const).map((option) => (
-          <button key={option} type="button" aria-pressed={filter === option} onClick={() => setFilter(option)} className={cx("h-9 rounded-full border px-4 text-sm font-medium capitalize", filter === option ? "border-fg bg-inverse text-on-inverse" : "border-line-strong text-muted hover:text-fg")}>
-            {option}
-          </button>
-        ))}
-      </div>
-
-      {activity.isPending ? (
-        <Skeleton className="h-96" data-loading />
-      ) : entries === null ? (
-        <EmptyState title="Activity unavailable">{activity.data?.status === "unavailable" ? activity.data.reason : "Activity could not be loaded."}</EmptyState>
-      ) : shown.length === 0 ? (
-        <EmptyState title="Nothing here yet">Actions by you or your operator will appear here with their outcome{coverage && !coverage.complete ? " (in the block ranges that were read, see below)" : ""}.</EmptyState>
-      ) : (
-        <Card as="section" data-testid="chain-activity">
-          {fixture ? null : <CardHeader eyebrow="On chain" title="Your wallet and Sentinel accounts" description={`Events emitted by the contracts in mined transactions: PolicyAllowed and AutoRepayExecuted.${snapshot && snapshot.state !== "not-canonical" && snapshot.state !== "unverified" ? " Read by this page's own scan and from the indexed snapshot, merged into one list; each entry says where it was read from." : ""}`} />}
-          <ul className="divide-y divide-line">
-            {shown.map((entry) => (
-              <Entry key={entry.id} entry={entry} fixture={fixture} />
+    <div className="space-y-14">
+      <section className="space-y-5">
+        <header className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+          <div className="min-w-0">
+            <h1 className="title">Activity</h1>
+            <p className="mt-2 text-[0.9375rem] text-muted">What you and your operators did, and what a policy stopped.</p>
+          </div>
+          <div role="group" aria-label="Filter activity" className="inline-flex shrink-0 gap-1 self-start rounded-full bg-raised p-1 text-[0.8125rem] font-medium sm:self-auto">
+            {(["all", "allowed", "rejected"] as const).map((option) => (
+              <button key={option} type="button" aria-pressed={filter === option} onClick={() => setFilter(option)} className={cx("h-8 rounded-full px-3.5 capitalize", filter === option ? "bg-bg ring-1 ring-line" : "text-muted hover:text-fg")}>
+                {option}
+              </button>
             ))}
-          </ul>
-        </Card>
-      )}
-      {coverage && feed && (!coverage.complete || snapshot) ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-control border border-line px-4 py-3 text-[0.8125rem]" data-testid="activity-coverage" data-complete={String(coverage.complete)}>
-          <p className="min-w-0 flex-1 text-muted">{snapshot ? <MergedCoverageText feed={feed} /> : <LogCoverageText coverage={coverage} />}</p>
-          <Button size="sm" variant="secondary" onClick={scanFurther} disabled={activity.isFetching}>
-            Scan more blocks
-          </Button>
-        </div>
-      ) : null}
-      <p className="text-xs text-faint">A reverted transaction leaves no events. For rejections, the evidence is the receipt status and the decoded revert reason, or a simulation that was never sent.</p>
+          </div>
+        </header>
+
+        {activity.isPending ? (
+          <Reading className="border-y border-line py-4">Reading activity from the chain…</Reading>
+        ) : entries === null ? (
+          <div className="border-y border-line py-5">
+            <h2 className="text-[0.9375rem] font-medium">Activity unavailable</h2>
+            <p className="mt-1 max-w-2xl text-sm text-muted [overflow-wrap:anywhere]">{activity.data?.status === "unavailable" ? activity.data.reason : "Activity could not be loaded."}</p>
+          </div>
+        ) : shown.length === 0 ? (
+          <div className="border-y border-line py-5">
+            <h2 className="text-[0.9375rem] font-medium">Nothing here yet</h2>
+            <p className="mt-1 max-w-2xl text-sm text-muted">Actions by you or your operator will appear here with their outcome{coverage && !coverage.complete ? " (in the block ranges that were read, see below)" : ""}.</p>
+          </div>
+        ) : (
+          <section data-testid="chain-activity" aria-label="Your wallet and Sentinel accounts">
+            <ul className={ROWS}>
+              {shown.map((entry) => (
+                <Entry key={entry.id} entry={entry} fixture={fixture} />
+              ))}
+            </ul>
+          </section>
+        )}
+        {/* The checks read this note as it stands, so it stays in view: which blocks were read, and which were not. */}
+        {coverage && feed && (!coverage.complete || snapshot) ? (
+          <div className="max-w-3xl text-xs text-faint [&_.text-fg]:text-muted" data-testid="activity-coverage" data-complete={String(coverage.complete)}>
+            <p>{snapshot ? <MergedCoverageText feed={feed} /> : <LogCoverageText coverage={coverage} />}</p>
+            <button type="button" onClick={scanFurther} disabled={activity.isFetching} className="mt-2 inline-flex min-h-8 items-center text-[0.8125rem] font-medium text-fg underline underline-offset-4 disabled:opacity-45">
+              Scan more blocks
+            </button>
+          </div>
+        ) : null}
+        <More label="How this list is read">
+          {fixture ? null : (
+            <p>
+              Each entry is an event a contract emitted in a mined transaction (PolicyAllowed or AutoRepayExecuted){snapshot && snapshot.state !== "not-canonical" && snapshot.state !== "unverified" ? ", read by this page's own scan and from the indexed snapshot and merged into one list" : ""}. Each entry says where it was read from.
+            </p>
+          )}
+          <p>A reverted transaction leaves no events. For rejections, the evidence is the receipt status and the decoded revert reason, or a simulation that was never sent.</p>
+        </More>
+      </section>
 
       <KeeperPanel />
 
-      <ActivitySnapshot />
-      <MinedRejections />
       <RecordedEvidence />
+      <MinedRejections />
+      <ActivitySnapshot />
     </div>
   );
 }
@@ -146,47 +164,39 @@ function Entry({ entry, fixture }: { entry: ActivityEntry; fixture: boolean }) {
   const rejection = error ? REJECTION_BADGE[error.category] : undefined;
   const url = entry.txHash.status === "ok" ? explorerTxUrl(WRITE_CHAIN_ID, entry.txHash.value) : null;
   return (
-    <li className="flex gap-3.5 p-4 sm:p-5" data-result={entry.result} data-category={error?.category} data-source={entry.source}>
-      <span className="grid size-9 shrink-0 place-items-center rounded-full bg-raised" title={entry.actor === "operator" ? "Operator (automation)" : "You (owner)"}>
-        {entry.actor === "operator" ? <IconBot size={18} /> : <IconUser size={18} />}
-      </span>
-      <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <h3 className="text-[0.9375rem] font-medium">
-            {entry.title}
-            {entry.amount ? <span className="num text-muted"> · {tokenAmount(entry.amount.value, entry.amount.token)}</span> : null}
-          </h3>
-          <time dateTime={entry.at} className="num text-xs text-faint">
-            {formatTime(entry.at)}
-          </time>
-        </div>
-        <div className="mt-2 flex flex-wrap gap-1.5">
-          {entry.result === "allowed" ? <Badge tone="success">Allowed</Badge> : <Badge tone={rejection?.tone ?? "neutral"}>{rejection?.label ?? "Failed"}</Badge>}
-          <Badge tone="outline">{EVIDENCE_LABEL[entry.evidence]}</Badge>
-          <Badge tone="outline">{entry.actor === "operator" ? "Operator" : "Owner"}</Badge>
-          {entry.source === "snapshot" ? <Badge tone="outline">From the indexed snapshot</Badge> : entry.source === "both" ? <Badge tone="outline">Live scan · also in the snapshot</Badge> : entry.source === "scan" ? <Badge tone="outline">Live scan</Badge> : null}
+    <li className="grid gap-x-8 gap-y-2 py-4 sm:grid-cols-[minmax(0,1fr)_auto]" data-result={entry.result} data-category={error?.category} data-source={entry.source}>
+      <div className="min-w-0">
+        <h3 className="text-[0.9375rem] font-medium">{entry.title}</h3>
+        <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.8125rem] text-muted">
+          {entry.result === "allowed" ? <StatusDot tone="success">Allowed</StatusDot> : <StatusDot tone={rejection?.tone ?? "neutral"}>{rejection?.label ?? "Failed"}</StatusDot>}
+          <span>
+            · {entry.actor === "operator" ? "Operator" : "You"} · {EVIDENCE_LABEL[entry.evidence]}
+            {entry.source === "snapshot" ? " · From the indexed snapshot" : entry.source === "both" ? " · Live scan · also in the snapshot" : entry.source === "scan" ? " · Live scan" : ""}
+          </span>
           {fixture ? <ExampleTag /> : null}
-        </div>
-        {entry.detail ? <p className="mt-2 text-sm text-muted">{entry.detail}</p> : null}
-        {error && entry.result !== "allowed" ? <p className="mt-1 text-sm">{error.title}.</p> : null}
-        <div className="mt-2 text-xs text-faint">
-          {entry.txHash.status === "ok" ? (
-            url ? (
-              <a href={url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-medium text-fg underline underline-offset-4">
-                {shortHash(entry.txHash.value)} <IconArrowUpRight size={12} />
-              </a>
-            ) : (
-              <Mono>{shortHash(entry.txHash.value)}</Mono>
-            )
-          ) : (
-            <span>No transaction hash: {entry.txHash.reason.toLowerCase()}.</span>
-          )}
-        </div>
+        </p>
+        {error && entry.result !== "allowed" ? <p className="mt-1.5 text-sm">{error.title}.</p> : null}
+        {entry.detail ? <p className="mt-1.5 text-xs text-faint">{entry.detail}</p> : null}
         {error ? (
-          <Advanced label="Raw error" className="mt-3">
+          <More label="Raw error" className="mt-1">
             <pre className="overflow-x-auto font-mono text-xs break-all whitespace-pre-wrap">{rawErrorText(error.raw)}</pre>
-          </Advanced>
+          </More>
         ) : null}
+      </div>
+      <div className="num flex flex-wrap items-baseline gap-x-3 gap-y-1 text-xs text-faint sm:flex-col sm:items-end">
+        {entry.amount ? <span className="text-sm font-medium text-fg">{tokenAmount(entry.amount.value, entry.amount.token)}</span> : null}
+        <time dateTime={entry.at}>{formatTime(entry.at)}</time>
+        {entry.txHash.status === "ok" ? (
+          url ? (
+            <a href={url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-mono text-muted underline underline-offset-4 hover:text-fg">
+              {shortHash(entry.txHash.value)} <IconArrowUpRight size={12} />
+            </a>
+          ) : (
+            <Mono className="text-xs">{shortHash(entry.txHash.value)}</Mono>
+          )
+        ) : (
+          <span>No transaction hash: {entry.txHash.reason.toLowerCase()}.</span>
+        )}
       </div>
     </li>
   );
@@ -206,97 +216,125 @@ function RecordedEvidence() {
     staleTime: 60_000,
   });
   if (local.status !== "ok" && fork.status !== "ok" && testnet.status !== "ok") return null;
+  const offChain = (local.status === "ok" ? 1 : 0) + (fork.status === "ok" ? 3 : 0);
   return (
-    <Card as="section">
-      <CardHeader eyebrow="Not example data" title="Recorded receipts" description="Real contract executions, recorded in this repository. Only the public testnet transaction has an explorer link; local and fork receipts did not happen on a public network." />
-      <ul className="divide-y divide-line">
+    <section>
+      <h2 className="section-title">Recorded receipts</h2>
+      <p className="mt-1 max-w-2xl text-sm text-muted">Real contract executions kept with this build. Only the public testnet transaction has an explorer link.</p>
+      <div className={cx("mt-4", ROWS)}>
         {testnet.status === "ok" ? (
-          <Receipt
-            testid="testnet-auto-repay"
-            badge={{ label: "Allowed", tone: "success" }}
-            title={`Auto-repay on X Layer testnet · ${formatAmount(testnet.value.amountRaw, testnet.value.decimals)} test debt tokens`}
-            detail={`AutoRepayExecuted: loan-to-value ${formatBps(testnet.value.ltvBeforeBps)} → ${formatBps(testnet.value.ltvAfterBps)} (${testnet.value.ltvBeforeBps} → ${testnet.value.ltvAfterBps} bps). Sent by a separate repay-only operator after a labelled mock price move, from the Sentinel account's own idle funds.`}
-            hash={testnet.value.hash}
-            url={explorerTxUrl(testnet.value.chainId, testnet.value.hash)}
-            meta={`block ${testnet.value.block} · gas ${Number(testnet.value.gasUsed).toLocaleString("en-US")} · ${testnet.value.file}`}
-            label={TESTNET_LABEL}
-            live={
-              !rereadable ? null : reread.isPending ? (
-                <span className="text-faint">Reading the receipt from the testnet RPC…</span>
-              ) : reread.data?.found ? (
-                <span className={reread.data.status === "success" ? "text-success" : "text-danger"} data-testid="testnet-receipt-reread" data-status={reread.data.status}>
-                  Re-read from the testnet RPC just now: {reread.data.status}, block {reread.data.blockNumber.toString()}
-                  {reread.data.autoRepay ? `, AutoRepayExecuted ${formatAmount(reread.data.autoRepay.amount, testnet.value.decimals)}, loan-to-value ${formatBps(reread.data.autoRepay.ltvBeforeBps)} → ${formatBps(reread.data.autoRepay.ltvAfterBps)}` : ""}.
-                </span>
-              ) : (
-                <span className="text-warning">The receipt could not be re-read from the RPC right now. The recorded values above are from the repository.</span>
-              )
-            }
-          />
-        ) : null}
-        {local.status === "ok" ? (
-          <Receipt
-            badge={{ label: "Allowed", tone: "success" }}
-            title={`Auto-repay · ${formatAmount(local.value.amountRaw, local.value.decimals)} test debt tokens`}
-            detail={`AutoRepayExecuted: loan-to-value ${formatBps(local.value.ltvBeforeBps)} → ${formatBps(local.value.ltvAfterBps)} (${local.value.ltvBeforeBps} → ${local.value.ltvAfterBps} bps). Sent by the repay-only operator after a labelled mock price move.`}
-            hash={local.value.hash}
-            meta={`block ${local.value.block} · gas ${Number(local.value.gasUsed).toLocaleString("en-US")} · ${local.value.file}`}
-            label={LOCAL_LABEL}
-          />
-        ) : null}
-        {fork.status === "ok" ? (
-          <>
+          <ul>
             <Receipt
+              testid="testnet-auto-repay"
               badge={{ label: "Allowed", tone: "success" }}
-              title="Sentinel borrow, both circuits allowed"
-              detail={`Account circuit #${fork.value.evaluations[0]?.circuitId ?? "?"} and market circuit #${fork.value.evaluations[1]?.circuitId ?? "?"} both evaluated context ${fork.value.evaluations[0]?.context ?? "?"} and returned allow.`}
-              hash={fork.value.borrow.hash}
-              meta={`block ${fork.value.borrow.block} · gas ${Number(fork.value.borrow.gasUsed).toLocaleString("en-US")} · ${fork.value.file}`}
-              label={FORK_LABEL}
+              title={`Auto-repay on X Layer testnet · ${formatAmount(testnet.value.amountRaw, testnet.value.decimals)} test debt tokens`}
+              detail={`AutoRepayExecuted: loan-to-value ${formatBps(testnet.value.ltvBeforeBps)} → ${formatBps(testnet.value.ltvAfterBps)} (${testnet.value.ltvBeforeBps} → ${testnet.value.ltvAfterBps} bps). Sent by a separate repay-only operator after a labelled mock price move, from the Sentinel account's own idle funds.`}
+              hash={testnet.value.hash}
+              url={explorerTxUrl(testnet.value.chainId, testnet.value.hash)}
+              meta={`block ${testnet.value.block} · gas ${Number(testnet.value.gasUsed).toLocaleString("en-US")} · ${testnet.value.file}`}
+              label={TESTNET_LABEL}
+              live={
+                !rereadable ? null : reread.isPending ? (
+                  <span className="text-faint">Reading the receipt from the testnet RPC…</span>
+                ) : reread.data?.found ? (
+                  <span className={reread.data.status === "success" ? "text-success" : "text-danger"} data-testid="testnet-receipt-reread" data-status={reread.data.status}>
+                    Re-read from the testnet RPC just now: {reread.data.status}, block {reread.data.blockNumber.toString()}
+                    {reread.data.autoRepay ? `, AutoRepayExecuted ${formatAmount(reread.data.autoRepay.amount, testnet.value.decimals)}, loan-to-value ${formatBps(reread.data.autoRepay.ltvBeforeBps)} → ${formatBps(reread.data.autoRepay.ltvAfterBps)}` : ""}.
+                  </span>
+                ) : (
+                  <span className="text-warning">The receipt could not be re-read from the RPC right now. The recorded values are from the repository.</span>
+                )
+              }
             />
-            <Receipt
-              badge={{ label: "Stopped by account policy", tone: "warning" }}
-              title="Sentinel borrow rejected by the account policy"
-              detail={`Mined revert with AccountPolicyRejected (selector ${fork.value.accountDenial.selector}).`}
-              hash={fork.value.accountDenial.hash}
-              meta={`block ${fork.value.accountDenial.block} · gas ${Number(fork.value.accountDenial.gasUsed).toLocaleString("en-US")}`}
-              label={FORK_LABEL}
-            />
-            <Receipt
-              badge={{ label: "Blocked by market policy", tone: "danger" }}
-              title="Direct pToken borrow rejected by the market policy"
-              detail={`A bypass attempt that skips the Sentinel account. Mined revert with MarketPolicyRejected (selector ${fork.value.marketDenial.selector}).`}
-              hash={fork.value.marketDenial.hash}
-              meta={`block ${fork.value.marketDenial.block} · gas ${Number(fork.value.marketDenial.gasUsed).toLocaleString("en-US")}`}
-              label={FORK_LABEL}
-            />
-          </>
+          </ul>
         ) : null}
-      </ul>
-    </Card>
+        {offChain > 0 ? (
+          <Fold title="Local chain and mainnet-fork receipts" sub="Not public transactions: they have no explorer link." right={<span className="num text-[0.8125rem] text-muted">{offChain}</span>}>
+            <ul className="divide-y divide-line border-t border-line">
+              {local.status === "ok" ? (
+                <Receipt
+                  badge={{ label: "Allowed", tone: "success" }}
+                  title={`Auto-repay · ${formatAmount(local.value.amountRaw, local.value.decimals)} test debt tokens`}
+                  detail={`AutoRepayExecuted: loan-to-value ${formatBps(local.value.ltvBeforeBps)} → ${formatBps(local.value.ltvAfterBps)} (${local.value.ltvBeforeBps} → ${local.value.ltvAfterBps} bps). Sent by the repay-only operator after a labelled mock price move.`}
+                  hash={local.value.hash}
+                  meta={`block ${local.value.block} · gas ${Number(local.value.gasUsed).toLocaleString("en-US")} · ${local.value.file}`}
+                  label={LOCAL_LABEL}
+                  open
+                />
+              ) : null}
+              {fork.status === "ok" ? (
+                <>
+                  <Receipt
+                    badge={{ label: "Allowed", tone: "success" }}
+                    title="Sentinel borrow, both circuits allowed"
+                    detail={`Account circuit #${fork.value.evaluations[0]?.circuitId ?? "?"} and market circuit #${fork.value.evaluations[1]?.circuitId ?? "?"} both evaluated context ${fork.value.evaluations[0]?.context ?? "?"} and returned allow.`}
+                    hash={fork.value.borrow.hash}
+                    meta={`block ${fork.value.borrow.block} · gas ${Number(fork.value.borrow.gasUsed).toLocaleString("en-US")} · ${fork.value.file}`}
+                    label={FORK_LABEL}
+                    open
+                  />
+                  <Receipt
+                    badge={{ label: "Stopped by account policy", tone: "warning" }}
+                    title="Sentinel borrow rejected by the account policy"
+                    detail={`Mined revert with AccountPolicyRejected (selector ${fork.value.accountDenial.selector}).`}
+                    hash={fork.value.accountDenial.hash}
+                    meta={`block ${fork.value.accountDenial.block} · gas ${Number(fork.value.accountDenial.gasUsed).toLocaleString("en-US")}`}
+                    label={FORK_LABEL}
+                    open
+                  />
+                  <Receipt
+                    badge={{ label: "Blocked by market policy", tone: "danger" }}
+                    title="Direct pToken borrow rejected by the market policy"
+                    detail={`A bypass attempt that skips the Sentinel account. Mined revert with MarketPolicyRejected (selector ${fork.value.marketDenial.selector}).`}
+                    hash={fork.value.marketDenial.hash}
+                    meta={`block ${fork.value.marketDenial.block} · gas ${Number(fork.value.marketDenial.gasUsed).toLocaleString("en-US")}`}
+                    label={FORK_LABEL}
+                    open
+                  />
+                </>
+              ) : null}
+            </ul>
+          </Fold>
+        ) : null}
+      </div>
+    </section>
   );
 }
 
-function Receipt({ badge, title, detail, hash, meta, label, url, live, testid }: { badge: { label: string; tone: Tone }; title: string; detail: string; hash: string; meta: string; label: string; url?: string | null; live?: React.ReactNode; testid?: string }) {
-  return (
-    <li className="p-4 sm:p-5" data-testid={testid}>
-      <div className="flex flex-wrap items-center gap-1.5">
-        <Badge tone={badge.tone}>{badge.label}</Badge>
-      </div>
-      <h3 className="mt-2 text-[0.9375rem] font-medium">{title}</h3>
-      <p className="mt-1 text-sm text-muted">{detail}</p>
-      <p className="mt-2 text-xs font-medium text-warning">{label}</p>
-      <p className="num mt-1 text-xs text-faint">
+/**
+ * One recorded receipt as a row: what happened and its outcome, the label of where it happened, and the link when
+ * it is a public transaction. The sentence, the full hash and the block sit behind "Details" (`open`: shown in place,
+ * for rows that are already inside a disclosure).
+ */
+function Receipt({ badge, title, detail, hash, meta, label, url, live, testid, open = false }: { badge: { label: string; tone: DotTone }; title: string; detail: string; hash: string; meta: string; label: string; url?: string | null; live?: React.ReactNode; testid?: string; open?: boolean }) {
+  const record = (
+    <>
+      <p>{detail}</p>
+      <p className="num text-xs text-faint">
         <Mono className="text-xs">{hash}</Mono>
         <br />
         {meta}
       </p>
-      {url ? (
-        <a href={url} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-sm font-medium underline underline-offset-4" data-testid="explorer-link">
-          View on the X Layer testnet explorer <IconArrowUpRight size={13} />
-        </a>
-      ) : null}
-      {live ? <p className="mt-2 text-xs">{live}</p> : null}
+    </>
+  );
+  return (
+    <li className="py-4" data-testid={testid}>
+      <div className="grid gap-x-8 gap-y-2 sm:grid-cols-[minmax(0,1fr)_auto]">
+        <div className="min-w-0">
+          <h3 className="text-[0.9375rem] font-medium text-fg">{title}</h3>
+          <p className="mt-1 text-xs text-faint">{label}</p>
+          {live ? <p className="mt-1 text-xs">{live}</p> : null}
+        </div>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 sm:flex-col sm:items-end">
+          <StatusDot tone={badge.tone}>{badge.label}</StatusDot>
+          {url ? (
+            <a href={url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[0.8125rem] font-medium text-fg underline underline-offset-4" data-testid="explorer-link">
+              View on explorer <IconArrowUpRight size={13} />
+            </a>
+          ) : null}
+        </div>
+      </div>
+      {open ? <div className="mt-2 max-w-3xl space-y-2 text-[0.8125rem] text-muted">{record}</div> : <More label="Details" className="mt-1">{record}</More>}
     </li>
   );
 }

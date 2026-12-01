@@ -1,0 +1,114 @@
+{
+ "landing": {
+  "title": "Peridot Sentinel — Your automated DeFi portfolio",
+  "brand": "sentinel.By Peridot",
+  "tagline": "Your money. Your rules. Your intelligence.",
+  "positioning": "Peridot Sentinel — Your automated DeFi portfolio",
+  "headline": "Your finances. On autopilot.",
+  "supporting": "Invest, automate and create strategies. On your terms.",
+  "availability": "On X Layer testnet · test tokens only",
+  "start": {
+   "text": "Get started",
+   "href": "/portfolio"
+  },
+  "explore": {
+   "text": "Explore strategies",
+   "href": "/discover"
+  },
+  "sections": [
+   [
+    "automation",
+    "Let your AI do the work."
+   ],
+   [
+    "discovery",
+    "Find your strategy."
+   ],
+   [
+    "creation",
+    "Build something of your own."
+   ],
+   [
+    "control",
+    "Always your rules."
+   ]
+  ],
+  "templates": 2
+ },
+ "rail": [
+  "primary:portfolio:live:page",
+  "primary:strategies:live:",
+  "primary:discover:live:",
+  "primary:trade:development:",
+  "primary:studio:live:",
+  "more:connect:live:",
+  "more:activity:live:",
+  "more:docs:live:",
+  "more:evidence:live:",
+  "markets:earn:live:",
+  "markets:borrow:live:",
+  "markets:circuits:live:"
+ ],
+ "tabs": [
+  {
+   "key": "portfolio",
+   "link": true,
+   "status": "live"
+  },
+  {
+   "key": "strategies",
+   "link": true,
+   "status": "live"
+  },
+  {
+   "key": "discover",
+   "link": true,
+   "status": "live"
+  },
+  {
+   "key": "trade",
+   "link": true,
+   "status": "development"
+  },
+  {
+   "key": "more",
+   "link": false,
+   "status": null
+  }
+ ],
+ "more": [
+  "studio",
+  "connect",
+  "activity",
+  "docs",
+  "evidence",
+  "earn",
+  "borrow",
+  "circuits"
+ ],
+ "trade": {
+  "deployment": "ok",
+  "account": "ok",
+  "block": "47589230",
+  "usdc": "199900000",
+  "wokb": "1500000000000000000",
+  "operators": "0",
+  "operatorNodes": 0,
+  "quote": "ok",
+  "expected": "80000000",
+  "inputs": 1,
+  "buttons": 1,
+  "notYet": "true",
+  "ownerRoot": 1
+ },
+ "receipts": [
+  "operator-swap:0x623c753b",
+  "mined-denial:0x2f813549",
+  "simulated-denial:",
+  "emergency-revoke:0xcd440b9f",
+  "owner-grant:0x4185453a",
+  "owner-supply:0x4c26a8c3",
+  "owner-setup-swap:0xcc0cff74"
+ ]
+}
+dry run: all DOM reads match the edited chain-checks expectations (selectors only; chain-checks itself was not run).

@@ -60,10 +60,22 @@ const shot = async (name) => {
 const plan = () => page.locator('[data-testid="strategy-plan"]');
 const planAttr = (name) => plan().getAttribute(name);
 
+/**
+ * Run 11: the builder is a wizard behind `?create=1`, one step visible at a time (1 strategy, 2 limits, 3 execution
+ * method, 4 review). Every step stays mounted, so what was entered on one step is kept while moving to another.
+ * The step indicator is always visible; this moves to a step and waits until the wizard shows it.
+ */
+async function toStep(step) {
+  await page.locator(`[data-testid="strategy-step-${step}"]`).click();
+  await page.locator(`[data-testid="strategy-builder"][data-step="${step}"]`).waitFor({ timeout: 15000 });
+}
+
+/** Opens the wizard on step 1 with the template preselected, checks the selection, and moves on to the limits (step 2). */
 async function open(profile) {
-  await page.goto(`${BASE}/strategies?template=${profile}`, { waitUntil: "networkidle" });
+  await page.goto(`${BASE}/strategies?create=1&step=1&template=${profile}`, { waitUntil: "networkidle" });
   await connectWallet(page);
   await page.locator(`[data-testid="template-option-${profile}"][aria-checked="true"]`).waitFor({ timeout: 15000 });
+  await toStep("2");
   const pill = await page.locator('[data-testid="network-pill"]:visible').first().innerText().catch(() => "");
   assert(/fork/i.test(pill), `the network is not labelled as a fork (got "${pill}")`);
   assert((await page.locator('a[href*="okx.com/web3/explorer"]').count()) === 0, "a fork build shows an explorer link");
@@ -72,6 +84,7 @@ async function open(profile) {
 /** Builds the review. Returns what the page shows. Asserts that building sends nothing. */
 async function buildReview(kind) {
   const before = sent.length;
+  await toStep("4"); // the review, with the operator field and the plan, is step 4
   await page.locator(`[data-testid="strategy-kind-${kind}"]`).click();
   await page.locator('[data-testid="strategy-operator"]').fill(OPERATOR);
   await page.locator('[data-testid="strategy-review-submit"]').click();

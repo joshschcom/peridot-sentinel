@@ -1,6 +1,80 @@
+import type { ComponentProps, ReactNode } from "react";
+import { IconChevronDown, IconSpinner } from "@/components/ui/icons";
 import { LOG_PAGE_BLOCKS } from "@/lib/chains";
 import { unscannedBlocks } from "@/lib/log-pages";
 import type { ActivityFeed, LogCoverage } from "@/services/types";
+
+/* ------------------------------------------------------------------
+   Presentation bits shared by the record pages (Activity, Circuits, Evidence, Docs): a status as a small dot and a
+   word, a row that unfolds, a one-line "more" disclosure and a one-line loading state. No state, no "use client":
+   server and client pages both import them.
+   ------------------------------------------------------------------ */
+
+export type DotTone = "success" | "danger" | "warning" | "neutral";
+const DOT: Record<DotTone, string> = { success: "bg-success", danger: "bg-danger", warning: "bg-warning", neutral: "bg-line-strong" };
+
+/**
+ * A state as a dot and a word. Green and red are for execution states; everything else is neutral or a caution.
+ * `strong`: the label is the row's name (a receipt's kind), not a side note. The dot sits on the first line when
+ * the label wraps.
+ */
+export function StatusDot({ tone = "neutral", children, className = "", strong = false }: { tone?: DotTone; children: ReactNode; className?: string; strong?: boolean }) {
+  return (
+    <span className={`inline-flex items-start gap-2 ${strong ? "text-[0.9375rem] font-medium text-fg" : "text-[0.8125rem] text-muted"} ${className}`}>
+      <span className="flex h-[1lh] shrink-0 items-center" aria-hidden="true">
+        <span className={`size-1.5 rounded-full ${DOT[tone]}`} />
+      </span>
+      <span className="min-w-0">{children}</span>
+    </span>
+  );
+}
+
+/** The list a group of rows sits in: hairlines, no box. */
+export const ROWS = "divide-y divide-line border-y border-line";
+
+/**
+ * A row that unfolds. The summary is the row (name, faint sub-line, a state on the right); the detail sits under it.
+ * On a phone the state moves under the name, so a long label never squeezes it.
+ */
+export function Fold({ title, sub, right, children, className = "", ...rest }: { title: ReactNode; sub?: ReactNode; right?: ReactNode; children: ReactNode; className?: string } & Omit<ComponentProps<"details">, "title" | "children" | "className">) {
+  return (
+    <details className={`group ${className}`} {...rest}>
+      <summary className="flex min-h-13 items-center justify-between gap-4 py-3.5 text-sm">
+        <span className="min-w-0">
+          <span className="block font-medium group-hover:underline group-hover:underline-offset-4">{title}</span>
+          {sub ? <span className="mt-0.5 block text-xs text-faint">{sub}</span> : null}
+          {right ? <span className="mt-1 block sm:hidden">{right}</span> : null}
+        </span>
+        <span className="flex shrink-0 items-center gap-4">
+          {right ? <span className="hidden sm:block">{right}</span> : null}
+          <IconChevronDown size={16} className="text-faint transition-transform group-open:rotate-180" />
+        </span>
+      </summary>
+      <div className="pb-5 text-sm text-muted">{children}</div>
+    </details>
+  );
+}
+
+/** A quiet text disclosure under a section: "How this is read", "What this means". */
+export function More({ label, children, className = "", ...rest }: { label: ReactNode; children: ReactNode; className?: string } & Omit<ComponentProps<"details">, "children" | "className">) {
+  return (
+    <details className={`group text-[0.8125rem] ${className}`} {...rest}>
+      <summary className="inline-flex min-h-8 items-center gap-1 text-faint hover:text-fg">
+        {label} <IconChevronDown size={13} className="transition-transform group-open:rotate-180" />
+      </summary>
+      <div className="max-w-3xl space-y-2 pt-1 pb-2 text-muted">{children}</div>
+    </details>
+  );
+}
+
+/** Loading as one line. `data-loading` is what the check scripts wait on. */
+export function Reading({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return (
+    <p className={`flex items-center gap-2 text-sm text-muted ${className}`} data-loading>
+      <IconSpinner size={15} /> {children}
+    </p>
+  );
+}
 
 const group = (value: bigint) => value.toLocaleString("en-US");
 

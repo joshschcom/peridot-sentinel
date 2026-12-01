@@ -11,29 +11,42 @@
 :root {
   color-scheme: light dark;
 
-  --bg: light-dark(#ffffff, #0b0b0b);
-  --bg-subtle: light-dark(#f6f6f4, #101010);
+  /* Neutral monochrome. No tint: black, white and greys carry the product (spec §4). */
+  --bg: light-dark(#ffffff, #0a0a0a);
+  --bg-subtle: light-dark(#f6f6f6, #111111);
   --surface: light-dark(#ffffff, #141414);
-  --surface-2: light-dark(#f3f3f1, #1b1b1b);
-  --border: light-dark(#e6e6e3, #262626);
-  --border-strong: light-dark(#c9c9c5, #3d3d3d);
-  --text: light-dark(#0b0b0b, #ffffff);
-  --text-2: light-dark(#55554f, #a9a9a4);
-  --text-3: light-dark(#6e6e68, #8b8b86);
-  --inverse: light-dark(#0b0b0b, #ffffff);
-  --on-inverse: light-dark(#ffffff, #0b0b0b);
-  --overlay: light-dark(rgb(11 11 11 / 0.45), rgb(0 0 0 / 0.7));
+  --surface-2: light-dark(#f1f1f1, #1c1c1c);
+  --border: light-dark(#ebebeb, #222222);
+  --border-strong: light-dark(#d2d2d2, #3a3a3a);
+  --text: light-dark(#0a0a0a, #fafafa);
+  --text-2: light-dark(#5a5a5a, #a6a6a6);
+  --text-3: light-dark(#707070, #8a8a8a);
+  --inverse: light-dark(#0a0a0a, #fafafa);
+  --on-inverse: light-dark(#ffffff, #0a0a0a);
+  --overlay: light-dark(rgb(10 10 10 / 0.45), rgb(0 0 0 / 0.72));
+
+  /* The bezel of a device mockup: black in a light studio, graphite in a dark one. */
+  --device: light-dark(#0a0a0a, #2b2b2b);
 
   /* Brand: peridot. Used for the mark only, never for state. */
   --accent: light-dark(#5f8a00, #b9e04a);
 
-  /* Semantic status */
+  /* Semantic status: green and red for financial and execution states only. Amber is a caution, used sparingly. */
   --success: light-dark(#0b7a47, #4ade94);
   --success-soft: light-dark(#e9f6ef, #10261b);
   --danger: light-dark(#c2261a, #ff7a6b);
   --danger-soft: light-dark(#fcedeb, #2c1512);
   --warning: light-dark(#8f5600, #f0b649);
   --warning-soft: light-dark(#fbf2e0, #2a2010);
+
+  /* Layout: one content width for pages, one for focused tasks, one for a transaction widget (spec §4). */
+  --page: 72rem; /* 1152px */
+  --page-narrow: 44rem; /* 704px */
+  --widget: 27.5rem; /* 440px */
+  --gutter: clamp(1rem, 4vw, 2rem);
+  /* Vertical rhythm: 4 / 8 / 12 / 16 / 24 / 32 / 48 / 64 / 96 / 144. Marketing sections breathe at 96-144px. */
+  --space-section: clamp(5rem, 11vw, 9rem);
+  --space-block: clamp(2.5rem, 5vw, 4rem);
 }
 :root[data-theme="light"] {
   color-scheme: light;
@@ -46,9 +59,14 @@
   --color-*: initial;
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --radius-card: 1rem;
-  --radius-control: 0.75rem;
+  --radius-card: 1.25rem;
+  --radius-control: 0.875rem;
+  --radius-widget: 1.75rem;
+  --radius-tile: 2rem;
   --breakpoint-xs: 26rem;
+  --container-page: 72rem;
+  --container-narrow: 44rem;
+  --container-widget: 27.5rem;
 }
 @theme inline {
   --color-transparent: transparent;
@@ -65,6 +83,7 @@
   --color-inverse: var(--inverse);
   --color-on-inverse: var(--on-inverse);
   --color-overlay: var(--overlay);
+  --color-device: var(--device);
   --color-accent: var(--accent);
   --color-success: var(--success);
   --color-success-soft: var(--success-soft);
@@ -163,23 +182,89 @@
     text-transform: uppercase;
     color: var(--text-3);
   }
+  /* Type scale. Display and headline are for marketing; title for page headings; figure for money. */
   .display {
-    font-size: clamp(2.75rem, 8.2vw, 5.75rem);
-    line-height: 0.96;
-    letter-spacing: -0.045em;
+    font-size: clamp(3rem, 8.4vw, 6.5rem);
+    line-height: 0.94;
+    letter-spacing: -0.055em;
     font-weight: 600;
+    text-wrap: balance;
   }
   .headline {
-    font-size: clamp(1.875rem, 4.2vw, 3rem);
-    line-height: 1.04;
-    letter-spacing: -0.035em;
+    font-size: clamp(2.25rem, 5.4vw, 4.25rem);
+    line-height: 1;
+    letter-spacing: -0.045em;
     font-weight: 600;
+    text-wrap: balance;
   }
   .title {
-    font-size: clamp(1.5rem, 2.6vw, 1.875rem);
-    line-height: 1.15;
-    letter-spacing: -0.025em;
+    font-size: clamp(1.625rem, 2.8vw, 2rem);
+    line-height: 1.12;
+    letter-spacing: -0.03em;
     font-weight: 600;
+  }
+  .figure {
+    font-size: clamp(2.75rem, 7vw, 4.5rem);
+    line-height: 1;
+    letter-spacing: -0.045em;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum", "ss01";
+  }
+  .lede {
+    font-size: clamp(1.125rem, 1.7vw, 1.375rem);
+    line-height: 1.4;
+    letter-spacing: -0.012em;
+    color: var(--text-2);
+    text-wrap: pretty;
+  }
+  /* Section heading inside an app page: plain, no eyebrow, no box. */
+  .section-title {
+    font-size: 1.125rem;
+    line-height: 1.5rem;
+    letter-spacing: -0.015em;
+    font-weight: 600;
+  }
+  .page {
+    width: 100%;
+    max-width: calc(var(--page) + 2 * var(--gutter));
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+  /* Half the section rhythm above and below, so two neighbours are one full step apart. */
+  .section-y {
+    padding-block: calc(var(--space-section) / 2);
+  }
+  /* Theme-specific artwork: static SVG tiles in /public cannot read page tokens, so each ships as a pair. */
+  .only-light {
+    display: block;
+  }
+  .only-dark {
+    display: none;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .only-light {
+      display: none;
+    }
+    :root:not([data-theme="light"]) .only-dark {
+      display: block;
+    }
+  }
+  :root[data-theme="dark"] .only-light {
+    display: none;
+  }
+  :root[data-theme="dark"] .only-dark {
+    display: block;
+  }
+  /* Number inputs in the transaction widget: no spinner, no native chrome. */
+  .amount-field {
+    appearance: textfield;
+    background: transparent;
+    outline: none;
+    font-variant-numeric: tabular-nums;
+  }
+  .amount-field::placeholder {
+    color: var(--text-3);
   }
   .pb-safe {
     padding-bottom: env(safe-area-inset-bottom, 0px);

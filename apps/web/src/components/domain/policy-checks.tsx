@@ -84,7 +84,7 @@ export function RejectionCallout({ error, marketId, simulated }: { error: Friend
         <span className={cx("grid size-9 shrink-0 place-items-center rounded-full", variant.iconBox)}>{variant.icon}</span>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="eyebrow !text-fg">{variant.label}</span>
+            <span className="text-xs font-medium text-muted">{variant.label}</span>
             {simulated ? <Badge tone="outline">Simulation · nothing sent</Badge> : <Badge tone="outline">Reverted on chain</Badge>}
           </div>
           <h3 className="mt-1 text-base font-semibold tracking-tight">{error.title}</h3>

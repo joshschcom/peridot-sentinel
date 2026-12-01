@@ -1,3 +1,4 @@
+import { Help } from "@/components/ui/tooltip";
 import { Advanced, Badge, ExampleTag, Mono } from "@/components/ui/core";
 import { IconCheck } from "@/components/ui/icons";
 import { TARGET_KIND } from "@/lib/chains";
@@ -22,10 +23,8 @@ export function PolicyRules({ record }: { record: PolicyRecord }) {
   return (
     <ul className="space-y-2.5">
       {describePolicy(record.spec).map((rule) => (
-        <li key={rule} className="flex gap-3 text-sm">
-          <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-raised">
-            <IconCheck size={12} strokeWidth={2.6} />
-          </span>
+        <li key={rule} className="flex gap-2.5 text-sm">
+          <IconCheck size={15} strokeWidth={2} className="mt-0.5 shrink-0 text-muted" />
           {rule}
         </li>
       ))}
@@ -50,7 +49,7 @@ export function PolicyIdentity({ record, open = false }: { record: PolicyRecord;
           <Line label="Config hash">
             <Mono>{compiled.value.configHash}</Mono>
           </Line>
-          <Line label="Netlist hash">
+          <Line label={<>Netlist hash<Help label="Netlist hash" href="/docs/creator-and-developer-tools#circuits">This fingerprint identifies the exact circuit that evaluates the rules.</Help></>}>
             <Mono>{compiled.value.netlistHash}</Mono>
           </Line>
         </>
@@ -83,7 +82,7 @@ export function PolicyIdentity({ record, open = false }: { record: PolicyRecord;
   return <Advanced label="Circuit identity">{body}</Advanced>;
 }
 
-function Line({ label, children }: { label: string; children: React.ReactNode }) {
+function Line({ label, children }: { label: React.ReactNode; children: React.ReactNode }) {
   return (
     <div>
       <dt className="text-xs text-muted">{label}</dt>

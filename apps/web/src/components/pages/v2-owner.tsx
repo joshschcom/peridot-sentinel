@@ -49,15 +49,26 @@ export function V2OwnerFlows({ target }: { target: V2OwnerTarget }) {
 
   return (
     <div className="space-y-6" data-testid="v2-owner" data-chain={target.chainId} data-writes={String(allowed)} data-vault-writes={String(vaultAllowed)}>
-      <Card as="section" data-testid="v2-verify" data-state={check.isPending ? "loading" : check.isError ? "error" : verified ? "ok" : "failed"} data-block={check.data?.block.number.toString() ?? ""}>
-        <CardHeader eyebrow={TARGET_LABEL} title="Sentinel v2 on this chain" description={target.label} action={<Badge tone={verified ? "success" : check.isPending ? "neutral" : "danger"}>{check.isPending ? "Verifying" : verified ? "Deployment verified" : "Not verified"}</Badge>} />
-        <div className="p-5 text-sm sm:p-6">
+      <details className="group text-sm" data-testid="v2-verify" data-state={check.isPending ? "loading" : check.isError ? "error" : verified ? "ok" : "failed"} data-block={check.data?.block.number.toString() ?? ""} open={!check.isPending && !verified ? true : undefined}>
+        <summary className="flex min-h-10 items-center justify-between gap-3 text-muted hover:text-fg">
+          <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+            <span className={`size-1.5 shrink-0 rounded-full ${verified ? "bg-success" : check.isPending ? "bg-line-strong" : "bg-danger"}`} aria-hidden="true" />
+            <span className={verified || check.isPending ? "" : "text-danger"}>{check.isPending ? "Verifying the deployment…" : verified ? "Deployment verified" : "Deployment not verified"}</span>
+            <span className="text-faint">
+              {TARGET_LABEL} · {target.label}
+            </span>
+          </span>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0 transition-transform group-open:rotate-180">
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </summary>
+        <div className="pt-1 pb-2">
           {check.isPending ? (
             <Skeleton className="h-10" />
           ) : check.isError ? (
             <p className="text-danger">The deployment could not be checked: the RPC did not answer. Nothing can be signed.</p>
           ) : verified ? (
-            <p className="text-muted">
+            <p className="max-w-3xl text-[0.8125rem] text-muted">
               Checked in your browser at block {check.data.block.number.toLocaleString("en-US")}: the chain id{target.anvil ? ", the node's instance id and genesis block" : ""}, the recorded code at {check.data.contracts} contract addresses, and the factories' adapter and policy bindings. Tokens, prices, the swap venue{target.vault ? " and the vault" : ""} are mocks.
             </p>
           ) : (
@@ -70,10 +81,12 @@ export function V2OwnerFlows({ target }: { target: V2OwnerTarget }) {
             </Notice>
           )}
         </div>
-      </Card>
+      </details>
 
       {!owner ? (
-        <Notice title="Connect the owner wallet">Your v2 accounts are found through the factories for the connected wallet on this chain. No account is shown without one.</Notice>
+        <p className="text-sm text-muted" data-testid="v2-owner-connect">
+          <span className="font-medium text-fg">Connect the owner wallet.</span> Your v2 accounts are found through the factories for the connected wallet on this chain. No account is shown without one.
+        </p>
       ) : state.isPending ? (
         <Skeleton className="h-64" data-loading />
       ) : state.isError || !state.data ? (

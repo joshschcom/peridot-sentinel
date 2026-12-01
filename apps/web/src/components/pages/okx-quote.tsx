@@ -12,7 +12,7 @@
  * A build pinned to example data never calls the route and shows a labelled example only for `?okx=<scenario>`.
  */
 import { useQuery } from "@tanstack/react-query";
-import { Badge, Button, Card, CardHeader, ExampleTag, Skeleton } from "@/components/ui/core";
+import { Badge, ExampleTag, Skeleton, cx } from "@/components/ui/core";
 import { STALE_AFTER_MS, statusWords } from "@/lib/okx-portfolio";
 import { OKX_SWITCHES } from "@/lib/okx-switches";
 import { OKX_SOURCE, readIndicativeQuote } from "@/services/okx";
@@ -24,7 +24,11 @@ export const OKX_QUOTE_CAVEAT = "Informational, not an offer, does not affect te
 export const OKX_QUOTE_ON = OKX_SOURCE === "route" && OKX_SWITCHES.quote;
 const utc = (iso: string) => `${iso.slice(0, 19).replace("T", " ")} UTC`;
 
-export function OkxQuote() {
+/**
+ * `reference` (default): a quiet, separate block under the testnet swap widget. `widget`: the main panel of the
+ * mainnet Trade page. Same request, same words, same data attributes in both.
+ */
+export function OkxQuote({ variant = "reference" }: { variant?: "reference" | "widget" }) {
   const scenario = useOkxScenario();
   const example = OKX_SOURCE === "example";
   const shown = example ? scenario !== null || OKX_SWITCHES.quote : OKX_SWITCHES.quote;
@@ -34,38 +38,53 @@ export function OkxQuote() {
   const data = quote.data;
   const stale = data?.status === "ok" && now - Date.parse(data.observedAt) > STALE_AFTER_MS;
   const words = data && data.status !== "ok" ? statusWords(data.status, data.reason, "quotes") : null;
+  const widget = variant === "widget";
+  const loading = quote.isPending || quote.isFetching;
   return (
-    <Card as="section" data-testid="okx-quote" data-state={quote.isPending || quote.isFetching ? "loading" : (data?.status ?? "unavailable")} data-reason={data && data.status !== "ok" ? (data.reason ?? "") : ""} data-source={OKX_SOURCE} data-stale={String(stale)}>
-      <CardHeader eyebrow="X Layer mainnet (chain 196) · read-only via OKX Onchain OS" title={OKX_QUOTE_TITLE} description="What one WOKB fetches in USDC on X Layer mainnet according to OKX's aggregator, shown for reference next to the testnet figures." action={example ? <ExampleTag /> : <Badge tone="outline">Mainnet · information only</Badge>} />
-      <div className="space-y-3 p-5 text-sm sm:p-6">
-        {quote.isPending || quote.isFetching ? (
-          <Skeleton className="h-14" data-loading />
+    <section aria-label={OKX_QUOTE_TITLE} className={cx("text-sm", widget ? "rounded-widget border border-line bg-surface p-5 sm:p-6" : "border-t border-line px-1 pt-4")} data-testid="okx-quote" data-variant={variant} data-state={loading ? "loading" : (data?.status ?? "unavailable")} data-reason={data && data.status !== "ok" ? (data.reason ?? "") : ""} data-source={OKX_SOURCE} data-stale={String(stale)}>
+      {/* Label, then the price or "unavailable", then that it is information only. Everything else is one tap away. */}
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+        <h2 className="text-[0.8125rem] font-medium text-muted">{OKX_QUOTE_TITLE}</h2>
+        {example ? <ExampleTag /> : <span className="text-xs text-faint">Mainnet · information only</span>}
+      </div>
+      <div className={widget ? "mt-3" : "mt-1"}>
+        {loading ? (
+          <Skeleton className={widget ? "h-12" : "h-6 w-40"} data-loading />
         ) : data?.status === "ok" ? (
-          <>
-            <div className="num text-2xl font-semibold tracking-tight sm:text-3xl" data-testid="okx-quote-amount">
+          <p className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+            <span className={cx("num font-semibold", widget ? "text-[2rem] leading-tight tracking-[-0.04em] sm:text-[2.25rem]" : "text-base tracking-tight")} data-testid="okx-quote-amount">
               {data.amountIn} <span className="font-normal text-muted">≈</span> {data.amountOut}
-            </div>
-            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.8125rem] text-muted" data-testid="okx-quote-observed">
+            </span>
+            <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-faint" data-testid="okx-quote-observed">
               Observed {utc(data.observedAt)}
               {stale ? <Badge tone="warning">Stale · more than 5 min old</Badge> : null}
-            </p>
-          </>
+            </span>
+          </p>
         ) : (
-          <p className="text-muted" data-testid="okx-quote-status">
-            <span className="font-medium text-fg">{words?.label ?? "Not available right now"}.</span> {words?.detail ?? "The price could not be read."} No number is shown.
+          <p className={cx("text-muted", widget ? "text-base" : "")} data-testid="okx-quote-status" data-label={words?.label ?? ""}>
+            <span className="font-medium text-fg">{words?.label ?? "Not available right now"}.</span> No number is shown.
           </p>
         )}
-        <p className="text-[0.8125rem] text-muted" data-testid="okx-quote-caveat">
-          {OKX_QUOTE_CAVEAT} Swaps on this page use the testnet venue's mock price, which is unrelated to this number, and this app cannot execute a mainnet swap.
-        </p>
-        {example ? (
-          <p className="text-[0.8125rem] text-warning">Example data: the number is invented and this build asks no server for it.</p>
-        ) : (
-          <Button size="sm" variant="secondary" disabled={quote.isFetching} onClick={() => void quote.refetch()} data-testid="okx-quote-refresh">
-            Ask again
-          </Button>
-        )}
       </div>
-    </Card>
+      <details className="group mt-1.5 text-xs text-faint" data-testid="okx-quote-details">
+        <summary className="flex items-start justify-between gap-3 hover:text-fg">
+          <span data-testid="okx-quote-caveat">{OKX_QUOTE_CAVEAT}</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="mt-0.5 shrink-0 transition-transform group-open:rotate-180">
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </summary>
+        <div className="mt-1.5 space-y-1.5">
+          {!loading && data?.status !== "ok" ? <p data-testid="okx-quote-status-detail">{words?.detail ?? "The price could not be read."}</p> : null}
+          <p>Swaps on this page use the testnet venue&apos;s mock price, which is unrelated to this number, and this app cannot execute a mainnet swap.</p>
+          {example ? (
+            <p className="text-warning">Example data: the number is invented and this build asks no server for it.</p>
+          ) : (
+            <button type="button" disabled={quote.isFetching} onClick={() => void quote.refetch()} className="inline-flex min-h-8 items-center font-medium text-muted underline underline-offset-4 hover:text-fg disabled:opacity-45" data-testid="okx-quote-refresh">
+              Ask again
+            </button>
+          )}
+        </div>
+      </details>
+    </section>
   );
 }

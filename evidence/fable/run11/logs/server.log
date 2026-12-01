@@ -1,0 +1,7 @@
+▲ Next.js 16.4.6
+- Local:         http://localhost:3310
+- Network:       http://192.168.2.130:3310
+✓ Ready in 276ms
+✓ Running next.config.ts took 191ms
+(node:82750) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)

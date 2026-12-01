@@ -9,8 +9,10 @@
  *   3. No testnet mock balance or write action ever leaks into Mainnet view.
  */
 import Link from "next/link";
-import { Badge, Button, ButtonLink, Card, CardHeader, Mono, Notice, PageHeader, type Tone } from "@/components/ui/core";
-import { IconAlert, IconArrowRight, IconArrowUpRight, IconLock, IconShield } from "@/components/ui/icons";
+import { PILOT_RECEIPTS } from "@/services/chain/venue-preview";
+import { VenuePreview } from "./venue-preview";
+import { Badge, Button, ButtonLink, Card, CardHeader, Mono, Notice, type Tone } from "@/components/ui/core";
+import { IconAlert, IconArrowRight, IconArrowUpRight, IconLock } from "@/components/ui/icons";
 import { useEnvironment } from "@/hooks/use-environment";
 import { TARGET_KIND, TARGET_LABEL } from "@/lib/chains";
 import { type MainnetCapabilityStatus, mainnetCapabilityMatrix, mainnetStatusSummary } from "@/lib/environment";
@@ -23,6 +25,13 @@ const STATUS_TONE: Record<MainnetCapabilityStatus, Tone> = {
   "restricted-pilot": "warning",
   disabled: "outline",
 };
+
+/** The closed-pilot disclosure, in one place: the full card and the compact notice say exactly the same thing. */
+const PILOT_DISCLOSURE_TITLE = "Restricted founder-funded pilot — no third-party deposits";
+const PILOT_DISCLOSURE = {
+  swap: "The X Layer Mainnet (196) Sentinel swap pilot is a strictly restricted, founder-funded demonstration. Public visitors and third parties are NOT invited to deposit funds or create mainnet pilot accounts, and browser swap writes on mainnet are disabled.",
+  default: "The X Layer Mainnet (196) Sentinel swap pilot is a restricted, founder-funded demonstration only. Third-party deposits are NOT invited, no public mainnet account or lending market holds user funds, and all unverified mainnet writes are strictly disabled. Unaudited experimental software.",
+} as const;
 
 const TESTNET_SWITCH_LABEL = TARGET_KIND === "local" ? `Switch to ${TARGET_LABEL} (31337)` : "Switch to X Layer Testnet (1952)";
 
@@ -40,10 +49,8 @@ export function MainnetPilotAvailability({ focus }: { focus?: "swap" }) {
         action={<Badge tone="warning" wrap>Read-only · Writes disabled</Badge>}
       />
       <div className="space-y-5 p-5 sm:p-6">
-        <Notice tone="warning" icon={<IconAlert size={18} />} title="Restricted founder-funded pilot — no third-party deposits" data-testid="mainnet-pilot-disclosure">
-          {focus === "swap"
-            ? "The X Layer Mainnet (196) Sentinel swap pilot is a strictly restricted, founder-funded demonstration. Public visitors and third parties are NOT invited to deposit funds or create mainnet pilot accounts, and browser swap writes on mainnet are disabled."
-            : "The X Layer Mainnet (196) Sentinel swap pilot is a restricted, founder-funded demonstration only. Third-party deposits are NOT invited, no public mainnet account or lending market holds user funds, and all unverified mainnet writes are strictly disabled. Unaudited experimental software."}
+        <Notice tone="warning" icon={<IconAlert size={18} />} title={PILOT_DISCLOSURE_TITLE} data-testid="mainnet-pilot-disclosure">
+          {PILOT_DISCLOSURE[focus ?? "default"]}
         </Notice>
 
         <ul className="divide-y divide-line rounded-control border border-line" data-testid="mainnet-capability-matrix">
@@ -89,6 +96,21 @@ export function MainnetPilotAvailability({ focus }: { focus?: "swap" }) {
               ) : null}
               .
             </p>
+            {PILOT_RECEIPTS.length > 0 && (
+              <details className="mt-3 border-y border-line py-3">
+                <summary className="cursor-pointer font-medium">Public mainnet receipts ({PILOT_RECEIPTS.length})</summary>
+                <p className="mt-2 text-xs text-muted">The founder pilot records one agent-directed swap and separate tests of spending, slippage and revocation limits.</p>
+                <ul className="mt-2 divide-y divide-line">
+                  {PILOT_RECEIPTS.map((receipt) => (
+                    <li key={receipt.id}>
+                      <a className="flex flex-wrap items-baseline justify-between gap-2 py-2 underline-offset-4 hover:underline" href={receipt.href} target="_blank" rel="noreferrer">
+                        {receipt.label} <span className="num text-xs text-muted">Block {receipt.blockNumber.toLocaleString("en-US")} ↗</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
             <dl className="mt-3 grid gap-2 text-xs sm:grid-cols-2">
               <div className="rounded-control border border-line bg-surface p-2.5">
                 <dt className="text-faint">Pinned Swap Pool (Uniswap V3 · {summary.pilot.uniswapV3.fee / 100} bps)</dt>
@@ -168,13 +190,34 @@ export function MainnetPilotAvailability({ focus }: { focus?: "swap" }) {
         ) : null}
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
-          <p className="text-xs text-muted">Want to test interactive lending, strategies, Sentinel Connect, Studio, or the judge walkthrough? Switch to Testnet (1952) with test tokens.</p>
+          <p className="text-xs text-muted">Want to test interactive lending, strategies, Sentinel Connect, Studio, or the reproduction walkthrough? Switch to Testnet (1952) with test tokens.</p>
           <Button size="sm" onClick={() => setEnv("testnet")} data-testid="switch-to-testnet">
             {TESTNET_SWITCH_LABEL} <IconArrowRight size={14} />
           </Button>
         </div>
       </div>
     </Card>
+  );
+}
+
+/**
+ * The same disclosure in compact form, for the decision point on Portfolio and Trade (run 10). The capability matrix,
+ * the pinned pilot specification and the circuit list stay one link away on /evidence.
+ */
+export function MainnetPilotNotice({ focus }: { focus?: "swap" }) {
+  return (
+    <div className="rounded-card border border-line bg-subtle p-4 text-[0.8125rem] sm:p-5" data-testid="mainnet-pilot-notice" data-env="mainnet" data-writes-enabled="false">
+      <p className="flex items-start gap-2 font-medium text-fg">
+        <IconLock size={15} className="mt-0.5 shrink-0" />
+        {PILOT_DISCLOSURE_TITLE}
+      </p>
+      <p className="mt-1.5 text-muted" data-testid="mainnet-pilot-notice-text">
+        {PILOT_DISCLOSURE[focus ?? "default"]}
+      </p>
+      <Link href="/evidence#mainnet-pilot" className="mt-2.5 inline-flex items-center gap-1 font-medium text-fg underline underline-offset-4">
+        What is live on mainnet <IconArrowRight size={13} />
+      </Link>
+    </div>
   );
 }
 
@@ -191,51 +234,40 @@ interface MainnetAreaNoticeProps {
 export function MainnetAreaNotice({ area, eyebrow, title, description, summary, whatIsDisabled, extra }: MainnetAreaNoticeProps) {
   const { setEnv } = useEnvironment();
   return (
-    <div className="space-y-6" data-testid={`mainnet-area-${area}`} data-env="mainnet" data-writes-enabled="false">
-      <PageHeader
-        eyebrow={`${eyebrow} · X Layer Mainnet (196)`}
-        title={title}
-        description={description}
-        actions={<Badge tone="warning" wrap>Mainnet writes disabled</Badge>}
-      />
-
-      <Card as="section" className="p-5 sm:p-6">
-        <div className="flex items-start gap-3.5">
-          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-raised text-muted">
-            <IconShield size={18} />
-          </span>
-          <div className="min-w-0 flex-1 space-y-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-base font-semibold tracking-tight">Available on X Layer Testnet (1952) — disabled on Mainnet (196)</h2>
-              <Badge tone="outline">Unverified mainnet writes disabled</Badge>
-            </div>
-            <p className="text-sm text-muted">{summary}</p>
-            <ul className="list-disc space-y-1.5 pl-5 text-sm text-muted">
-              {whatIsDisabled.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-            <p className="text-xs text-faint">Testnet mock balances and testnet accounts are intentionally hidden in Mainnet view so mock values can never be mistaken for real mainnet assets.</p>
-            <div className="flex flex-wrap items-center gap-2 pt-1">
-              <Button size="sm" onClick={() => setEnv("testnet")} data-testid="mainnet-area-switch-testnet">
-                {TESTNET_SWITCH_LABEL} <IconArrowRight size={14} />
-              </Button>
-              <ButtonLink href="/portfolio" size="sm" variant="secondary">
-                Mainnet Portfolio (OKX)
-              </ButtonLink>
-              <ButtonLink href="/circuits" size="sm" variant="secondary">
-                TapeOut Circuits (196)
-              </ButtonLink>
-              <Link href="/trade" className="inline-flex h-9 items-center px-2 text-sm font-medium text-muted underline underline-offset-4 hover:text-fg">
-                Mainnet Quote
-              </Link>
-            </div>
-          </div>
+    <div className="space-y-10" data-testid={`mainnet-area-${area}`} data-env="mainnet" data-writes-enabled="false">
+      <header className="space-y-3">
+        <p className="text-sm font-medium text-muted">{eyebrow} · X Layer Mainnet (196)</p>
+        <h1 className="headline">{title}</h1>
+        <p className="lede max-w-2xl">{description}</p>
+      </header>
+      {(area === "earn" || area === "borrow") && (
+        <div className={area === "earn" ? "grid gap-5 md:grid-cols-2" : "max-w-xl"}>
+          {area === "earn" && <VenuePreview venue="spark" />}
+          <VenuePreview venue="aave" />
         </div>
-      </Card>
-
+      )}
+      <section className="border-y border-line py-6">
+        <h2 className="flex items-center gap-2 font-semibold"><IconLock size={16} /> Mainnet writes disabled</h2>
+        <p className="mt-2 max-w-2xl text-sm text-muted">{summary}</p>
+        <div className="mt-5 flex flex-wrap items-center gap-3">
+          <Button onClick={() => setEnv("testnet")} data-testid="mainnet-area-switch-testnet">
+            {TESTNET_SWITCH_LABEL} <IconArrowRight size={14} />
+          </Button>
+          <ButtonLink href="/evidence#mainnet-pilot" variant="secondary">Pilot evidence</ButtonLink>
+        </div>
+        <details className="mt-4 max-w-2xl text-sm">
+          <summary className="cursor-pointer py-2 text-muted">Network restrictions</summary>
+          <ul className="list-disc space-y-1.5 py-2 pl-5 text-muted">
+            {whatIsDisabled.map((item) => <li key={item}>{item}</li>)}
+          </ul>
+        </details>
+      </section>
       {extra}
-      <MainnetPilotAvailability />
+      <nav className="flex flex-wrap gap-x-6 gap-y-3 border-t border-line pt-5 text-sm font-medium underline underline-offset-4" aria-label="Explore mainnet">
+        <Link href="/portfolio">Portfolio</Link>
+        <Link href="/trade">Trade quotes</Link>
+        <Link href="/circuits">TapeOut circuits</Link>
+      </nav>
     </div>
   );
 }

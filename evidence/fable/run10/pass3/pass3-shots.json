@@ -1,0 +1,91 @@
+{
+  "base": "http://127.0.0.1:3310",
+  "at": "2026-11-30T15:17:25.627Z",
+  "set": "pass3",
+  "shots": [
+    {
+      "file": "pass3-portfolio-connected-1440-light.jpg",
+      "path": "/portfolio",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "pass3-trade-1440-light.jpg",
+      "path": "/trade",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "pass3-landing-1440-light.jpg",
+      "path": "/",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "pass3-portfolio-connected-1440-dark.jpg",
+      "path": "/portfolio",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "pass3-trade-1440-dark.jpg",
+      "path": "/trade",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "pass3-landing-1440-dark.jpg",
+      "path": "/",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "pass3-portfolio-connected-390-light.jpg",
+      "path": "/portfolio",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "pass3-trade-390-light.jpg",
+      "path": "/trade",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "pass3-landing-390-light.jpg",
+      "path": "/",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "pass3-portfolio-connected-390-dark.jpg",
+      "path": "/portfolio",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "pass3-trade-390-dark.jpg",
+      "path": "/trade",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "pass3-landing-390-dark.jpg",
+      "path": "/",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    }
+  ]
+}

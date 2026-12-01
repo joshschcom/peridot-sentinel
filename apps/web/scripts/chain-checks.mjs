@@ -52,16 +52,22 @@ const expect = (condition, message) => {
 };
 const browser = await chromium.launch();
 // Strategy-first routes (DECISIONS D23). The old URLs are redirects and are checked as redirects, never as pages.
-const ROUTES = ["/portfolio", "/sentinel/policy", "/activity", "/strategies", "/discover", "/connect", "/trade", "/markets", "/studio", "/studio/create", "/circuits"];
-// Expected strings and keys below are taken from DECISIONS D23, not from the rendered page.
+const ROUTES = ["/portfolio", "/sentinel/policy", "/activity", "/strategies", "/discover", "/connect", "/trade", "/markets", "/studio", "/studio/create", "/circuits", "/evidence", "/docs"];
+// Expected strings and keys below are taken from DECISIONS D23 and, since run 10, from the founder-approved redesign
+// specification (§7 landing copy, §8 navigation). They are not read from the rendered page.
 const D23 = {
-  headline: "Put your portfolio on autopilot.",
+  headline: "Your finances. On autopilot.",
+  supporting: "Invest, automate and create strategies. On your terms.",
   positioning: "Your automated DeFi portfolio",
   tagline: /Your money\.\s*Your rules\.\s*Your intelligence\./,
-  ctaCreate: "Create a strategy",
+  ctaStart: "Get started",
   ctaExplore: "Explore strategies",
-  pillars: ["Automate", "Discover", "Build"],
-  groups: { personal: ["portfolio", "strategies", "discover", "activity"], finance: ["earn", "borrow", "trade"], builders: ["studio", "circuits", "connect"] },
+  // The four editorial sections of the landing page, in order (spec §7 A-D).
+  sections: [["automation", "Let your AI do the work."], ["discovery", "Find your strategy."], ["creation", "Build something of your own."], ["control", "Always your rules."]],
+  // Top bar, then the "More" menu, then the instruments below it (spec §8). The phone tab bar shows `tabs`.
+  groups: { primary: ["portfolio", "strategies", "discover", "trade", "studio"], more: ["connect", "activity", "docs", "evidence"], markets: ["earn", "borrow", "circuits"] },
+  groupLabels: "Primary,More,Markets",
+  tabs: ["portfolio", "strategies", "discover", "trade"],
   redirects: [["/app", "/portfolio"], ["/sentinel", "/portfolio"], ["/sentinel/activity", "/activity"], ["/automate", "/strategies"]],
 };
 /** Every old URL answers with a temporary redirect to its new route and keeps the query string. Nothing is followed. */
@@ -106,7 +112,7 @@ const overflow = (page) => page.evaluate(() => document.documentElement.scrollWi
 const shot = async (page, name) => {
   if (!OUT) return;
   await page.evaluate(() => window.scrollTo(0, 0));
-  await page.screenshot({ path: `${OUT}/${name}.png`, fullPage: true });
+  await page.screenshot({ path: `${OUT}/${name}.png`, fullPage: true, timeout: 30_000 });
 };
 const firstMarket = async () => {
   const { MarketFactoryAbi } = await import("@peridot/chain-config");
@@ -173,11 +179,21 @@ if (mode === "wrong-network") {
       if (path === "/strategies") {
         // A broken deployment must not offer adoption. Go as far as the page allows: pick each template, enter an
         // operator, ask for the review, then force the sign button. Nothing may reach the wallet.
+        // Run 11: the builder is a wizard behind the page's own "Create strategy" entry, one step visible at a time.
+        // The template is chosen on step 1 and the review is step 4; steps keep their state while moving between them.
+        await page.locator('[data-testid="create-strategy"]').click();
+        await page.locator('[data-testid="strategy-builder"][data-step="1"]').waitFor({ timeout: 30_000 }).catch(() => {});
+        const toStep = async (step) => {
+          await page.locator(`[data-testid="strategy-step-${step}"]`).click();
+          await page.locator(`[data-testid="strategy-builder"][data-step="${step}"]`).waitFor({ timeout: 15_000 }).catch(() => {});
+        };
         const options = await page.locator('[data-testid^="template-option-"]').evaluateAll((nodes) => nodes.map((node) => node.dataset.testid));
         const tried = [];
         for (const option of options.filter((id) => id !== "template-option-imported")) {
+          await toStep("1");
           await page.locator(`[data-testid="${option}"]`).click();
           await page.waitForTimeout(200);
+          await toStep("4");
           const unavailable = await page.locator('[data-testid="strategy-review-unavailable"]').count();
           const operatorInput = page.locator('[data-testid="strategy-operator"]');
           let plan = 0;
@@ -364,11 +380,19 @@ if (mode === "wrong-network") {
   const okxNetworks = enabledNetworks(OKX_SWITCHES);
   const otherNetworks = async (page) => {
     const section = page.locator('[data-testid="other-networks"]');
-    return { count: await section.count(), state: await section.getAttribute("data-state").catch(() => null), networks: await section.getAttribute("data-networks").catch(() => null), source: await section.getAttribute("data-source").catch(() => null), paragraphs: await section.locator("p").count(), controls: await section.locator("button, input, a").count(), cards: await page.locator('[data-testid="other-network"], [data-testid="other-networks-total"]').count(), example: await page.locator('[data-testid="other-networks-example"]').count(), consent: (await section.locator('[data-testid="other-networks-consent"]').innerText().catch(() => "")).replace(/\s+/g, " "), text: (await section.innerText().catch(() => "")).replace(/\s+/g, " ").slice(0, 400) };
+    // Run 10, pass 3: on the testnet Portfolio the lookup is one row until it is opened. Closed, it shows no input
+    // and no consent text; opened, the consent text sits next to the button it is about.
+    const opener = section.locator('[data-testid="other-networks-open"]');
+    const collapsed = (await opener.count()) === 1 ? { inputs: await section.locator("input").count(), consentShown: await section.locator('[data-testid="other-networks-consent"]').count(), lookup: await section.locator('[data-testid="other-networks-lookup"]').count(), says: /Nothing is sent until you open this and press Look up/.test(await section.innerText()) } : null;
+    if (collapsed) {
+      await opener.click();
+      await section.locator('[data-testid="other-networks-consent"]').waitFor({ timeout: 5000 }).catch(() => {});
+    }
+    return { collapsed, count: await section.count(), state: await section.getAttribute("data-state").catch(() => null), networks: await section.getAttribute("data-networks").catch(() => null), source: await section.getAttribute("data-source").catch(() => null), paragraphs: await section.locator("p").count(), controls: await section.locator("button, input, a").count(), cards: await page.locator('[data-testid="other-network"], [data-testid="other-networks-total"]').count(), example: await page.locator('[data-testid="other-networks-example"]').count(), consent: (await section.locator('[data-testid="other-networks-consent"]').innerText().catch(() => "")).replace(/\s+/g, " "), text: (await section.innerText().catch(() => "")).replace(/\s+/g, " ").slice(0, 400) };
   };
   const expectOtherNetworks = (tag, shown, requests) => {
     if (okxNetworks.length === 0) expect(shown.count === 1 && shown.state === "planned" && shown.paragraphs === 1 && shown.controls === 0 && shown.cards === 0 && /^Planned Other networks · mainnet · read-only via OKX Onchain OS\. Not available yet/.test(shown.text), `${tag}: with every OKX switch off, Portfolio must show exactly one "Planned" line and no control: ${JSON.stringify(shown)}`);
-    else expect(shown.count === 1 && shown.state === "idle" && shown.networks === okxNetworks.join(",") && shown.source === "route" && shown.cards === 0 && /Nothing is sent until you press the button/.test(shown.consent) && /to this app's server and to OKX/.test(shown.consent) && /Other networks · mainnet · read-only via OKX Onchain OS/.test(shown.text), `${tag}: Portfolio must offer exactly the committed networks (${okxNetworks.join(",")}), opt-in, with nothing shown before a press: ${JSON.stringify(shown)}`);
+    else expect((shown.collapsed === null || (shown.collapsed.inputs === 0 && shown.collapsed.consentShown === 0 && shown.collapsed.lookup === 0 && shown.collapsed.says)) && shown.count === 1 && shown.state === "idle" && shown.networks === okxNetworks.join(",") && shown.source === "route" && shown.cards === 0 && /Nothing is sent until you press the button/.test(shown.consent) && /to this app's server and to OKX/.test(shown.consent) && /Other networks · mainnet · read-only via OKX Onchain OS/.test(shown.text), `${tag}: Portfolio must offer exactly the committed networks (${okxNetworks.join(",")}), opt-in, with nothing shown before a press: ${JSON.stringify(shown)}`);
     expect(shown.example === 0, `${tag}: a testnet build shows the example-data scenario of "Other networks"`);
     expect(requests.filter((entry) => entry.startsWith("/api/onchainos/portfolio")).length === 0, `${tag}: browsing sent ${JSON.stringify(requests)} to the OKX portfolio route without a button press`);
   };
@@ -419,6 +443,15 @@ if (mode === "wrong-network") {
         expect((await overflow(page)) <= 0, `${tag}: horizontal overflow ${await overflow(page)}px`);
         if (errors.length) loads.pageErrors++;
         expect(errors.length === 0, `${tag}: page errors: ${errors.join(" | ")}`);
+        // Run 11: Connect keeps its technical reference (recorded runs, tool catalogue, prepared campaign, walkthrough)
+        // behind disclosures that are closed by default. The default view is read first, as a visitor sees it; then
+        // every disclosure on the page is opened, so the records are read exactly as before. The model's reasoning
+        // stays closed here: the Connect block opens it itself, as it always did.
+        let connectDefault = null;
+        if (path === "/connect") {
+          connectDefault = (await page.locator("main").innerText()).replace(/\s+/g, " ");
+          await page.evaluate(() => document.querySelectorAll('[data-testid="connect"] details:not([data-testid="llm-reasoning"])').forEach((node) => void (node.open = true)));
+        }
         const main = (await page.locator("main").innerText()).replace(/\s+/g, " ");
         expect(!/could not be verified/i.test(main), `${tag}: a read reports an unverified deployment`);
         if (path === "/") {
@@ -430,21 +463,25 @@ if (mode === "wrong-network") {
           const landing = await page.evaluate(() => {
             const text = (id) => (document.querySelector(`[data-testid="${id}"]`)?.textContent ?? "").replace(/\s+/g, " ").trim();
             const href = (id) => document.querySelector(`[data-testid="${id}"]`)?.getAttribute("href") ?? null;
-            return { title: document.title, brand: text("brand"), tagline: text("tagline"), positioning: text("positioning"), headline: (document.querySelector('[data-testid="headline"]')?.innerText ?? "").replace(/\s+/g, " ").trim(), supporting: text("supporting"), availability: text("hero-availability"), create: { text: text("cta-create"), href: href("cta-create") }, explore: { text: text("cta-explore"), href: href("cta-explore") }, pillars: [...document.querySelectorAll('[data-testid="pillars"] h3')].map((node) => node.textContent.trim()), templates: [...document.querySelectorAll('[data-testid="landing-templates"] > li')].length, body: document.body.innerText };
+            return { title: document.title, brand: text("brand"), tagline: text("tagline"), positioning: text("positioning"), headline: (document.querySelector('[data-testid="headline"]')?.innerText ?? "").replace(/\s+/g, " ").trim(), supporting: text("supporting"), availability: text("hero-availability"), start: { text: text("cta-start"), href: href("cta-start") }, explore: { text: text("cta-explore"), href: href("cta-explore") }, sections: [...document.querySelectorAll('[data-testid="landing-section"]')].map((node) => [node.dataset.section, (node.querySelector("h2")?.textContent ?? "").trim()]), templates: [...document.querySelectorAll('[data-testid="landing-templates"] > li')].length, body: document.body.innerText };
           });
           notes.push({ width, landing: { ...landing, body: undefined } });
           expect(/Peridot Sentinel/.test(landing.title) && landing.brand.includes("sentinel.") && landing.brand.includes("By Peridot"), `${tag}: wordmark or title is not Peridot Sentinel (${landing.title} / ${landing.brand})`);
-          // D23: the headline, the positioning line, the unchanged tagline, the two calls to action and the three pillars.
+          // Spec §7: the headline, the supporting sentence, the positioning line, the unchanged tagline, the two calls to
+          // action and the four editorial sections.
           expect(landing.headline === D23.headline, `${tag}: the headline is "${landing.headline}", D23 says "${D23.headline}"`);
           expect(D23.tagline.test(landing.tagline) && landing.positioning.includes(D23.positioning), `${tag}: tagline or positioning line missing ("${landing.tagline}" / "${landing.positioning}")`);
-          expect(landing.create.text === D23.ctaCreate && landing.create.href === "/strategies#create" && landing.explore.text === D23.ctaExplore && landing.explore.href === "/discover", `${tag}: the calls to action are ${JSON.stringify([landing.create, landing.explore])}`);
-          expect(D23.pillars.every((pillar) => landing.pillars.some((shown) => shown.startsWith(pillar))) && landing.pillars.length === 3, `${tag}: the pillars are ${JSON.stringify(landing.pillars)}, D23 says ${D23.pillars.join(" / ")}`);
+          expect(landing.supporting === D23.supporting, `${tag}: the supporting sentence is "${landing.supporting}", the specification says "${D23.supporting}"`);
+          expect(landing.start.text === D23.ctaStart && landing.start.href === "/portfolio" && landing.explore.text === D23.ctaExplore && landing.explore.href === "/discover", `${tag}: the calls to action are ${JSON.stringify([landing.start, landing.explore])}`);
+          expect(JSON.stringify(landing.sections) === JSON.stringify(D23.sections), `${tag}: the landing sections are ${JSON.stringify(landing.sections)}, the specification says ${JSON.stringify(D23.sections)}`);
           expect(!/Financial Operating System for the Agent Economy/.test(landing.body), `${tag}: the pre-D23 positioning line is still shown`);
           expect(/testnet/i.test(landing.availability) && /test tokens/i.test(landing.availability), `${tag}: the hero does not say testnet and test tokens ("${landing.availability}")`);
           // No invented numbers anywhere on the landing page: no yield, TVL, user or performance figure.
           expect(!/\bAPY\b/.test(landing.body) && !/\d[\d.,]*\s*%\s*(APY|APR|yield|return)/i.test(landing.body) && !/TVL\s*[:$]|\$\s?\d[\d,.]*\s*(M|B|K|million|billion)\b/i.test(landing.body) && !/\d[\d,]*\+?\s+(users|depositors|traders)\b/i.test(landing.body), `${tag}: the landing page shows a performance, TVL or user figure`);
           expect(landing.templates >= 2, `${tag}: the landing page lists ${landing.templates} strategy template(s)`);
           expect(!/Peridot Markets/.test(landing.body), `${tag}: the old product name is still shown`);
+          // Founder directive (run 10, pass 3): the Judge guide is removed, and nothing links to it.
+          expect(!/judge guide/i.test(landing.body) && (await page.locator('a[href*="judge"]').count()) === 0, `${tag}: the landing page still shows or links the Judge guide`);
           await shot(page, `testnet-landing-${width}`);
           expect(wallet.sent.length === 0 && wallet.refused.length === 0, `${tag}: the page asked the wallet for ${JSON.stringify(wallet.refused)}`);
           await context.close();
@@ -455,7 +492,12 @@ if (mode === "wrong-network") {
         const gas = await page.locator('[data-testid="gas-banner"]').count();
         if (path === "/markets?view=borrow") {
           expect((await page.locator("[data-view]").first().getAttribute("data-view")) === "borrow" && (await page.locator("h1").innerText()) === "Borrow" && /Borrow rate/.test(main) && /Policy cap/.test(main), `${tag}: the Borrow view does not lead with borrowing terms`);
-          if (width === 1440) expect((await page.locator('aside nav [data-nav="borrow"][aria-current="page"]').count()) === 1 && (await page.locator('aside nav [data-nav="earn"][aria-current="page"]').count()) === 0, `${tag}: the Borrow nav item is not the active one`);
+          if (width === 1440) {
+            await page.locator('[data-testid="app-header"] [data-nav="more"]').click();
+            await page.locator('[data-testid="more-menu"]').waitFor({ timeout: 5000 });
+            expect((await page.locator('[data-testid="more-menu"] [data-nav="borrow"][aria-current="page"]').count()) === 1 && (await page.locator('[data-testid="more-menu"] [data-nav="earn"][aria-current="page"]').count()) === 0, `${tag}: the Borrow nav item is not the active one`);
+            await page.keyboard.press("Escape");
+          }
           await shot(page, `testnet-${who.name}-borrow-${width}`);
         }
         if (path === "/markets") {
@@ -514,13 +556,17 @@ if (mode === "wrong-network") {
           const brand = (await page.locator('[data-testid="brand"]:visible').first().innerText()).replace(/\s+/g, " ");
           expect(brand.includes("sentinel."), `${tag}: wordmark is "${brand}"`);
           if (width === 1440) {
-            const rail = await page.locator("aside [data-nav]").evaluateAll((nodes) => nodes.map((node) => ({ key: node.dataset.nav, group: node.closest("[data-nav-group]")?.dataset.navGroup ?? null, status: node.dataset.navStatus, link: node.tagName === "A", href: node.getAttribute("href"), current: node.getAttribute("aria-current"), text: node.innerText.replace(/\s+/g, " ").trim() })));
+            // The top bar holds the primary group; "More" is a menu that has to be opened to read its items.
+            await page.locator('[data-testid="app-header"] [data-nav="more"]').click();
+            await page.locator('[data-testid="more-menu"]').waitFor({ timeout: 5000 });
+            const rail = await page.locator('[data-testid="app-header"] [data-nav]:not([data-nav="more"])').evaluateAll((nodes) => nodes.map((node) => ({ key: node.dataset.nav, group: node.closest("[data-nav-group]")?.dataset.navGroup ?? null, status: node.dataset.navStatus, link: node.tagName === "A", href: node.getAttribute("href"), current: node.getAttribute("aria-current"), text: node.innerText.replace(/\s+/g, " ").trim() })));
             notes.push({ wallet: who.name, rail });
-            // D23: Personal (Portfolio, Strategies, Discover, Activity), Finance (Earn, Borrow, Trade), Builders (Studio, Circuits, Connect).
-            expect(rail.map((item) => item.key).join(",") === [...D23.groups.personal, ...D23.groups.finance, ...D23.groups.builders, "about"].join(","), `${tag}: rail items are ${rail.map((item) => item.key).join(",")}`);
+            // Spec §8: Portfolio, Strategies, Discover, Trade, Studio; under More: Connect, Activity, Docs, Evidence; then Earn, Borrow, Circuits.
+            expect(rail.map((item) => item.key).join(",") === [...D23.groups.primary, ...D23.groups.more, ...D23.groups.markets].join(","), `${tag}: nav items are ${rail.map((item) => item.key).join(",")}`);
             for (const [group, keys] of Object.entries(D23.groups)) expect(rail.filter((item) => item.group === group).map((item) => item.key).join(",") === keys.join(","), `${tag}: nav group ${group} holds ${rail.filter((item) => item.group === group).map((item) => item.key).join(",")}`);
-            const groupLabels = await page.locator("aside [data-nav-group] h2").evaluateAll((nodes) => nodes.map((node) => node.textContent.trim()));
-            expect(groupLabels.join(",") === "Personal,Finance,Builders", `${tag}: nav group headings are ${groupLabels.join(",")}`);
+            const groupLabels = await page.locator('[data-testid="app-header"] [data-nav-group]').evaluateAll((nodes) => nodes.map((node) => node.getAttribute("aria-label")));
+            expect(groupLabels.join(",") === D23.groupLabels, `${tag}: nav groups are ${groupLabels.join(",")}`);
+            await page.keyboard.press("Escape");
             // Portfolio is the primary dashboard: it is the current item here, and no old URL is linked from the rail.
             expect(rail.find((item) => item.key === "portfolio")?.current === "page" && rail.filter((item) => item.current === "page").length === 1, `${tag}: Portfolio is not the one active nav item`);
             expect(rail.every((item) => !/^\/(sentinel|automate|app)(\/|$|\?)/.test(item.href ?? "")), `${tag}: the rail links to an old URL: ${JSON.stringify(rail.map((item) => item.href))}`);
@@ -531,11 +577,13 @@ if (mode === "wrong-network") {
             const connectNav = rail.find((item) => item.key === "connect");
             expect(connectNav?.link === true && connectNav.status === "live" && !/In development|Planned/.test(connectNav.text), `${tag}: Connect must be a live link without a status chip: ${JSON.stringify(connectNav)}`);
           } else {
-            const tabs = await page.locator('[data-testid="tab-bar"]:visible [data-nav]').evaluateAll((nodes) => nodes.map((node) => node.dataset.nav));
-            expect(tabs.join(",") === [...D23.groups.personal, "more"].join(","), `${tag}: tab bar is ${tabs.join(",")}`);
+            const tabs = await page.locator('[data-testid="tab-bar"]:visible [data-nav]').evaluateAll((nodes) => nodes.map((node) => ({ key: node.dataset.nav, link: node.tagName === "A", status: node.dataset.navStatus ?? null })));
+            expect(tabs.map((item) => item.key).join(",") === [...D23.tabs, "more"].join(","), `${tag}: tab bar is ${tabs.map((item) => item.key).join(",")}`);
+            // v2 is deployed on testnet (mock venue) and the page quotes without executing: a link whose status is still "development".
+            expect(tabs.find((item) => item.key === "trade")?.link === true && tabs.find((item) => item.key === "trade")?.status === "development", `${tag}: the Trade tab must be a link with the "development" status: ${JSON.stringify(tabs)}`);
             await page.locator('[data-nav="more"]:visible').click();
             const more = await page.locator('[data-testid="more-nav"] [data-nav]').evaluateAll((nodes) => nodes.map((node) => ({ key: node.dataset.nav, link: node.tagName === "A", text: node.innerText.replace(/\s+/g, " ").trim() })));
-            expect(more.map((item) => item.key).join(",") === [...D23.groups.finance, ...D23.groups.builders, "about"].join(",") && more.find((item) => item.key === "trade")?.link === true && /In development/.test(more.find((item) => item.key === "trade")?.text ?? ""), `${tag}: "More" lists ${JSON.stringify(more)}`);
+            expect(more.map((item) => item.key).join(",") === [...D23.groups.primary.filter((key) => !D23.tabs.includes(key)), ...D23.groups.more, ...D23.groups.markets].join(",") && more.every((item) => item.link), `${tag}: "More" lists ${JSON.stringify(more)}`);
             await shot(page, `testnet-${who.name}-more-nav-${width}`);
             await page.locator("dialog[open]").getByRole("button", { name: "Close" }).click();
           }
@@ -566,43 +614,15 @@ if (mode === "wrong-network") {
           await shot(page, `testnet-${who.name}-policy-${width}`);
         }
         if (path.startsWith("/strategies")) {
-          const modes = Object.fromEntries(await page.locator('[data-testid="automation-modes"] [data-mode]').evaluateAll((nodes) => nodes.map((node) => [node.dataset.mode, node.dataset.availability])));
-          notes.push({ wallet: who.name, width, modes });
-          // Only what works is called live. Connect is available on testnet as agent-directed execution; hosted AI is not built.
-          expect(modes["rule-based"] === "live" && modes.connect === "live" && modes.hosted === "planned", `${tag}: mode availability is ${JSON.stringify(modes)}`);
-          const connectText = (await page.locator("#connect").innerText()).replace(/\s+/g, " ");
-          expect(/Available on testnet \(agent-directed\)/.test(connectText) && /scripted external MCP client/.test(connectText) && !/In development|not available in this app yet/.test(connectText), `${tag}: the Connect section is not labelled "Available on testnet (agent-directed)": ${connectText.slice(0, 200)}`);
-          expect(/Available on testnet \(agent-directed\)/.test(await page.locator('[data-testid="automation-modes"] [data-mode="connect"]').innerText()), `${tag}: the Connect mode card does not carry the testnet availability label`);
-          expect((await page.locator('#connect [data-testid="connect-open"]').getAttribute("href")) === "/connect", `${tag}: the Connect section does not link to /connect`);
-          expect(/does not exist yet/.test(await page.locator("#hosted").innerText()), `${tag}: hosted AI is not described as unavailable`);
-          // Neither section offers a control: Connect is set up outside this app, hosted AI does not exist.
-          expect((await page.locator("#connect button, #connect input, #hosted button, #hosted input").count()) === 0, `${tag}: Connect or hosted AI offers a control on Strategies`);
-          expect(!/autonomous|monitors? your|continuous(ly)? monitor/i.test(main), `${tag}: Strategies claims autonomous or continuous monitoring`);
+          // Run 11: this path (`?market=`) is the Manage view of one account; the create wizard is behind the page's
+          // "Create strategy" entry and is checked below, step by step.
           // D23: Strategies is the page that absorbed Automate, with the builder, the active list and import/export.
-          expect((await page.locator("h1").first().innerText()) === "Strategies" && (await page.locator('[data-testid="create-strategy"]').getAttribute("href")) === "#create", `${tag}: the Strategies page has no "Create a strategy" action`);
-          const builder = { options: await page.locator('[data-testid^="template-option-"]').evaluateAll((nodes) => nodes.map((node) => node.dataset.testid.replace("template-option-", ""))), active: await page.locator('[data-testid="active-strategies"]').count(), importCard: await page.locator('[data-testid="strategy-import"]').count(), exportCard: await page.locator('[data-testid="strategy-export"]').count() };
-          notes.push({ wallet: who.name, width, builder });
-          // D23: start with debt protection and restricted external-agent templates. Those two, and nothing else.
-          expect(builder.options.join(",") === "debt-protection-v1,restricted-swap-v2" && builder.active === 1 && builder.importCard === 1, `${tag}: the strategy builder shows ${JSON.stringify(builder)}`);
-          expect((await page.locator('[data-testid="strategy-sign"]').count()) === 0, `${tag}: a sign button is shown before any review was asked for`);
-          if (who.name === "demo-owner-watch-only" && width === 1440) {
-            // The v2 template while the v2 deployment's switch for this app is off: the exact transaction can be
-            // reviewed (a read at one block as the owner's public address), and signing it is not offered.
-            const sentBefore = wallet.sent.length + wallet.refused.length;
-            await page.locator('[data-testid="template-option-restricted-swap-v2"]').click();
-            await page.locator('[data-testid="strategy-operator"]').fill("0x9965507D1a55bcC2695C58ba16FB37d819B0A4dc");
-            await page.locator('[data-testid="strategy-review-submit"]').click();
-            await page.locator('[data-testid="strategy-plan"], [data-testid="strategy-plan-error"]').first().waitFor({ timeout: 60_000 }).catch(() => {});
-            const review = { plan: await page.locator('[data-testid="strategy-plan"]').count(), error: (await page.locator('[data-testid="strategy-plan-error"]').innerText().catch(() => "")).replace(/\s+/g, " ").slice(0, 200), account: await page.locator('[data-testid="strategy-plan"]').getAttribute("data-account").catch(() => null), transactions: await page.locator('[data-testid="strategy-tx"]').evaluateAll((nodes) => nodes.map((node) => ({ method: node.dataset.method, to: node.dataset.to, from: node.dataset.from }))), signEnabled: await page.locator('[data-testid="strategy-sign"]').isEnabled().catch(() => null), locked: (await page.locator('[data-testid="strategy-sign-locked"]').innerText().catch(() => "")).replace(/\s+/g, " ").slice(0, 200) };
-            notes.push({ wallet: who.name, width, v2TemplateReview: review });
-            expect(review.plan === 1 && review.account?.toLowerCase() === v2Manifest.contracts.account.toLowerCase() && review.transactions.length >= 1 && review.transactions.every((entry) => entry.to?.toLowerCase() === v2Manifest.contracts.account.toLowerCase() && entry.from?.toLowerCase() === who.address.toLowerCase()), `${tag}: the v2 template's review is ${JSON.stringify(review)}`);
-            if (v2Manifest.uiEnabled !== true) expect(review.signEnabled === false && /switched off/.test(review.locked), `${tag}: signing the v2 template is offered although the deployment's switch is off: ${JSON.stringify(review)}`);
-            expect(wallet.sent.length + wallet.refused.length === sentBefore, `${tag}: building a review asked the wallet for something`);
-            await shot(page, "testnet-v2-template-review-locked-1440");
-          }
-          // A template never carries a key, and importing grants nothing: the page says so where the import happens.
-          expect(/untrusted text/.test((await page.locator('[data-testid="strategy-import"]').innerText()).replace(/\s+/g, " ")) && /cannot grant anything/.test((await page.locator('[data-testid="strategy-import"]').innerText()).replace(/\s+/g, " ")), `${tag}: the import card does not say that an imported template is untrusted and grants nothing`);
+          expect((await page.locator("h1").first().innerText()) === "Strategies" && (await page.locator('[data-testid="create-strategy"]').getAttribute("href")) === "/strategies?create=1", `${tag}: the Strategies page has no "Create a strategy" action`);
+          expect(!/autonomous|monitors? your|continuous(ly)? monitor/i.test(main), `${tag}: Strategies claims autonomous or continuous monitoring`);
           if (who.name === "demo-owner-watch-only") {
+            // Run 11: the manual operator tool is behind "Advanced: manage operators by hand" on the Manage view. Open it.
+            await page.locator('[data-testid="manage-advanced"]').waitFor({ state: "attached", timeout: 60_000 }).catch(() => {});
+            if ((await page.locator('[data-testid="manage-advanced"]').getAttribute("open").catch(() => null)) === null) await page.locator('[data-testid="manage-advanced"] > summary').click().catch(() => {});
             // Operator candidates come from a paged log scan, which finishes after the page's first paint.
             await page.locator('[data-testid="automation"] li[data-operator]').first().waitFor({ timeout: 60_000 }).catch(() => {});
             const operators = await page.locator('[data-testid="automation"] li[data-operator]').evaluateAll((nodes) => nodes.map((node) => ({ operator: node.dataset.operator, mask: node.dataset.mask, text: node.innerText.replace(/\s+/g, " ").slice(0, 220) })));
@@ -625,12 +645,68 @@ if (mode === "wrong-network") {
             expect((await page.locator('[data-testid="emergency-stop"]').count()) === 0, `${tag}: an emergency stop is offered without an account`);
           }
           await shot(page, `testnet-${who.name}-strategies-${width}`);
+          // The list of every active strategy ("My strategies") is on the default page, one click from the Manage view,
+          // for a wallet with an account and for one without. It is counted there.
+          await page.locator('[data-testid="strategies-all"]').click();
+          await page.locator('[data-testid="automate"][data-view="home"]').waitFor({ timeout: 30_000 }).catch(() => {});
+          const activeLists = await page.locator('[data-testid="active-strategies"]').count();
+          expect((await page.locator("h1").first().innerText()) === "Strategies" && (await page.locator('[data-testid="strategy-builder"]').count()) === 0 && (await overflow(page)) <= 0, `${tag}: the default Strategies page is not the short list (h1, no builder), or overflows (${await overflow(page)}px)`);
+          // The create wizard, reached the way a user reaches it. One step is visible at a time; the steps keep their state.
+          await page.locator('[data-testid="create-strategy"]').click();
+          await page.locator('[data-testid="strategy-builder"][data-step="1"]').waitFor({ timeout: 30_000 }).catch(() => {});
+          const toStep = async (step) => {
+            await page.locator(`[data-testid="strategy-step-${step}"]`).click();
+            await page.locator(`[data-testid="strategy-builder"][data-step="${step}"]`).waitFor({ timeout: 15_000 }).catch(() => {});
+          };
+          expect((await page.locator('[data-testid="strategy-builder"]').getAttribute("data-step").catch(() => null)) === "1" && (await overflow(page)) <= 0, `${tag}: the create wizard does not open on step 1, or overflows (${await overflow(page)}px)`);
+          // Step 3, the execution method: the three modes and what each can do in this build.
+          await toStep("3");
+          const modes = Object.fromEntries(await page.locator('[data-testid="automation-modes"] [data-mode]').evaluateAll((nodes) => nodes.map((node) => [node.dataset.mode, node.dataset.availability])));
+          notes.push({ wallet: who.name, width, modes });
+          // Only what works is called live. Connect is available on testnet as agent-directed execution; hosted AI is not built.
+          expect(modes["rule-based"] === "live" && modes.connect === "live" && modes.hosted === "planned", `${tag}: mode availability is ${JSON.stringify(modes)}`);
+          const connectText = (await page.locator("#connect").innerText()).replace(/\s+/g, " ");
+          expect(/Available on testnet \(agent-directed\)/.test(connectText) && /scripted external MCP client/.test(connectText) && !/In development|not available in this app yet/.test(connectText), `${tag}: the Connect section is not labelled "Available on testnet (agent-directed)": ${connectText.slice(0, 200)}`);
+          expect(/Available on testnet \(agent-directed\)/.test(await page.locator('[data-testid="automation-modes"] [data-mode="connect"]').innerText()), `${tag}: the Connect mode card does not carry the testnet availability label`);
+          expect((await page.locator('#connect [data-testid="connect-open"]').getAttribute("href")) === "/connect", `${tag}: the Connect section does not link to /connect`);
+          expect(/does not exist yet/.test(await page.locator("#hosted").innerText()), `${tag}: hosted AI is not described as unavailable`);
+          // Neither section offers a control: Connect is set up outside this app, hosted AI does not exist.
+          expect((await page.locator("#connect button, #connect input, #hosted button, #hosted input").count()) === 0, `${tag}: Connect or hosted AI offers a control on Strategies`);
+          const wizardMain = (await page.locator("main").innerText()).replace(/\s+/g, " ");
+          expect(!/autonomous|monitors? your|continuous(ly)? monitor/i.test(wizardMain), `${tag}: the create wizard claims autonomous or continuous monitoring`);
+          const builder = { options: await page.locator('[data-testid^="template-option-"]').evaluateAll((nodes) => nodes.map((node) => node.dataset.testid.replace("template-option-", ""))), active: activeLists, importCard: await page.locator('[data-testid="strategy-import"]').count(), exportCard: await page.locator('[data-testid="strategy-export"]').count() };
+          notes.push({ wallet: who.name, width, builder });
+          // D23: start with debt protection and restricted external-agent templates. Those two, and nothing else.
+          expect(builder.options.join(",") === "debt-protection-v1,restricted-swap-v2" && builder.active === 1 && builder.importCard === 1, `${tag}: the strategy builder shows ${JSON.stringify(builder)}`);
+          expect((await page.locator('[data-testid="strategy-sign"]').count()) === 0, `${tag}: a sign button is shown before any review was asked for`);
+          if (who.name === "demo-owner-watch-only" && width === 1440) {
+            // The v2 template while the v2 deployment's switch for this app is off: the exact transaction can be
+            // reviewed (a read at one block as the owner's public address), and signing it is not offered.
+            const sentBefore = wallet.sent.length + wallet.refused.length;
+            await toStep("1");
+            await page.locator('[data-testid="template-option-restricted-swap-v2"]').click();
+            await toStep("4");
+            await page.locator('[data-testid="strategy-operator"]').fill("0x9965507D1a55bcC2695C58ba16FB37d819B0A4dc");
+            await page.locator('[data-testid="strategy-review-submit"]').click();
+            await page.locator('[data-testid="strategy-plan"], [data-testid="strategy-plan-error"]').first().waitFor({ timeout: 60_000 }).catch(() => {});
+            const review = { plan: await page.locator('[data-testid="strategy-plan"]').count(), error: (await page.locator('[data-testid="strategy-plan-error"]').innerText().catch(() => "")).replace(/\s+/g, " ").slice(0, 200), account: await page.locator('[data-testid="strategy-plan"]').getAttribute("data-account").catch(() => null), transactions: await page.locator('[data-testid="strategy-tx"]').evaluateAll((nodes) => nodes.map((node) => ({ method: node.dataset.method, to: node.dataset.to, from: node.dataset.from }))), signEnabled: await page.locator('[data-testid="strategy-sign"]').isEnabled().catch(() => null), locked: (await page.locator('[data-testid="strategy-sign-locked"]').innerText().catch(() => "")).replace(/\s+/g, " ").slice(0, 200) };
+            notes.push({ wallet: who.name, width, v2TemplateReview: review });
+            expect(review.plan === 1 && review.account?.toLowerCase() === v2Manifest.contracts.account.toLowerCase() && review.transactions.length >= 1 && review.transactions.every((entry) => entry.to?.toLowerCase() === v2Manifest.contracts.account.toLowerCase() && entry.from?.toLowerCase() === who.address.toLowerCase()), `${tag}: the v2 template's review is ${JSON.stringify(review)}`);
+            if (v2Manifest.uiEnabled !== true) expect(review.signEnabled === false && /switched off/.test(review.locked), `${tag}: signing the v2 template is offered although the deployment's switch is off: ${JSON.stringify(review)}`);
+            expect(wallet.sent.length + wallet.refused.length === sentBefore, `${tag}: building a review asked the wallet for something`);
+            await shot(page, "testnet-v2-template-review-locked-1440");
+          }
+          // A template never carries a key, and importing grants nothing: the page says so where the import happens.
+          await toStep("import");
+          expect(/untrusted text/.test((await page.locator('[data-testid="strategy-import"]').innerText()).replace(/\s+/g, " ")) && /cannot grant anything/.test((await page.locator('[data-testid="strategy-import"]').innerText()).replace(/\s+/g, " ")), `${tag}: the import card does not say that an imported template is untrusted and grants nothing`);
+          await shot(page, `testnet-${who.name}-strategies-create-${width}`);
         }
         if (path === "/trade") {
           const { erc20Abi, createPublicClient, http } = await import("viem");
           const { xLayerTestnet } = await import("../src/lib/chains.ts");
           await page.waitForFunction(() => ["ok", "error"].includes(document.querySelector('[data-testid="v2-account"]')?.getAttribute("data-state") ?? "") && ["ok", "error"].includes(document.querySelector('[data-testid="v2-quote"]')?.getAttribute("data-state") ?? ""), null, { timeout: 90_000 }).catch(() => {});
-          expect(/Mock swap on testnet; real Uniswap v3 verified on mainnet fork/.test(main) && /inventory-backed mock swap venue/.test(main) && /not an OKX quote/.test(main), `${tag}: the Trade page does not carry the mock-venue labels`);
+          // Run 10, pass 3: the one-line label is visible; the full scope label is one tap away, inside the same element.
+          expect(/Mock swap on testnet; real Uniswap v3 verified on mainnet fork/.test(main) && /inventory-backed mock swap venue/.test((await page.locator('[data-testid="trade-label"] [data-testid="trade-scope-detail"]').textContent().catch(() => "")) ?? "") && /not an OKX quote/.test(main), `${tag}: the Trade page does not carry the mock-venue labels`);
           // The indicative mainnet quote follows its committed switch. Off: no card, and no request to the route.
           notes.push({ wallet: who.name, width, okxQuote: { switch: OKX_SWITCHES.quote, state: (await expectQuoteCard(tag, page, okxRequests)) ?? "not shown", requests: okxRequests.length } });
           expect((await page.locator('[data-testid="v2-deployment"]').getAttribute("data-state")) === "ok", `${tag}: the v2 deployment check is "${await page.locator('[data-testid="v2-deployment"]').getAttribute("data-state")}"`);
@@ -676,7 +752,15 @@ if (mode === "wrong-network") {
           }
           const quote = page.locator('[data-testid="v2-quote"]');
           expect((await quote.getAttribute("data-state")) === "ok" && BigInt((await quote.getAttribute("data-expected")) || "0") > 0n, `${tag}: the venue quote is "${await quote.getAttribute("data-state")}"${(await quote.locator('[data-testid="v2-quote-error"]').count()) ? ` (the adapter's error: ${(await quote.locator('[data-testid="v2-quote-error"]').getAttribute("data-error")) || "not one of its own"})` : ""}`);
-          // Receipts by kind: operator execution, mined revert, simulation without a link, owner actions.
+          await shot(page, `testnet-${who.name}-trade-${width}`);
+          const quoteExpected = await quote.getAttribute("data-expected");
+          // Receipts by kind: operator execution, mined revert, simulation without a link, owner actions. Since run 10
+          // they are on /evidence (the Trade page links there), together with the full deployment and account records.
+          expect((await page.locator('[data-testid="trade-evidence-link"]').getAttribute("href")) === "/evidence#swap" && (await page.locator('[data-testid="v2-receipts"]').count()) === 0, `${tag}: the Trade page does not hand the receipts over to /evidence`);
+          await page.goto(BASE + "/evidence", { waitUntil: "networkidle", timeout: 60_000 });
+          await settle(page);
+          await page.locator('[data-testid="v2-receipts"]').waitFor({ timeout: 60_000 }).catch(() => {});
+          expect((await page.locator('[data-testid="evidence"] [data-testid="v2-deployment"]').getAttribute("data-state").catch(() => null)) === "ok", `${tag}: the deployment check on /evidence is not "ok"`);
           const receipts = await page.locator('[data-testid="v2-receipts"] [data-receipt]').evaluateAll((nodes) => nodes.map((node) => ({ kind: node.dataset.receipt, hash: node.dataset.hash, href: node.querySelector("a")?.getAttribute("href") ?? null, text: node.innerText.replace(/\s+/g, " ") })));
           const byKind = Object.fromEntries(receipts.map((row) => [row.kind, row]));
           expect(byKind["operator-swap"]?.hash === v2Demo.operatorSwap.hash && byKind["operator-swap"].href === explorerTxUrl(1952, v2Demo.operatorSwap.hash) && /Operator execution · mock venue/.test(byKind["operator-swap"].text), `${tag}: operator swap row is ${JSON.stringify(byKind["operator-swap"])}`);
@@ -684,14 +768,18 @@ if (mode === "wrong-network") {
           expect(byKind["simulated-denial"] && byKind["simulated-denial"].href === null && /Simulated rejection · nothing sent/.test(byKind["simulated-denial"].text), `${tag}: the simulated denial must have no link: ${JSON.stringify(byKind["simulated-denial"])}`);
           expect(byKind["emergency-revoke"]?.hash === v2Demo.emergencyRevoke.hash && byKind["emergency-revoke"].href === explorerTxUrl(1952, v2Demo.emergencyRevoke.hash) && /Owner action · emergency stop/.test(byKind["emergency-revoke"].text), `${tag}: the v2 emergency revocation receipt is ${JSON.stringify(byKind["emergency-revoke"])}`);
           expect(byKind["owner-setup-swap"]?.hash === v2Manifest.swap.receipt && /Owner action · not operator execution/.test(byKind["owner-setup-swap"].text), `${tag}: the owner setup swap is not labelled as an owner action`);
-          notes.push({ wallet: who.name, width, v2: { ...shown, quoteExpected: await quote.getAttribute("data-expected"), receipts: receipts.map((row) => `${row.kind}:${row.hash}`) } });
-          await shot(page, `testnet-${who.name}-trade-${width}`);
+          notes.push({ wallet: who.name, width, v2: { ...shown, quoteExpected, receipts: receipts.map((row) => `${row.kind}:${row.hash}`) } });
+          await shot(page, `testnet-${who.name}-evidence-${width}`);
         }
         if (path === "/connect") {
           const flagship = JSON.parse(readFileSync(new URL("../../../evidence/session5-mcp/flagship-1952.json", import.meta.url), "utf8"));
           const runHash = flagship.steps["5"].receipt.hash;
           const root = page.locator('[data-testid="connect"]');
           expect((await root.getAttribute("data-connect")) === "available" && /Available on testnet \(agent-directed\)/.test(main), `${tag}: Connect is not shown as available on testnet (agent-directed)`);
+          // The default view, before anything is opened: the availability and the testnet scope are stated there, and
+          // identifiers that come from data files appear only inside the collapsed technical reference.
+          expect(/Available on testnet \(agent-directed\)/.test(connectDefault ?? "") && /mock tokens/i.test(connectDefault ?? "") && /development reference processor \(not TapeOut\)/.test(connectDefault ?? ""), `${tag}: the default Connect view does not state its availability and testnet scope without opening a disclosure`);
+          expect(!/judge-01|judge-connect|JUDGE_DEMO/.test(connectDefault ?? ""), `${tag}: the default Connect view shows a data-file identifier outside the collapsed technical reference`);
           // "autonomous" may appear only in a negation ("not continuous autonomous monitoring", "nothing monitors").
           const claims = main.replace(/not continuous autonomous monitoring/gi, "").replace(/nothing monitors/gi, "");
           expect(/agent-directed execution/.test(main) && !/autonomous|continuous(ly)? monitor/i.test(claims), `${tag}: Connect must be called agent-directed execution and never autonomous monitoring`);

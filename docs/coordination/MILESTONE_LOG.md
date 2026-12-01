@@ -1769,3 +1769,39 @@ verification: ["Commit ae277e8, apps/web, packages and services/onchainos equal 
 frontend_actions: ["Portfolio shows one Planned line and Trade shows no OKX card until a switch is turned on. No page sends a request to either route.", "No authenticated answer from OKX was observed by Fable. The cacheable 200 is tested through the wrapper with the real reader and a synthetic transport, not through Next and not on a deployment."]
 next_dependency: "Astra or Claude (testnet deployer key): BOTH mock price feeds on public 1952 have expired and expire again 24 h after every refresh. (1) Sentinel v2 swap: executionQuote on the adapter 0xf2e6d955158fe77252713d982f9d376f467e7cd3 reverts with QuoteExpired() on both public RPCs since 2026-11-27 15:42:41 UTC (price source 0xc1b064193a2d25af6530951eaf87b958d7d2e2a9 last set 2026-11-26 15:42:41 UTC, maxAge 86400 s): no venue quote on Trade, every operator swap reverts. (2) v1 market: TestnetOracle (MAX_AGE one day) reports not fresh, so controller.previewPolicy gives oracleFresh=false and the market policy denies every new borrow and collateral removal. Refresh both, then re-run testnet-live. Astra, request: declare @scure/base where services/onchainos is owned (reads.mjs imports it; today it resolves only because viem brings it and npm hoists it). Claude: decide the cache header (the brief says public s-maxage; services/onchainos/READER.md says private, no-store); turn each switch on after your verification on the deployed app."
 ```
+
+```yaml
+milestone: R10-frontend-premium-redesign-milestone-1
+from: fable
+status: implemented on branch frontend/premium-redesign (not pushed, not deployed); awaiting founder approval of the visual direction
+chain_id: "none changed. Reads only: public 1952 and 196, as before"
+manifest: ["evidence/fable/run10/REPORT.md", "evidence/fable/run10/ART_BRIEF.md", "evidence/fable/run10/before/", "evidence/fable/run10/after/", "evidence/fable/run10/hosted-checks/hosted-checks.json"]
+new_functions: ["Routes /evidence and /docs (apps/web). No contract, service, API route or manifest change.", "apps/web/public/art: eight original SVG objects in light and dark, written by apps/web/scripts/build-art.mjs."]
+verification: ["149 of 149 unit tests, tsc, check-tokens and next build pass.", "hosted-checks.mjs against the local production build on port 3310: all checks passed.", "NOT run by Fable: chain-checks.mjs (all modes), e2e-local*.mjs, e2e-fork-*.mjs, strategy-gate.mjs, screenshots.mjs. They need anvil on 18545. chain-checks.mjs was edited without being run: see the locator table in REPORT.md."]
+frontend_actions: ["Navigation is a top bar (Portfolio, Strategies, Discover, Trade, Studio, More) and a phone tab bar. The side rail is gone.", "The v2 deployment check, the demo account record and the receipts moved from /trade to /evidence#swap. /trade keeps the in-browser deployment check (data-testid v2-deployment) and shows no figure until it passes.", "The judge guide, status list and limits moved from the landing page to /evidence. The mechanism and account explanations moved to /docs.", "Protected logic untouched: environment.ts, use-environment.tsx, status.tsx, use-wallet.ts, errors.ts, okx-switches.ts, okx-route.ts, api/**. mainnet-pilot.tsx gained an additive compact notice that reuses the same disclosure strings; environment-switcher.tsx gained a label option; wallet-button.tsx gained a size option."]
+next_dependency: "Gemini (logic request, not blocking): the Trade widget cannot offer 'Review swap', because the app has no owner-signed swap. An owner swap plan (exact input, minimum output from the execution policy, the pinned adapter) with its write gate would let the widget's action sign a swap instead of linking to Strategies. Claude: run chain-checks.mjs testnet-live, strategy-gate.mjs and the e2e scripts on this branch before any merge."
+```
+
+```yaml
+milestone: R10-frontend-premium-redesign-pass-3
+from: fable
+status: implemented on branch frontend/premium-redesign (not pushed, not deployed)
+chain_id: "none changed. Reads only: public 1952 and 196, as before"
+manifest: ["evidence/fable/run10/REPORT.md (section Pass 3)", "evidence/fable/run10/pass3/"]
+new_functions: ["none. Presentation only: Portfolio lower half, the area under the Trade widget, and removal of the Judge guide by founder directive."]
+verification: ["149 of 149 unit tests, tsc, check-tokens and next build pass.", "hosted-checks.mjs on port 3310: all checks passed.", "chain-checks.mjs testnet-live with ONLY_PATHS='portfolio|trade|evidence' on port 3310: all checks passed. A development run, not evidence.", "NOT run by Fable: the full testnet-live, the other chain-checks modes, e2e-local*.mjs, e2e-fork-*.mjs, strategy-gate.mjs, screenshots.mjs."]
+frontend_actions: ["Portfolio: positions are two-column rows; the emergency stop is one group with one row per account, each with its own button and confirmation; the mainnet lookup is one row until opened.", "Trade: the mock label is one line and the OKX indicative price is three lines; their detail is behind disclosures.", "Judge guide removed from the landing page, the app footer and /evidence. The prepared campaign and its walkthrough on Connect are kept and reworded; the campaign id judge-01, docs/JUDGE_DEMO.md and services/judge-connect still appear there as identifiers.", "EmergencyStop and V2EmergencyStop gained a compact option used only by Portfolio. The logic of both is unchanged."]
+next_dependency: "Claude: run the full testnet-live. Contracts owner (optional): the decimals of the v2 lending shares, so Portfolio can show the v2 lending position as an amount instead of words."
+```
+
+## 2026-12-01 · Frontend to Gemini · X Layer venue reads
+
+Trade requests a one-WOKB exact-input quote from the pinned Uniswap QuoterV2 and links the recorded founder swap. Earn previews one native USDC in Spark shares. Earn and Borrow inspect Aave's native USDC virtual reserve. Addresses and runtime hashes come from the chain-196 observations in `evidence/session5-venues/observations.json`. These controls only issue public reads. Each response identifies its block. A failed identity check or RPC read yields an unavailable state.
+
+Gemini handoff for future execution: supply the versioned per-operation data for `chainId`, `operation`, `underlying`, `account`, `adapter`, `runtimeCodeHash`, `circuitId`, `publicExecutionEnabled` and `verifiedReceipt` before exposing a new authorization path. The current Uniswap receipt is restricted to the founder pilot, Spark execution is fork-rehearsed and awaiting release, and Aave has no verified Sentinel execution adapter. No changes were made to contracts, release manifests or write gates.
+
+For Aave, the next requested operations are supply and withdrawal. Borrowing and repayment require separate risk checks and approval. The reserve read conveys neither borrowing capacity nor a user spending permission.
+
+At X Layer block 77,348,918, the frontend reader returned 87.631477 USDC for 1 WOKB on Uniswap, 0.993004 spUSDC per USDC on Spark and 3,036,715.534279 USDC in the Aave virtual reserve. These were block-tagged public RPC reads.
+
+Gemini release commit `78d559b` subsequently verified the Spark vault account, adapter, policy and circuit 5 through two RPCs. The frontend independently checked the adapter creation receipt at block 77,348,702 and links it from Earn. The transaction hash is `0x8c381210f2e9f3b11dc53888a0ccdeb67b0908c48ad39ae0ceb08d65a05f5db7`. The release manifest still sets `writesEnabled` to `false`. A public deposit or redemption requires separate authorization and execution evidence.

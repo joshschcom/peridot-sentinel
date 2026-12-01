@@ -1,5 +1,5 @@
 "use client";
-import { type ReactNode, useEffect, useRef } from "react";
+import { type ReactNode, useEffect, useId, useRef } from "react";
 import { cx } from "./core";
 import { IconX } from "./icons";
 
@@ -9,6 +9,7 @@ import { IconX } from "./icons";
  */
 export function Sheet({ open, onClose, title, children, wide = false }: { open: boolean; onClose: () => void; title: ReactNode; children: ReactNode; wide?: boolean }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const headingId = useId();
 
   useEffect(() => {
     const dialog = ref.current;
@@ -20,6 +21,7 @@ export function Sheet({ open, onClose, title, children, wide = false }: { open: 
   return (
     <dialog
       ref={ref}
+      aria-labelledby={headingId}
       onClose={onClose}
       onClick={(event) => {
         if (event.target === ref.current) onClose();
@@ -32,7 +34,7 @@ export function Sheet({ open, onClose, title, children, wide = false }: { open: 
       {open ? (
         <div className="pb-safe">
           <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-line bg-surface px-5 py-3.5">
-            <h2 className="text-base font-semibold tracking-tight">{title}</h2>
+            <h2 id={headingId} className="text-base font-semibold tracking-tight">{title}</h2>
             <button type="button" onClick={onClose} aria-label="Close" className="-mr-2 grid size-10 place-items-center rounded-full text-muted hover:bg-raised hover:text-fg">
               <IconX size={18} />
             </button>

@@ -1,0 +1,33 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { createPublicClient, custom } from "viem";
+import { PILOT_RECEIPTS, pilotReceiptLinks, readVenuePreview, recordedVenuePreview } from "./venue-preview.ts";
+
+test("release snapshots keep block, asset units and Spark deposit size together", () => {
+  assert.deepEqual(recordedVenuePreview("spark"), { blockNumber: 76931173n, amount: "99.349568", symbol: "spUSDC", label: "Shares per 100 USDC" });
+  assert.equal(recordedVenuePreview("aave")?.amount, "3609960.534252");
+  assert.equal(recordedVenuePreview("uniswap")?.amount, "82.164632");
+});
+
+test("recorded swaps and independent protection receipts require a verified chain-196 packet", () => {
+  assert.equal(PILOT_RECEIPTS.length, 5);
+  assert.match(PILOT_RECEIPTS[0]?.href ?? "", /xlayer\/tx\/0x[0-9a-f]{64}$/);
+  assert.deepEqual(pilotReceiptLinks({ chainId: 1952, liveEvidence: { status: "executed-and-verified" } }), []);
+  assert.deepEqual(pilotReceiptLinks(null), []);
+});
+
+test("every venue rejects a wrong network or changed runtime before requesting a financial read", async () => {
+  for (const venue of ["uniswap", "spark", "aave"] as const) {
+    for (const chain of ["0xc4", "0x7a0"]) {
+      const rpc = createPublicClient({
+        transport: custom({ async request({ method }) {
+          if (method === "eth_chainId") return chain;
+          if (method === "eth_blockNumber") return "0x10";
+          if (method === "eth_getCode") return "0x60";
+          throw new Error("Unexpected RPC method " + method);
+        } }, { retryCount: 0 }),
+      });
+      await assert.rejects(readVenuePreview(rpc, venue), chain === "0xc4" ? /contract has changed/ : /X Layer mainnet/);
+    }
+  }
+});

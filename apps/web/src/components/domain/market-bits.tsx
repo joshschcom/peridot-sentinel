@@ -1,5 +1,6 @@
-import { Badge } from "@/components/ui/core";
+import { Badge, ExampleTag } from "@/components/ui/core";
 import { formatAmount, formatUsd, usdValueE18 } from "@/lib/amount";
+import { TARGET_KIND } from "@/lib/chains";
 import { type Maybe, mapMaybe, all2 } from "@/lib/maybe";
 import type { Market, PriceInfo, TokenInfo } from "@/services/types";
 
@@ -14,6 +15,45 @@ export function MarketBadges({ market }: { market: Market }) {
       {market.active ? <Badge tone="success">Active</Badge> : <Badge tone="neutral">Inactive</Badge>}
       {market.collateral.token.mock || market.debt.token.mock ? <Badge tone="warning">Test tokens</Badge> : null}
     </>
+  );
+}
+
+/** The same facts as the badges, as one quiet line: the state as a dot, then the market number and the token label. */
+export function MarketLine({ market, source, number = true, className = "" }: { market: Market; source?: "fixture" | "chain"; number?: boolean; className?: string }) {
+  const parts = [number ? `Market #${market.index}` : null, market.collateral.token.mock || market.debt.token.mock ? "Test tokens" : null, source === "chain" ? sourceText() : null].filter((part) => part !== null);
+  return (
+    <span className={`flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[0.8125rem] text-muted ${className}`}>
+      <span className="inline-flex items-center gap-1.5">
+        <span className={`size-1.5 shrink-0 rounded-full ${market.active ? "bg-success" : "bg-line-strong"}`} aria-hidden="true" />
+        {market.active ? "Active" : "Inactive"}
+      </span>
+      {parts.map((part) => (
+        <span key={part} className="inline-flex items-center gap-1.5">
+          <span aria-hidden="true">·</span>
+          {part}
+        </span>
+      ))}
+      {source === "fixture" ? <ExampleTag /> : null}
+    </span>
+  );
+}
+
+const sourceText = () => (TARGET_KIND === "local" ? "Local chain" : "Testnet · live");
+
+/** Where the figures come from, in words: example data keeps its dashed tag, a chain read is plain text. */
+export function SourceLine({ source }: { source: "fixture" | "chain" }) {
+  return source === "fixture" ? <ExampleTag /> : <span>{sourceText()}</span>;
+}
+
+/** The asset of a transaction widget: a monogram and the symbol, as on Trade. */
+export function TokenChip({ token }: { token: TokenInfo }) {
+  return (
+    <span className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full border border-line bg-bg pr-3.5 pl-1.5 text-[0.9375rem] font-semibold">
+      <span className="grid size-7 place-items-center rounded-full bg-inverse text-[0.6875rem] font-semibold text-on-inverse" aria-hidden="true">
+        {token.symbol.replace(/^[tm](?=[A-Z])/, "").slice(0, 1).toUpperCase()}
+      </span>
+      {token.symbol}
+    </span>
   );
 }
 

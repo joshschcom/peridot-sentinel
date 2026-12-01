@@ -27,7 +27,8 @@ export async function fetchLogPages<T>(fetchPage: PageFetcher<T>, from: bigint, 
     try {
       const pages = await Promise.all(ranges.map(([start, end]) => fetchPage(start, end)));
       for (const page of pages) out.push(...page);
-      cursor = ranges.at(-1)![1] + 1n;
+      const [, lastBlock] = ranges[ranges.length - 1]!;
+      cursor = lastBlock + 1n;
     } catch (error) {
       if (span <= min) throw error;
       span = span / 2n < min ? min : span / 2n;

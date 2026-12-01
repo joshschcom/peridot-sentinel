@@ -23,6 +23,9 @@ const PAGES = [
   { name: "landing", path: "/", wallet: false, ready: [] },
   { name: "portfolio", path: "/portfolio", wallet: true, ready: ['[data-testid="portfolio-summary"]', '[data-testid="portfolio-v2"]:not([data-state="loading"])', '[data-testid="portfolio-recent"]:not([data-count=""])', '[data-testid="sentinel-account"]'] },
   { name: "strategies", path: "/strategies", wallet: true, ready: ['[data-testid="active-strategies"]:not([data-count=""])', '[data-testid="emergency-stop"]', '[data-testid="account-repays"]:not([data-count=""])'] },
+  // Run 11: creating a strategy is a wizard on the same route, one step at a time. Step 1 (choose) and step 4 (review).
+  { name: "strategies-create", path: "/strategies?create=1&step=1", wallet: true, ready: ['[data-testid="strategy-builder"][data-step="1"]', '[data-testid="template-option-debt-protection-v1"]'] },
+  { name: "strategies-review", path: "/strategies?create=1&step=4", wallet: true, ready: ['[data-testid="strategy-builder"][data-step="4"]', '[data-testid="strategy-review"], [data-testid="strategy-review-unavailable"]'] },
   { name: "discover", path: "/discover", wallet: true, ready: ['[data-testid="discover-card"]', '[data-testid="discover-published"]:not([data-state="loading"])'] },
   { name: "studio", path: "/studio", wallet: true, ready: ['[data-testid="studio-workspace"]'] },
   // Connect is the longest page (about 17,000 px at phone width): captured at scale 1 there so it is not cut off.

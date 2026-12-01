@@ -1,0 +1,251 @@
+{
+  "base": "http://127.0.0.1:3310",
+  "at": "2026-11-30T14:24:37.082Z",
+  "nextDir": "scanned",
+  "routes": [
+    "/",
+    "/portfolio",
+    "/strategies",
+    "/discover",
+    "/activity",
+    "/sentinel/policy",
+    "/markets",
+    "/markets?view=borrow",
+    "/connect",
+    "/trade",
+    "/studio",
+    "/studio/create",
+    "/circuits",
+    "/evidence",
+    "/docs"
+  ],
+  "passed": true,
+  "failures": [],
+  "notes": {
+    "sdkDenyList": "found in packages/strategy-sdk/validate.ts",
+    "bundle": {
+      "files": 516,
+      "clientFiles": 45,
+      "hex64InClient": 464,
+      "unexplained": [],
+      "loopback": [],
+      "credentialNames": [],
+      "okxNamesInClientChunks": [],
+      "okxNamesOutsideTheRouteChunks": [],
+      "okxRouteEntries": [
+        "server/app/api/onchainos/portfolio/route.js",
+        "server/app/api/onchainos/quote/route.js"
+      ],
+      "okxNamesInRouteOnlyServerChunks": [
+        "server/chunks/[root-of-the-server]__1_bfce--vc3yj._.js"
+      ]
+    },
+    "landing@1440": {
+      "headline": "Your finances. On autopilot.",
+      "start": "/portfolio",
+      "explore": "/discover"
+    },
+    "discover@1440": [
+      "debt-protection-v1:available:true",
+      "restricted-swap-v2:available:true"
+    ],
+    "registry@1440": {
+      "state": "verified",
+      "published": [
+        "debt-protection-v1:v1:0x8C1741a53d5FB97D74C1d105b0fbFbb4740d5D67",
+        "restricted-swap-v2:v1:0x8C1741a53d5FB97D74C1d105b0fbFbb4740d5D67"
+      ],
+      "coverage": [
+        "read 47314090-47314389",
+        "not-read 47314390-47588989",
+        "read 47588990-47589241"
+      ]
+    },
+    "connect@1440": {
+      "availability": "available",
+      "tools": "12",
+      "executeTools": "1",
+      "grant": "ok",
+      "readiness": "spent",
+      "kinds": {
+        "scripted": "Verified",
+        "llm": "Verified",
+        "simulated-rejection": "Recorded · nothing sent",
+        "mined-revert": "Recorded · reverted on chain"
+      }
+    },
+    "trade@1440": {
+      "deployment": "ok",
+      "account": "ok",
+      "quote": "ok"
+    },
+    "circuits@1440": {
+      "peridotPublished": "0",
+      "thirdParty": "ok",
+      "processor": "ok"
+    },
+    "evidence@1440": {
+      "deployment": "ok",
+      "receipts": [
+        "operator-swap",
+        "mined-denial",
+        "simulated-denial",
+        "emergency-revoke",
+        "owner-grant",
+        "owner-supply",
+        "owner-setup-swap"
+      ],
+      "judgeGuide": 1,
+      "pilot": 1
+    },
+    "landing@390": {
+      "headline": "Your finances. On autopilot.",
+      "start": "/portfolio",
+      "explore": "/discover"
+    },
+    "discover@390": [
+      "debt-protection-v1:available:true",
+      "restricted-swap-v2:available:true"
+    ],
+    "registry@390": {
+      "state": "verified",
+      "published": [
+        "debt-protection-v1:v1:0x8C1741a53d5FB97D74C1d105b0fbFbb4740d5D67",
+        "restricted-swap-v2:v1:0x8C1741a53d5FB97D74C1d105b0fbFbb4740d5D67"
+      ],
+      "coverage": [
+        "read 47314090-47314389",
+        "not-read 47314390-47589189",
+        "read 47589190-47589487"
+      ]
+    },
+    "connect@390": {
+      "availability": "available",
+      "tools": "12",
+      "executeTools": "1",
+      "grant": "ok",
+      "readiness": "spent",
+      "kinds": {
+        "scripted": "Verified",
+        "llm": "Verified",
+        "simulated-rejection": "Recorded · nothing sent",
+        "mined-revert": "Recorded · reverted on chain"
+      }
+    },
+    "trade@390": {
+      "deployment": "ok",
+      "account": "ok",
+      "quote": "ok"
+    },
+    "circuits@390": {
+      "peridotPublished": "0",
+      "thirdParty": "ok",
+      "processor": "ok"
+    },
+    "evidence@390": {
+      "deployment": "ok",
+      "receipts": [
+        "operator-swap",
+        "mined-denial",
+        "simulated-denial",
+        "emergency-revoke",
+        "owner-grant",
+        "owner-supply",
+        "owner-setup-swap"
+      ],
+      "judgeGuide": 1,
+      "pilot": 1
+    },
+    "redirects": [
+      "/app -> 307 /portfolio",
+      "/app?market=0x0000000000000000000000000000000000000001 -> 307 /portfolio?market=0x0000000000000000000000000000000000000001",
+      "/sentinel -> 307 /portfolio",
+      "/sentinel?market=0x0000000000000000000000000000000000000001 -> 307 /portfolio?market=0x0000000000000000000000000000000000000001",
+      "/sentinel/activity -> 307 /activity",
+      "/sentinel/activity?market=0x0000000000000000000000000000000000000001 -> 307 /activity?market=0x0000000000000000000000000000000000000001",
+      "/automate -> 307 /strategies",
+      "/automate?market=0x0000000000000000000000000000000000000001 -> 307 /strategies?market=0x0000000000000000000000000000000000000001"
+    ],
+    "hosts": [
+      "127.0.0.1:3310",
+      "rpc.xlayer.tech",
+      "testrpc.xlayer.tech"
+    ],
+    "backgrounds": {
+      "light": "rgb(255, 255, 255)",
+      "dark": "rgb(10, 10, 10)"
+    },
+    "wrongNetwork": "Wrong network. Your wallet is on X Layer (read-only). Transactions are blocked until you switch to X Layer Testnet. Switch network",
+    "testnetRpcDown": {
+      "banner": "Live data unavailable. The deployment on X Layer Testnet could not be verified, so nothing is read from it and transactions are blocked. HTTP request failed.. C",
+      "pageErrors": 0
+    },
+    "testnetRpcDown /connect": "error",
+    "testnetRpcDown /trade": "error",
+    "mainnetRpcDown": {
+      "thirdParty": "error",
+      "processor": "error",
+      "results": 0
+    },
+    "onchainos": {
+      "portfolio": {
+        "requests": [
+          {
+            "http": 200,
+            "cacheControl": "no-store",
+            "missing": true,
+            "vercelCache": null,
+            "age": null,
+            "credentials": "missing",
+            "networks": [
+              "196:unavailable:credentials-missing"
+            ]
+          },
+          {
+            "http": 200,
+            "cacheControl": "no-store",
+            "missing": true,
+            "vercelCache": null,
+            "age": null,
+            "credentials": "missing",
+            "networks": [
+              "196:unavailable:credentials-missing"
+            ]
+          }
+        ],
+        "methods": {
+          "POST": 405,
+          "PUT": 405,
+          "DELETE": 405
+        }
+      },
+      "quote": {
+        "requests": [
+          {
+            "http": 200,
+            "cacheControl": "no-store",
+            "missing": true,
+            "vercelCache": null,
+            "age": null,
+            "status": "unavailable",
+            "reason": "credentials-missing"
+          },
+          {
+            "http": 200,
+            "cacheControl": "no-store",
+            "missing": true,
+            "vercelCache": null,
+            "age": null,
+            "status": "unavailable",
+            "reason": "credentials-missing"
+          }
+        ],
+        "methods": {
+          "POST": 405,
+          "PUT": 405,
+          "DELETE": 405
+        }
+      }
+    }
+  }
+}

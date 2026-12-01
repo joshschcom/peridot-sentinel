@@ -3,8 +3,9 @@ import { useEffect, useMemo, useState } from "react";
 import { marketTitle } from "@/components/domain/market-bits";
 import { MainnetAreaNotice } from "@/components/domain/mainnet-pilot";
 import { PolicyIdentity, PolicyRules } from "@/components/domain/policy-card";
-import { Advanced, Badge, Button, ButtonLink, Card, CardHeader, DefinitionRow, EmptyState, ExampleTag, Mono, Notice, Skeleton, cx } from "@/components/ui/core";
-import { IconAlert, IconInfo, IconLock } from "@/components/ui/icons";
+import Link from "next/link";
+import { Button, ButtonLink, DefinitionRow, ExampleTag, Mono, Notice, cx } from "@/components/ui/core";
+import { IconAlert, IconChevronDown, IconInfo, IconLock, IconSpinner } from "@/components/ui/icons";
 import { useAccounts, useMarket, useMarkets } from "@/hooks/use-data";
 import { useEnvironment } from "@/hooks/use-environment";
 import { useWriteGate } from "@/hooks/use-wallet";
@@ -52,16 +53,26 @@ function TestnetSentinelPolicy() {
     return market ? `${marketTitle(market)}, market #${market.index}${market.policy.identified ? ` (market cap ${formatBps(market.policy.spec.params.maxLtvBps)})` : ""}` : entry.marketId;
   };
   return (
-    <div className="space-y-6">
-      <SentinelHeader title="Account policy" eyebrow="Portfolio · Sentinel account" description="Your personal rules, compiled into a circuit and enforced by the account contract. Only you can change them." actions={<ButtonLink href="/portfolio" variant="secondary" size="sm">Back to Portfolio</ButtonLink>} />
+    <div className="space-y-10">
+      <SentinelHeader
+        title="Account policy"
+        description="Your own limits, enforced by the account contract. Only you can change them."
+        actions={
+          <ButtonLink href="/portfolio" variant="secondary" size="sm">
+            Back to Portfolio
+          </ButtonLink>
+        }
+      />
       {accounts.isPending ? (
-        <Skeleton className="h-96" data-loading />
+        <p className="flex items-center gap-2 border-y border-line py-4 text-sm text-muted" data-loading>
+          <IconSpinner size={15} /> Reading your accounts…
+        </p>
       ) : account ? (
         <>
           {list.length > 1 ? (
-            <label className="block text-sm">
-              <span className="block font-medium">Account</span>
-              <select id="account-select" value={account.marketId} onChange={(event) => choose(event.target.value)} className="mt-2 h-11 w-full max-w-xl rounded-control border border-line-strong bg-bg px-3">
+            <label className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm">
+              <span className="text-muted">Account</span>
+              <select id="account-select" value={account.marketId} onChange={(event) => choose(event.target.value)} className="h-10 w-full max-w-md min-w-0 rounded-control border border-line-strong bg-bg px-3">
                 {list.map((entry) => (
                   <option key={entry.marketId} value={entry.marketId}>
                     {label(entry)}
@@ -73,9 +84,18 @@ function TestnetSentinelPolicy() {
           <Editor key={account.marketId} account={account} />
         </>
       ) : accounts.data?.status === "unavailable" ? (
-        <EmptyState title="Account data unavailable">{accounts.data.reason}</EmptyState>
+        <div className="border-y border-line py-8">
+          <h2 className="text-xl font-semibold tracking-tight">Account data unavailable</h2>
+          <p className="mt-1.5 max-w-md text-sm text-muted [overflow-wrap:anywhere]">{accounts.data.reason}</p>
+        </div>
       ) : (
-        <EmptyState title="No Sentinel account yet">Create an account from Portfolio first. A policy is attached when the account is created.</EmptyState>
+        <div className="border-y border-line py-8">
+          <h2 className="text-xl font-semibold tracking-tight">No Sentinel account yet</h2>
+          <p className="mt-1.5 max-w-md text-sm text-muted">Create an account from Portfolio first. A policy is attached when the account is created.</p>
+          <Link href="/portfolio#accounts" className="mt-5 inline-block text-sm font-medium underline underline-offset-4">
+            Create an account
+          </Link>
+        </div>
       )}
     </div>
   );
@@ -104,22 +124,30 @@ function Editor({ account }: { account: SentinelAccount }) {
 
   const toggle = (op: OpId) => setOps((list) => (list.includes(op) ? list.filter((entry) => entry !== op) : [...list, op]));
 
+  const FIELD = "mt-1.5 h-11 w-full rounded-control border border-line-strong bg-bg px-3";
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
-      <div className="min-w-0 space-y-6">
-        <Card as="section">
-          <CardHeader eyebrow="Step 1" title="Set your limits" description={m ? `Applies to your account on ${marketTitle(m)}, market #${m.index}.` : undefined} action={changed ? <Badge tone="warning">Unsaved draft</Badge> : <Badge tone="success">Current</Badge>} />
-          <div className="space-y-7 p-5 sm:p-6">
+    <div className="grid gap-x-14 gap-y-12 lg:grid-cols-[minmax(0,1fr)_23rem]">
+      <div className="min-w-0 space-y-14">
+        <section>
+          <div className="flex items-baseline justify-between gap-4">
+            <h2 className="section-title">Limits</h2>
+            <span className="inline-flex items-center gap-1.5 text-[0.8125rem] text-muted">
+              <span className={cx("size-1.5 rounded-full", changed ? "bg-warning" : "bg-success")} aria-hidden="true" />
+              {changed ? "Unsaved draft" : "Current"}
+            </span>
+          </div>
+          {m ? <p className="mt-1 text-sm text-muted">{`Applies to your account on ${marketTitle(m)}, market #${m.index}.`}</p> : null}
+          <div className="mt-6 space-y-8">
             <div>
               <div className="flex items-baseline justify-between gap-4">
                 <label htmlFor="cap" className="text-sm font-medium">
                   Maximum loan-to-value
                 </label>
-                <output htmlFor="cap" className="num text-3xl font-semibold tracking-tight">
+                <output htmlFor="cap" className="num text-4xl font-semibold tracking-tight">
                   {formatBps(capBps)}
                 </output>
               </div>
-              <input id="cap" type="range" min={0} max={10000} step={50} value={capBps} onChange={(event) => setCapBps(Number.parseInt(event.target.value, 10))} className="mt-4 h-11 w-full" />
+              <input id="cap" type="range" min={0} max={10000} step={50} value={capBps} onChange={(event) => setCapBps(Number.parseInt(event.target.value, 10))} className="mt-3 h-11 w-full" />
               <div className="num flex justify-between text-xs text-faint">
                 <span>0%</span>
                 <span>50%</span>
@@ -127,37 +155,41 @@ function Editor({ account }: { account: SentinelAccount }) {
               </div>
               {marketCap !== null && capBps > marketCap ? (
                 <Notice className="mt-4" tone="warning" icon={<IconAlert size={18} />} title="Looser than the market">
-                  This market's policy caps loan-to-value at {formatBps(marketCap)}. Above that the market rule decides, so your cap would never be the binding limit.
+                  This market&apos;s policy caps loan-to-value at {formatBps(marketCap)}. Above that the market rule decides, so your cap would never be the binding limit.
                 </Notice>
               ) : marketCap !== null ? (
                 <p className="mt-3 text-[0.8125rem] text-muted">
-                  The market allows up to <span className="num text-fg">{formatBps(marketCap)}</span>. Your cap is the stricter rule and is checked first.
+                  The market allows up to <span className="num text-fg">{formatBps(marketCap)}</span>. Your cap is stricter and is checked first.
                 </p>
               ) : null}
             </div>
 
             <fieldset>
               <legend className="text-sm font-medium">Actions this account may take</legend>
-              <div className="mt-3 grid gap-2 sm:grid-cols-2">
+              <div className="mt-2 divide-y divide-line border-y border-line">
                 {ACCOUNT_SELECTABLE_OPS.map((op) => (
-                  <label key={op} className={cx("flex min-h-12 items-center gap-3 rounded-control border px-3.5 text-sm", ops.includes(op) ? "border-line-strong" : "border-line text-muted")}>
+                  <label key={op} className={cx("flex min-h-12 items-center gap-3 text-sm", ops.includes(op) ? "" : "text-muted")}>
                     <input type="checkbox" className="size-4" checked={ops.includes(op)} onChange={() => toggle(op)} />
                     {OP_LABEL[op]}
                   </label>
                 ))}
               </div>
-              <p className="mt-3 text-[0.8125rem] text-muted">Repaying debt and enabling collateral are always allowed. No policy can block them.</p>
+              <p className="mt-3 text-[0.8125rem] text-faint">Repaying debt and enabling collateral are always allowed. No policy can block them.</p>
             </fieldset>
           </div>
-        </Card>
+        </section>
 
-        <Card as="section">
-          <CardHeader eyebrow="Step 2" title="Try it before you authorise" description="Runs the compiled circuit in your browser. This is not an on-chain evaluation." action={<Badge tone="outline">{LOCAL_PREVIEW_LABEL}</Badge>} />
-          <div className="space-y-5 p-5 sm:p-6">
+        <section>
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+            <h2 className="section-title">Try it</h2>
+            <span className="text-[0.8125rem] text-faint">{LOCAL_PREVIEW_LABEL}</span>
+          </div>
+          <p className="mt-1 text-sm text-muted">Runs the compiled circuit in your browser. This is not an on-chain evaluation.</p>
+          <div className="mt-5 space-y-5">
             <div className="grid gap-4 sm:grid-cols-3">
               <label className="block text-sm">
                 <span className="font-medium">Action</span>
-                <select value={tryOp} onChange={(event) => setTryOp(Number(event.target.value) as OpId)} className="mt-2 h-11 w-full rounded-control border border-line-strong bg-bg px-3">
+                <select value={tryOp} onChange={(event) => setTryOp(Number(event.target.value) as OpId)} className={FIELD}>
                   {ACCOUNT_SELECTABLE_OPS.map((op) => (
                     <option key={op} value={op}>
                       {OP_LABEL[op]}
@@ -167,7 +199,7 @@ function Editor({ account }: { account: SentinelAccount }) {
               </label>
               <label className="block text-sm">
                 <span className="font-medium">Loan-to-value after</span>
-                <span className="mt-2 flex h-11 items-center rounded-control border border-line-strong bg-bg px-3 focus-within:border-fg">
+                <span className="mt-1.5 flex h-11 items-center rounded-control border border-line-strong bg-bg px-3 focus-within:border-fg">
                   <input
                     type="text"
                     inputMode="numeric"
@@ -194,18 +226,22 @@ function Editor({ account }: { account: SentinelAccount }) {
                 {shown.compiled.status === "unavailable" ? shown.compiled.reason : null}
               </Notice>
             ) : trial.status === "ok" ? (
-              <div className={cx("flex flex-wrap items-center justify-between gap-3 rounded-control border p-4", trial.value.allow ? "border-success bg-success-soft" : "border-warning bg-warning-soft")} data-testid="trial-result">
-                <div>
-                  <div className="text-base font-semibold">{trial.value.allow ? "Allowed" : "Denied by your policy"}</div>
-                  <div className="text-[0.8125rem] text-muted">
-                    {OP_LABEL[tryOp]} at {formatBps(tryLtv)} loan-to-value, cap {formatBps(shown.spec.params.maxLtvBps)}
-                  </div>
+              <div className="border-y border-line py-4" data-testid="trial-result">
+                <div className="flex items-center gap-2 text-base font-semibold">
+                  <span className={cx("size-2 shrink-0 rounded-full", trial.value.allow ? "bg-success" : "bg-warning")} aria-hidden="true" />
+                  {trial.value.allow ? "Allowed" : "Denied by your policy"}
                 </div>
-                <div className="text-right text-xs text-muted">
-                  inputs <Mono>{trial.value.inputs}</Mono>
-                  <br />
-                  output <Mono>{trial.value.output}</Mono>
-                </div>
+                <p className="num mt-0.5 text-[0.8125rem] text-muted">
+                  {OP_LABEL[tryOp]} at {formatBps(tryLtv)} loan-to-value, cap {formatBps(shown.spec.params.maxLtvBps)}
+                </p>
+                <details className="group mt-1 text-[0.8125rem]">
+                  <summary className="inline-flex min-h-8 items-center gap-1 text-faint hover:text-fg">
+                    Circuit inputs and output <IconChevronDown size={13} className="transition-transform group-open:rotate-180" />
+                  </summary>
+                  <p className="pb-1 text-muted">
+                    inputs <Mono>{trial.value.inputs}</Mono> · output <Mono>{trial.value.output}</Mono>
+                  </p>
+                </details>
               </div>
             ) : (
               <Notice icon={<IconInfo size={18} />} title="Cannot be evaluated">
@@ -213,39 +249,42 @@ function Editor({ account }: { account: SentinelAccount }) {
               </Notice>
             )}
           </div>
-        </Card>
+        </section>
 
-        <Card as="section" id="automation" className="scroll-mt-28">
-          <CardHeader eyebrow="Automation" title="Operators and auto-repay" description="Who may act for this account, with what budget and until when. Managed in Strategies, revocable at any time." action={chain ? null : <ExampleTag />} />
-          <div className="space-y-4 p-5 sm:p-6" data-testid="automation-summary">
-            <dl className="divide-y divide-line">
+        <section id="automation" className="scroll-mt-28">
+          <div className="flex items-baseline justify-between gap-4">
+            <h2 className="section-title">Operators and auto-repay</h2>
+            {chain ? null : <ExampleTag />}
+          </div>
+          <div className="mt-3" data-testid="automation-summary">
+            <dl className="divide-y divide-line border-y border-line">
               <DefinitionRow label="Auto-repay trigger">{account.autoRepayTriggerBps > 0 ? `≥ ${formatBps(account.autoRepayTriggerBps)} loan-to-value` : "Disabled"}</DefinitionRow>
               <DefinitionRow label="Authorised operators">{account.operators.filter((entry) => !entry.revoked).length}</DefinitionRow>
             </dl>
-            <ButtonLink href={`/strategies?market=${account.marketId}`} variant="secondary" data-testid="open-automate">
+            <ButtonLink href={`/strategies?market=${account.marketId}`} variant="secondary" size="sm" className="mt-4" data-testid="open-automate">
               Manage in Strategies
             </ButtonLink>
           </div>
-        </Card>
+        </section>
       </div>
 
-      <aside className="space-y-6">
-        <Card className="lg:sticky lg:top-28">
-          <CardHeader eyebrow="Step 3" title={changed ? "Review draft policy" : "Active policy"} />
-          <div className="space-y-5 p-5 sm:p-6">
+      <aside>
+        <div className="rounded-card bg-subtle p-5 sm:p-7 lg:sticky lg:top-28">
+          <h2 className="section-title">{changed ? "Draft policy" : "Active policy"}</h2>
+          <div className="mt-5 space-y-5">
             <PolicyRules record={shown} />
-            <PolicyIdentity record={shown} open />
+            <PolicyIdentity record={shown} />
             <div className="space-y-2.5 border-t border-line pt-5">
               {/* Honest lock: setPolicy only accepts a registered ACCOUNT policy, and registering one is registrar-only here. */}
               <Button className="w-full" size="lg" disabled data-testid="authorise-policy">
                 <IconLock size={17} />
                 Authorise policy
               </Button>
-              <p className="text-center text-[0.8125rem] text-muted" data-testid="write-gate-reason">
+              <p className="text-[0.8125rem] text-muted" data-testid="write-gate-reason">
                 {!gate.allowed
                   ? gate.message
                   : changed
-                    ? "This draft cannot be attached from the app: an account policy must first be registered, and on this deployment only the registry's registrar can do that. The compiled circuit and its hashes above are what would be registered."
+                    ? "This draft cannot be attached from the app: an account policy must first be registered, and on this deployment only the registry's registrar can do that."
                     : "This is the policy your account enforces now. A different limit is a different circuit, which the registrar has to register first."}
               </p>
               {changed ? (
@@ -255,7 +294,7 @@ function Editor({ account }: { account: SentinelAccount }) {
               ) : null}
             </div>
           </div>
-        </Card>
+        </div>
       </aside>
     </div>
   );

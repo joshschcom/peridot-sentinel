@@ -337,10 +337,23 @@ async function shot(page, name, selector) {
   }
   return keep ? `strategy-gate-${RUN_ID}/${file}` : `not kept as evidence (temporary folder only): ${file}`;
 }
+/**
+ * Run 11: the builder is a wizard behind `?create=1`, one step visible at a time: 1 strategy (the template options),
+ * 2 limits, 3 execution method, 4 review (the operator field, the plan, the acknowledgement and the sign button, and
+ * after it Share and Publish), and `import` for a shared strategy. Every step stays mounted, so what was chosen or
+ * entered on one step is kept while moving to another. The step indicator and the Import entry are always visible;
+ * this moves to a step and waits until the wizard shows it.
+ */
+async function toStep(page, step) {
+  await page.locator(`[data-testid="strategy-step-${step}"]`).click();
+  await page.locator(`[data-testid="strategy-builder"][data-step="${step}"]`).waitFor({ timeout: 15000 });
+}
+/** Opens the wizard on step 1 with the template preselected, checks the selection there, and ends on the review (step 4). */
 async function openStrategies(page, base, profile) {
-  await page.goto(`${base}/strategies?template=${profile}`, { waitUntil: "networkidle" });
+  await page.goto(`${base}/strategies?create=1&step=1&template=${profile}`, { waitUntil: "networkidle" });
   await connectWallet(page);
   await page.locator(`[data-testid="template-option-${profile}"][aria-checked="true"]`).waitFor({ timeout: 15000 });
+  await toStep(page, "4");
   await page.locator('[data-testid="strategy-review"], [data-testid="strategy-review-unavailable"]').first().waitFor({ timeout: 90000 });
 }
 const reviewOffered = async (page) => ({
@@ -352,6 +365,9 @@ const reviewOffered = async (page) => ({
 });
 const nothingOffered = (offered) => Object.values(offered).every((value) => value === 0);
 async function importText(page, text, how) {
+  // The import form is its own view of the wizard. A strategy that passes the checks is then shown at the review
+  // (step 4), with the "Loaded for review. No authority was granted." notice above it; a refusal stays on this view.
+  await toStep(page, "import");
   await page.locator('[data-testid="strategy-imported"], [data-testid="strategy-import-error"]').evaluateAll((nodes) => nodes.forEach((node) => node.setAttribute("data-stale", "1")));
   if (how === "file") await page.locator('[data-testid="strategy-import-file"]').setInputFiles({ name: "template.strategy.json", mimeType: "application/json", buffer: Buffer.from(text, "utf8") });
   else {
@@ -425,6 +441,7 @@ const appTransactions = [];
 async function buildReview(page, wallet, kind, operator) {
   await freshHead();
   const sentBefore = wallet.sent.length;
+  await toStep(page, "4"); // the review, with the Adopt / Revoke choice, the operator field and the plan, is step 4
   await page.locator(`[data-testid="strategy-kind-${kind}"]`).click();
   await page.locator('[data-testid="strategy-operator"]').fill(operator);
   await page.locator('[data-testid="strategy-review-submit"]').click();
@@ -552,11 +569,14 @@ async function unverifiedOffersNothing(base, wallet, profile, expectReason, labe
   const page = await newPage(wallet);
   try {
     const intercepted = prepare ? await prepare(page) : null;
+    // Both links are the ones other pages hand out: they open the wizard at the review (step 4). The selection is
+    // checked on step 1, where the template options are; the notice that withholds adoption is on step 4.
     await page.goto(published ? `${base}${published.href}` : `${base}/strategies?template=${profile}`, { waitUntil: "networkidle" });
     await connectWallet(page);
     // Counted from here: connecting is the one thing the wallet is legitimately asked for.
     const actionsBefore = wallet.actions();
     const sentBefore = wallet.sent.length;
+    await toStep(page, "1");
     await page.locator(`[data-testid="template-option-${published ? "published" : profile}"][aria-checked="true"]`).waitFor({ timeout: 15000 });
     // A published strategy: the REGISTRY verifies (it is the reviewed one) and the strategy is shown; what is
     // withheld is the review, because the deployment it would act on does not verify.
@@ -565,6 +585,7 @@ async function unverifiedOffersNothing(base, wallet, profile, expectReason, labe
       await loaded.waitFor({ timeout: 90000 });
       must((await loaded.getAttribute("data-hash")) === published.contentHash && same(await loaded.getAttribute("data-creator"), registry.creator), "the published strategy shown is not the one that was published");
     }
+    await toStep(page, "4");
     const notice = page.locator('[data-testid="strategy-review-unavailable"]');
     await notice.waitFor({ timeout: 90000 }).catch(async () => {
       throw new CheckFailed(`no "adoption is not offered" notice appeared; offered instead: ${JSON.stringify(await reviewOffered(page))}`);

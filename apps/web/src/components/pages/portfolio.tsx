@@ -6,7 +6,7 @@
  */
 import Link from "next/link";
 import { marketTitle, tokenAmount } from "@/components/domain/market-bits";
-import { Badge, Card, CardHeader, ExampleTag, Value } from "@/components/ui/core";
+import { ExampleTag, Value } from "@/components/ui/core";
 import { useDirectPosition, useMarkets } from "@/hooks/use-data";
 import { formatBps } from "@/lib/amount";
 import { services } from "@/services";
@@ -22,43 +22,37 @@ export function Portfolio({ accounts }: { accounts: SentinelAccount[] }) {
   const markets = useMarkets();
   const list = markets.data?.status === "ok" ? markets.data.value : [];
   return (
-    <Card as="section" data-testid="portfolio">
-      <CardHeader
-        eyebrow="Portfolio"
-        title="Positions"
-        description="Everything this app reads for your wallet and your Sentinel accounts, per market."
-        action={services.account.source === "chain" ? <Badge tone="outline">Peridot lending</Badge> : <ExampleTag />}
-      />
+    <section data-testid="portfolio">
+      <div className="flex items-baseline justify-between gap-4">
+        <h2 className="section-title">Positions</h2>
+        {services.account.source === "chain" ? <span className="text-[0.8125rem] text-muted">Peridot lending</span> : <ExampleTag />}
+      </div>
       {markets.isPending ? (
-        <p className="p-5 text-sm text-muted sm:p-6">Reading markets…</p>
+        <p className="mt-3 border-y border-line py-4 text-sm text-muted">Reading markets…</p>
       ) : list.length === 0 ? (
-        <p className="p-5 text-sm text-muted sm:p-6">{markets.data?.status === "unavailable" ? markets.data.reason : "There is no market yet."}</p>
+        <p className="mt-3 border-y border-line py-4 text-sm text-muted">{markets.data?.status === "unavailable" ? markets.data.reason : "There is no market yet."}</p>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[40rem] text-left text-sm">
-            <thead className="text-xs text-muted">
-              <tr className="border-b border-line">
-                <th scope="col" className="px-5 py-2.5 font-medium sm:px-6">Market</th>
-                <th scope="col" className="px-3 py-2.5 font-medium">Held by</th>
-                <th scope="col" className="px-3 py-2.5 text-right font-medium">Collateral</th>
-                <th scope="col" className="px-3 py-2.5 text-right font-medium">Lent</th>
-                <th scope="col" className="px-3 py-2.5 text-right font-medium">Debt</th>
-                <th scope="col" className="px-5 py-2.5 text-right font-medium sm:px-6">Loan-to-value</th>
-              </tr>
-            </thead>
-            <tbody className="num divide-y divide-line">
-              {list.map((market) => (
-                <MarketRows key={market.id} market={market} account={accounts.find((entry) => entry.marketId === market.id) ?? null} />
-              ))}
-            </tbody>
-          </table>
-        </div>
+        // A table for its semantics and for the checks that read its rows; drawn as quiet rows, two columns, no grid.
+        <table className="mt-3 w-full border-y border-line text-left text-sm">
+          <thead className="sr-only">
+            <tr>
+              <th scope="col">Market and holder</th>
+              <th scope="col">Position</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-line">
+            {list.map((market) => (
+              <MarketRows key={market.id} market={market} account={accounts.find((entry) => entry.marketId === market.id) ?? null} />
+            ))}
+          </tbody>
+        </table>
       )}
       <V2Portfolio />
-      <p className="border-t border-line px-5 py-3 text-xs text-faint sm:px-6" data-testid="portfolio-scope">
-        Position types shown: Peridot lending, held by a v1 Sentinel account or by your wallet, and the idle tokens and lending exposure of a Sentinel v2 account. {VAULT_UI_ON ? "The position of a v2 vault account (mock vault) is shown too. Liquidity positions are not read by this app." : "Vault deposits and liquidity positions are not read by this app."} Idle tokens inside a v1 Sentinel account are shown on its account card.
+      {/* One line. The checks read "Position types shown: Peridot lending" and "Sentinel v2 account" from it. */}
+      <p className="mt-3 text-xs text-faint" data-testid="portfolio-scope" title={`${VAULT_UI_ON ? "The position of a v2 vault account (mock vault) is shown too. Liquidity positions are not read by this app." : "Vault deposits and liquidity positions are not read by this app."} Idle tokens inside a v1 Sentinel account are shown on its account row.`}>
+        Position types shown: Peridot lending (v1 Sentinel account or wallet) and Sentinel v2 account balances{VAULT_UI_ON ? ", including the mock vault" : ""}. Liquidity positions are not read.
       </p>
-    </Card>
+    </section>
   );
 }
 
@@ -73,32 +67,37 @@ function MarketRows({ market, account }: { market: Market; account: SentinelAcco
   if (!account && !wallet) {
     return (
       <tr data-portfolio-row="none" data-market={market.id}>
-        <td className="px-5 py-3 sm:px-6">{name}</td>
-        <td colSpan={5} className="px-3 py-3 text-muted">
-          {direct.isPending ? "Reading…" : "No position"}
-        </td>
+        <td className="py-3.5 pr-4">{name}</td>
+        <td className="py-3.5 text-right text-faint">{direct.isPending ? "Reading…" : "No position"}</td>
       </tr>
     );
   }
   return (
     <>
       {account ? <Row market={market} position={account.position} holder="Sentinel account" name={name} /> : null}
-      {wallet ? <Row market={market} position={wallet} holder="Wallet" name={account ? null : name} /> : null}
+      {wallet ? <Row market={market} position={wallet} holder="Wallet" name={name} /> : null}
     </>
   );
 }
 
+/** One holding: what is held on the first line, what is owed against it on the second. */
 function Row({ market, position, holder, name }: { market: Market; position: Position; holder: string; name: React.ReactNode }) {
   const ltv = positionLtv(market, position);
-  const cell = (value: bigint, token: Market["debt"]["token"]) => (value === 0n ? <span className="text-faint">0</span> : tokenAmount(value, token));
+  const held = [position.collateralSupplied > 0n ? <>{tokenAmount(position.collateralSupplied, market.collateral.token)} <span className="text-xs font-normal text-faint">collateral</span></> : null, position.lent > 0n ? <>{tokenAmount(position.lent, market.debt.token)} <span className="text-xs font-normal text-faint">lent</span></> : null].filter((part) => part !== null);
   return (
     <tr data-portfolio-row={holder === "Wallet" ? "wallet" : "sentinel"} data-market={market.id}>
-      <td className="px-5 py-3 sm:px-6">{name}</td>
-      <td className="px-3 py-3">{holder}</td>
-      <td className="px-3 py-3 text-right">{cell(position.collateralSupplied, market.collateral.token)}</td>
-      <td className="px-3 py-3 text-right">{cell(position.lent, market.debt.token)}</td>
-      <td className="px-3 py-3 text-right">{cell(position.debt, market.debt.token)}</td>
-      <td className="px-5 py-3 text-right sm:px-6">{position.debt === 0n ? <span className="text-faint">No debt</span> : <Value of={ltv} short>{(v) => formatBps(v)}</Value>}</td>
+      <td className="py-3.5 pr-4 align-top">
+        {name}
+        <span className="block text-xs text-faint">{holder}</span>
+      </td>
+      <td className="num py-3.5 text-right align-top">
+        <span className="block font-medium">
+          {held.length === 0 ? <span className="font-normal text-faint">Nothing supplied</span> : held.map((part, index) => <span key={index}>{index > 0 ? " · " : ""}{part}</span>)}
+        </span>
+        <span className="block text-xs text-muted">
+          {position.debt === 0n ? "No debt" : <>Debt {tokenAmount(position.debt, market.debt.token)} · loan-to-value <Value of={ltv} short>{(v) => formatBps(v)}</Value></>}
+        </span>
+      </td>
     </tr>
   );
 }

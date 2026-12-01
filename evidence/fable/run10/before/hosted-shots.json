@@ -1,0 +1,371 @@
+{
+  "base": "https://peridot-sentinel.vercel.app",
+  "at": "2026-11-30T13:45:43.897Z",
+  "set": "core",
+  "shots": [
+    {
+      "file": "hosted-landing-1440-light.png",
+      "path": "/",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "hosted-landing-1440-dark.png",
+      "path": "/",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "hosted-landing-768-light.png",
+      "path": "/",
+      "status": 200,
+      "overflow": 76,
+      "errors": []
+    },
+    {
+      "file": "hosted-landing-768-dark.png",
+      "path": "/",
+      "status": 200,
+      "overflow": 76,
+      "errors": []
+    },
+    {
+      "file": "hosted-landing-390-light.png",
+      "path": "/",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "hosted-landing-390-dark.png",
+      "path": "/",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "hosted-landing-360-light.png",
+      "path": "/",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "hosted-landing-360-dark.png",
+      "path": "/",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "hosted-portfolio-1440-light.png",
+      "path": "/portfolio",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "hosted-portfolio-1440-dark.png",
+      "path": "/portfolio",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "hosted-portfolio-768-light.png",
+      "path": "/portfolio",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "hosted-portfolio-768-dark.png",
+      "path": "/portfolio",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "hosted-portfolio-390-light.png",
+      "path": "/portfolio",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "hosted-portfolio-390-dark.png",
+      "path": "/portfolio",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "hosted-portfolio-360-light.png",
+      "path": "/portfolio",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "hosted-portfolio-360-dark.png",
+      "path": "/portfolio",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "hosted-trade-1440-light.png",
+      "path": "/trade",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "hosted-trade-1440-dark.png",
+      "path": "/trade",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "hosted-trade-768-light.png",
+      "path": "/trade",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "hosted-trade-768-dark.png",
+      "path": "/trade",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "hosted-trade-390-light.png",
+      "path": "/trade",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "hosted-trade-390-dark.png",
+      "path": "/trade",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "hosted-trade-360-light.png",
+      "path": "/trade",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "hosted-trade-360-dark.png",
+      "path": "/trade",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "hosted-strategies-1440-light.png",
+      "path": "/strategies",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "hosted-strategies-1440-dark.png",
+      "path": "/strategies",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "hosted-strategies-390-light.png",
+      "path": "/strategies",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "hosted-strategies-390-dark.png",
+      "path": "/strategies",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "hosted-discover-1440-light.png",
+      "path": "/discover",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "hosted-discover-1440-dark.png",
+      "path": "/discover",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "hosted-discover-390-light.png",
+      "path": "/discover",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "hosted-discover-390-dark.png",
+      "path": "/discover",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "hosted-studio-1440-light.png",
+      "path": "/studio",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "hosted-studio-1440-dark.png",
+      "path": "/studio",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "hosted-studio-390-light.png",
+      "path": "/studio",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "hosted-studio-390-dark.png",
+      "path": "/studio",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "hosted-connect-1440-light.png",
+      "path": "/connect",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "hosted-connect-1440-dark.png",
+      "path": "/connect",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "hosted-connect-390-light.png",
+      "path": "/connect",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "hosted-connect-390-dark.png",
+      "path": "/connect",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "hosted-activity-1440-light.png",
+      "path": "/activity",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "hosted-activity-1440-dark.png",
+      "path": "/activity",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "hosted-activity-390-light.png",
+      "path": "/activity",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "hosted-activity-390-dark.png",
+      "path": "/activity",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "hosted-markets-1440-light.png",
+      "path": "/markets",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "hosted-markets-1440-dark.png",
+      "path": "/markets",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "hosted-markets-390-light.png",
+      "path": "/markets",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "hosted-markets-390-dark.png",
+      "path": "/markets",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "hosted-circuits-1440-light.png",
+      "path": "/circuits",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "hosted-circuits-1440-dark.png",
+      "path": "/circuits",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "hosted-circuits-390-light.png",
+      "path": "/circuits",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "hosted-circuits-390-dark.png",
+      "path": "/circuits",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    }
+  ]
+}

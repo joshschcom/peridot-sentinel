@@ -30,7 +30,7 @@ const NEXT_DIR = process.env.NEXT_DIR ? resolve(process.env.NEXT_DIR) : null;
 const WATCH = "0x8C1741a53d5FB97D74C1d105b0fbFbb4740d5D67"; // public demo owner address (AGENTS.md); no key is used
 const ALLOWED_HOSTS = new Set([new URL(BASE).host, "testrpc.xlayer.tech", "rpc.xlayer.tech"]);
 // Strategy-first routes (DECISIONS D23). The old URLs are redirects: they are checked as redirects further down.
-const ROUTES = ["/", "/portfolio", "/strategies", "/discover", "/activity", "/sentinel/policy", "/markets", "/markets?view=borrow", "/connect", "/trade", "/studio", "/studio/create", "/circuits"];
+const ROUTES = ["/", "/portfolio", "/strategies", "/discover", "/activity", "/sentinel/policy", "/markets", "/markets?view=borrow", "/connect", "/trade", "/studio", "/studio/create", "/circuits", "/evidence", "/docs"];
 const REDIRECTS = [["/app", "/portfolio"], ["/sentinel", "/portfolio"], ["/sentinel/activity", "/activity"], ["/automate", "/strategies"]];
 if (OUT) mkdirSync(OUT, { recursive: true });
 
@@ -72,6 +72,13 @@ if (NEXT_DIR) {
   const sdkValidator = readFileSync(join(repoRoot, "packages/strategy-sdk/validate.ts"), "utf8");
   const denyList = /\/0x\[0-9a-f\]\{8,\}\|[^\n]*?mnemonic[^\n]*?\/i/.exec(sdkValidator)?.[0] ?? null;
   notes.sdkDenyList = denyList ? "found in packages/strategy-sdk/validate.ts" : "NOT FOUND";
+  // The portfolio SDK also rejects secret-bearing imports. Match the complete validator literals,
+  // including the Set constructor, so ordinary references to those names still fail the scan.
+  const portfolioSource = readFileSync(join(repoRoot, "packages/strategy-sdk/portfolio.ts"), "utf8");
+  const keyList = /const FORBIDDEN_AUTHORITY_KEYS = new Set\(\[([\s\S]*?)\]\)/.exec(portfolioSource)?.[1];
+  const forbiddenKeys = keyList ? Array.from(keyList.matchAll(/'([A-Za-z_]+)'/g), (match) => match[1]) : [];
+  const nameGuard = /if \((\/\[<>\]\|0x[^\n]*?AKIA\/i)\.test\(value\)/.exec(portfolioSource)?.[1];
+  const validatorLiterals = [denyList, nameGuard, forbiddenKeys.length ? `new Set(${JSON.stringify(forbiddenKeys)})` : null].filter(Boolean);
   const hex64 = new Set();
   for (const file of files) {
     const text = readFileSync(file, "utf8");
@@ -84,7 +91,8 @@ if (NEXT_DIR) {
     if (/127\.0\.0\.1|\/\/localhost|localhost:\d|:18545|:8787/.test(own)) hits.loopback.push(short);
     // Names of secrets must not even be referenced by the web build. (SENTINEL_OPERATOR_KEY is shown on /connect as the
     // NAME of a variable the reader sets in their own MCP host; it is documentation, and no value follows it.)
-    if (/PERIDOT_TESTNET_KEY|KEEPER_TESTNET_OPERATOR_KEY|PRIVATE_KEY|BEGIN [A-Z ]*PRIVATE KEY|mnemonic/i.test(denyList ? text.replaceAll(denyList, "") : text)) hits.credentialNames.push(short);
+    const scanned = file.endsWith(".js") ? validatorLiterals.reduce((source, literal) => source.replaceAll(literal, ""), text) : text;
+    if (/PERIDOT_TESTNET_KEY|KEEPER_TESTNET_OPERATOR_KEY|PRIVATE_KEY|BEGIN [A-Z ]*PRIVATE KEY|mnemonic/i.test(scanned)) hits.credentialNames.push(short);
     if (OKX_NAMES.test(text)) {
       if (clientFiles.includes(file)) okxClientFiles.push(short);
       // `short` is relative to NEXT_DIR ("server/chunks/x.js"), which is also how an entry names its chunks.
@@ -179,6 +187,8 @@ for (const [width, scheme] of [[1440, "light"], [390, "dark"]]) {
     expect(handle.sent.length === 0 && handle.refused.length === 0, `${tag}: browsing asked the wallet to sign or send`);
     backgrounds[scheme] ??= await page.evaluate(() => [document.body, document.documentElement].map((node) => getComputedStyle(node).backgroundColor).find((colour) => !/rgba\(0, 0, 0, 0\)|transparent/.test(colour)) ?? "none");
     const main = await text(page);
+    // Founder directive (run 10, pass 3): the Judge guide is gone. No page shows the words, a link to it or its section.
+    expect(!/judge guide/i.test(await text(page, "body")) && (await page.locator('[data-testid="judge-guide"], [data-testid="judge-guide-link"], a[href*="judge"]').count()) === 0, `${tag}: the page still shows the Judge guide or links to it`);
     if (path === "/connect") {
       await page.waitForFunction(() => ["ok", "error"].includes(document.querySelector('[data-testid="connect-grant"]')?.getAttribute("data-state") ?? ""), null, { timeout: 60_000 }).catch(() => {});
       const kinds = Object.fromEntries(await page.locator('[data-testid="connect-evidence"] [data-evidence]').evaluateAll((nodes) => nodes.map((node) => [node.dataset.evidence, node.dataset.status])));
@@ -193,6 +203,14 @@ for (const [width, scheme] of [[1440, "light"], [390, "dark"]]) {
       expect((await attr(page, "v2-deployment", "data-state")) === "ok" && (await attr(page, "v2-account", "data-state")) === "ok", `${tag}: v2 live reads are ${JSON.stringify(notes[`trade@${width}`])}`);
       expect(/Mock swap on testnet; real Uniswap v3 verified on mainnet fork/.test(main) && /Sentinel v2/i.test(main) && /not an OKX quote/.test(main), `${tag}: the v2 swap is not labelled as a testnet mock`);
     }
+    if (path === "/evidence") {
+      // Run 10: the v2 deployment check, the demo account and the receipts moved here from /trade.
+      await page.waitForFunction(() => ["ok", "error", "mismatch"].includes(document.querySelector('[data-testid="evidence"] [data-testid="v2-deployment"]')?.getAttribute("data-state") ?? ""), null, { timeout: 90_000 }).catch(() => {});
+      const kinds = await page.locator('[data-testid="v2-receipts"] [data-receipt]').evaluateAll((nodes) => nodes.map((node) => node.dataset.receipt));
+      notes[`evidence@${width}`] = { deployment: await attr(page, "v2-deployment", "data-state"), receipts: kinds, pilot: await page.locator('[data-testid="mainnet-pilot-card"]').count() };
+      expect((await attr(page, "v2-deployment", "data-state")) === "ok" && kinds.includes("operator-swap") && kinds.includes("mined-denial") && kinds.includes("simulated-denial"), `${tag}: the v2 records on /evidence are ${JSON.stringify(notes[`evidence@${width}`])}`);
+      expect((await page.locator('[data-testid="mainnet-pilot-card"]').count()) === 1 && /Mock swap on testnet; real Uniswap v3 verified on mainnet fork/.test(main), `${tag}: the mainnet pilot card or the mock-venue label is missing on /evidence`);
+    }
     if (path === "/circuits") {
       await page.locator('[data-testid="live-result"]').waitFor({ timeout: 45_000 }).catch(() => {});
       const own = await text(page, '[data-testid="peridot-mainnet-circuits"]');
@@ -204,10 +222,10 @@ for (const [width, scheme] of [[1440, "light"], [390, "dark"]]) {
     }
     if (path === "/portfolio") expect(/Sentinel v2 account/.test(main) && /Peridot lending/.test(main), `${tag}: v1 and v2 positions are not labelled apart`);
     if (path === "/") {
-      // D23 positioning, read from the hosted document itself.
+      // Positioning (D23; landing copy per the run-10 redesign specification §7), read from the hosted document itself.
       const headline = ((await page.locator('[data-testid="headline"]').innerText().catch(() => "")) ?? "").replace(/\s+/g, " ").trim();
-      notes[`landing@${width}`] = { headline, create: await attr(page, "cta-create", "href"), explore: await attr(page, "cta-explore", "href") };
-      expect(headline === "Put your portfolio on autopilot." && (await attr(page, "cta-create", "href")) === "/strategies#create" && (await attr(page, "cta-explore", "href")) === "/discover" && /Your money\.\s*Your rules\.\s*Your intelligence\./.test(await text(page, '[data-testid="tagline"]')), `${tag}: the landing page does not carry the D23 headline, calls to action and tagline: ${JSON.stringify(notes[`landing@${width}`])}`);
+      notes[`landing@${width}`] = { headline, start: await attr(page, "cta-start", "href"), explore: await attr(page, "cta-explore", "href") };
+      expect(headline === "Your finances. On autopilot." && (await attr(page, "cta-start", "href")) === "/portfolio" && (await attr(page, "cta-explore", "href")) === "/discover" && /Your money\.\s*Your rules\.\s*Your intelligence\./.test(await text(page, '[data-testid="tagline"]')), `${tag}: the landing page does not carry the D23 headline, calls to action and tagline: ${JSON.stringify(notes[`landing@${width}`])}`);
       expect(/testnet/i.test(await text(page, '[data-testid="hero-availability"]')) && /development reference processor/i.test(main) && /mock tokens and a mock price feed/i.test(main), `${tag}: the landing page does not state the testnet scope`);
     }
     if (path === "/discover") {
@@ -225,12 +243,30 @@ for (const [width, scheme] of [[1440, "light"], [390, "dark"]]) {
       }
     }
     if (path === "/strategies") {
+      // Run 11: the default page is the short management view. It has the entry to the create wizard and no builder.
       // Browsing never offers an enabled signature: the sign button exists only inside a review the user asked for.
-      expect((await page.locator('[data-testid="strategy-builder"]').count()) === 1 && (await page.locator('[data-testid="strategy-sign"]').count()) === 0, `${tag}: the strategy builder is missing, or a sign button is shown before any review`);
+      expect((await page.locator('[data-testid="create-strategy"]').getAttribute("href").catch(() => null)) === "/strategies?create=1" && (await page.locator('[data-testid="strategy-builder"]').count()) === 0 && (await page.locator('[data-testid="strategy-sign"]').count()) === 0, `${tag}: the default Strategies page lacks the create entry, or shows the builder or a sign button`);
     }
-    if (OUT && ["/", "/connect", "/trade", "/circuits", "/portfolio", "/strategies", "/discover", "/studio"].includes(path)) {
+    if (OUT && ["/", "/connect", "/trade", "/circuits", "/portfolio", "/strategies", "/discover", "/studio", "/evidence", "/docs"].includes(path)) {
       await page.evaluate(() => window.scrollTo(0, 0));
       await page.screenshot({ path: `${OUT}/hosted${path === "/" ? "-landing" : path.replace(/\W+/g, "-")}-${width}-${scheme}.png`, fullPage: true });
+    }
+    if (path === "/strategies") {
+      // The wizard, reached the way a user reaches it: exactly one builder, and no sign button on any of its four
+      // steps before a review was asked for. (After the screenshot above, which is of the default page.)
+      await page.locator('[data-testid="create-strategy"]').click();
+      await page.locator('[data-testid="strategy-builder"][data-step="1"]').waitFor({ timeout: 15_000 }).catch(() => {});
+      expect(new URL(page.url()).searchParams.get("create") === "1" && (await page.locator('[data-testid="strategy-builder"]').count()) === 1 && (await page.locator('[data-testid="strategy-sign"]').count()) === 0, `${tag}: the create wizard does not open with exactly one strategy builder, or a sign button is shown before any review (${page.url()})`);
+      for (const step of ["2", "3", "4"]) {
+        await page.locator('[data-testid="strategy-step-next"]').click();
+        await page.locator(`[data-testid="strategy-builder"][data-step="${step}"]`).waitFor({ timeout: 15_000 }).catch(() => {});
+        expect((await attr(page, "strategy-builder", "data-step")) === step && (await page.locator('[data-testid="strategy-builder"]').count()) === 1 && (await page.locator('[data-testid="strategy-sign"]').count()) === 0, `${tag}: wizard step ${step} is not reached with Continue, or a sign button is shown before any review`);
+      }
+      expect((await overflow(page)) <= 0 && errors.length === 0, `${tag}: the create wizard overflows horizontally (${await overflow(page)}px) or raised page errors: ${errors.join(" | ")}`);
+      if (OUT) {
+        await page.evaluate(() => window.scrollTo(0, 0));
+        await page.screenshot({ path: `${OUT}/hosted-strategies-create-review-${width}-${scheme}.png`, fullPage: true });
+      }
     }
     console.log(`${failures.length ? "…" : "ok"} ${tag}`);
     await context.close();

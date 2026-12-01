@@ -1,0 +1,53 @@
+
+> @peridot/web@0.1.0 prebuild
+> node scripts/sync-manifests.mjs
+
+[sync-manifests] found manifests for chain(s) 196, 1952, 31337 (packages/chain-config/deployments)
+
+> @peridot/web@0.1.0 build
+> next build
+
+▲ Next.js 16.4.6 (Turbopack)
+✓ Running next.config.ts took 157ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 1727ms
+  Running TypeScript ...
+  Finished TypeScript in 6.5s ...
+  Collecting page data using 5 workers ...
+  Generating static pages using 5 workers (0/16) ...
+(node:30473) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  Generating static pages using 5 workers (4/16) 
+  Generating static pages using 5 workers (8/16) 
+  Generating static pages using 5 workers (12/16) 
+✓ Generating static pages using 5 workers (16/16) in 970ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ○ /activity
+├ ƒ /api/keeper
+├ ƒ /api/onchainos/portfolio
+├ ƒ /api/onchainos/quote
+├ ○ /circuits
+├ ○ /connect
+├ ○ /discover
+├ ○ /docs
+├ ○ /evidence
+├ ○ /markets
+├ ƒ /markets/[id]
+├ ○ /portfolio
+├ ○ /sentinel/policy
+├ ○ /strategies
+├ ○ /studio
+├ ƒ /studio/[id]
+├ ○ /studio/create
+└ ○ /trade
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+exit 0

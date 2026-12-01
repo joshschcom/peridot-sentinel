@@ -1,0 +1,107 @@
+local-landing-1440-light.png
+local-landing-1440-dark.png
+local-landing-768-light.png
+local-landing-768-dark.png
+local-landing-390-light.png
+local-landing-390-dark.png
+local-landing-360-light.png
+local-landing-360-dark.png
+local-portfolio-1440-light.png
+local-portfolio-1440-dark.png
+local-portfolio-768-light.png
+local-portfolio-768-dark.png
+local-portfolio-390-light.png
+local-portfolio-390-dark.png
+local-portfolio-360-light.png
+local-portfolio-360-dark.png
+local-trade-1440-light.png
+local-trade-1440-dark.png
+local-trade-768-light.png
+local-trade-768-dark.png
+local-trade-390-light.png
+local-trade-390-dark.png
+local-trade-360-light.png
+local-trade-360-dark.png
+local-strategies-1440-light.png
+local-strategies-1440-dark.png
+local-strategies-390-light.png
+local-strategies-390-dark.png
+local-discover-1440-light.png
+local-discover-1440-dark.png
+local-discover-390-light.png
+local-discover-390-dark.png
+local-studio-1440-light.png
+local-studio-1440-dark.png
+local-studio-390-light.png
+local-studio-390-dark.png
+local-connect-1440-light.png
+local-connect-1440-dark.png
+local-connect-390-light.png
+local-connect-390-dark.png
+local-activity-1440-light.png
+local-activity-1440-dark.png
+local-activity-390-light.png
+local-activity-390-dark.png
+local-markets-1440-light.png
+local-markets-1440-dark.png
+local-markets-390-light.png
+local-markets-390-dark.png
+local-circuits-1440-light.png
+local-circuits-1440-dark.png
+local-circuits-390-light.png
+local-circuits-390-dark.png
+local-evidence-1440-light.png
+local-evidence-1440-dark.png
+local-evidence-390-light.png
+local-evidence-390-dark.png
+local-docs-1440-light.png
+local-docs-1440-dark.png
+local-docs-390-light.png
+local-docs-390-dark.png
+local-portfolio-mainnet-1440-light.png
+local-trade-mainnet-1440-light.png
+local-portfolio-connected-1440-light.png
+local-trade-connected-1440-light.png
+local-portfolio-mainnet-1440-dark.png
+local-trade-mainnet-1440-dark.png
+local-portfolio-connected-1440-dark.png
+local-trade-connected-1440-dark.png
+local-portfolio-rpc-down-1440-light.png
+local-trade-rpc-down-1440-light.png
+local-portfolio-mainnet-390-light.png
+local-trade-mainnet-390-light.png
+local-portfolio-connected-390-light.png
+local-trade-connected-390-light.png
+local-portfolio-mainnet-390-dark.png
+FAILED local-trade-mainnet-390-dark.png: Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:3310/trade?env=mainnet
+Call log:
+[2m  - navigating to "http://127.0.0.1:3310/trade?env=mainne
+FAILED local-portfolio-connected-390-dark.png: Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:3310/portfolio
+Call log:
+[2m  - navigating to "http://127.0.0.1:3310/portfolio", waiting unti
+FAILED local-trade-connected-390-dark.png: Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:3310/trade
+Call log:
+[2m  - navigating to "http://127.0.0.1:3310/trade", waiting until "netwo
+FAILED local-portfolio-rpc-down-390-light.png: Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:3310/portfolio
+Call log:
+[2m  - navigating to "http://127.0.0.1:3310/portfolio", waiting unti
+FAILED local-trade-rpc-down-390-light.png: Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:3310/trade
+Call log:
+[2m  - navigating to "http://127.0.0.1:3310/trade", waiting until "netwo
+80 shots, 5 with a failure, overflow or page error
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:3310/portfolio
+Call log:
+[2m  - navigating to "http://127.0.0.1:3310/portfolio", waiting until "networkidle"[22m
+
+    at /Users/joshua/Peridot/OKX/peridot-xlayer-frontend/apps/web/scripts/shot.mjs:12:12 {
+  log: [
+    '  - navigating to "http://127.0.0.1:3310/portfolio", waiting until "networkidle"'
+  ],
+  name: 'Error'
+}
+
+Node.js v26.4.0

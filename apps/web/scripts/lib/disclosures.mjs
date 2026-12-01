@@ -13,9 +13,9 @@ const LINE = [
   ["owner-only withdrawal", /Only the owner can withdraw/],
 ];
 const DETAIL = [
-  ["no mainnet deployment (or the local chain)", /Nothing here is a mainnet deployment|local development chain/],
-  ["tokens without value", /test token without value/],
-  ["mock feed, mock venue, mock vault", /mock feed.*mock venue.*vault is a mock/],
+  ["public writes use testnet or local chain", /public transaction flows use X Layer testnet|local development chain/i],
+  ["tokens without value", /Testnet tokens have no monetary value/],
+  ["mock feed, mock venue, mock vault", /On testnet, price feeds, swap venues and vaults are mocks/],
   ["not TapeOut", /development reference processor on this network, not by TapeOut/],
   ["not an audit", /they are not an audit, and none has been performed/],
   ["owner-only withdrawal", /Owner-only withdrawal: an operator or an AI .* can never move funds out/],

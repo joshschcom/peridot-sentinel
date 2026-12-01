@@ -1,0 +1,52 @@
+ok empty-wallet /markets @1440 13044 ms
+ok empty-wallet /markets?view=borrow @1440 13439 ms
+ok empty-wallet /markets/<market0> @1440 13184 ms
+ok empty-wallet /portfolio @1440 12390 ms
+ok empty-wallet /sentinel/policy?market=<market0> @1440 12065 ms
+… empty-wallet /strategies?market=<market0> @1440 11355 ms
+… empty-wallet /activity @1440 18285 ms
+… empty-wallet /discover @1440 17889 ms
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.click: Timeout 2500ms exceeded.
+Call log:
+[2m  - waiting for locator('[data-testid="connect-llm"]').locator('[data-testid="llm-reasoning"] summary')[22m
+[2m    - locator resolved to <summary class="inline-flex min-h-9 items-center gap-1 text-[0.8125rem] font-medium text-muted hover:text-fg">…</summary>[22m
+[2m  - attempting click action[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - element is not visible[22m
+[2m    - retrying click action[22m
+[2m    - waiting 20ms[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - element is not visible[22m
+[2m    - retrying click action[22m
+[2m      - waiting 100ms[22m
+[2m    4 × waiting for element to be visible, enabled and stable[22m
+[2m      - element is not visible[22m
+[2m    - retrying click action[22m
+[2m      - waiting 500ms[22m
+
+    at /Users/joshua/Peridot/OKX/peridot-xlayer-frontend/apps/web/scripts/chain-checks.mjs:797:74 {
+  log: [
+    `  - waiting for locator('[data-testid="connect-llm"]').locator('[data-testid="llm-reasoning"] summary')`,
+    '    - locator resolved to <summary class="inline-flex min-h-9 items-center gap-1 text-[0.8125rem] font-medium text-muted hover:text-fg">…</summary>',
+    '  - attempting click action',
+    '    2 × waiting for element to be visible, enabled and stable',
+    '      - element is not visible',
+    '    - retrying click action',
+    '    - waiting 20ms',
+    '    2 × waiting for element to be visible, enabled and stable',
+    '      - element is not visible',
+    '    - retrying click action',
+    '      - waiting 100ms',
+    '    4 × waiting for element to be visible, enabled and stable',
+    '      - element is not visible',
+    '    - retrying click action',
+    '      - waiting 500ms'
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v26.4.0

@@ -12,8 +12,9 @@
  */
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { Badge, Button, Card, CardHeader, DefinitionRow, Mono, Notice, Skeleton } from "@/components/ui/core";
-import { IconAlert, IconArrowUpRight, IconCheck, IconX } from "@/components/ui/icons";
+import { More, ROWS, Reading, StatusDot } from "@/components/domain/log-coverage";
+import { Button, DefinitionRow, Mono, Notice } from "@/components/ui/core";
+import { IconAlert, IconArrowUpRight } from "@/components/ui/icons";
 import { explorerAddressUrl, explorerTxUrl, xLayerMainnet } from "@/lib/chains";
 import { OP_LABEL, Op, type OpId } from "@/lib/policy";
 import { EXECUTION_CHECKS, FORK_REHEARSAL_LABEL, NATIVE_EVAL_LABEL, type PeridotCircuit, REHEARSAL, TAPEOUT, type TapeoutConfig, encodeExecutionV1, encodeLendingV1 } from "@/lib/tapeout";
@@ -35,41 +36,42 @@ export function PeridotMainnetCircuits() {
   const published = config.circuits.filter((circuit) => circuit.publication.state === "published").length;
   const processorUrl = explorerAddressUrl(xLayerMainnet.id, config.processor);
   return (
-    <Card as="section" id="peridot-circuits" className="scroll-mt-28" data-testid="peridot-mainnet-circuits" data-published={published} data-total={config.circuits.length}>
-      <CardHeader
-        eyebrow="Peridot circuits · X Layer mainnet (chain 196)"
-        title={NATIVE_EVAL_LABEL}
-        description="Peridot's own policy circuits on the public TapeOut processor. Once a circuit is published, your browser asks the processor to evaluate it for inputs you choose. No wallet, no transaction, no cost."
-        action={<Badge tone={published > 0 ? "success" : "outline"}>{published === 0 ? "Not yet published" : `${published} of ${config.circuits.length} published`}</Badge>}
-      />
-      <div className="space-y-5 p-5 sm:p-6">
-        <Notice title="Evidence, not enforcement" data-testid="native-eval-scope">
-          A native evaluation shows that a circuit exists on the processor and what it answers for a given input. It moves no funds and authorises nothing: no account or market on mainnet is bound to these circuits. Policies are enforced only inside the account and market contracts, which run on X Layer testnet today with a development reference processor.
-        </Notice>
-        <dl className="divide-y divide-line">
-          <DefinitionRow stack label="Processor (TapeOut CPU 410)" mono>
-            {processorUrl ? (
-              <a href={processorUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 break-all underline underline-offset-4" data-testid="peridot-processor">
-                {config.processor} <IconArrowUpRight size={13} />
-              </a>
-            ) : (
-              config.processor
-            )}
-          </DefinitionRow>
-          <ProcessorPresence processor={config.processor} />
-        </dl>
-        <ul className="space-y-4">
-          {config.circuits.map((circuit) => (
-            <li key={circuit.netlistHash}>
-              <CircuitPanel circuit={circuit} config={config} />
-            </li>
-          ))}
-        </ul>
-        <p className="text-xs text-faint">
+    <section id="peridot-circuits" className="scroll-mt-28" data-testid="peridot-mainnet-circuits" data-published={published} data-total={config.circuits.length}>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h2 className="section-title">Peridot circuits</h2>
+        <StatusDot tone={published > 0 ? "success" : "neutral"}>{published === 0 ? "Not yet published" : `${published} of ${config.circuits.length} published`}</StatusDot>
+      </div>
+      {/* The checks read these three phrases as written: the heading, the label and "Evidence, not enforcement". */}
+      <p className="mt-1 max-w-2xl text-sm text-muted" data-testid="native-eval-scope">
+        {NATIVE_EVAL_LABEL} on the public TapeOut processor, X Layer mainnet (chain 196). <span className="font-medium text-fg">Evidence, not enforcement</span>: it moves no funds and binds no account.
+      </p>
+      <More label="What this means">
+        <p>Once a circuit is published, your browser asks the processor to evaluate it for inputs you choose. No wallet, no transaction, no cost.</p>
+        <p>A native evaluation shows that a circuit exists on the processor and what it answers for a given input. It authorises nothing: no account or market on mainnet is bound to these circuits. Policies are enforced only inside the account and market contracts, which run on X Layer testnet today with a development reference processor.</p>
+        <p>
           IDs and publication receipts are read from <Mono>{config.file}</Mono> and nowhere else. Circuit IDs from a fork rehearsal are never looked up on mainnet.
         </p>
-      </div>
-    </Card>
+      </More>
+      <ul className={`mt-3 ${ROWS}`}>
+        {config.circuits.map((circuit) => (
+          <li key={circuit.netlistHash}>
+            <CircuitPanel circuit={circuit} config={config} />
+          </li>
+        ))}
+      </ul>
+      <dl className="divide-y divide-line border-b border-line">
+        <DefinitionRow stack label="Processor (TapeOut CPU 410)" mono>
+          {processorUrl ? (
+            <a href={processorUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 break-all underline underline-offset-4" data-testid="peridot-processor">
+              {config.processor} <IconArrowUpRight size={13} />
+            </a>
+          ) : (
+            config.processor
+          )}
+        </DefinitionRow>
+        <ProcessorPresence processor={config.processor} />
+      </dl>
+    </section>
   );
 }
 
@@ -97,58 +99,63 @@ function ProcessorPresence({ processor }: { processor: string }) {
 function CircuitPanel({ circuit, config }: { circuit: PeridotCircuit; config: TapeoutConfig }) {
   const state = circuit.publication.state;
   const rehearsed = REHEARSAL.circuits.find((entry) => entry.netlistHash === circuit.netlistHash) ?? null;
+  const receiptUrl = circuit.publication.state === "published" ? explorerTxUrl(xLayerMainnet.id, circuit.publication.receipt) : null;
   return (
-    <article className="rounded-control border border-line" data-circuit={circuit.kind} data-publication={state} data-circuit-id={circuit.publication.state === "published" ? circuit.publication.id.toString() : ""}>
-      <div className="flex flex-wrap items-start justify-between gap-3 p-4">
+    <article className="py-4" data-circuit={circuit.kind} data-publication={state} data-circuit-id={circuit.publication.state === "published" ? circuit.publication.id.toString() : ""}>
+      <div className="grid gap-x-8 gap-y-1.5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline">
         <div className="min-w-0">
-          <p className="eyebrow">{KIND_LABEL[circuit.kind]} · Peridot</p>
-          <h3 className="mt-1 text-sm font-semibold">{circuit.name}</h3>
-          <p className="mt-1 text-xs text-faint">
-            20 inputs · 1 output · {circuit.gates} NAND gates · netlist hash <Mono>{circuit.netlistHash}</Mono>
+          <h3 className="text-[0.9375rem] font-medium">{circuit.name}</h3>
+          <p className="num mt-1 text-xs text-faint">
+            {KIND_LABEL[circuit.kind]} · 20 inputs · 1 output · {circuit.gates} NAND gates
           </p>
         </div>
-        <Badge tone={state === "published" ? "success" : state === "incomplete" ? "warning" : "outline"}>{circuit.publication.state === "published" ? `Published · circuit #${circuit.publication.id}` : "Not yet published"}</Badge>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 sm:flex-col sm:items-end">
+          <StatusDot tone={state === "published" ? "success" : state === "incomplete" ? "warning" : "neutral"}>{circuit.publication.state === "published" ? `Published · circuit #${circuit.publication.id}` : "Not yet published"}</StatusDot>
+          {receiptUrl ? (
+            <a href={receiptUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[0.8125rem] font-medium text-fg underline underline-offset-4" data-testid="publication-link">
+              Publication transaction <IconArrowUpRight size={13} />
+            </a>
+          ) : null}
+        </div>
       </div>
       {circuit.publication.state === "published" ? (
         <PublishedCircuit circuit={circuit} id={circuit.publication.id} receipt={circuit.publication.receipt} processor={config.processor} />
       ) : (
-        <div className="space-y-3 border-t border-line p-4 text-sm">
-          <p className="text-muted" data-testid="not-published">
-            {circuit.publication.state === "incomplete"
-              ? `Treated as not published: ${circuit.publication.reason}. Nothing is evaluated.`
-              : "This circuit has no public ID on mainnet yet, so there is nothing to evaluate. When its publication transaction exists, this panel verifies it and lets you evaluate the circuit."}
-          </p>
-          {rehearsed && rehearsed.vectors.length > 0 ? (
-            <details className="rounded-control border border-line">
-              <summary className="flex min-h-11 cursor-pointer items-center px-3.5 text-sm font-medium text-muted hover:text-fg">Rehearsed on a mainnet fork: {rehearsed.vectors.length} input vectors</summary>
-              <div className="border-t border-line p-3.5">
-                <p className="text-xs text-warning">{FORK_REHEARSAL_LABEL}. These results come from a local fork of chain 196 running the real processor code. They are not mainnet evaluations.</p>
-                <table className="num mt-3 w-full text-left text-xs">
-                  <thead className="text-faint">
-                    <tr className="border-b border-line">
-                      <th scope="col" className="py-1.5 font-medium">Scenario</th>
-                      <th scope="col" className="py-1.5 font-medium">Input bytes</th>
-                      <th scope="col" className="py-1.5 font-medium">Fork result</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-line">
-                    {rehearsed.vectors.map((vector, index) => (
-                      <tr key={index}>
-                        <td className="py-1.5 pr-3">{describeContext(vector.context)}</td>
-                        <td className="py-1.5 pr-3 font-mono">{vector.inputs}</td>
-                        <td className="py-1.5 font-mono">
-                          {vector.output} · {vector.output === "0x01" ? "allow" : "deny"}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-                <p className="mt-2 text-xs text-faint">Source: {REHEARSAL.file}</p>
-              </div>
-            </details>
-          ) : null}
-        </div>
+        <p className="mt-1.5 max-w-2xl text-sm text-muted" data-testid="not-published">
+          {circuit.publication.state === "incomplete" ? `Treated as not published: ${circuit.publication.reason}. Nothing is evaluated.` : "No public ID on mainnet yet, so there is nothing to evaluate."}
+        </p>
       )}
+      <More label={circuit.publication.state !== "published" && rehearsed && rehearsed.vectors.length > 0 ? `Netlist hash and fork rehearsal (${rehearsed.vectors.length} input vectors)` : "Netlist hash"} className="mt-1">
+        <p>
+          Netlist hash <Mono>{circuit.netlistHash}</Mono>
+        </p>
+        {circuit.publication.state !== "published" && rehearsed && rehearsed.vectors.length > 0 ? (
+          <>
+            <p className="text-xs text-warning">{FORK_REHEARSAL_LABEL}. These results come from a local fork of chain 196 running the real processor code. They are not mainnet evaluations.</p>
+            <table className="num w-full text-left text-xs">
+              <thead className="text-faint">
+                <tr className="border-b border-line">
+                  <th scope="col" className="py-1.5 font-medium">Scenario</th>
+                  <th scope="col" className="py-1.5 font-medium">Input bytes</th>
+                  <th scope="col" className="py-1.5 font-medium">Fork result</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-line">
+                {rehearsed.vectors.map((vector, index) => (
+                  <tr key={index}>
+                    <td className="py-1.5 pr-3">{describeContext(vector.context)}</td>
+                    <td className="py-1.5 pr-3 font-mono">{vector.inputs}</td>
+                    <td className="py-1.5 font-mono whitespace-nowrap">
+                      {vector.output} · {vector.output === "0x01" ? "allow" : "deny"}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="text-xs text-faint">Source: {REHEARSAL.file}</p>
+          </>
+        ) : null}
+      </More>
     </article>
   );
 }
@@ -184,7 +191,6 @@ function PublishedCircuit({ circuit, id, receipt, processor }: { circuit: Perido
     gcTime: 0,
     retry: 1,
   });
-  const receiptUrl = explorerTxUrl(xLayerMainnet.id, receipt);
   const data = result.data;
   const field = "mt-1.5 h-11 w-full rounded-control border border-line-strong bg-bg px-3 text-sm";
   const check = (label: string, checked: boolean, onChange: (value: boolean) => void, testid: string) => (
@@ -194,19 +200,9 @@ function PublishedCircuit({ circuit, id, receipt, processor }: { circuit: Perido
     </label>
   );
   return (
-    <div className="space-y-4 border-t border-line p-4" data-testid="native-eval" data-kind={circuit.kind}>
-      <p className="text-xs text-faint">
-        Publication transaction:{" "}
-        {receiptUrl ? (
-          <a href={receiptUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-mono break-all text-fg underline underline-offset-4" data-testid="publication-link">
-            {receipt} <IconArrowUpRight size={12} />
-          </a>
-        ) : (
-          <Mono>{receipt}</Mono>
-        )}
-      </p>
+    <div className="mt-4 space-y-4" data-testid="native-eval" data-kind={circuit.kind}>
       <fieldset className="grid gap-x-5 gap-y-3 sm:grid-cols-2">
-        <legend className="mb-2 text-sm font-medium">Scenario inputs</legend>
+        <legend className="mb-2 text-[0.8125rem] font-medium text-muted">Scenario inputs</legend>
         {execution ? (
           <>
             <label className="block text-sm">
@@ -240,7 +236,7 @@ function PublishedCircuit({ circuit, id, receipt, processor }: { circuit: Perido
           </>
         )}
       </fieldset>
-      <p className="text-xs text-faint">These inputs describe a scenario you choose. In a real transaction the contracts build them from their own accounting, and nobody can supply them.</p>
+      <p className="text-xs text-faint">A scenario you choose. In a real transaction the contracts build these inputs from their own accounting, and nobody can supply them.</p>
 
       <div aria-live="polite" data-testid="native-result" data-state={input === null ? "bad-input" : result.isPending ? "loading" : result.isError ? "rpc-error" : data?.state === "refused" ? "refused" : data?.decision.kind} data-input={input ?? ""} data-output={data?.state === "evaluated" ? data.output : ""} data-block={data ? data.block.number.toString() : ""}>
         {input === null ? (
@@ -248,7 +244,7 @@ function PublishedCircuit({ circuit, id, receipt, processor }: { circuit: Perido
             {encoded.status === "unavailable" ? encoded.reason : null}. Nothing was evaluated.
           </Notice>
         ) : result.isPending ? (
-          <Skeleton className="h-24" data-loading />
+          <Reading className="border-y border-line py-3.5">Asking the processor…</Reading>
         ) : result.isError || !data ? (
           <Notice tone="danger" icon={<IconAlert size={18} />} title="The evaluation could not be read">
             {result.error instanceof Error ? result.error.message.split("\n")[0] : "The public mainnet RPC did not answer."} This is a read failure, not a decision by the circuit.
@@ -262,26 +258,31 @@ function PublishedCircuit({ circuit, id, receipt, processor }: { circuit: Perido
             eval returned <Mono>{data.output}</Mono> at block {num(data.block.number)}. A policy circuit must answer exactly <Mono>0x00</Mono> or <Mono>0x01</Mono>, so this is shown as an error and not as “deny”.
           </Notice>
         ) : (
-          <div className="rounded-control border border-line p-4">
-            <p className="flex items-center gap-2 text-sm font-medium">
-              {data.decision.kind === "allow" ? <IconCheck size={18} className="text-success" /> : <IconX size={18} className="text-danger" />}
+          <div className="border-y border-line py-3.5">
+            <p className="flex items-center gap-2.5 text-sm font-medium">
+              <span className={`size-1.5 shrink-0 rounded-full ${data.decision.kind === "allow" ? "bg-success" : "bg-danger"}`} aria-hidden="true" />
               The circuit answers {data.decision.kind === "allow" ? "allow" : "deny"} for this scenario
             </p>
-            <dl className="mt-3 divide-y divide-line">
-              <DefinitionRow stack label="Call" mono>
-                eval({data.circuitId.toString()}, {data.input}) → {data.output}
-              </DefinitionRow>
-              <DefinitionRow stack label="Read at block">
-                <span className="num">{num(data.block.number)}</span> · chain {xLayerMainnet.id} · <Mono>{data.block.hash}</Mono>
-              </DefinitionRow>
-              <DefinitionRow stack label="Verified before evaluating">Publication receipt in block {num(data.publishedInBlock)}, TapedOut event for circuit #{data.circuitId.toString()}, 20 / 1 / 0 / {circuit.gates} dimensions, netlist hash</DefinitionRow>
-              <DefinitionRow stack label="Calldata" mono>
-                <span className="break-all">{data.calldata}</span>
-              </DefinitionRow>
-            </dl>
-            <p className="mt-3 text-xs text-faint">
-              {NATIVE_EVAL_LABEL}: every read of this result used that one block, through <Mono>{xLayerMainnet.rpcUrls.default.http[0]}</Mono>. It is an eth_call, so it has no transaction hash; anyone can repeat it at that block. It is not an authorisation and not enforcement.
+            <p className="num mt-1 text-xs break-all text-faint">
+              eval({data.circuitId.toString()}, {data.input}) → {data.output} · block {num(data.block.number)} · chain {xLayerMainnet.id}
             </p>
+            <More label="Call, block and what was verified" className="mt-1">
+              <dl className="divide-y divide-line">
+                <DefinitionRow stack label="Read at block">
+                  <span className="num">{num(data.block.number)}</span> · chain {xLayerMainnet.id} · <Mono>{data.block.hash}</Mono>
+                </DefinitionRow>
+                <DefinitionRow stack label="Verified before evaluating">Publication receipt in block {num(data.publishedInBlock)}, TapedOut event for circuit #{data.circuitId.toString()}, 20 / 1 / 0 / {circuit.gates} dimensions, netlist hash</DefinitionRow>
+                <DefinitionRow stack label="Publication transaction" mono>
+                  <span className="break-all">{receipt}</span>
+                </DefinitionRow>
+                <DefinitionRow stack label="Calldata" mono>
+                  <span className="break-all">{data.calldata}</span>
+                </DefinitionRow>
+              </dl>
+              <p className="text-xs text-faint">
+                {NATIVE_EVAL_LABEL}: every read of this result used that one block, through <Mono>{xLayerMainnet.rpcUrls.default.http[0]}</Mono>. It is an eth_call, so it has no transaction hash; anyone can repeat it at that block. It is not an authorisation and not enforcement.
+              </p>
+            </More>
           </div>
         )}
       </div>

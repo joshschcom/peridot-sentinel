@@ -1,0 +1,12 @@
+{
+  "https://peridot-sentinel.vercel.app": {
+    "/": 1504,
+    "/portfolio": 371,
+    "/trade": 962
+  },
+  "http://127.0.0.1:3310": {
+    "/": 284,
+    "/portfolio": 163,
+    "/trade": 267
+  }
+}

@@ -2,8 +2,8 @@
 import Link from "next/link";
 import { coverageRanges } from "@/components/domain/log-coverage";
 import { marketTitle, tokenAmount } from "@/components/domain/market-bits";
-import { Advanced, Badge, Card, CardHeader, DefinitionRow, ExampleTag, Mono, Notice, Skeleton, type Tone } from "@/components/ui/core";
-import { IconAlert, IconBot } from "@/components/ui/icons";
+import { Advanced, DefinitionRow, ExampleTag, Mono, Notice } from "@/components/ui/core";
+import { IconAlert, IconBot, IconChevronDown, IconSpinner } from "@/components/ui/icons";
 import { useMarkets } from "@/hooks/use-data";
 import { useKeeper, useKeeperChainFacts } from "@/hooks/use-keeper";
 import { useWallet } from "@/hooks/use-wallet";
@@ -16,7 +16,8 @@ import { services } from "@/services";
 import type { AutoRepayFact, ReceiptFact } from "@/services/chain/reads";
 import type { LogCoverage, TokenInfo } from "@/services/types";
 
-const TONE: Record<KeeperTone, Tone> = { neutral: "neutral", success: "success", warning: "warning", danger: "danger" };
+/** State as a dot and a sentence: green and red only for what the service says happened to a transaction. */
+const DOT: Record<KeeperTone, string> = { neutral: "bg-line-strong", success: "bg-success", warning: "bg-warning", danger: "bg-danger" };
 const sameAddress = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 
 /** Labelled example rows for fixture mode: one per documented state, so each presentation can be reviewed. No hashes, no addresses. */
@@ -50,19 +51,27 @@ export function KeeperPanel() {
   if (!fixture && feed?.state === "not-configured") return null;
 
   return (
-    <Card as="section" data-testid="keeper-panel" data-keeper={state}>
-      <CardHeader
-        eyebrow="Off-chain service"
-        title="Keeper reports"
-        description="What the automation service says it checked or sent. These are reports, not chain events: a transaction counts as confirmed only once this page has read its receipt from the chain."
-        action={fixture ? <ExampleTag /> : feed?.state === "ok" ? <Badge tone={feed.status?.execute ? "success" : "outline"}>{feed.status?.execute ? "Executing" : "Simulate-only"}</Badge> : null}
-      />
+    <section data-testid="keeper-panel" data-keeper={state}>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h3 className="text-sm font-medium">Keeper reports</h3>
+        {fixture ? (
+          <ExampleTag />
+        ) : feed?.state === "ok" ? (
+          <span className="inline-flex items-center gap-1.5 text-[0.8125rem] text-muted">
+            <span className={`size-1.5 rounded-full ${feed.status?.execute ? "bg-success" : "bg-line-strong"}`} aria-hidden="true" />
+            {feed.status?.execute ? "Executing" : "Simulate-only"}
+          </span>
+        ) : null}
+      </div>
+      <p className="mt-0.5 max-w-2xl text-[0.8125rem] text-faint">Reports from the off-chain automation service, not chain events. A transaction counts as confirmed only once this page has read its receipt.</p>
       {state === "example" ? (
         <Rows groups={groupKeeperItems(EXAMPLE_ITEMS)} token={{ symbol: "tUSDC", name: "Example", decimals: 6, address: { status: "unavailable", reason: "example" }, mock: true }} example />
       ) : state === "loading" ? (
-        <Skeleton className="m-5 h-32" />
+        <p className="mt-3 flex items-center gap-2 border-y border-line py-4 text-sm text-muted">
+          <IconSpinner size={15} /> Asking the keeper service…
+        </p>
       ) : feed?.state === "scope-mismatch" ? (
-        <div className="space-y-3 p-5 sm:p-6" data-testid="keeper-message">
+        <div className="mt-3 space-y-3" data-testid="keeper-message">
           <Notice tone="warning" icon={<IconAlert size={18} />} title="Keeper reports withheld">
             A keeper service answered, but it does not belong to this deployment, so none of its rows are shown.
           </Notice>
@@ -74,11 +83,11 @@ export function KeeperPanel() {
         </div>
       ) : feed?.state === "ok" ? (
         <>
-          <dl className="divide-y divide-line px-5 sm:px-6" data-testid="keeper-scope">
+          <dl className="mt-3 divide-y divide-line border-y border-line" data-testid="keeper-scope">
             <DefinitionRow label="Watching account">
-              <span className="inline-flex flex-wrap items-center justify-end gap-2">
+              <span className="inline-flex flex-wrap items-center justify-end gap-x-2">
                 <Mono>{shortAddress(feed.scope.account)}</Mono>
-                <Badge tone={yours ? "success" : "outline"}>{yours ? "Your account" : "Not your account"}</Badge>
+                <span className="text-muted">{yours ? "Your account" : "Not your account"}</span>
               </span>
             </DefinitionRow>
             {!yours && feed.accountOwner ? (
@@ -98,43 +107,48 @@ export function KeeperPanel() {
             <DefinitionRow label="Operator">
               <Mono>{shortAddress(feed.scope.operator)}</Mono>
             </DefinitionRow>
-            <DefinitionRow label="Mode">{feed.status ? (feed.status.execute ? "Sends transactions when the trigger is met" : "Simulate-only: it checks and simulates, and sends nothing") : "Not reported"}</DefinitionRow>
+            <DefinitionRow label="Mode" stack>{feed.status ? (feed.status.execute ? "Sends transactions when the trigger is met" : "Simulate-only: it checks and simulates, and sends nothing") : "Not reported"}</DefinitionRow>
             <DefinitionRow label="Last check">{feed.status?.lastAt ? `${formatTime(feed.status.lastAt)}${feed.status.lastOutcome ? ` · ${feed.status.lastOutcome}` : ""}` : "None yet"}</DefinitionRow>
           </dl>
-          <p className="px-5 pt-3 text-xs text-faint sm:px-6">
-            Scope checked before showing rows: chain {feed.scope.chainId}, this deployment's Sentinel factory, {feed.scope.instanceId ? "the same local node instance, " : ""}and the account was created by that factory (read on chain).
-          </p>
+          <details className="group mt-1 text-[0.8125rem]">
+            <summary className="inline-flex min-h-8 items-center gap-1 text-faint hover:text-fg">
+              How this service was checked <IconChevronDown size={13} className="transition-transform group-open:rotate-180" />
+            </summary>
+            <p className="max-w-2xl pb-1 text-muted">
+              Scope checked before showing rows: chain {feed.scope.chainId}, this deployment&apos;s Sentinel factory, {feed.scope.instanceId ? "the same local node instance, " : ""}and the account was created by that factory (read on chain).
+            </p>
+          </details>
           {feed.check.warnings.map((warning) => (
-            <div key={warning} className="px-5 pt-3 sm:px-6">
+            <div key={warning} className="pt-3">
               <Notice tone="warning" icon={<IconAlert size={18} />}>
                 {warning}
               </Notice>
             </div>
           ))}
           {feed.items.length === 0 ? (
-            <p className="p-5 text-sm text-muted sm:p-6" data-testid="keeper-message">
+            <p className="py-4 text-sm text-muted" data-testid="keeper-message">
               The keeper has no recent reports for this account. That is different from the service being unavailable.
             </p>
           ) : (
             <Rows groups={groupKeeperItems(feed.items)} token={token} receipts={facts.data?.receipts} />
           )}
-          {feed.truncated ? <p className="px-5 pb-4 text-xs text-faint sm:px-6">Older reports exist in the keeper's journal and are not shown.</p> : null}
+          {feed.truncated ? <p className="pt-2 text-xs text-faint">Older reports exist in the keeper&apos;s journal and are not shown.</p> : null}
           <ChainRepays events={facts.data?.repays.events ?? null} coverage={facts.data?.repays.coverage ?? null} token={token} reported={new Set(feed.items.flatMap((item) => (item.hash ? [item.hash.toLowerCase()] : [])))} />
         </>
       ) : (
-        <div className="p-5 sm:p-6" data-testid="keeper-message">
+        <div className="mt-3" data-testid="keeper-message">
           <Notice icon={<IconBot size={18} />} title="Keeper service unavailable">
             {feed?.state === "unavailable" ? feed.reason : "The keeper route could not be reached."} On-chain activity above does not depend on it.
           </Notice>
         </div>
       )}
-    </Card>
+    </section>
   );
 }
 
 function Rows({ groups, token, receipts, example = false }: { groups: KeeperGroup[]; token: TokenInfo | null; receipts?: Record<string, ReceiptFact>; example?: boolean }) {
   return (
-    <ul className="mt-3 divide-y divide-line border-t border-line">
+    <ul className="mt-3 divide-y divide-line border-y border-line">
       {groups.map((group) => (
         <Row key={`${group.item.at}-${group.item.state}-${group.item.hash ?? ""}`} group={group} token={token} receipt={group.item.hash ? receipts?.[group.item.hash.toLowerCase()] : undefined} example={example} />
       ))}
@@ -156,11 +170,14 @@ function Row({ group, token, receipt, example }: { group: KeeperGroup; token: To
     item.fee !== undefined ? `estimated fee ${formatAmount(BigInt(item.fee), WRITE_CHAIN.nativeCurrency.decimals, { maxFractionDigits: 6 })} ${WRITE_CHAIN.nativeCurrency.symbol}` : null,
   ].filter(Boolean);
   return (
-    <li className="p-4 sm:p-5" data-keeper-state={item.state} data-sent={String(view.sent)} data-confirmed={receipt?.found ? receipt.status : receipt ? "not-found" : "none"}>
+    <li className="py-4" data-keeper-state={item.state} data-sent={String(view.sent)} data-confirmed={receipt?.found ? receipt.status : receipt ? "not-found" : "none"}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <Badge wrap tone={TONE[view.tone]}>{view.label}</Badge>
-          <Badge tone="outline">Keeper report</Badge>
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+          <span className="inline-flex items-center gap-1.5 font-medium">
+            <span className={`size-1.5 shrink-0 rounded-full ${DOT[view.tone]}`} aria-hidden="true" />
+            {view.label}
+          </span>
+          <span className="text-[0.8125rem] text-faint">Keeper report</span>
           {example ? <ExampleTag /> : null}
         </div>
         <time dateTime={item.at} className="num text-xs text-faint">
@@ -168,7 +185,7 @@ function Row({ group, token, receipt, example }: { group: KeeperGroup; token: To
           {group.count > 1 ? ` · ${group.count} identical checks since ${formatTime(group.since)}` : ""}
         </time>
       </div>
-      <p className="mt-2 text-sm text-muted">{view.summary}</p>
+      <p className="mt-1.5 text-sm text-muted">{view.summary}</p>
       {reason && reason.category !== "unknown" ? <p className="mt-1 text-sm">{reason.title}.</p> : null}
       {facts.length ? <p className="num mt-1 text-[0.8125rem] text-muted">{facts.join(" · ")}</p> : null}
       {item.outcomes?.map((outcome) => (
@@ -221,22 +238,24 @@ function ChainRepays({ events, coverage, token, reported }: { events: AutoRepayF
   const complete = coverage?.complete ?? true;
   const url = (hash: string) => explorerTxUrl(WRITE_CHAIN_ID, hash);
   return (
-    <div className="border-t border-line p-5 sm:p-6" data-testid="keeper-chain-repays" data-count={events.length}>
+    <div className="pt-6" data-testid="keeper-chain-repays" data-count={events.length}>
       <h3 className="text-sm font-medium">On chain for this account</h3>
-      <p className="mt-0.5 text-xs text-faint">
+      <p className="mt-0.5 text-[0.8125rem] text-faint">
         AutoRepayExecuted events emitted by the account itself{complete || !coverage ? "" : `, read from ${coverageRanges(coverage)} only`}.
       </p>
       {events.length === 0 ? (
-        <p className="mt-3 text-sm text-muted">No auto-repay has been executed for this account{complete ? "" : " in the blocks that were read"}.</p>
+        <p className="mt-3 border-y border-line py-4 text-sm text-muted">No auto-repay has been executed for this account{complete ? "" : " in the blocks that were read"}.</p>
       ) : (
-        <ul className="mt-3 space-y-3">
+        <ul className="mt-3 divide-y divide-line border-y border-line">
           {events.map((event) => (
-            <li key={event.hash} className="text-sm" data-chain-repay={event.hash}>
-              <div className="flex flex-wrap items-center gap-1.5">
-                <Badge tone="success">Mined</Badge>
-                <Badge wrap tone="outline">{reported.has(event.hash.toLowerCase()) ? "Also in the keeper's reports" : "Not in the keeper's recent reports"}</Badge>
-              </div>
-              <p className="num mt-1.5 text-muted">
+            <li key={event.hash} className="py-3.5 text-sm" data-chain-repay={event.hash}>
+              <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.8125rem]">
+                <span className="inline-flex items-center gap-1.5 text-sm font-medium">
+                  <span className="size-1.5 rounded-full bg-success" aria-hidden="true" /> Mined
+                </span>
+                <span className="text-faint">{reported.has(event.hash.toLowerCase()) ? "Also in the keeper's reports" : "Not in the keeper's recent reports"}</span>
+              </p>
+              <p className="num mt-1 text-[0.8125rem] text-muted">
                 Repaid {token ? tokenAmount(event.amount, token) : `${event.amount.toString()} raw units`}, loan-to-value {formatBps(event.ltvBeforeBps)} → {formatBps(event.ltvAfterBps)}, block {event.blockNumber.toString()}, operator <Mono>{shortAddress(event.operator)}</Mono>.
               </p>
               <p className="mt-1 text-xs">

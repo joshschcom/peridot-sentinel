@@ -1,0 +1,247 @@
+"use client";
+/**
+ * The Portfolio Builder (/portfolio/create): a planning flow in seven steps, with the plan drawn live next to it.
+ *
+ * Plan versus execute, the rule everything here follows:
+ *   - Planning is complete and open to everyone, with or without a wallet. The draft lives on this device.
+ *   - This component, and everything under src/components/portfolio, builds no transaction and asks no wallet to
+ *     sign or send anything. Where a part of the plan can run today, the Builder LINKS to the existing page that
+ *     does it (account creation, Earn, the strategy wizard, Connect, Trade), and the person reviews and signs there.
+ *   - Everything else is shown as planned or read-only: it can be saved in the plan and cannot be activated.
+ *
+ * The step is in the URL (`?step=1` … `?step=7`), so every step can be linked, reloaded and tested. Steps stay
+ * mounted only while shown; what was entered lives in the draft, so moving between steps loses nothing.
+ */
+import { useSearchParams } from "next/navigation";
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Button, ButtonLink, cx } from "@/components/ui/core";
+import { useEnvironment } from "@/hooks/use-environment";
+import { CAPABILITIES } from "@/lib/portfolio/capabilities";
+import { DRAFT_STORAGE_KEY, DRAFT_STEP_KEY, type PortfolioDraft, allocationProblem, emptyDraft, evaluatePortfolioFeasibility, optInProblem, readDraft, serialiseDraft, toPortfolioConfig } from "@/lib/portfolio/plan";
+import { type CheckedStrategy, parseStrategy } from "@/lib/strategy";
+import { BUILDER_STEPS, type BuilderStepId, KNOWN_ASSET_IDS, type StepProps, isStepId } from "./model";
+import { StepActivation } from "./step-activation";
+import { StepAssets } from "./step-assets";
+import { StepAutomation } from "./step-automation";
+import { StepFunding } from "./step-funding";
+import { StepManagement } from "./step-management";
+import { StepReview } from "./step-review";
+import { StepStrategy } from "./step-strategy";
+import { PlanSummary } from "./summary";
+
+/** One draft per device. It holds the plan only: no address, no key, nothing a wallet gave. */
+const newSeed = () => `${Date.now().toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`;
+
+export function PortfolioBuilder({ art = {} }: { art?: { welcome?: ReactNode; review?: ReactNode } }) {
+  const params = useSearchParams();
+  const requested = params.get("step");
+  const step: BuilderStepId = isStepId(requested) ? requested : "1";
+  const at = BUILDER_STEPS.findIndex((entry) => entry.id === step);
+  const current = BUILDER_STEPS[at]!;
+  const { env } = useEnvironment();
+  const view = CAPABILITIES[env];
+
+  const [draft, setDraft] = useState<PortfolioDraft>(() => emptyDraft("testnet"));
+  // "loading" until the device's storage has been read; the page renders an empty plan meanwhile and never waits.
+  const [storage, setStorage] = useState<"loading" | "empty" | "restored" | "saved" | "unavailable">("loading");
+  const [savedAt, setSavedAt] = useState<string | null>(null);
+  const [confirmReset, setConfirmReset] = useState(false);
+  const dirty = useRef(false);
+  const heading = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    let restored: PortfolioDraft | null = null;
+    let available = true;
+    try {
+      const text = window.localStorage.getItem(DRAFT_STORAGE_KEY);
+      restored = text ? readDraft(text, KNOWN_ASSET_IDS) : null;
+    } catch {
+      available = false;
+    }
+    setDraft(restored ?? emptyDraft("testnet", newSeed()));
+    setStorage(!available ? "unavailable" : restored ? "restored" : "empty");
+  }, []);
+
+  const persist = useCallback((next: PortfolioDraft): boolean => {
+    try {
+      window.localStorage.setItem(DRAFT_STORAGE_KEY, serialiseDraft(next));
+      return true;
+    } catch {
+      return false;
+    }
+  }, []);
+
+  // Every change is kept on the device as it is made. Without storage the Builder works the same for this visit.
+  useEffect(() => {
+    if (storage === "loading" || !dirty.current) return;
+    setStorage(persist(draft) ? "saved" : "unavailable");
+  }, [draft, storage, persist]);
+
+  const update = useCallback<StepProps["update"]>((change) => {
+    setSavedAt(null);
+    dirty.current = true;
+    setDraft((now) => change(now));
+  }, []);
+  // The plan follows the network the app is showing.
+  useEffect(() => {
+    if (storage !== "loading" && draft.environment !== env) setDraft((now) => ({ ...now, environment: env }));
+  }, [env, draft.environment, storage]);
+
+  useEffect(() => {
+    if (storage !== "saved" && storage !== "restored") return;
+    try { window.localStorage.setItem(DRAFT_STEP_KEY, step); } catch { /* In-memory navigation still works. */ }
+  }, [step, storage]);
+
+  const go = useCallback((next: BuilderStepId) => {
+    const query = new URLSearchParams(window.location.search);
+    query.set("step", next);
+    window.history.pushState(null, "", `${window.location.pathname}?${query.toString()}`);
+    window.scrollTo({ top: 0 });
+  }, []);
+  // After a step change the heading takes focus, so a screen reader announces where the person is.
+  const mounted = useRef(false);
+  useEffect(() => {
+    if (mounted.current) heading.current?.focus({ preventScroll: true });
+    mounted.current = true;
+  }, [step]);
+
+  const save = () => {
+    dirty.current = true;
+    const ok = persist(draft);
+    setStorage(ok ? "saved" : "unavailable");
+    setSavedAt(ok ? new Date().toISOString() : null);
+  };
+  const startOver = () => {
+    try {
+      window.localStorage.removeItem(DRAFT_STORAGE_KEY);
+      window.localStorage.removeItem(DRAFT_STEP_KEY);
+    } catch {
+      // Nothing was stored, so there is nothing to clear.
+    }
+    dirty.current = false;
+    setDraft(emptyDraft(env, newSeed()));
+    setStorage((now) => (now === "unavailable" ? now : "empty"));
+    setSavedAt(null);
+    setConfirmReset(false);
+    go("1");
+  };
+
+  const imported = useMemo(() => draft.imports.flatMap((text): CheckedStrategy[] => { const parsed = parseStrategy(text); return parsed.ok ? [parsed.strategy] : []; }), [draft.imports]);
+  const plan = useMemo(() => toPortfolioConfig(draft), [draft]);
+  const feasibility = useMemo(() => (plan.ok ? evaluatePortfolioFeasibility(plan.config, env) : null), [plan, env]);
+  const props: StepProps = { draft, update, env, view, plan, feasibility, imported, go };
+
+  const blocked = step === "1" ? allocationProblem(draft) : step === "3" ? optInProblem(draft.automation) : step === "5" && !plan.ok ? plan.error : null;
+  const previous = at > 0 ? BUILDER_STEPS[at - 1]! : null;
+  const following = at < BUILDER_STEPS.length - 1 ? BUILDER_STEPS[at + 1]! : null;
+
+  return (
+    <div className="grid gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,22.5rem)]" data-testid="portfolio-builder" data-step={step} data-step-key={current.key} data-env={env} data-storage={storage} data-plan={plan.ok ? "valid" : "incomplete"} data-plan-hash={plan.ok ? plan.hash : ""}>
+      <div className="min-w-0">
+        <header className="flex items-start justify-between gap-4">
+          <div className="min-w-0">
+            <p className="text-[0.9375rem] font-medium text-muted">Portfolio Builder</p>
+          </div>
+          <div className="flex shrink-0 items-center gap-1">
+            {confirmReset ? (
+              <>
+                <Button variant="ghost" size="sm" onClick={() => setConfirmReset(false)} data-testid="builder-start-over-cancel">
+                  Keep it
+                </Button>
+                <Button variant="danger" size="sm" onClick={startOver} data-testid="builder-start-over-confirm">
+                  Clear the draft
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button variant="ghost" size="sm" onClick={() => setConfirmReset(true)} data-testid="builder-start-over">
+                  Start over
+                </Button>
+                <ButtonLink href="/portfolio" variant="ghost" size="sm" data-testid="builder-close">
+                  Close
+                </ButtonLink>
+              </>
+            )}
+          </div>
+        </header>
+
+        <nav aria-label="Steps" className="mt-8">
+          <p className="num text-[0.8125rem] text-muted sm:hidden" data-testid="builder-progress-text">
+            Step {at + 1} of {BUILDER_STEPS.length} · <span className="font-medium text-fg">{current.label}</span>
+          </p>
+          <ol className="mt-2.5 grid grid-cols-7 gap-1.5 sm:mt-0 sm:gap-2" data-testid="builder-steps">
+            {BUILDER_STEPS.map((entry, index) => (
+              <li key={entry.id}>
+                <button type="button" onClick={() => go(entry.id)} aria-current={step === entry.id ? "step" : undefined} aria-label={`Step ${index + 1} of ${BUILDER_STEPS.length}: ${entry.label}`} className="block w-full pt-2 pb-1 text-left" data-testid={`builder-step-${entry.id}`}>
+                  <span className={cx("block h-0.5 rounded-full", at >= index ? "bg-fg" : "bg-line")} aria-hidden="true" />
+                  <span className={cx("mt-2.5 hidden truncate text-[0.8125rem] sm:block", step === entry.id ? "font-medium text-fg" : "text-muted")} aria-hidden="true">
+                    {entry.label}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ol>
+        </nav>
+
+        <section className="mt-9" aria-labelledby="builder-step-title" data-testid={`builder-step-root-${current.key}`}>
+          <h1 id="builder-step-title" ref={heading} tabIndex={-1} className="title outline-none">
+            {current.title}
+          </h1>
+          <p className="mt-1 text-sm text-muted">{current.line}</p>
+
+          {/* On a phone the picture of the plan sits above the first step, where it changes as you pick, and below the others. */}
+          {step === "1" ? (
+            <div className="mt-6 lg:hidden">
+              <PlanSummary draft={draft} view={view} env={env} compact />
+            </div>
+          ) : null}
+
+          <div className="mt-7">
+            {step === "1" ? <StepAssets {...props} art={art.welcome} /> : null}
+            {step === "2" ? <StepStrategy {...props} /> : null}
+            {step === "3" ? <StepAutomation {...props} /> : null}
+            {step === "4" ? <StepManagement {...props} /> : null}
+            {step === "5" ? <StepReview {...props} art={art.review} onSave={save} savedAt={savedAt} storage={storage} /> : null}
+            {step === "6" ? <StepFunding {...props} /> : null}
+            {step === "7" ? <StepActivation {...props} /> : null}
+          </div>
+        </section>
+
+        <footer className="mt-10 border-t border-line pt-5">
+          {blocked ? (
+            <p className="mb-3 text-sm text-muted sm:text-right" id="builder-blocked" data-testid="builder-blocked">
+              {blocked}
+            </p>
+          ) : null}
+          <div className="flex items-center justify-between gap-3">
+            {previous ? (
+              <Button variant="secondary" onClick={() => go(previous.id)} data-testid="builder-back">
+                Back
+              </Button>
+            ) : (
+              <span />
+            )}
+            {following ? (
+              <Button variant={step === "5" ? "secondary" : "primary"} onClick={() => go(following.id)} disabled={blocked !== null} aria-describedby={blocked ? "builder-blocked" : undefined} data-testid="builder-next">
+                Continue<span className="hidden xs:inline"> to {following.label.toLowerCase()}</span>
+              </Button>
+            ) : (
+              <ButtonLink href="/portfolio" variant="secondary" data-testid="builder-done">
+                Back to Portfolio
+              </ButtonLink>
+            )}
+          </div>
+          <p className="mt-4 text-xs text-faint" data-testid="builder-storage-note">
+            {storage === "unavailable" ? "This browser does not let the page store a draft. The Builder works for this visit; nothing is kept." : storage === "loading" ? "Looking for a draft on this device…" : "Your draft is kept on this device only. It holds the plan, never a key or a wallet."}
+          </p>
+        </footer>
+      </div>
+
+      <aside className={cx("min-w-0 lg:sticky lg:top-24 lg:self-start", step === "1" ? "hidden lg:block" : "")} aria-label="Your plan">
+        <div className="rounded-widget border border-line bg-surface p-6 sm:p-7">
+          <PlanSummary draft={draft} view={view} env={env} art={step === "1" ? art.welcome : undefined} />
+        </div>
+      </aside>
+    </div>
+  );
+}

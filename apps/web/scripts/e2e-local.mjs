@@ -440,6 +440,16 @@ try {
 
     // 4. Operator grant: repay-only (mask 8), budget 3 mUSD, 7 days from the latest block.
     const policyPath = `/strategies?market=${A.controller}`;
+    // Run 11: this URL is the Manage view of the account. Its manual operator tool (trigger, operators, a new
+    // authorisation) sits behind the "Advanced: manage operators by hand" disclosure, which is opened here; the
+    // emergency stop is on the view itself. Every control below is then driven exactly as before.
+    const goManage = async () => {
+      await go(policyPath);
+      const advanced = page.locator('[data-testid="manage-advanced"]');
+      await advanced.waitFor({ state: "attached", timeout: 30000 });
+      if ((await advanced.getAttribute("open")) === null) await advanced.locator(":scope > summary").click();
+      await page.locator('[data-testid="automation"]').waitFor({ timeout: 30000 });
+    };
     const automation = page.locator('[data-testid="automation"]');
     const operatorRow = automation.locator(`li[data-operator="${operator}" i]`);
     const emergency = page.locator('[data-testid="emergency-stop"]');
@@ -451,7 +461,7 @@ try {
     const emergencyStop = async (label) => {
       const before = await automationState();
       const expectedTxs = (before.mask !== 0 ? 1 : 0) + (before.trigger !== 0 ? 1 : 0);
-      await go(policyPath);
+      await goManage();
       // The operator row comes from a log scan; the stop button must count it before it is pressed.
       if (before.mask !== 0) await page.waitForFunction(() => Number(document.querySelector('[data-testid="emergency-stop"]')?.getAttribute("data-operators") ?? 0) >= 1, null, { timeout: 30000 });
       await transact(emergency, emergency.locator('[data-testid="emergency-stop-submit"]'), label, async (txs) => {
@@ -478,7 +488,7 @@ try {
         A = await marketState(A.controller);
       }
     }
-    await go(policyPath);
+    await goManage();
     assert((await emergency.locator('[data-testid="emergency-stop-submit"]').isDisabled()) && /Nothing to stop/.test(await emergency.innerText()), "the emergency stop should have nothing to stop before a grant exists");
     await page.locator("#operator-address").fill(operator);
     await automation.getByLabel(/Auto-repay from idle funds/).setChecked(true);
@@ -573,7 +583,7 @@ try {
     await sheet.getByRole("button", { name: "Close" }).click();
 
     // 9. Emergency stop: one control revokes the operator and clears the trigger (two transactions, in that order).
-    await go(policyPath);
+    await goManage();
     await operatorRow.waitFor({ timeout: 20000 });
     assert((await emergency.getAttribute("data-operators")) === "1" && Number(await emergency.getAttribute("data-trigger")) > 0, "the emergency stop does not show the active operator and trigger");
     await shot("11a-emergency-stop-armed");

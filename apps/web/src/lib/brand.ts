@@ -6,8 +6,9 @@ export const BRAND = {
   tagline: "Your money. Your rules. Your intelligence.",
   /** Strategy-first positioning (DECISIONS D23). The tagline above is unchanged. */
   positioning: "Your automated DeFi portfolio",
-  headline: "Put your portfolio on autopilot.",
-  supporting: "Discover investment strategies, connect your own AI or create financial products for others. You define the rules. Sentinel enforces them.",
+  /** Landing headline and supporting sentence (run 10, founder-approved redesign spec §7). */
+  headline: "Your finances. On autopilot.",
+  supporting: "Invest, automate and create strategies. On your terms.",
 } as const;
 
 /**

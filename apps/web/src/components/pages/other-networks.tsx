@@ -88,6 +88,9 @@ type LookupState = { phase: "idle" } | { phase: "loading"; subjects: OkxSubject[
 function Lookup({ networks, scenario, example, mode }: { networks: OkxChainIndex[]; scenario: OkxFixtureScenario | null; example: boolean; mode: "testnet" | "mainnet" }) {
   const wallet = useWallet();
   const connected = wallet.status === "connected" ? wallet.address : null;
+  // On the testnet Portfolio this is a side feature: one row until the visitor opens it. The mainnet Portfolio is
+  // this lookup, and an example scenario is there to be looked at, so both start open.
+  const [opened, setOpened] = useState(mode === "mainnet" || scenario !== null);
   const [manualEvmText, setManualEvmText] = useState("");
   const manualEvm = manualEvmText.trim();
   const manualEvmValid = manualEvm !== "" && isAddress(manualEvm);
@@ -140,8 +143,24 @@ function Lookup({ networks, scenario, example, mode }: { networks: OkxChainIndex
   const sends = [evm !== null && evmNetworks.length > 0 ? `${evmLabel} ${shortAddress(evm)}` : null, solanaValid ? "the Solana address you typed" : null].filter((part): part is string => part !== null);
   const title = mode === "mainnet" ? MAINNET_PORTFOLIO_TITLE : OTHER_NETWORKS_TITLE;
 
+  if (!opened) {
+    return (
+      <section aria-labelledby="other-networks-title" className="flex flex-col gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between" data-testid="other-networks" data-mode={mode} data-open="false" data-state={state.phase} data-networks={networks.join(",")} data-source={OKX_SOURCE} data-credentials="">
+        <div className="min-w-0">
+          <h2 id="other-networks-title" className="text-sm font-medium">
+            {title}
+          </h2>
+          <p className="mt-0.5 text-[0.8125rem] text-muted">Real mainnet balances of one address, for reference. Nothing is sent until you open this and press Look up.</p>
+        </div>
+        <Button size="sm" variant="secondary" className="shrink-0 self-start sm:self-auto" aria-expanded="false" onClick={() => setOpened(true)} data-testid="other-networks-open">
+          Open lookup
+        </Button>
+      </section>
+    );
+  }
+
   return (
-    <Card as="section" aria-labelledby="other-networks-title" data-testid="other-networks" data-mode={mode} data-state={state.phase} data-networks={networks.join(",")} data-source={OKX_SOURCE} data-credentials={view?.credentials ?? ""}>
+    <Card as="section" aria-labelledby="other-networks-title" data-testid="other-networks" data-mode={mode} data-open="true" data-state={state.phase} data-networks={networks.join(",")} data-source={OKX_SOURCE} data-credentials={view?.credentials ?? ""}>
       <div className="px-5 pt-5 sm:px-6 sm:pt-6">
         <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
           <h2 id="other-networks-title" className="min-w-0 text-base font-semibold tracking-tight">

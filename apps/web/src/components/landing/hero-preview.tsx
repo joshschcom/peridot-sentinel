@@ -1,87 +1,52 @@
-import { ExampleTag } from "@/components/ui/core";
-import { IconBot, IconCheck, IconShield, IconX } from "@/components/ui/icons";
-
 /**
- * Hero illustration: a portfolio with one strategy on it, the budget that strategy still has, and one action the
- * account refused. A static drawing. Every figure is an example and the whole panel is labelled as an illustration;
- * no number here is read from a chain, a market or a user.
+ * Hero product preview: a phone showing the Portfolio screen, drawn in markup so it follows the page theme.
+ * Every figure in it is an illustration and is labelled as one; nothing here is read from a chain or an account.
  */
 export function HeroPreview() {
   return (
-    <figure className="relative mx-auto w-full max-w-md lg:max-w-none" aria-label="Illustration with example numbers: a portfolio, one strategy with its remaining budget, and one refused action" data-testid="hero-preview">
-      <div className="mb-3 flex items-center justify-between gap-3 text-xs text-muted">
-        <span data-testid="hero-preview-label">Illustration · example numbers, not live data</span>
-        <ExampleTag label="Illustrative" />
-      </div>
-      <div className="rounded-3xl border border-line bg-surface p-5 sm:p-6">
-        <div className="eyebrow">Portfolio</div>
-        <div className="num mt-1.5 text-3xl font-semibold tracking-tight">
-          1,840 <span className="text-muted">test USD</span>
-        </div>
-        <dl className="num mt-4 grid grid-cols-3 gap-3 text-sm">
-          <Figure label="Collateral" value="2,000" />
-          <Figure label="Debt" value="640" />
-          <Figure label="Idle" value="480" />
-        </dl>
+    <figure className="relative w-full" aria-label="Illustrative preview with example numbers: a portfolio balance, two strategies and one refused action" data-testid="hero-preview">
+      <div className="relative overflow-hidden rounded-tile bg-subtle px-6 pt-16 sm:px-10 sm:pt-20 lg:h-[40rem]">
+        <figcaption className="absolute top-5 left-5 inline-flex h-7 items-center rounded-full border border-line-strong bg-bg px-3 text-xs font-medium text-muted sm:top-6 sm:left-6">
+          <span data-testid="hero-preview-label">Illustrative · example numbers, not live data</span>
+        </figcaption>
 
-        <div className="mt-5 rounded-2xl border border-line p-4">
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5">
-              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-raised text-fg">
-                <IconShield size={18} />
-              </span>
-              <div>
-                <div className="text-sm font-medium">Debt protection</div>
-                <div className="text-[0.8125rem] text-muted">Repay when loan-to-value reaches 50%</div>
-              </div>
+        {/* The phone runs off the bottom of the tile, so it reads as an object in a studio rather than a card. */}
+        <div className="relative mx-auto -mb-24 w-full max-w-[20rem] rounded-[2.75rem] border-[0.625rem] border-device bg-bg sm:-mb-28 lg:max-w-[21.5rem]" aria-hidden="true">
+          <div className="mx-auto mt-2.5 h-5 w-24 rounded-full bg-device" />
+          <div className="px-5 pt-6 pb-32">
+            <p className="text-[0.8125rem] font-medium text-muted">Portfolio</p>
+            <p className="num mt-2 text-[2.5rem] leading-none font-semibold tracking-[-0.045em]">$12,480.00</p>
+            <p className="mt-2 text-xs text-faint">Example balance</p>
+
+            <div className="mt-6 flex h-1.5 gap-1 overflow-hidden rounded-full">
+              <span className="w-[56%] rounded-full bg-fg" />
+              <span className="w-[30%] rounded-full bg-line-strong" />
+              <span className="w-[14%] rounded-full bg-raised" />
             </div>
-            <span className="inline-flex h-6 items-center rounded-full bg-success-soft px-2.5 text-xs font-medium text-success">Active</span>
-          </div>
-          <div className="mt-4">
-            <div className="num flex items-baseline justify-between text-[0.8125rem] text-muted">
-              <span>Budget left</span>
-              <span>
-                <span className="text-fg">150</span> of 200
-              </span>
-            </div>
-            <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-raised" aria-hidden="true">
-              <div className="h-full w-3/4 rounded-full bg-fg" />
-            </div>
-            <div className="num mt-2 flex items-baseline justify-between text-[0.8125rem] text-muted">
-              <span>Ends in 6 days</span>
-              <span>Operator may: repay only</span>
+
+            <div className="mt-7 divide-y divide-line border-y border-line">
+              <PreviewRow title="Debt protection" detail="Repays when your limit is near" state="Active" tone="success" />
+              <PreviewRow title="Agent swap" detail="Your AI, inside a budget" state="Active" tone="success" />
+              <PreviewRow title="Borrow" detail="Outside your rules" state="Refused" tone="danger" />
             </div>
           </div>
         </div>
       </div>
-
-      <ul className="mt-3 space-y-2 sm:ml-10">
-        <Event ok icon={<IconBot size={17} />} title="Operator repaid 50" detail="Inside the grant · budget 200 → 150" />
-        <Event icon={<IconBot size={17} />} title="Operator tried to borrow" detail="Refused by the account · no grant for it" />
-      </ul>
-      <figcaption className="sr-only">Illustration with example numbers. Not live data.</figcaption>
     </figure>
   );
 }
 
-function Figure({ label, value }: { label: string; value: string }) {
+function PreviewRow({ title, detail, state, tone }: { title: string; detail: string; state: string; tone: "success" | "danger" }) {
   return (
-    <div className="rounded-xl bg-subtle px-3 py-2.5">
-      <dt className="text-xs text-muted">{label}</dt>
-      <dd className="mt-0.5 font-medium">{value}</dd>
-    </div>
-  );
-}
-
-function Event({ ok = false, icon, title, detail }: { ok?: boolean; icon: React.ReactNode; title: string; detail: string }) {
-  return (
-    <li className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-3.5">
-      <span className="grid size-9 shrink-0 place-items-center rounded-full bg-raised text-fg">{icon}</span>
-      <div className="min-w-0 flex-1">
-        <div className="truncate text-sm font-medium">{title}</div>
-        <div className="num truncate text-[0.8125rem] text-muted">{detail}</div>
+    <div className="flex items-center justify-between gap-3 py-3.5">
+      <div className="min-w-0">
+        <p className="truncate text-[0.9375rem] font-medium">{title}</p>
+        <p className="truncate text-xs text-faint">{detail}</p>
       </div>
-      <span className={`grid size-6 shrink-0 place-items-center rounded-full ${ok ? "bg-success-soft text-success" : "bg-warning-soft text-warning"}`}>{ok ? <IconCheck size={14} strokeWidth={2.4} /> : <IconX size={14} strokeWidth={2.4} />}</span>
-    </li>
+      <span className={`inline-flex shrink-0 items-center gap-1.5 text-xs font-medium ${tone === "success" ? "text-success" : "text-danger"}`}>
+        <span className="size-1.5 rounded-full bg-current" />
+        {state}
+      </span>
+    </div>
   );
 }

@@ -1,0 +1,34 @@
+bundle: 516 files, 464 distinct 32-byte hex values in the client bundle, 0 unexplained; OKX credential names: 0 client file(s), 0 other forbidden file(s), 1 server chunk(s) loaded only by the onchainos routes
+ok / @1440 light
+ok /portfolio @1440 light
+ok /strategies @1440 light
+ok /discover @1440 light
+ok /activity @1440 light
+ok /sentinel/policy @1440 light
+ok /markets @1440 light
+ok /markets?view=borrow @1440 light
+ok /connect @1440 light
+ok /trade @1440 light
+ok /studio @1440 light
+ok /studio/create @1440 light
+ok /circuits @1440 light
+ok /evidence @1440 light
+ok /docs @1440 light
+ok / @390 dark
+ok /portfolio @390 dark
+ok /strategies @390 dark
+ok /discover @390 dark
+ok /activity @390 dark
+ok /sentinel/policy @390 dark
+ok /markets @390 dark
+ok /markets?view=borrow @390 dark
+ok /connect @390 dark
+ok /trade @390 dark
+ok /studio @390 dark
+ok /studio/create @390 dark
+ok /circuits @390 dark
+ok /evidence @390 dark
+ok /docs @390 dark
+onchainos routes: portfolio credentials missing/missing, cache-control no-store | no-store; quote unavailable (credentials-missing)/unavailable (credentials-missing), cache-control no-store | no-store
+hosted-checks: all checks passed.
+{"sdkDenyList":"found in packages/strategy-sdk/validate.ts","bundle":{"files":516,"clientFiles":45,"hex64InClient":464,"unexplained":[],"loopback":[],"credentialNames":[],"okxNamesInClientChunks":[],"okxNamesOutsideTheRouteChunks":[],"okxRouteEntries":["server/app/api/onchainos/portfolio/route.js","server/app/api/onchainos/quote/route.js"],"okxNamesInRouteOnlyServerChunks":["server/chunks/[root-of-the-server]__1_bfce--vc3yj._.js"]},"landing@1440":{"headline":"Your finances. On autopilot.","start":"/portfolio","explore":"/discover"},"discover@1440":["debt-protection-v1:available:true","restricted-swap-v2:available:true"],"registry@1440":{"state":"verified","published":["debt-protection-v1:v1:0x8C1741a53d5FB97D74C1d105b0fbFbb4740d5D67","restricted-swap-v2:v1:0x8C1741a53d5FB97D74C1d105b0fbFbb4740d5D67"],"coverage":["read 47314090-47314389","not-read 47314390-47588989","read 47588990-47589241"]},"connect@1440":{"availability":"available","tools":"12","executeTools":"1","grant":"ok","readiness":"spent","kinds":{"scripted":"Verified","llm":"Verified","simulated-rejection":"Recorded · nothing sent","mined-revert":"Recorded · reverted on chain"}},"trade@1440":{"deployment":"ok","account":"ok","quote":"ok"},"circuits@1440":{"peridotPublished":"0","thirdParty":"ok","processor":"ok"},"evidence@1440":{"deployment":"ok","receipts":["operator-swap","mined-denial","simulated-denial","emergency-revoke","owner-grant","owner-supply","owner-setup-swap"],"judgeGuide":1,"pilot":1},"landing@390":{"headline":"Your finances. On autopilot.","start":"/portfolio","explore":"/discover"},"discover@390":["debt-protection-v1:available:true","restricted-swap-v2:available:true"],"registry@390":{"state":"verified","published":["debt-protection-v1:v1:0x8C1741a53d5FB97D74C1d105b0fbFbb4740d5D67","restricte

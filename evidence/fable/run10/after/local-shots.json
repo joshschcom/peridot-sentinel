@@ -1,0 +1,562 @@
+{
+  "base": "http://127.0.0.1:3310",
+  "at": "2026-11-30T14:31:39.419Z",
+  "set": "all",
+  "shots": [
+    {
+      "file": "local-landing-1440-light.png",
+      "path": "/",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-landing-1440-dark.png",
+      "path": "/",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-landing-768-light.png",
+      "path": "/",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-landing-768-dark.png",
+      "path": "/",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-landing-390-light.png",
+      "path": "/",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-landing-390-dark.png",
+      "path": "/",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-landing-360-light.png",
+      "path": "/",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-landing-360-dark.png",
+      "path": "/",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-portfolio-1440-light.png",
+      "path": "/portfolio",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-portfolio-1440-dark.png",
+      "path": "/portfolio",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-portfolio-768-light.png",
+      "path": "/portfolio",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-portfolio-768-dark.png",
+      "path": "/portfolio",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-portfolio-390-light.png",
+      "path": "/portfolio",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-portfolio-390-dark.png",
+      "path": "/portfolio",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-portfolio-360-light.png",
+      "path": "/portfolio",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-portfolio-360-dark.png",
+      "path": "/portfolio",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-trade-1440-light.png",
+      "path": "/trade",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-trade-1440-dark.png",
+      "path": "/trade",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-trade-768-light.png",
+      "path": "/trade",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-trade-768-dark.png",
+      "path": "/trade",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-trade-390-light.png",
+      "path": "/trade",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-trade-390-dark.png",
+      "path": "/trade",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-trade-360-light.png",
+      "path": "/trade",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-trade-360-dark.png",
+      "path": "/trade",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-strategies-1440-light.png",
+      "path": "/strategies",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-strategies-1440-dark.png",
+      "path": "/strategies",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-strategies-390-light.png",
+      "path": "/strategies",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-strategies-390-dark.png",
+      "path": "/strategies",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-discover-1440-light.png",
+      "path": "/discover",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-discover-1440-dark.png",
+      "path": "/discover",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-discover-390-light.png",
+      "path": "/discover",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-discover-390-dark.png",
+      "path": "/discover",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-studio-1440-light.png",
+      "path": "/studio",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-studio-1440-dark.png",
+      "path": "/studio",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-studio-390-light.png",
+      "path": "/studio",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-studio-390-dark.png",
+      "path": "/studio",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-connect-1440-light.png",
+      "path": "/connect",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-connect-1440-dark.png",
+      "path": "/connect",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-connect-390-light.png",
+      "path": "/connect",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-connect-390-dark.png",
+      "path": "/connect",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-activity-1440-light.png",
+      "path": "/activity",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-activity-1440-dark.png",
+      "path": "/activity",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-activity-390-light.png",
+      "path": "/activity",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-activity-390-dark.png",
+      "path": "/activity",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-markets-1440-light.png",
+      "path": "/markets",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-markets-1440-dark.png",
+      "path": "/markets",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-markets-390-light.png",
+      "path": "/markets",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-markets-390-dark.png",
+      "path": "/markets",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-circuits-1440-light.png",
+      "path": "/circuits",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-circuits-1440-dark.png",
+      "path": "/circuits",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-circuits-390-light.png",
+      "path": "/circuits",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-circuits-390-dark.png",
+      "path": "/circuits",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-evidence-1440-light.png",
+      "path": "/evidence",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-evidence-1440-dark.png",
+      "path": "/evidence",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-evidence-390-light.png",
+      "path": "/evidence",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-evidence-390-dark.png",
+      "path": "/evidence",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-docs-1440-light.png",
+      "path": "/docs",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-docs-1440-dark.png",
+      "path": "/docs",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-docs-390-light.png",
+      "path": "/docs",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-docs-390-dark.png",
+      "path": "/docs",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-portfolio-mainnet-1440-light.png",
+      "path": "/portfolio?env=mainnet",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-trade-mainnet-1440-light.png",
+      "path": "/trade?env=mainnet",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-portfolio-connected-1440-light.png",
+      "path": "/portfolio",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-trade-connected-1440-light.png",
+      "path": "/trade",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-portfolio-mainnet-1440-dark.png",
+      "path": "/portfolio?env=mainnet",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-trade-mainnet-1440-dark.png",
+      "path": "/trade?env=mainnet",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-portfolio-connected-1440-dark.png",
+      "path": "/portfolio",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-trade-connected-1440-dark.png",
+      "path": "/trade",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-portfolio-rpc-down-1440-light.png",
+      "path": "/portfolio",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-trade-rpc-down-1440-light.png",
+      "path": "/trade",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-portfolio-mainnet-390-light.png",
+      "path": "/portfolio?env=mainnet",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-trade-mainnet-390-light.png",
+      "path": "/trade?env=mainnet",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-portfolio-connected-390-light.png",
+      "path": "/portfolio",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-trade-connected-390-light.png",
+      "path": "/trade",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-portfolio-mainnet-390-dark.png",
+      "path": "/portfolio?env=mainnet",
+      "status": 200,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "file": "local-trade-mainnet-390-dark.png",
+      "path": "/trade?env=mainnet",
+      "status": 0,
+      "failed": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:3310/trade?env=mainnet\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:3310/trade?env=mainnet\", waiting until \"networkidle\"\u001b[22m\n"
+    },
+    {
+      "file": "local-portfolio-connected-390-dark.png",
+      "path": "/portfolio",
+      "status": 0,
+      "failed": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:3310/portfolio\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:3310/portfolio\", waiting until \"networkidle\"\u001b[22m\n"
+    },
+    {
+      "file": "local-trade-connected-390-dark.png",
+      "path": "/trade",
+      "status": 0,
+      "failed": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:3310/trade\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:3310/trade\", waiting until \"networkidle\"\u001b[22m\n"
+    },
+    {
+      "file": "local-portfolio-rpc-down-390-light.png",
+      "path": "/portfolio",
+      "status": 0,
+      "failed": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:3310/portfolio\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:3310/portfolio\", waiting until \"networkidle\"\u001b[22m\n"
+    },
+    {
+      "file": "local-trade-rpc-down-390-light.png",
+      "path": "/trade",
+      "status": 0,
+      "failed": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:3310/trade\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:3310/trade\", waiting until \"networkidle\"\u001b[22m\n"
+    }
+  ]
+}

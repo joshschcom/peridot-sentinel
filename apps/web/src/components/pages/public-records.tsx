@@ -9,8 +9,9 @@
  *   V2Portfolio       positions of the connected wallet's Sentinel v2 account, if it has one.
  */
 import { useQuery } from "@tanstack/react-query";
-import { Badge, Card, CardHeader, Mono, Notice } from "@/components/ui/core";
-import { IconAlert, IconArrowUpRight } from "@/components/ui/icons";
+import { Fold, More, ROWS, StatusDot } from "@/components/domain/log-coverage";
+import { Mono, Notice } from "@/components/ui/core";
+import { IconAlert, IconArrowUpRight, IconChevronDown } from "@/components/ui/icons";
 import { useWallet } from "@/hooks/use-wallet";
 import { formatAmount, formatBps } from "@/lib/amount";
 import { LOG_MAX_PAGES, LOG_PAGE_BLOCKS, explorerTxUrl, xLayerTestnet } from "@/lib/chains";
@@ -28,11 +29,11 @@ const num = (value: bigint | number) => Number(value).toLocaleString("en-US");
 const TxLink = ({ hash }: { hash: string }) => {
   const url = explorerTxUrl(xLayerTestnet.id, hash);
   return url ? (
-    <a href={url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-mono text-[0.8125rem] break-all text-fg underline underline-offset-4">
-      {shortHash(hash, 14, 10)} <IconArrowUpRight size={13} />
+    <a href={url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-mono text-xs break-all text-muted underline underline-offset-4 hover:text-fg">
+      {shortHash(hash, 10, 8)} <IconArrowUpRight size={12} />
     </a>
   ) : (
-    <Mono>{hash}</Mono>
+    <Mono className="text-xs">{hash}</Mono>
   );
 };
 
@@ -40,31 +41,39 @@ export function MinedRejections() {
   if (EXPANSION.minedRejections.status !== "ok") return null;
   const { rejections, file } = EXPANSION.minedRejections.value;
   return (
-    <Card as="section" id="mined-rejections" className="scroll-mt-28" data-testid="mined-rejections">
-      <CardHeader
-        eyebrow="Recorded · X Layer testnet (chain 1952)"
-        title="Two independent rejections, mined"
-        description="Two real transactions that reverted on the public testnet. In each, one policy layer said no while the other said yes, so the two layers are shown to decide independently."
-        action={<Badge tone="danger">Mined reverts</Badge>}
-      />
-      <ul className="divide-y divide-line px-5 text-sm sm:px-6">
+    <section id="mined-rejections" className="scroll-mt-28" data-testid="mined-rejections">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h2 className="section-title">Mined rejections</h2>
+        <StatusDot tone="danger">Mined reverts</StatusDot>
+      </div>
+      <p className="mt-1 max-w-2xl text-sm text-muted">Two transactions that reverted on X Layer testnet (chain 1952). In each, one policy layer said no while the other said yes.</p>
+      <ul className={`mt-4 ${ROWS}`}>
         {rejections.map((row) => {
           const byAccount = row.error === "AccountPolicyRejected";
           return (
-            <li key={row.hash} className="space-y-1.5 py-4" data-mined-rejection={row.error} data-hash={row.hash}>
-              <p className="font-medium">{byAccount ? "Stopped by the account's own policy, while the market's policy allowed it" : "Stopped by the market's policy, while the account's own policy allowed it"}</p>
-              <p className="text-muted">
-                A borrow that would put the loan-to-value at {formatBps(row.postLtvBps)} reverted with <Mono>{row.error}</Mono> in block {num(row.block)}. Market circuit answered <Mono>{row.marketOutput}</Mono>, account circuit <Mono>{row.accountOutput}</Mono> (01 allow, 00 deny).{row.debtUnchanged ? " The debt recorded for the account is unchanged." : ""} Account <Mono>{shortAddress(row.account)}</Mono>, market {row.market}.
-              </p>
+            <li key={row.hash} className="grid gap-x-8 gap-y-1.5 py-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline" data-mined-rejection={row.error} data-hash={row.hash}>
+              <div className="min-w-0">
+                <h3 className="text-[0.9375rem] font-medium">{byAccount ? "Stopped by the account's policy; the market's policy allowed it" : "Stopped by the market's policy; the account's policy allowed it"}</h3>
+                <p className="num mt-1 text-xs text-faint">
+                  Borrow to {formatBps(row.postLtvBps)} loan-to-value · <Mono className="text-xs">{row.error}</Mono> · block {num(row.block)}
+                </p>
+              </div>
               <TxLink hash={row.hash} />
             </li>
           );
         })}
       </ul>
-      <p className="border-t border-line p-5 text-xs text-faint sm:px-6">
-        A reverted transaction has a hash and a failed receipt, and leaves no events. The error was decoded by replaying the same call at the parent block and at the mined block. This is different from a simulation in this app, which sends nothing and is always labelled “Simulation”. Policy circuits on testnet run on the development reference processor, not TapeOut. Source: <Mono>{file}</Mono>.
-      </p>
-    </Card>
+      <More label="Circuit answers and how this was decoded" className="mt-2">
+        {rejections.map((row) => (
+          <p key={row.hash}>
+            Block {num(row.block)}: market circuit answered <Mono>{row.marketOutput}</Mono>, account circuit <Mono>{row.accountOutput}</Mono> (01 allow, 00 deny).{row.debtUnchanged ? " The debt recorded for the account is unchanged." : ""} Account <Mono>{shortAddress(row.account)}</Mono>, market {row.market}.
+          </p>
+        ))}
+        <p>
+          A reverted transaction has a hash and a failed receipt, and leaves no events. The error was decoded by replaying the same call at the parent block and at the mined block. This is different from a simulation in this app, which sends nothing and is always labelled “Simulation”. Policy circuits on testnet run on the development reference processor, not TapeOut. Source: <Mono>{file}</Mono>.
+        </p>
+      </More>
+    </section>
   );
 }
 
@@ -93,26 +102,28 @@ export function ActivitySnapshot() {
   const liveTailFrom = terminal.data ? terminal.data.head - LOG_PAGE_BLOCKS * BigInt(LOG_MAX_PAGES) + 1n : null;
   const gap = terminal.data && liveTailFrom !== null && liveTailFrom > snapshot.toBlock + 1n ? { from: snapshot.toBlock + 1n, to: liveTailFrom - 1n } : null;
   return (
-    <Card as="section" id="snapshot" className="scroll-mt-28" data-testid="activity-snapshot" data-state={state} data-from={snapshot.fromBlock.toString()} data-to={snapshot.toBlock.toString()} data-events={snapshot.events.length}>
-      <CardHeader
-        eyebrow="Historical snapshot · X Layer testnet (chain 1952)"
-        title={segments.length === 1 ? `Indexed events, blocks ${num(snapshot.fromBlock)} to ${num(snapshot.toBlock)}` : `Indexed events in ${segments.length} checked segments`}
-        description="A snapshot of settled on-chain events built by an off-line indexer and shipped with this build. It fills the block range a browser cannot scan. It is history, not a live feed. The entries of your own wallet and accounts are merged into the list above when the snapshot's checkpoint matches the chain; this card shows the snapshot as a whole."
-        action={<Badge tone={state === "canonical" ? "success" : state === "not-canonical" ? "danger" : "outline"}>{state === "canonical" ? "Range end verified" : state === "not-canonical" ? "Checkpoint conflict" : state === "checking" ? "Checking…" : "Not checked"}</Badge>}
-      />
-      <div className="space-y-4 p-5 text-sm sm:p-6">
-        {/* The events are previously verified evidence in every state: they stay listed with their original hashes. */}
-        {state === "not-canonical" ? (
-          <Notice tone="danger" icon={<IconAlert size={18} />} title="The chain's block at the snapshot's checkpoint is not the block the snapshot recorded" data-testid="snapshot-conflict">
-            The events below are shown as previously verified evidence, with their original transaction hashes. They are not merged into the live list above, and this page does not claim that the chain it reads now contains them.
-          </Notice>
-        ) : state === "unchecked" && V2_READS_ON ? (
-          <p className="text-muted" data-testid="snapshot-unchecked">The snapshot&apos;s checkpoint could not be compared with the chain just now. The events below are previously verified evidence with their original transaction hashes; they are not merged into the live list above until the checkpoint has been read.</p>
-        ) : null}
-        <>
-          <>
-            <p className="text-muted" data-testid="snapshot-coverage">
-              {num(snapshot.events.length)} events in {num(transactions)} transactions, in {segments.length === 1 ? "one checked segment" : `${segments.length} checked segments that are not one continuous range`}, refreshed {snapshot.updatedAt.slice(0, 16).replace("T", " ")} UTC.{" "}
+    <section id="snapshot" className="scroll-mt-28" data-testid="activity-snapshot" data-state={state} data-from={snapshot.fromBlock.toString()} data-to={snapshot.toBlock.toString()} data-events={snapshot.events.length}>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        {/* More than one segment is never shown as one range: the title then counts the segments instead. */}
+        <h2 className="section-title">{segments.length === 1 ? `Indexed events, blocks ${num(snapshot.fromBlock)} to ${num(snapshot.toBlock)}` : `Indexed events in ${segments.length} checked segments`}</h2>
+        <StatusDot tone={state === "canonical" ? "success" : state === "not-canonical" ? "danger" : "neutral"}>{state === "canonical" ? "Range end verified" : state === "not-canonical" ? "Checkpoint conflict" : state === "checking" ? "Checking…" : "Not checked"}</StatusDot>
+      </div>
+      <p className="mt-1 max-w-2xl text-sm text-muted">Historical snapshot of X Layer testnet (chain 1952), built off-line and shipped with this build. It is history, not a live feed.</p>
+      {/* The events are previously verified evidence in every state: they stay listed with their original hashes. */}
+      {state === "not-canonical" ? (
+        <Notice tone="danger" icon={<IconAlert size={18} />} title="The chain's block at the snapshot's checkpoint is not the block the snapshot recorded" className="mt-4" data-testid="snapshot-conflict">
+          The snapshot&apos;s events are kept as previously verified evidence, with their original transaction hashes. They are not merged into the live list above, and this page does not claim that the chain it reads now contains them.
+        </Notice>
+      ) : state === "unchecked" && V2_READS_ON ? (
+        <p className="mt-3 max-w-2xl text-sm text-muted" data-testid="snapshot-unchecked">The snapshot&apos;s checkpoint could not be compared with the chain just now. Its events are previously verified evidence with their original transaction hashes; they are not merged into the live list above until the checkpoint has been read.</p>
+      ) : null}
+      <p className="num mt-3 text-sm" data-testid="snapshot-coverage">
+        {num(snapshot.events.length)} events in {num(transactions)} transactions, in {segments.length === 1 ? "one checked segment" : `${segments.length} checked segments that are not one continuous range`}, refreshed {snapshot.updatedAt.slice(0, 16).replace("T", " ")} UTC.
+      </p>
+      <div className={`mt-4 ${ROWS}`}>
+        <Fold title="Coverage and gaps" sub={`${segments.length === 1 ? "One checked segment" : `${segments.length} checked segments`} · ${gaps.length === 0 ? "no stated gap" : gaps.length === 1 ? "1 stated gap" : `${gaps.length} stated gaps`}`}>
+          <div className="space-y-4">
+            <p className="max-w-3xl">
               {state === "canonical" ? "The hash of its last block was just re-read from the chain and matches." : state === "checking" ? "Its last block is being checked against the chain." : state === "not-canonical" ? "" : "Its last block could not be checked against the chain from this page."}{" "}
               {terminal.data ? (
                 gap ? (
@@ -124,9 +135,9 @@ export function ActivitySnapshot() {
                 )
               ) : null}
             </p>
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
               <div>
-                <h3 className="text-[0.8125rem] font-medium">Checked segments</h3>
+                <h3 className="text-[0.8125rem] font-medium text-fg">Checked segments</h3>
                 <ul className="mt-1.5 space-y-1.5 text-[0.8125rem] text-muted" data-testid="snapshot-segments" data-segments={segments.length}>
                   {segments.map((segment) => (
                     <li key={segment.from.toString()} data-segment={`${segment.from}-${segment.to}`} data-source-coverage={segment.sourceCoverage}>
@@ -145,7 +156,7 @@ export function ActivitySnapshot() {
                 </ul>
               </div>
               <div>
-                <h3 className="text-[0.8125rem] font-medium">Gaps the snapshot states</h3>
+                <h3 className="text-[0.8125rem] font-medium text-fg">Gaps the snapshot states</h3>
                 <ul className="mt-1.5 space-y-1.5 text-[0.8125rem] text-muted" data-testid="snapshot-gaps" data-gaps={gaps.length}>
                   {gaps.length === 0 ? <li>None.</li> : null}
                   {gaps.map((entry) => (
@@ -159,36 +170,47 @@ export function ActivitySnapshot() {
                 </ul>
               </div>
             </div>
-            <ul className="divide-y divide-line rounded-control border border-line">
-              {notable.map((event) => (
-                <li key={`${event.transactionHash}-${event.logIndex}`} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-3.5 py-2.5" data-snapshot-event={event.eventName} data-hash={event.transactionHash}>
-                  <span>
-                    {NOTABLE[event.eventName]} <span className="num text-faint">· block {num(event.blockNumber)} · {event.contract}</span>
-                  </span>
-                  <TxLink hash={event.transactionHash} />
-                </li>
-              ))}
-            </ul>
-            <details className="rounded-control border border-line" data-testid="snapshot-all-events">
-              <summary className="flex min-h-11 items-center px-3.5 text-sm font-medium text-muted hover:text-fg">Every event in the snapshot ({num(snapshot.events.length)}), with its original transaction hash</summary>
-              <ul className="max-h-96 divide-y divide-line overflow-auto border-t border-line text-[0.8125rem]">
-                {snapshot.events.map((event) => (
-                  <li key={`${event.transactionHash}-${event.logIndex}`} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 px-3.5 py-2" data-recorded-event={event.eventName} data-hash={event.transactionHash}>
-                    <span className="min-w-0 break-words">
-                      {event.eventName} <span className="num text-faint">· block {num(event.blockNumber)} · {event.contract}</span>
-                    </span>
-                    <Mono className="break-all text-faint">{event.transactionHash}</Mono>
-                  </li>
-                ))}
-              </ul>
-            </details>
-            <p className="text-xs text-faint">
-              {num(snapshot.events.length - notable.length)} further events (interest accrual, transfers, price updates, registrations) are in the snapshot file and listed only in the full list above. Reverted transactions emit no events, so they are never in a snapshot: see the mined rejections. Off-chain keeper reports are a separate source and are not part of it. Source: <Mono>{snapshot.file}</Mono>.
+            <p className="max-w-3xl text-xs text-faint">
+              Reverted transactions emit no events, so they are never in a snapshot: see the mined rejections. Off-chain keeper reports are a separate source and are not part of it. Your own entries are merged into the list at the top of this page when the checkpoint matches the chain. Source: <Mono className="text-xs">{snapshot.file}</Mono>.
             </p>
-          </>
-        </>
+          </div>
+        </Fold>
+        <Fold title="Notable events" sub="Markets, accounts, grants, auto-repays and settlements" right={<span className="num text-[0.8125rem] text-muted">{num(notable.length)}</span>}>
+          <ul className="divide-y divide-line border-t border-line">
+            {notable.map((event) => (
+              <li key={`${event.transactionHash}-${event.logIndex}`} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-2.5" data-snapshot-event={event.eventName} data-hash={event.transactionHash}>
+                <span className="text-fg">
+                  {NOTABLE[event.eventName]} <span className="num text-xs text-faint">· block {num(event.blockNumber)} · {event.contract}</span>
+                </span>
+                <TxLink hash={event.transactionHash} />
+              </li>
+            ))}
+          </ul>
+        </Fold>
+        <details className="group" data-testid="snapshot-all-events">
+          <summary className="flex min-h-13 items-center justify-between gap-4 py-3.5 text-sm">
+            <span className="min-w-0">
+              <span className="block font-medium group-hover:underline group-hover:underline-offset-4">Every event in the snapshot</span>
+              <span className="mt-0.5 block text-xs text-faint">With its original transaction hash. {num(snapshot.events.length - notable.length)} are interest accrual, transfers, price updates and registrations.</span>
+            </span>
+            <span className="flex shrink-0 items-center gap-4">
+              <span className="num text-[0.8125rem] text-muted">{num(snapshot.events.length)}</span>
+              <IconChevronDown size={16} className="text-faint transition-transform group-open:rotate-180" />
+            </span>
+          </summary>
+          <ul className="mb-5 max-h-96 divide-y divide-line overflow-auto border-y border-line text-[0.8125rem]">
+            {snapshot.events.map((event) => (
+              <li key={`${event.transactionHash}-${event.logIndex}`} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 py-2" data-recorded-event={event.eventName} data-hash={event.transactionHash}>
+                <span className="min-w-0 break-words">
+                  {event.eventName} <span className="num text-faint">· block {num(event.blockNumber)} · {event.contract}</span>
+                </span>
+                <Mono className="text-xs break-all text-faint">{event.transactionHash}</Mono>
+              </li>
+            ))}
+          </ul>
+        </details>
       </div>
-    </Card>
+    </section>
   );
 }
 
@@ -209,13 +231,13 @@ function OwnerV2Portfolio({ base }: { base: boolean }) {
   const shown = (base ? 1 : 0) + (target.vault ? 1 : 0);
   if (shown === 0) return null;
   return (
-    <div className="border-t border-line px-5 py-4 text-sm sm:px-6" data-testid="portfolio-v2-owner" data-state={state.isPending ? "loading" : state.isError ? "error" : account || vault ? "account" : "none"} data-account={account?.account ?? ""} data-vault-account={vault?.account ?? ""}>
+    <div className="mt-6 text-sm" data-testid="portfolio-v2-owner" data-state={state.isPending ? "loading" : state.isError ? "error" : account || vault ? "account" : "none"} data-account={account?.account ?? ""} data-vault-account={vault?.account ?? ""}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-medium">{base ? "Sentinel v2 accounts" : "Sentinel v2 vault account"}</h3>
-        <Badge tone="outline" wrap>
+        <span className="text-xs text-faint">
           {TARGET_LABEL} · mock tokens{base ? ", venue" : ""}
           {target.vault ? " and vault" : ""}
-        </Badge>
+        </span>
       </div>
       {state.isPending ? (
         <p className="mt-2 text-muted">Reading…</p>
@@ -224,46 +246,46 @@ function OwnerV2Portfolio({ base }: { base: boolean }) {
       ) : !account && !vault ? (
         <p className="mt-2 text-muted">{base ? "This wallet has no Sentinel v2 account on this chain." : "This wallet has no vault account."} One can be created on <a href="/trade" className="underline underline-offset-4">Trade</a>.</p>
       ) : (
-        <table className="num mt-3 w-full text-left">
+        <table className="num mt-2 w-full border-y border-line text-left">
           <tbody className="divide-y divide-line">
             {account ? (
               <>
                 <tr data-portfolio-row="v2-idle">
-                  <th scope="row" className="py-2 pr-3 font-normal text-muted">Idle tokens in the v2 account</th>
-                  <td className="py-2 text-right">
+                  <th scope="row" className="py-3 pr-3 font-normal text-muted">Idle tokens in the v2 account</th>
+                  <td className="py-3 text-right font-medium">
                     {formatAmount(account.idleWokb, wokb.decimals)} {wokb.symbol} · {formatAmount(account.idleUsdc, usdc.decimals)} {usdc.symbol}
                     {data?.collateral && account.idleCollateral !== null ? ` · ${formatAmount(account.idleCollateral, data.collateral.decimals)} ${data.collateral.symbol}` : ""}
                   </td>
                 </tr>
                 <tr data-portfolio-row="v2-lending">
-                  <th scope="row" className="py-2 pr-3 font-normal text-muted">Peridot lending, through the v2 lending adapter</th>
-                  <td className="py-2 text-right">
-                    collateral shares {account.collateralShares.toString()} · debt {account.debtRaw.toString()} (raw units)
+                  <th scope="row" className="py-3 pr-3 font-normal text-muted">Peridot lending (v2 adapter)</th>
+                  <td className="py-3 text-right font-medium">
+                    <LendingExposure shares={account.collateralShares} debt={account.debtRaw} />
                   </td>
                 </tr>
                 <tr data-portfolio-row="v2-operators">
-                  <th scope="row" className="py-2 pr-3 font-normal text-muted">Operators listed by the account</th>
-                  <td className="py-2 text-right">{account.operators.length === 0 ? "None" : account.operators.map((operator) => shortAddress(operator)).join(", ")}</td>
+                  <th scope="row" className="py-3 pr-3 font-normal text-muted">Operators listed by the account</th>
+                  <td className="py-3 text-right font-medium">{account.operators.length === 0 ? "None" : account.operators.map((operator) => shortAddress(operator)).join(", ")}</td>
                 </tr>
               </>
             ) : base ? (
               <tr data-portfolio-row="v2-none">
-                <th scope="row" className="py-2 pr-3 font-normal text-muted">Sentinel v2 account</th>
-                <td className="py-2 text-right text-muted">None on this chain</td>
+                <th scope="row" className="py-3 pr-3 font-normal text-muted">Sentinel v2 account</th>
+                <td className="py-3 text-right text-faint">None on this chain</td>
               </tr>
             ) : null}
             {target.vault ? (
               vault ? (
                 <tr data-portfolio-row="v2-vault" data-shares={vault.shares.toString()} data-idle={vault.idleAsset.toString()}>
-                  <th scope="row" className="py-2 pr-3 font-normal text-muted">Vault account (mock ERC-4626 vault, no yield)</th>
-                  <td className="py-2 text-right">
+                  <th scope="row" className="py-3 pr-3 font-normal text-muted">Vault account (mock ERC-4626 vault, no yield)</th>
+                  <td className="py-3 text-right font-medium">
                     {formatAmount(vault.shares, target.vault.shareDecimals)} shares, a claim on {formatAmount(vault.claimAssets, target.vault.asset.decimals)} {target.vault.asset.symbol} · idle {formatAmount(vault.idleAsset, target.vault.asset.decimals)} {target.vault.asset.symbol}
                   </td>
                 </tr>
               ) : (
                 <tr data-portfolio-row="v2-vault-none">
-                  <th scope="row" className="py-2 pr-3 font-normal text-muted">Vault account</th>
-                  <td className="py-2 text-right text-muted">None</td>
+                  <th scope="row" className="py-3 pr-3 font-normal text-muted">Vault account</th>
+                  <td className="py-3 text-right text-faint">None</td>
                 </tr>
               )
             ) : null}
@@ -274,10 +296,22 @@ function OwnerV2Portfolio({ base }: { base: boolean }) {
         <p className="mt-2 text-xs text-faint">
           {account ? <>Account <Mono>{shortAddress(account.account)}</Mono>, read at block {num(account.block.number)}. </> : null}
           {vault ? <>Vault account <Mono>{shortAddress(vault.account)}</Mono>. </> : null}
-          v2 accounts are separate from a v1 Sentinel account and from each other: none holds another's tokens, shares, debt or grants, and there is no combined health figure. Manage them on <a href="/trade" className="underline underline-offset-4">Trade</a>.
+          Separate from your v1 accounts; no combined health figure. Manage on <a href="/trade" className="underline underline-offset-4">Trade</a>.
         </p>
       ) : null}
     </div>
+  );
+}
+
+/**
+ * What a v2 account has in Peridot lending. The account reports share and debt counts in raw units whose scale this
+ * page does not know, so it says what is there in words and keeps the exact raw numbers on hover and in the markup.
+ */
+function LendingExposure({ shares, debt }: { shares: bigint; debt: bigint }) {
+  return (
+    <span data-shares={shares.toString()} data-debt={debt.toString()} title={`collateral shares ${shares.toString()} · debt ${debt.toString()} (raw units, as the account reports them)`}>
+      {shares > 0n ? "Collateral supplied" : "No collateral"} · {debt > 0n ? "debt outstanding" : "no debt"}
+    </span>
   );
 }
 
@@ -311,10 +345,10 @@ function TestnetV2Portfolio() {
   const data = state.data;
   const { wokb, usdc } = manifest.tokens;
   return (
-    <div className="border-t border-line px-5 py-4 text-sm sm:px-6" data-testid="portfolio-v2" data-state={state.isPending ? "loading" : state.isError ? "error" : data ? "account" : "none"} data-account={data?.account ?? ""}>
+    <div className="mt-6 text-sm" data-testid="portfolio-v2" data-state={state.isPending ? "loading" : state.isError ? "error" : data ? "account" : "none"} data-account={data?.account ?? ""}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-medium">Sentinel v2 account</h3>
-        <Badge tone="outline">Testnet · mock tokens and venue</Badge>
+        <span className="text-xs text-faint">Testnet · mock tokens and venue</span>
       </div>
       {state.isPending ? (
         <p className="mt-2 text-muted">Reading…</p>
@@ -323,30 +357,30 @@ function TestnetV2Portfolio() {
       ) : !data ? (
         <p className="mt-2 text-muted">This wallet has no Sentinel v2 account.</p>
       ) : (
-        <table className="num mt-3 w-full text-left">
+        <table className="num mt-2 w-full border-y border-line text-left">
           <tbody className="divide-y divide-line">
             <tr data-portfolio-row="v2-idle">
-              <th scope="row" className="py-2 pr-3 font-normal text-muted">Idle tokens in the account</th>
-              <td className="py-2 text-right">
+              <th scope="row" className="py-3 pr-3 font-normal text-muted">Idle tokens in the account</th>
+              <td className="py-3 text-right font-medium">
                 {formatAmount(data.idleWokb, wokb.decimals)} {wokb.symbol} · {formatAmount(data.idleUsdc, usdc.decimals)} {usdc.symbol}
               </td>
             </tr>
             <tr data-portfolio-row="v2-lending">
-              <th scope="row" className="py-2 pr-3 font-normal text-muted">Peridot lending, through the v2 lending adapter</th>
-              <td className="py-2 text-right">
-                collateral shares {data.collateralShares.toString()} · debt {data.debtRaw.toString()} (raw units)
+              <th scope="row" className="py-3 pr-3 font-normal text-muted">Peridot lending (v2 adapter)</th>
+              <td className="py-3 text-right font-medium">
+                <LendingExposure shares={data.collateralShares} debt={data.debtRaw} />
               </td>
             </tr>
             <tr data-portfolio-row="v2-operators">
-              <th scope="row" className="py-2 pr-3 font-normal text-muted">Operators listed by the account</th>
-              <td className="py-2 text-right">{data.operators.length === 0 ? "None" : data.operators.map((operator) => shortAddress(operator)).join(", ")}</td>
+              <th scope="row" className="py-3 pr-3 font-normal text-muted">Operators listed by the account</th>
+              <td className="py-3 text-right font-medium">{data.operators.length === 0 ? "None" : data.operators.map((operator) => shortAddress(operator)).join(", ")}</td>
             </tr>
           </tbody>
         </table>
       )}
       {data ? (
         <p className="mt-2 text-xs text-faint">
-          Account <Mono>{shortAddress(data.account)}</Mono>, read at block {num(data.block.number)}. A v2 account is separate from a v1 Sentinel account: neither holds the other's shares, debt or grants. There is no combined health figure across them. Swaps are on the <a href="/trade" className="underline underline-offset-4">Trade</a> page.
+          Account <Mono>{shortAddress(data.account)}</Mono>, read at block {num(data.block.number)}. Separate from your v1 accounts; no combined health figure. Swaps are on <a href="/trade" className="underline underline-offset-4">Trade</a>.
         </p>
       ) : null}
     </div>

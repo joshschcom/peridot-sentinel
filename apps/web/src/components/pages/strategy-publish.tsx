@@ -17,7 +17,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { TxFeedback } from "@/components/domain/tx-feedback";
 import { Advanced, Button, Mono, Notice } from "@/components/ui/core";
-import { IconAlert, IconLock, IconShield } from "@/components/ui/icons";
+import { IconAlert, IconChevronDown, IconLock, IconShield } from "@/components/ui/icons";
 import { useChainTx } from "@/hooks/use-chain-tx";
 import { useWallet, useWriteGate } from "@/hooks/use-wallet";
 import { IS_PRIVATE_FORK, WRITE_CHAIN_ID } from "@/lib/chains";
@@ -76,19 +76,21 @@ export function PublishPanel({ strategy }: { strategy: CheckedStrategy }) {
   const verified = back?.state === "verified" ? back.item : null;
 
   return (
-    <details className="group rounded-control border border-line" id="publish" data-testid="strategy-publish">
-      <summary className="flex min-h-11 items-center justify-between gap-3 px-3.5 text-sm font-medium text-muted hover:text-fg">Publish this strategy</summary>
-      <div className="space-y-4 border-t border-line p-3.5 text-sm">
+    <details className="group scroll-mt-28" id="publish" data-testid="strategy-publish">
+      <summary className="flex min-h-12 items-center justify-between gap-3 text-sm font-medium hover:text-muted">
+        Publish this strategy <IconChevronDown size={16} className="shrink-0 text-muted transition-transform group-open:rotate-180" />
+      </summary>
+      <div className="space-y-4 pb-5 text-sm">
         <p className="text-muted">
-          Post this strategy to {where}, so anyone can find it on Discover under your address. What is posted is the strategy text and the values above, and nothing else: no key, no account, no operator and no grant.
+          Post this strategy to {where}, so anyone can find it on Discover under your address. Only the strategy text and the values above are posted: no key, no account, no operator and no grant.
         </p>
         <Notice tone="warning" icon={<IconAlert size={18} />} title="A post is public and permanent" data-testid="publish-permanent">
-          Once mined it can never be edited or removed, by you or anyone. You can only add a new version next to it. Publishing gives you no access to anyone&apos;s account, and nobody access to yours: whoever adopts it chooses their own operator and signs for their own account. You pay the network fee (about 1.1 million gas for a strategy of this size); the registry charges nothing.
+          Once mined it can never be edited or removed, by you or anyone; you can only add a new version. Publishing gives you no access to anyone&apos;s account, and nobody access to yours. You pay the network fee (about 1.1 million gas for a strategy of this size); the registry charges nothing.
         </Notice>
         <label className="block">
           <span className="font-medium">Series name</span>
           <input type="text" spellCheck={false} autoComplete="off" maxLength={32} value={name} onChange={(event) => setName(event.target.value.trim().toLowerCase())} placeholder="my-debt-guard" className={INPUT} data-testid="publish-series" />
-          <span className="mt-1 block text-xs text-faint">Lower-case letters, digits and hyphens. Your posts under one name are versions 1, 2, 3 of the same series. Only a hash of the name is stored.</span>
+          <span className="mt-1.5 block text-xs text-faint">Lower-case letters, digits and hyphens. Posts under one name are versions of one series.</span>
         </label>
         {name !== "" && !seriesId ? <p className="text-danger">Use 1 to 32 lower-case letters or digits, with single hyphens between them.</p> : null}
         <div className="flex flex-wrap items-center gap-3">
@@ -104,7 +106,7 @@ export function PublishPanel({ strategy }: { strategy: CheckedStrategy }) {
         ) : null}
 
         {publication && prepared?.ok ? (
-          <div className="space-y-3 rounded-control border border-line-strong p-3.5" data-testid="publish-review" data-to={publication.to} data-from={publication.from} data-version={publication.expectedVersion} data-series={publication.seriesId} data-hash={publication.contentHash} data-data={publication.data}>
+          <div className="space-y-3 rounded-control bg-subtle p-4" data-testid="publish-review" data-to={publication.to} data-from={publication.from} data-version={publication.expectedVersion} data-series={publication.seriesId} data-hash={publication.contentHash} data-data={publication.data}>
             <h4 className="font-medium">Review the publication</h4>
             <dl className="space-y-1.5 text-[0.8125rem]">
               <div className="flex flex-wrap gap-x-2">
@@ -147,12 +149,12 @@ export function PublishPanel({ strategy }: { strategy: CheckedStrategy }) {
                 <dd className="font-mono">0</dd>
               </div>
             </dl>
-            <Advanced label="Exact calldata">
+            <Advanced label="Exact calldata" className="bg-bg">
               <code className="font-mono text-xs break-all" data-testid="publish-calldata">{publication.data}</code>
             </Advanced>
             {mined === null ? (
               <div className="space-y-2">
-                <Button disabled={!gate.allowed || tx.state.phase === "running"} onClick={() => void sign()} data-testid="publish-sign">
+                <Button variant="secondary" disabled={!gate.allowed || tx.state.phase === "running"} onClick={() => void sign()} data-testid="publish-sign">
                   {!gate.allowed ? <IconLock size={16} /> : null} Sign and publish version {publication.expectedVersion}
                 </Button>
                 <p className="text-[0.8125rem] text-muted">{gate.allowed ? "One transaction. It stores text in the registry and changes nothing else. It cannot be undone." : gate.message}</p>

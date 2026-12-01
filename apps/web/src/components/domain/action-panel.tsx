@@ -1,30 +1,39 @@
 "use client";
+import { Help } from "@/components/ui/tooltip";
 import { useEffect, useMemo, useState } from "react";
-import { Button, ExampleTag, Notice, Skeleton, cx } from "@/components/ui/core";
-import { IconAlert, IconLock } from "@/components/ui/icons";
+import { Button, ExampleTag, Notice, Value, cx } from "@/components/ui/core";
+import { IconAlert, IconLock, IconSpinner } from "@/components/ui/icons";
 import { useOperationPreview } from "@/hooks/use-data";
 import { useChainTx } from "@/hooks/use-chain-tx";
 import { useWriteGate } from "@/hooks/use-wallet";
 import { formatAmount, formatBps, parseAmount } from "@/lib/amount";
 import { WRITE_CHAIN_ID } from "@/lib/chains";
+import type { Maybe } from "@/lib/maybe";
 import { Op, type OpId } from "@/lib/policy";
 import { RUNTIME } from "@/services";
 import { mintTestTokensPlan, operationPlan } from "@/services/chain/plans";
 import type { ActingPath, Leg, Market, OperationRequest, Position, SentinelAccount } from "@/services/types";
 import { AmountInput } from "./amount-input";
+import { LtvMeter, type LtvMarker } from "./ltv-meter";
 import { CheckList, OtherLayerNote, PreviewEvidence, RejectionCallout, friendlyFromPreview } from "./policy-checks";
 import { TxFeedback, useSimulatedTx } from "./tx-feedback";
 
 export type ActionTab = "supply" | "borrow" | "repay" | "withdraw";
-const TABS: Array<{ id: ActionTab; label: string; op: OpId }> = [
-  { id: "supply", label: "Supply", op: Op.SUPPLY },
-  { id: "borrow", label: "Borrow", op: Op.BORROW },
-  { id: "repay", label: "Repay", op: Op.REPAY },
-  { id: "withdraw", label: "Withdraw", op: Op.REDEEM },
+const TABS: Array<{ id: ActionTab; label: string; op: OpId; amount: string }> = [
+  { id: "supply", label: "Supply", op: Op.SUPPLY, amount: "You supply" },
+  { id: "borrow", label: "Borrow", op: Op.BORROW, amount: "You borrow" },
+  { id: "repay", label: "Repay", op: Op.REPAY, amount: "You repay" },
+  { id: "withdraw", label: "Withdraw", op: Op.REDEEM, amount: "You withdraw" },
 ];
 
-/** `path` is controlled by the page so the position card and the action panel always describe the same holder. */
-export function ActionPanel({ market, account, direct, initialTab = "supply", path, onPathChange }: { market: Market; account: SentinelAccount | null; direct: Position | null; initialTab?: ActionTab; path: ActingPath; onPathChange: (path: ActingPath) => void }) {
+/**
+ * The transaction widget of a market: four tabs, who acts, the asset and amount, the rate that applies, loan-to-value,
+ * and one action. The page draws the frame around it (a bordered widget on desktop, a sheet on phones).
+ *
+ * `path` is controlled by the page so the position rows and the widget always describe the same holder. `ltv` and
+ * `markers` are that holder's current loan-to-value and the limits that govern it, computed by the page.
+ */
+export function ActionPanel({ market, account, direct, initialTab = "supply", path, onPathChange, ltv, markers }: { market: Market; account: SentinelAccount | null; direct: Position | null; initialTab?: ActionTab; path: ActingPath; onPathChange: (path: ActingPath) => void; ltv: Maybe<number>; markers: LtvMarker[] }) {
   const [tab, setTab] = useState<ActionTab>(initialTab);
   const setPath = onPathChange;
   const [leg, setLeg] = useState<Leg>("collateral");
@@ -86,9 +95,19 @@ export function ActionPanel({ market, account, direct, initialTab = "supply", pa
     });
   };
 
+  const percent = (value: Maybe<number>, missing: string) => (value.status === "ok" ? formatBps(value.value) : missing);
+  // The rate belongs to the debt asset: lending it earns the supply rate, borrowing it costs the borrow rate.
+  // A collateral amount has no rate of its own here, so no rate row is shown for it.
+  const rate =
+    tab === "borrow" || tab === "repay"
+      ? { label: "Borrow rate", value: <Value of={market.debt.borrowAprBps} short>{(v) => `${formatBps(v)} APR · variable`}</Value> }
+      : effectiveLeg === "debt"
+        ? { label: "Supply rate", value: <Value of={market.debt.supplyAprBps} short>{(v) => `${formatBps(v)} APR · variable`}</Value> }
+        : null;
+
   return (
-    <div className="space-y-5" data-testid="action-panel">
-      <div role="tablist" aria-label="Action" className="grid grid-cols-4 gap-1 rounded-full bg-raised p-1">
+    <div className="space-y-2" data-testid="action-panel">
+      <div role="tablist" aria-label="Action" className="flex gap-1 px-1 pt-1">
         {TABS.map((entry) => (
           <button
             key={entry.id}
@@ -96,93 +115,118 @@ export function ActionPanel({ market, account, direct, initialTab = "supply", pa
             type="button"
             aria-selected={tab === entry.id}
             onClick={() => setTab(entry.id)}
-            className={cx("h-9 rounded-full text-sm font-medium transition-colors", tab === entry.id ? "bg-bg text-fg shadow-none ring-1 ring-line" : "text-muted hover:text-fg")}
+            className={cx("h-9 min-w-0 flex-1 rounded-full text-sm font-medium whitespace-nowrap transition-colors xs:flex-none xs:px-4 xs:text-[0.9375rem]", tab === entry.id ? "bg-subtle text-fg" : "text-muted hover:text-fg")}
           >
             {entry.label}
           </button>
         ))}
       </div>
 
-      <fieldset>
-        <legend className="text-sm font-medium">Act as</legend>
-        <div className="mt-2 grid grid-cols-2 gap-2">
-          <PathOption active={path === "sentinel"} disabled={!account} onClick={() => setPath("sentinel")} title="Sentinel account" hint={account ? "Your policy applies" : "No account yet"} />
-          <PathOption active={path === "direct"} onClick={() => setPath("direct")} title="Wallet" hint="Market policy only" />
+      <div className="space-y-1 px-3 py-1 text-[0.8125rem]">
+        {/* A phone column is too narrow for the note beside the choice, so there the choice spans the row and the note sits under it. */}
+        <div role="group" aria-label="Act as" className="flex flex-col-reverse gap-1.5 xs:min-h-9 xs:flex-row xs:items-center xs:justify-between xs:gap-3">
+          <span className="min-w-0 px-1 text-xs leading-snug text-muted xs:px-0 xs:text-[0.8125rem]">{!account ? "No Sentinel account: market policy only" : path === "sentinel" ? "Your policy applies" : "Market policy only"}</span>
+          <Segments stretch>
+            <Segment active={path === "sentinel"} disabled={!account} onClick={() => setPath("sentinel")}>
+              Sentinel account
+            </Segment>
+            <Segment active={path === "direct"} onClick={() => setPath("direct")}>
+              Wallet
+            </Segment>
+          </Segments>
         </div>
-      </fieldset>
-
-      {path === "direct" && (tab === "supply" || tab === "withdraw") ? (
-        <div className="grid grid-cols-2 gap-2 text-sm">
-          {(["collateral", "debt"] as const).map((option) => (
-            <button
-              key={option}
-              type="button"
-              aria-pressed={leg === option}
-              onClick={() => setLeg(option)}
-              className={cx("h-10 rounded-control border px-3 font-medium", leg === option ? "border-fg" : "border-line text-muted hover:text-fg")}
-            >
-              {option === "collateral" ? `${market.collateral.token.symbol} collateral` : `Lend ${market.debt.token.symbol}`}
-            </button>
-          ))}
-        </div>
-      ) : null}
+        {path === "direct" && (tab === "supply" || tab === "withdraw") ? (
+          <div role="group" aria-label="Asset" className="flex min-h-9 items-center justify-between gap-3">
+            <span className="min-w-0 text-muted">Asset</span>
+            <Segments>
+              {(["collateral", "debt"] as const).map((option) => (
+                <Segment key={option} active={leg === option} onClick={() => setLeg(option)}>
+                  {option === "collateral" ? `${market.collateral.token.symbol} collateral` : `Lend ${market.debt.token.symbol}`}
+                </Segment>
+              ))}
+            </Segments>
+          </div>
+        ) : null}
+      </div>
 
       {position ? (
-        <AmountInput label="Amount" token={token} value={text} onChange={setText} max={max} maxLabel={maxLabel} />
+        <AmountInput variant="widget" label={TABS.find((entry) => entry.id === tab)!.amount} token={token} value={text} onChange={setText} max={max} maxLabel={maxLabel} />
       ) : (
-        <Notice icon={<IconAlert size={18} />} title="Nothing to act on">
+        <Notice className="mx-1" icon={<IconAlert size={18} />} title="Nothing to act on">
           {path === "sentinel" ? "You have no Sentinel account for this market yet." : "Position data is unavailable for this wallet."}
         </Notice>
       )}
 
       {inactiveBlock ? (
-        <Notice tone="warning" icon={<IconAlert size={18} />} title="Market is not active">
+        <Notice className="mx-1" tone="warning" icon={<IconAlert size={18} />} title="Market is not active">
           The owner has not activated this market. Borrowing opens after activation; supplying is already possible.
         </Notice>
       ) : null}
 
+      <div className="px-3 pt-1.5">
+        <dl className="num text-[0.8125rem]">
+          {rate ? <Row label={rate.label}>{rate.value}</Row> : null}
+          {position ? (
+            <Row label={<>Loan-to-value (estimate)<Help label="Loan-to-value" href="/docs/financial-products#lending">The value of your debt divided by the value of your pledged collateral.</Help></>}>
+              {data ? (
+                <>
+                  {percent(data.ltvBeforeBps, "n/a")} →{" "}
+                  <span className="font-semibold" title={data.ltvAfterBps.status === "ok" ? undefined : data.ltvAfterBps.reason}>
+                    {percent(data.ltvAfterBps, "n/a")}
+                  </span>
+                </>
+              ) : (
+                percent(ltv, "—")
+              )}
+            </Row>
+          ) : null}
+        </dl>
+        {position ? <LtvMeter compact className="mt-2 mb-1" value={data ? data.ltvBeforeBps : ltv} after={data ? data.ltvAfterBps : undefined} markers={markers} /> : null}
+      </div>
+
       {request ? (
         data ? (
-          <div className="space-y-3">
-            <div>
-              <div className="flex items-center justify-between gap-3">
+          <div className="space-y-3 px-1 pt-3">
+            <div className="px-2">
+              <div className="flex items-center justify-between gap-3 border-t border-line pt-4">
                 <h3 className="text-sm font-medium">Before you sign</h3>
                 {data.source === "fixture" ? <ExampleTag /> : null}
               </div>
               <p className="mt-0.5 text-xs text-faint">{data.method}</p>
+              <dl className="num mt-2 text-[0.8125rem]">
+                <Row label="Approval">{needsApproval ? `Exact amount of ${token.symbol}, first` : path === "sentinel" ? "None: uses account funds" : "Not needed"}</Row>
+                <Row label="Network fee">
+                  <span className="text-faint">{RUNTIME.modes.market.source === "fixture" ? "Unavailable in fixture mode" : "Estimated at signing"}</span>
+                </Row>
+              </dl>
             </div>
-            <dl className="num divide-y divide-line rounded-control border border-line px-3.5 text-sm">
-              <Row label="Loan-to-value (estimate)">
-                {data.ltvBeforeBps.status === "ok" ? formatBps(data.ltvBeforeBps.value) : "n/a"} → <span className="font-semibold">{data.ltvAfterBps.status === "ok" ? formatBps(data.ltvAfterBps.value) : "undefined"}</span>
-              </Row>
-              <Row label="Approval">{needsApproval ? `Exact amount of ${token.symbol}, first` : path === "sentinel" ? "None: uses account funds" : "Not needed"}</Row>
-              <Row label="Network fee">
-                <span className="text-faint">{RUNTIME.modes.market.source === "fixture" ? "Unavailable in fixture mode" : "Estimated at signing"}</span>
-              </Row>
-            </dl>
             <CheckList checks={data.checks} />
             {rejection && tx.state.phase === "idle" ? <RejectionCallout error={rejection} marketId={market.id} simulated /> : null}
             {rejection && tx.state.phase === "idle" ? <OtherLayerNote preview={data} /> : null}
             <PreviewEvidence preview={data} />
           </div>
         ) : preview.isError ? (
-          <Notice tone="danger" icon={<IconAlert size={18} />} title="Preview unavailable">
+          <Notice className="mx-1" tone="danger" icon={<IconAlert size={18} />} title="Preview unavailable">
             {preview.error instanceof Error ? preview.error.message : "The preview could not be computed."}
           </Notice>
         ) : (
-          <Skeleton className="h-40" />
+          <p className="flex items-center gap-2 px-3 py-3 text-[0.8125rem] text-muted">
+            <IconSpinner size={15} /> Checking this against the policies…
+          </p>
         )
       ) : null}
 
-      <TxFeedback state={tx.state} chainId={WRITE_CHAIN_ID} marketId={market.id} />
+      <div className="px-1 pt-2 empty:hidden">
+        <TxFeedback state={tx.state} chainId={WRITE_CHAIN_ID} marketId={market.id} />
+      </div>
 
-      <div className="space-y-2.5">
+      <div className="space-y-2.5 p-1 pt-2">
         <Button className="w-full" size="lg" disabled={!gate.allowed || !data || rejection !== null || inactiveBlock || tx.state.phase === "running"} onClick={execute} data-testid="submit">
           {!gate.allowed ? <IconLock size={17} /> : null}
           {actionLabel}
         </Button>
         {!gate.allowed ? (
-          <p className="text-center text-[0.8125rem] text-muted" data-testid="write-gate-reason">
+          <p className="px-3 text-center text-[0.8125rem] text-muted" data-testid="write-gate-reason">
             {gate.message}
           </p>
         ) : null}
@@ -192,29 +236,35 @@ export function ActionPanel({ market, account, direct, initialTab = "supply", pa
           </Button>
         ) : null}
         {gate.allowed && market.collateral.token.mock ? (
-          <Button variant="ghost" size="sm" className="w-full" disabled={tx.state.phase === "running"} onClick={() => chainTx.run(mintTestTokensPlan(market), "Test tokens minted to your wallet. They have no value.")} data-testid="mint-test-tokens">
-            Mint test tokens to my wallet
-          </Button>
+          <p className="pt-0.5 pb-1.5 text-center text-[0.8125rem]">
+            <button type="button" className="font-medium text-muted underline underline-offset-4 hover:text-fg disabled:pointer-events-none disabled:opacity-45" disabled={tx.state.phase === "running"} onClick={() => chainTx.run(mintTestTokensPlan(market), "Test tokens minted to your wallet. They have no value.")} data-testid="mint-test-tokens">
+              Mint test tokens to my wallet
+            </button>
+          </p>
         ) : null}
       </div>
     </div>
   );
 }
 
-function PathOption({ active, disabled, onClick, title, hint }: { active: boolean; disabled?: boolean; onClick: () => void; title: string; hint: string }) {
+/** A two-option choice inside the widget: a small pill track, the chosen option raised. */
+function Segments({ children, stretch = false }: { children: React.ReactNode; stretch?: boolean }) {
+  return <div className={cx("flex shrink-0 rounded-full bg-subtle p-0.5 font-medium", stretch && "*:flex-1 xs:*:flex-none")}>{children}</div>;
+}
+
+function Segment({ active, disabled, onClick, children }: { active: boolean; disabled?: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
-    <button type="button" aria-pressed={active} disabled={disabled} onClick={onClick} className={cx("rounded-control border px-3 py-2.5 text-left disabled:opacity-50", active ? "border-fg" : "border-line hover:border-line-strong")}>
-      <span className="block text-sm font-medium">{title}</span>
-      <span className="block text-xs text-muted">{hint}</span>
+    <button type="button" aria-pressed={active} disabled={disabled} onClick={onClick} className={cx("h-8 rounded-full px-3 whitespace-nowrap disabled:opacity-45", active ? "bg-bg text-fg ring-1 ring-line" : "text-muted hover:text-fg")}>
+      {children}
     </button>
   );
 }
 
-function Row({ label, children }: { label: string; children: React.ReactNode }) {
+function Row({ label, children }: { label: React.ReactNode; children: React.ReactNode }) {
   return (
-    <div className="flex items-baseline justify-between gap-4 py-2.5">
-      <dt className="text-muted">{label}</dt>
-      <dd className="text-right">{children}</dd>
+    <div className="flex items-baseline justify-between gap-4 py-1.5">
+      <dt className="shrink-0 text-muted">{label}</dt>
+      <dd className="min-w-0 text-right break-words">{children}</dd>
     </div>
   );
 }

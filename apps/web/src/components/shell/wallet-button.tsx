@@ -9,7 +9,11 @@ import { mapContractError } from "@/lib/errors";
 import { shortAddress } from "@/lib/format";
 import { services } from "@/services";
 
-export function WalletButton() {
+/**
+ * `prominent` is the same control as a page's primary action (the Portfolio welcome): larger, with a full label and
+ * its own test id, so the header button stays the first `wallet-connect` on every page. Nothing else differs.
+ */
+export function WalletButton({ prominent = false }: { prominent?: boolean } = {}) {
   const wallet = useWallet();
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -77,9 +81,9 @@ export function WalletButton() {
   const connectors = open ? services.wallet.listConnectors() : [];
   return (
     <>
-      <Button size="sm" className="h-10 px-4" onClick={() => setOpen(true)} disabled={wallet.status === "connecting"} data-testid="wallet-connect">
-        <IconWallet size={16} />
-        {wallet.status === "connecting" ? "Connecting…" : "Connect"}
+      <Button size={prominent ? "lg" : "sm"} className={prominent ? undefined : "h-10 px-4"} onClick={() => setOpen(true)} disabled={wallet.status === "connecting"} data-testid={prominent ? "wallet-connect-prominent" : "wallet-connect"}>
+        <IconWallet size={prominent ? 18 : 16} />
+        {wallet.status === "connecting" ? "Connecting…" : prominent ? "Connect wallet" : "Connect"}
       </Button>
       <Sheet open={open} onClose={() => setOpen(false)} title="Connect a wallet">
         <p className="text-sm text-muted">This build targets {WRITE_CHAIN.name} (chain {WRITE_CHAIN_ID}) and will never ask you to switch to a mainnet. Use a wallet that holds test funds only.</p>

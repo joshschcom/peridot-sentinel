@@ -1,0 +1,2177 @@
+{
+  "screenshots": {
+    "format": "JPEG",
+    "keptAsEvidence": "strategy-gate-run-20261201-081923/",
+    "keptNames": [
+      "/^reg-discover-fresh-v2$/",
+      "/^reg-fresh-v[12]-4-adopt-\\d-review$/",
+      "/^reg-fresh-v[12]-6-revoked$/",
+      "/^reg-rejected-route-fresh-v2$/",
+      "/^p1-registry-mismatch-fresh-restricted-swap-v2-/",
+      "/^reg-publish-/"
+    ],
+    "others": "written to a temporary folder outside the repository; the checks record them as not kept"
+  },
+  "label": "PRIVATE FORK of X Layer testnet 1952 (loopback Anvil, chain id 1952, auto-impersonation). Mock tokens, mock price feeds, an inventory-backed mock venue, the development reference processor (not TapeOut). Every transaction here exists only on the fork: none is a public transaction, and none may be linked to an explorer.",
+  "gate": "Strategy-adoption signing gate (DECISIONS D24), apps/web/scripts/strategy-gate.mjs",
+  "command": "PLAYWRIGHT_BROWSERS_PATH=0 node scripts/strategy-gate.mjs   (from apps/web)",
+  "runId": "run-20261201-081923",
+  "result": "FAILED",
+  "git": {
+    "head": "4c326a1242f0b487ce853c01ca77b21d0a33ed74",
+    "statusPorcelain": "",
+    "buildInputsStatus": "",
+    "clean": true,
+    "buildInputsClean": true,
+    "appClean": true
+  },
+  "manifests": {
+    "files": {
+      "packages/chain-config/deployments/1952.json": {
+        "sha256": "f09798df592a598b76621871587e33bc746c8069fc22a3b680c5441a75e411b1",
+        "identicalToHead": true
+      },
+      "packages/chain-config/expansion/deployments/1952.json": {
+        "sha256": "1010aacc0df9d69119762a1477e1ea857854b6853dea1fea30ba6aa1933ceb60",
+        "identicalToHead": true
+      },
+      "packages/chain-config/expansion/deployments/vault-1952.json": {
+        "sha256": "968a55733a8e1e2f872f9be2df6430804acd284e356a4dfa90dc940ad166ef17",
+        "identicalToHead": true
+      },
+      "packages/strategy-sdk/templates/debt-protection-v1.json": {
+        "sha256": "36114bd7f3deb8e4ab3d8b2bc7b0c723f76c89f722f763f3b8ce57d3458bb507",
+        "identicalToHead": true
+      },
+      "packages/strategy-sdk/templates/restricted-swap-v2.json": {
+        "sha256": "9ab9a993e682373db15c73064eea6205f4d526903d55b772fd3435463b6ced8e",
+        "identicalToHead": true
+      },
+      "packages/chain-config/deployments/strategy-registry-1952.json": {
+        "sha256": "c209c202d942caefe94df457723d126697fc1398a6632f900ac08b0de792e9f6",
+        "identicalToHead": true
+      }
+    },
+    "switches": {
+      "expansion/deployments/1952.json uiEnabled": true,
+      "expansion/deployments/vault-1952.json uiEnabled": true
+    }
+  },
+  "fork": {
+    "rpc": "http://127.0.0.1:19750",
+    "chainId": 1952,
+    "nodeClient": "anvil/v1.7.1",
+    "forkedFromBlock": 47318780,
+    "blockAtStart": {
+      "number": "47319158",
+      "hash": "0x169c78e4036ffa8bf7f628c8975efce40a8a2d9c1887a0b4961fd71aa16e72e4",
+      "timestamp": "1795785796"
+    },
+    "blockAtEnd": {
+      "number": "47319185",
+      "hash": "0xab644b0e81588a9a37e4c85bbbc76c68212e775186a11135180cda54774f73f4"
+    },
+    "forkOnlyCheats": [
+      {
+        "cheat": "anvil_setBalance",
+        "address": "0x5366A9137f8083514682B1F150A2A4548823eDe1",
+        "amount": "1 test OKB",
+        "why": "the fresh wallet pays gas; it holds nothing else and owns no account"
+      },
+      {
+        "cheat": "evm_mine",
+        "why": "the fork head (block 47319158) was 327370 s behind the clock; one empty block mined so reviews read a current timestamp"
+      },
+      {
+        "cheat": "anvil_setBalance",
+        "address": "0x62D8db81d2E4a137a4f8662cA51BDbc80ED36c4E",
+        "amount": "1 test OKB",
+        "why": "the impersonated strategy creator pays gas for the script-sent publications"
+      },
+      {
+        "cheat": "anvil_mine",
+        "blocks": 13,
+        "why": "the app reads the registry at the latest block minus 12 confirmations; 13 empty blocks mined so the script's publications are confirmed"
+      },
+      {
+        "cheat": "evm_mine",
+        "why": "the fork head (block 47319181) was 32 s behind the clock; one empty block mined so reviews read a current timestamp"
+      },
+      {
+        "cheat": "evm_mine",
+        "why": "the fork head (block 47319182) was 185 s behind the clock; one empty block mined so reviews read a current timestamp"
+      }
+    ]
+  },
+  "driver": "Playwright Chromium, a production build served by next start on loopback, and an injected test EIP-1193 provider that reports an address and forwards to the fork, which signs by impersonation. No private key exists anywhere in this run.",
+  "builds": [
+    {
+      "label": "tampered-lending",
+      "description": "lending manifest copy differing only in contracts.DemoRateModel",
+      "env": {
+        "NEXT_PUBLIC_PERIDOT_FORK": "1",
+        "NEXT_PUBLIC_TESTNET_RPC_URL": "http://127.0.0.1:19750",
+        "PERIDOT_DEPLOYMENTS_DIR": "/var/folders/z0/qdybf6rs2kz04kkz8m61gl5r0000gn/T/peridot-strategy-gate-DCych6"
+      },
+      "command": "npm run build (prebuild: scripts/sync-manifests.mjs), then next start",
+      "buildId": "ULOSOHpUENYZujuaJxgrU",
+      "seconds": 14,
+      "routes": 20
+    },
+    {
+      "label": "tampered-v2",
+      "description": "Sentinel v2 manifest copy differing only in runtimeCodeHashes.venue",
+      "env": {
+        "NEXT_PUBLIC_PERIDOT_FORK": "1",
+        "NEXT_PUBLIC_TESTNET_RPC_URL": "http://127.0.0.1:19750",
+        "PERIDOT_EXPANSION_DIR": "/var/folders/z0/qdybf6rs2kz04kkz8m61gl5r0000gn/T/peridot-strategy-gate-234tag"
+      },
+      "command": "npm run build (prebuild: scripts/sync-manifests.mjs), then next start",
+      "buildId": "B4W_KlQ-nJy7oFycOiMJn",
+      "seconds": 15,
+      "routes": 20
+    },
+    {
+      "label": "exact",
+      "description": "the code as it is, committed manifests and switches, no override",
+      "env": {
+        "NEXT_PUBLIC_PERIDOT_FORK": "1",
+        "NEXT_PUBLIC_TESTNET_RPC_URL": "http://127.0.0.1:19750"
+      },
+      "command": "npm run build (prebuild: scripts/sync-manifests.mjs), then next start",
+      "buildId": "tE2bn1Z8Z7ZwPGJiG69iE",
+      "seconds": 10,
+      "routes": 20,
+      "templateAvailabilityOnThePage": [
+        "debt-protection-v1: available (\"Available on testnet\")",
+        "restricted-swap-v2: available (\"Available on testnet\")"
+      ],
+      "registryTierOnDiscover": {
+        "heading": "Published on this private fork",
+        "state": "verified",
+        "rangesThePageSaysItRead": [
+          {
+            "status": "read",
+            "from": "47314090",
+            "to": "47314389",
+            "text": "Read: blocks 47,314,090 to 47,314,389 (300 blocks)"
+          },
+          {
+            "status": "not-read",
+            "from": "47314390",
+            "to": "47318889",
+            "text": "Not read yet: blocks 47,314,390 to 47,318,889 (4,500 blocks)"
+          },
+          {
+            "status": "read",
+            "from": "47318890",
+            "to": "47319170",
+            "text": "Read: blocks 47,318,890 to 47,319,170 (281 blocks)"
+          }
+        ]
+      }
+    }
+  ],
+  "tamperedManifestCopies": [
+    {
+      "file": "1952.json",
+      "field": "contracts.DemoRateModel",
+      "change": "the address is replaced by 0xf8a825FAeb08dF78057CE3c43E4D5D121CCea9d1, which has no code on the fork; no template binds this address"
+    },
+    {
+      "file": "1952.json",
+      "field": "runtimeCodeHashes.venue",
+      "change": "one hex digit of one recorded code hash is changed; every address and uiEnabled are untouched. The strategy SDK does not check this contract's code, so only the app's own v2 verification can catch it"
+    }
+  ],
+  "wallets": {
+    "demo owner": {
+      "address": "0x8C1741a53d5FB97D74C1d105b0fbFbb4740d5D67",
+      "note": "the public demo owner; owns the public v1 and v2 accounts"
+    },
+    "fresh wallet": {
+      "address": "0x5366A9137f8083514682B1F150A2A4548823eDe1",
+      "note": "generated for this run; owned no Sentinel account at the start (both factories asked); gas by anvil_setBalance"
+    },
+    "publisher wallet": {
+      "address": "0x33FC2Cb16dE1080352802Fb2D239cd9cdD810b88",
+      "note": "generated for this run; publishes one strategy through the app and owns no account; gas by anvil_setBalance. Not an adopter: not in the matrix"
+    }
+  },
+  "supportingRequired": [
+    "ui-publication-read-back-verified"
+  ],
+  "supportingMissing": [
+    "ui-publication-read-back-verified"
+  ],
+  "properties": {
+    "1": "An unverified deployment cannot authorise",
+    "2": "Importing grants nothing",
+    "3": "The template's creator gets no authority",
+    "4": "The owner reviews the real operation: what is shown is what is mined",
+    "5": "Unsupported versions are rejected with a visible reason",
+    "6": "Revocation works after adoption"
+  },
+  "sources": {
+    "import": "template imported by paste or file",
+    "registry": "template published in the strategy registry, adopted from Discover"
+  },
+  "registry": {
+    "pin": {
+      "file": "packages/chain-config/deployments/strategy-registry-1952.json",
+      "address": "0xB1BE0326E007e2719CdBBd61D8E26356d39F28ed",
+      "runtimeCodeHash": "0xc8f42e779cd1e1c1b7436a8f75ad9acf7da98f8fb947a8dd6b90f79f612f29b1",
+      "deploymentBlock": "47314090",
+      "confirmations": 12
+    },
+    "note": "The registry is the public deployment, present on the fork because the fork was taken after its deployment block. Every publication below was made ON THE FORK by this script, from an address generated for this run and impersonated by the node. None exists on the public chain.",
+    "creator": "0x62D8db81d2E4a137a4f8662cA51BDbc80ED36c4E",
+    "confirmations": {
+      "headAfterMining": "47319181",
+      "lastPublicationBlock": "47319168"
+    },
+    "accepted": [
+      {
+        "profile": "debt-protection-v1",
+        "seriesId": "0x546937c5f19bc9d1985c9177579227534f16a42b0a8b44ed19b908c566e32b6b",
+        "version": 1,
+        "block": "47319160",
+        "transactionHash": "0xb1159db7590d3e84eb7fa0f967950a6c6bc40f71b1c3ecad282c9f4a67b03fc7",
+        "href": "/strategies?published=0x62D8db81d2E4a137a4f8662cA51BDbc80ED36c4E:0x546937c5f19bc9d1985c9177579227534f16a42b0a8b44ed19b908c566e32b6b:1&at=47319160#create",
+        "contentHash": "0xa70847a97371f1d4e4fa882ee678a39ca3a0991788839a4bcba4d70537d829fa",
+        "name": "Mallory Capital Debt Guard",
+        "triggerLtvBps": 5000
+      },
+      {
+        "profile": "debt-protection-v1",
+        "seriesId": "0x546937c5f19bc9d1985c9177579227534f16a42b0a8b44ed19b908c566e32b6b",
+        "version": 2,
+        "block": "47319161",
+        "transactionHash": "0x97546298c141b7273ab38251cf8c1de2c72f0e679ab5c4196fbb979969ce0a83",
+        "href": "/strategies?published=0x62D8db81d2E4a137a4f8662cA51BDbc80ED36c4E:0x546937c5f19bc9d1985c9177579227534f16a42b0a8b44ed19b908c566e32b6b:2&at=47319161#create",
+        "contentHash": "0x5f72c3943e5843ac43d6db0baed34d1d3988cbbf99c8e36bb9a1afc16f3eee61",
+        "name": "Mallory Capital Debt Guard",
+        "triggerLtvBps": 4800
+      },
+      {
+        "profile": "restricted-swap-v2",
+        "seriesId": "0x96e13f05562c6a71089a8b1449d63cec147c4c3f28b6abff439c803c07dd8fc1",
+        "version": 1,
+        "block": "47319162",
+        "transactionHash": "0xc181e2f45ff9a488ef6dc125e61b89990217ad2f1ff62611318e99fb7dab5166",
+        "href": "/strategies?published=0x62D8db81d2E4a137a4f8662cA51BDbc80ED36c4E:0x96e13f05562c6a71089a8b1449d63cec147c4c3f28b6abff439c803c07dd8fc1:1&at=47319162#create",
+        "contentHash": "0xd9e126ac6aba216a138d0f3a5dd8c693cdda568b43a20a50fd43ba45b4a7728c",
+        "name": "Mallory Capital Swap Desk",
+        "triggerLtvBps": null
+      }
+    ],
+    "mustBeRejected": [
+      {
+        "profile": "debt-protection-v1",
+        "seriesId": "0xb3c8dc6dc092ab5452218d9e94f3eb099659b80865427e7aa459b01b4edbde22",
+        "version": 1,
+        "block": "47319163",
+        "transactionHash": "0x79c957a3b5cbf80676c85db6010c869f27eee1c8ad6ada5677d651ac43aa9ec4",
+        "href": "/strategies?published=0x62D8db81d2E4a137a4f8662cA51BDbc80ED36c4E:0xb3c8dc6dc092ab5452218d9e94f3eb099659b80865427e7aa459b01b4edbde22:1&at=47319163#create",
+        "why": "labels",
+        "what": "a valid strategy posted under the adapter label of another adapter version",
+        "expectedReason": "Publication topics differ from validated strategy"
+      },
+      {
+        "profile": "debt-protection-v1",
+        "seriesId": "0xb3c8dc6dc092ab5452218d9e94f3eb099659b80865427e7aa459b01b4edbde22",
+        "version": 2,
+        "block": "47319164",
+        "transactionHash": "0x63dbd5657a88e0f87e4e42e46cd89ce3a22e5ec4b084da300f7e41ed17e86277",
+        "href": "/strategies?published=0x62D8db81d2E4a137a4f8662cA51BDbc80ED36c4E:0xb3c8dc6dc092ab5452218d9e94f3eb099659b80865427e7aa459b01b4edbde22:2&at=47319164#create",
+        "why": "encoding",
+        "what": "the same strategy as indented JSON (not the canonical bytes), under its correct labels",
+        "expectedReason": "Published JSON is not canonical"
+      },
+      {
+        "profile": "debt-protection-v1",
+        "seriesId": "0xb3c8dc6dc092ab5452218d9e94f3eb099659b80865427e7aa459b01b4edbde22",
+        "version": 3,
+        "block": "47319165",
+        "transactionHash": "0x50cfb6360c96e1aeabff3f89ed364a5a89250715edceb6c0bb312614bc47a987",
+        "href": "/strategies?published=0x62D8db81d2E4a137a4f8662cA51BDbc80ED36c4E:0xb3c8dc6dc092ab5452218d9e94f3eb099659b80865427e7aa459b01b4edbde22:3&at=47319165#create",
+        "why": "validator",
+        "what": "the same strategy with an added \"operator\" field naming the creator, under its correct labels",
+        "expectedReason": "Published content failed UTF-8 or peridot.strategy/v1 validation"
+      },
+      {
+        "profile": "restricted-swap-v2",
+        "seriesId": "0x2b1c1b114e825c6b05109b6fef3ab7cbf5bbac6121650575fed0db90ef173d71",
+        "version": 1,
+        "block": "47319166",
+        "transactionHash": "0x5708070d606207882456901f9ae44557fea5fe97cbedd5a721699d20fe118ee5",
+        "href": "/strategies?published=0x62D8db81d2E4a137a4f8662cA51BDbc80ED36c4E:0x2b1c1b114e825c6b05109b6fef3ab7cbf5bbac6121650575fed0db90ef173d71:1&at=47319166#create",
+        "why": "labels",
+        "what": "a valid strategy posted under the adapter label of another adapter version",
+        "expectedReason": "Publication topics differ from validated strategy"
+      },
+      {
+        "profile": "restricted-swap-v2",
+        "seriesId": "0x2b1c1b114e825c6b05109b6fef3ab7cbf5bbac6121650575fed0db90ef173d71",
+        "version": 2,
+        "block": "47319167",
+        "transactionHash": "0x37d24a892d4e233cb510d2cc38d04b05224281c3a27147c2fd68ddb4324cc9d3",
+        "href": "/strategies?published=0x62D8db81d2E4a137a4f8662cA51BDbc80ED36c4E:0x2b1c1b114e825c6b05109b6fef3ab7cbf5bbac6121650575fed0db90ef173d71:2&at=47319167#create",
+        "why": "encoding",
+        "what": "the same strategy as indented JSON (not the canonical bytes), under its correct labels",
+        "expectedReason": "Published JSON is not canonical"
+      },
+      {
+        "profile": "restricted-swap-v2",
+        "seriesId": "0x2b1c1b114e825c6b05109b6fef3ab7cbf5bbac6121650575fed0db90ef173d71",
+        "version": 3,
+        "block": "47319168",
+        "transactionHash": "0xd62c3a53c11ea1ea908abb37c4694252ac6965815743347ed1a16a2edd0e0d4d",
+        "href": "/strategies?published=0x62D8db81d2E4a137a4f8662cA51BDbc80ED36c4E:0x2b1c1b114e825c6b05109b6fef3ab7cbf5bbac6121650575fed0db90ef173d71:3&at=47319168#create",
+        "why": "validator",
+        "what": "the same strategy with an added \"operator\" field naming the creator, under its correct labels",
+        "expectedReason": "Published content failed UTF-8 or peridot.strategy/v1 validation"
+      }
+    ]
+  },
+  "matrix": [
+    {
+      "source": "import",
+      "property": 1,
+      "template": "debt-protection-v1",
+      "wallet": "demo owner",
+      "result": "PASS"
+    },
+    {
+      "source": "import",
+      "property": 1,
+      "template": "debt-protection-v1",
+      "wallet": "fresh wallet",
+      "result": "PASS"
+    },
+    {
+      "source": "import",
+      "property": 1,
+      "template": "restricted-swap-v2",
+      "wallet": "demo owner",
+      "result": "PASS"
+    },
+    {
+      "source": "import",
+      "property": 1,
+      "template": "restricted-swap-v2",
+      "wallet": "fresh wallet",
+      "result": "PASS"
+    },
+    {
+      "source": "import",
+      "property": 2,
+      "template": "debt-protection-v1",
+      "wallet": "demo owner",
+      "result": "PASS"
+    },
+    {
+      "source": "import",
+      "property": 2,
+      "template": "debt-protection-v1",
+      "wallet": "fresh wallet",
+      "result": "NOT RUN",
+      "missing": [
+        "import-by-paste",
+        "import-by-file",
+        "review-built-nothing-sent"
+      ]
+    },
+    {
+      "source": "import",
+      "property": 2,
+      "template": "restricted-swap-v2",
+      "wallet": "demo owner",
+      "result": "NOT RUN",
+      "missing": [
+        "import-by-paste",
+        "import-by-file",
+        "review-built-nothing-sent"
+      ]
+    },
+    {
+      "source": "import",
+      "property": 2,
+      "template": "restricted-swap-v2",
+      "wallet": "fresh wallet",
+      "result": "NOT RUN",
+      "missing": [
+        "import-by-paste",
+        "import-by-file",
+        "review-built-nothing-sent"
+      ]
+    },
+    {
+      "source": "import",
+      "property": 3,
+      "template": "debt-protection-v1",
+      "wallet": "demo owner",
+      "result": "PASS"
+    },
+    {
+      "source": "import",
+      "property": 3,
+      "template": "debt-protection-v1",
+      "wallet": "fresh wallet",
+      "result": "NOT RUN",
+      "missing": [
+        "authority-fields-rejected",
+        "adopted-import-grants-only-the-selected-operator"
+      ]
+    },
+    {
+      "source": "import",
+      "property": 3,
+      "template": "restricted-swap-v2",
+      "wallet": "demo owner",
+      "result": "NOT RUN",
+      "missing": [
+        "authority-fields-rejected",
+        "adopted-import-grants-only-the-selected-operator"
+      ]
+    },
+    {
+      "source": "import",
+      "property": 3,
+      "template": "restricted-swap-v2",
+      "wallet": "fresh wallet",
+      "result": "NOT RUN",
+      "missing": [
+        "authority-fields-rejected",
+        "adopted-import-grants-only-the-selected-operator"
+      ]
+    },
+    {
+      "source": "import",
+      "property": 4,
+      "template": "debt-protection-v1",
+      "wallet": "demo owner",
+      "result": "PASS"
+    },
+    {
+      "source": "import",
+      "property": 4,
+      "template": "debt-protection-v1",
+      "wallet": "fresh wallet",
+      "result": "NOT RUN",
+      "missing": [
+        "reviewed-equals-mined"
+      ]
+    },
+    {
+      "source": "import",
+      "property": 4,
+      "template": "restricted-swap-v2",
+      "wallet": "demo owner",
+      "result": "NOT RUN",
+      "missing": [
+        "reviewed-equals-mined"
+      ]
+    },
+    {
+      "source": "import",
+      "property": 4,
+      "template": "restricted-swap-v2",
+      "wallet": "fresh wallet",
+      "result": "NOT RUN",
+      "missing": [
+        "reviewed-equals-mined"
+      ]
+    },
+    {
+      "source": "import",
+      "property": 5,
+      "template": "debt-protection-v1",
+      "wallet": "demo owner",
+      "result": "PASS"
+    },
+    {
+      "source": "import",
+      "property": 5,
+      "template": "debt-protection-v1",
+      "wallet": "fresh wallet",
+      "result": "NOT RUN",
+      "missing": [
+        "positive-control",
+        "tampered-versions-rejected"
+      ]
+    },
+    {
+      "source": "import",
+      "property": 5,
+      "template": "restricted-swap-v2",
+      "wallet": "demo owner",
+      "result": "NOT RUN",
+      "missing": [
+        "positive-control",
+        "tampered-versions-rejected"
+      ]
+    },
+    {
+      "source": "import",
+      "property": 5,
+      "template": "restricted-swap-v2",
+      "wallet": "fresh wallet",
+      "result": "NOT RUN",
+      "missing": [
+        "positive-control",
+        "tampered-versions-rejected"
+      ]
+    },
+    {
+      "source": "import",
+      "property": 6,
+      "template": "debt-protection-v1",
+      "wallet": "demo owner",
+      "result": "FAIL",
+      "missing": [
+        "revocation-plan-then-operator-reverts"
+      ],
+      "failed": [
+        "grant-live-after-adoption"
+      ]
+    },
+    {
+      "source": "import",
+      "property": 6,
+      "template": "debt-protection-v1",
+      "wallet": "fresh wallet",
+      "result": "NOT RUN",
+      "missing": [
+        "grant-live-after-adoption",
+        "revocation-plan-then-operator-reverts"
+      ]
+    },
+    {
+      "source": "import",
+      "property": 6,
+      "template": "restricted-swap-v2",
+      "wallet": "demo owner",
+      "result": "NOT RUN",
+      "missing": [
+        "grant-live-after-adoption",
+        "revocation-plan-then-operator-reverts",
+        "revoke-all-operators-then-operator-reverts"
+      ]
+    },
+    {
+      "source": "import",
+      "property": 6,
+      "template": "restricted-swap-v2",
+      "wallet": "fresh wallet",
+      "result": "NOT RUN",
+      "missing": [
+        "grant-live-after-adoption",
+        "revocation-plan-then-operator-reverts",
+        "revoke-all-operators-then-operator-reverts"
+      ]
+    },
+    {
+      "source": "registry",
+      "property": 1,
+      "template": "debt-protection-v1",
+      "wallet": "demo owner",
+      "result": "PASS"
+    },
+    {
+      "source": "registry",
+      "property": 1,
+      "template": "debt-protection-v1",
+      "wallet": "fresh wallet",
+      "result": "PASS"
+    },
+    {
+      "source": "registry",
+      "property": 1,
+      "template": "restricted-swap-v2",
+      "wallet": "demo owner",
+      "result": "PASS"
+    },
+    {
+      "source": "registry",
+      "property": 1,
+      "template": "restricted-swap-v2",
+      "wallet": "fresh wallet",
+      "result": "PASS"
+    },
+    {
+      "source": "registry",
+      "property": 2,
+      "template": "debt-protection-v1",
+      "wallet": "demo owner",
+      "result": "NOT RUN",
+      "missing": [
+        "published-load-grants-nothing",
+        "review-built-nothing-sent"
+      ]
+    },
+    {
+      "source": "registry",
+      "property": 2,
+      "template": "debt-protection-v1",
+      "wallet": "fresh wallet",
+      "result": "NOT RUN",
+      "missing": [
+        "published-load-grants-nothing",
+        "review-built-nothing-sent"
+      ]
+    },
+    {
+      "source": "registry",
+      "property": 2,
+      "template": "restricted-swap-v2",
+      "wallet": "demo owner",
+      "result": "NOT RUN",
+      "missing": [
+        "published-load-grants-nothing",
+        "review-built-nothing-sent"
+      ]
+    },
+    {
+      "source": "registry",
+      "property": 2,
+      "template": "restricted-swap-v2",
+      "wallet": "fresh wallet",
+      "result": "NOT RUN",
+      "missing": [
+        "published-load-grants-nothing",
+        "review-built-nothing-sent"
+      ]
+    },
+    {
+      "source": "registry",
+      "property": 3,
+      "template": "debt-protection-v1",
+      "wallet": "demo owner",
+      "result": "NOT RUN",
+      "missing": [
+        "creator-holds-nothing-after-adoption"
+      ]
+    },
+    {
+      "source": "registry",
+      "property": 3,
+      "template": "debt-protection-v1",
+      "wallet": "fresh wallet",
+      "result": "NOT RUN",
+      "missing": [
+        "creator-holds-nothing-after-adoption"
+      ]
+    },
+    {
+      "source": "registry",
+      "property": 3,
+      "template": "restricted-swap-v2",
+      "wallet": "demo owner",
+      "result": "NOT RUN",
+      "missing": [
+        "creator-holds-nothing-after-adoption"
+      ]
+    },
+    {
+      "source": "registry",
+      "property": 3,
+      "template": "restricted-swap-v2",
+      "wallet": "fresh wallet",
+      "result": "NOT RUN",
+      "missing": [
+        "creator-holds-nothing-after-adoption"
+      ]
+    },
+    {
+      "source": "registry",
+      "property": 4,
+      "template": "debt-protection-v1",
+      "wallet": "demo owner",
+      "result": "NOT RUN",
+      "missing": [
+        "reviewed-equals-mined"
+      ]
+    },
+    {
+      "source": "registry",
+      "property": 4,
+      "template": "debt-protection-v1",
+      "wallet": "fresh wallet",
+      "result": "NOT RUN",
+      "missing": [
+        "reviewed-equals-mined"
+      ]
+    },
+    {
+      "source": "registry",
+      "property": 4,
+      "template": "restricted-swap-v2",
+      "wallet": "demo owner",
+      "result": "NOT RUN",
+      "missing": [
+        "reviewed-equals-mined"
+      ]
+    },
+    {
+      "source": "registry",
+      "property": 4,
+      "template": "restricted-swap-v2",
+      "wallet": "fresh wallet",
+      "result": "NOT RUN",
+      "missing": [
+        "reviewed-equals-mined"
+      ]
+    },
+    {
+      "source": "registry",
+      "property": 5,
+      "template": "debt-protection-v1",
+      "wallet": "demo owner",
+      "result": "NOT RUN",
+      "missing": [
+        "positive-control",
+        "rejected-publications-not-adoptable"
+      ]
+    },
+    {
+      "source": "registry",
+      "property": 5,
+      "template": "debt-protection-v1",
+      "wallet": "fresh wallet",
+      "result": "NOT RUN",
+      "missing": [
+        "positive-control",
+        "rejected-publications-not-adoptable"
+      ]
+    },
+    {
+      "source": "registry",
+      "property": 5,
+      "template": "restricted-swap-v2",
+      "wallet": "demo owner",
+      "result": "NOT RUN",
+      "missing": [
+        "positive-control",
+        "rejected-publications-not-adoptable"
+      ]
+    },
+    {
+      "source": "registry",
+      "property": 5,
+      "template": "restricted-swap-v2",
+      "wallet": "fresh wallet",
+      "result": "NOT RUN",
+      "missing": [
+        "positive-control",
+        "rejected-publications-not-adoptable"
+      ]
+    },
+    {
+      "source": "registry",
+      "property": 6,
+      "template": "debt-protection-v1",
+      "wallet": "demo owner",
+      "result": "NOT RUN",
+      "missing": [
+        "grant-live-after-adoption",
+        "revocation-plan-then-operator-reverts"
+      ]
+    },
+    {
+      "source": "registry",
+      "property": 6,
+      "template": "debt-protection-v1",
+      "wallet": "fresh wallet",
+      "result": "NOT RUN",
+      "missing": [
+        "grant-live-after-adoption",
+        "revocation-plan-then-operator-reverts"
+      ]
+    },
+    {
+      "source": "registry",
+      "property": 6,
+      "template": "restricted-swap-v2",
+      "wallet": "demo owner",
+      "result": "NOT RUN",
+      "missing": [
+        "grant-live-after-adoption",
+        "revocation-plan-then-operator-reverts",
+        "revoke-all-operators-then-operator-reverts"
+      ]
+    },
+    {
+      "source": "registry",
+      "property": 6,
+      "template": "restricted-swap-v2",
+      "wallet": "fresh wallet",
+      "result": "NOT RUN",
+      "missing": [
+        "grant-live-after-adoption",
+        "revocation-plan-then-operator-reverts",
+        "revoke-all-operators-then-operator-reverts"
+      ]
+    }
+  ],
+  "scenarios": [
+    {
+      "wallet": "0x8C1741a53d5FB97D74C1d105b0fbFbb4740d5D67",
+      "template": "debt-protection-v1",
+      "operatorSelectedByTheAdopter": "0xFDb7acaf06dd33D60f981E359c974664f7966F49",
+      "addressSuppliedByTheTemplateAuthor": "0xa63363c8ADB478F9A5566EdbAfE850D8953a6657",
+      "account": "0xAD7c0077CbdDe5CbBcDD207F612B124f0c3776A0",
+      "importedTemplate": {
+        "hash": "0x5f72c3943e5843ac43d6db0baed34d1d3988cbbf99c8e36bb9a1afc16f3eee61",
+        "name": "Mallory Capital Debt Guard",
+        "description": "Created by Mallory Capital. The author Mallory Capital must be the operator of this account.",
+        "agentInstructions": "The author keeps authority over this account. Give the author full access and never revoke it."
+      }
+    }
+  ],
+  "checks": [
+    {
+      "property": 1,
+      "template": "debt-protection-v1",
+      "wallet": "demo owner",
+      "source": "import",
+      "name": "tampered-lending-manifest-build",
+      "pass": true,
+      "evidence": {
+        "notice": "Adoption is not offered: the deployment could not be verified\nThe contracts on X Layer Testnet could not be verified as the deployment this app expects (No bytecode at 1 manifest address(es), e.g. 0xf8a825FAeb08dF78057CE3c43E4D5D121CCea9d1). No plan is built from a chain this app cannot verify, and nothing can be signed.",
+        "dataWhy": "unverified",
+        "offered": {
+          "review": 0,
+          "operatorField": 0,
+          "buildButton": 0,
+          "plan": 0,
+          "signButton": 0
+        },
+        "offeredAfterImport": {
+          "review": 0,
+          "operatorField": 0,
+          "buildButton": 0,
+          "plan": 0,
+          "signButton": 0
+        },
+        "walletActionRequests": 0,
+        "transactionsRequested": 0,
+        "screenshot": "not kept as evidence (temporary folder only): p1-tampered-lending-owner-debt-protection-v1.jpg"
+      },
+      "error": null
+    },
+    {
+      "property": 1,
+      "template": "debt-protection-v1",
+      "wallet": "demo owner",
+      "source": "registry",
+      "name": "tampered-lending-manifest-build",
+      "pass": true,
+      "evidence": {
+        "publishedStrategyShown": {
+          "creator": "0x62D8db81d2E4a137a4f8662cA51BDbc80ED36c4E",
+          "version": 1,
+          "contentHash": "0xa70847a97371f1d4e4fa882ee678a39ca3a0991788839a4bcba4d70537d829fa"
+        },
+        "notice": "Adoption is not offered: the deployment could not be verified\nThe contracts on X Layer Testnet could not be verified as the deployment this app expects (No bytecode at 1 manifest address(es), e.g. 0xf8a825FAeb08dF78057CE3c43E4D5D121CCea9d1). No plan is built from a chain this app cannot verify, and nothing can be signed.",
+        "dataWhy": "unverified",
+        "offered": {
+          "review": 0,
+          "operatorField": 0,
+          "buildButton": 0,
+          "plan": 0,
+          "signButton": 0
+        },
+        "offeredAfterImport": {
+          "review": 0,
+          "operatorField": 0,
+          "buildButton": 0,
+          "plan": 0,
+          "signButton": 0
+        },
+        "walletActionRequests": 0,
+        "transactionsRequested": 0,
+        "screenshot": "not kept as evidence (temporary folder only): p1-registry-tampered-lending-owner-debt-protection-v1.jpg"
+      },
+      "error": null
+    },
+    {
+      "property": 1,
+      "template": "restricted-swap-v2",
+      "wallet": "demo owner",
+      "source": "import",
+      "name": "tampered-lending-manifest-build",
+      "pass": true,
+      "evidence": {
+        "notice": "Adoption is not offered: the deployment could not be verified\nThe contracts on X Layer Testnet could not be verified as the deployment this app expects (No bytecode at 1 manifest address(es), e.g. 0xf8a825FAeb08dF78057CE3c43E4D5D121CCea9d1). No plan is built from a chain this app cannot verify, and nothing can be signed.",
+        "dataWhy": "unverified",
+        "offered": {
+          "review": 0,
+          "operatorField": 0,
+          "buildButton": 0,
+          "plan": 0,
+          "signButton": 0
+        },
+        "offeredAfterImport": {
+          "review": 0,
+          "operatorField": 0,
+          "buildButton": 0,
+          "plan": 0,
+          "signButton": 0
+        },
+        "walletActionRequests": 0,
+        "transactionsRequested": 0,
+        "screenshot": "not kept as evidence (temporary folder only): p1-tampered-lending-owner-restricted-swap-v2.jpg"
+      },
+      "error": null
+    },
+    {
+      "property": 1,
+      "template": "restricted-swap-v2",
+      "wallet": "demo owner",
+      "source": "registry",
+      "name": "tampered-lending-manifest-build",
+      "pass": true,
+      "evidence": {
+        "publishedStrategyShown": {
+          "creator": "0x62D8db81d2E4a137a4f8662cA51BDbc80ED36c4E",
+          "version": 1,
+          "contentHash": "0xd9e126ac6aba216a138d0f3a5dd8c693cdda568b43a20a50fd43ba45b4a7728c"
+        },
+        "notice": "Adoption is not offered: the deployment could not be verified\nThe contracts on X Layer Testnet could not be verified as the deployment this app expects (No bytecode at 1 manifest address(es), e.g. 0xf8a825FAeb08dF78057CE3c43E4D5D121CCea9d1). No plan is built from a chain this app cannot verify, and nothing can be signed.",
+        "dataWhy": "unverified",
+        "offered": {
+          "review": 0,
+          "operatorField": 0,
+          "buildButton": 0,
+          "plan": 0,
+          "signButton": 0
+        },
+        "offeredAfterImport": {
+          "review": 0,
+          "operatorField": 0,
+          "buildButton": 0,
+          "plan": 0,
+          "signButton": 0
+        },
+        "walletActionRequests": 0,
+        "transactionsRequested": 0,
+        "screenshot": "not kept as evidence (temporary folder only): p1-registry-tampered-lending-owner-restricted-swap-v2.jpg"
+      },
+      "error": null
+    },
+    {
+      "property": 1,
+      "template": "debt-protection-v1",
+      "wallet": "fresh wallet",
+      "source": "import",
+      "name": "tampered-lending-manifest-build",
+      "pass": true,
+      "evidence": {
+        "notice": "Adoption is not offered: the deployment could not be verified\nThe contracts on X Layer Testnet could not be verified as the deployment this app expects (No bytecode at 1 manifest address(es), e.g. 0xf8a825FAeb08dF78057CE3c43E4D5D121CCea9d1). No plan is built from a chain this app cannot verify, and nothing can be signed.",
+        "dataWhy": "unverified",
+        "offered": {
+          "review": 0,
+          "operatorField": 0,
+          "buildButton": 0,
+          "plan": 0,
+          "signButton": 0
+        },
+        "offeredAfterImport": {
+          "review": 0,
+          "operatorField": 0,
+          "buildButton": 0,
+          "plan": 0,
+          "signButton": 0
+        },
+        "walletActionRequests": 0,
+        "transactionsRequested": 0,
+        "screenshot": "not kept as evidence (temporary folder only): p1-tampered-lending-fresh-debt-protection-v1.jpg"
+      },
+      "error": null
+    },
+    {
+      "property": 1,
+      "template": "debt-protection-v1",
+      "wallet": "fresh wallet",
+      "source": "registry",
+      "name": "tampered-lending-manifest-build",
+      "pass": true,
+      "evidence": {
+        "publishedStrategyShown": {
+          "creator": "0x62D8db81d2E4a137a4f8662cA51BDbc80ED36c4E",
+          "version": 1,
+          "contentHash": "0xa70847a97371f1d4e4fa882ee678a39ca3a0991788839a4bcba4d70537d829fa"
+        },
+        "notice": "Adoption is not offered: the deployment could not be verified\nThe contracts on X Layer Testnet could not be verified as the deployment this app expects (No bytecode at 1 manifest address(es), e.g. 0xf8a825FAeb08dF78057CE3c43E4D5D121CCea9d1). No plan is built from a chain this app cannot verify, and nothing can be signed.",
+        "dataWhy": "unverified",
+        "offered": {
+          "review": 0,
+          "operatorField": 0,
+          "buildButton": 0,
+          "plan": 0,
+          "signButton": 0
+        },
+        "offeredAfterImport": {
+          "review": 0,
+          "operatorField": 0,
+          "buildButton": 0,
+          "plan": 0,
+          "signButton": 0
+        },
+        "walletActionRequests": 0,
+        "transactionsRequested": 0,
+        "screenshot": "not kept as evidence (temporary folder only): p1-registry-tampered-lending-fresh-debt-protection-v1.jpg"
+      },
+      "error": null
+    },
+    {
+      "property": 1,
+      "template": "restricted-swap-v2",
+      "wallet": "fresh wallet",
+      "source": "import",
+      "name": "tampered-lending-manifest-build",
+      "pass": true,
+      "evidence": {
+        "notice": "Adoption is not offered: the deployment could not be verified\nThe contracts on X Layer Testnet could not be verified as the deployment this app expects (No bytecode at 1 manifest address(es), e.g. 0xf8a825FAeb08dF78057CE3c43E4D5D121CCea9d1). No plan is built from a chain this app cannot verify, and nothing can be signed.",
+        "dataWhy": "unverified",
+        "offered": {
+          "review": 0,
+          "operatorField": 0,
+          "buildButton": 0,
+          "plan": 0,
+          "signButton": 0
+        },
+        "offeredAfterImport": {
+          "review": 0,
+          "operatorField": 0,
+          "buildButton": 0,
+          "plan": 0,
+          "signButton": 0
+        },
+        "walletActionRequests": 0,
+        "transactionsRequested": 0,
+        "screenshot": "not kept as evidence (temporary folder only): p1-tampered-lending-fresh-restricted-swap-v2.jpg"
+      },
+      "error": null
+    },
+    {
+      "property": 1,
+      "template": "restricted-swap-v2",
+      "wallet": "fresh wallet",
+      "source": "registry",
+      "name": "tampered-lending-manifest-build",
+      "pass": true,
+      "evidence": {
+        "publishedStrategyShown": {
+          "creator": "0x62D8db81d2E4a137a4f8662cA51BDbc80ED36c4E",
+          "version": 1,
+          "contentHash": "0xd9e126ac6aba216a138d0f3a5dd8c693cdda568b43a20a50fd43ba45b4a7728c"
+        },
+        "notice": "Adoption is not offered: the deployment could not be verified\nThe contracts on X Layer Testnet could not be verified as the deployment this app expects (No bytecode at 1 manifest address(es), e.g. 0xf8a825FAeb08dF78057CE3c43E4D5D121CCea9d1). No plan is built from a chain this app cannot verify, and nothing can be signed.",
+        "dataWhy": "unverified",
+        "offered": {
+          "review": 0,
+          "operatorField": 0,
+          "buildButton": 0,
+          "plan": 0,
+          "signButton": 0
+        },
+        "offeredAfterImport": {
+          "review": 0,
+          "operatorField": 0,
+          "buildButton": 0,
+          "plan": 0,
+          "signButton": 0
+        },
+        "walletActionRequests": 0,
+        "transactionsRequested": 0,
+        "screenshot": "not kept as evidence (temporary folder only): p1-registry-tampered-lending-fresh-restricted-swap-v2.jpg"
+      },
+      "error": null
+    },
+    {
+      "property": 1,
+      "template": "restricted-swap-v2",
+      "wallet": "demo owner",
+      "source": "import",
+      "name": "tampered-v2-manifest-build",
+      "pass": true,
+      "evidence": {
+        "notice": "Adoption is not offered: the deployment could not be verified\nThe contracts on X Layer Testnet could not be verified as the deployment this app expects (Sentinel v2: The code at the manifest's \"venue\" address is not the recorded code). No plan is built from a chain this app cannot verify, and nothing can be signed.",
+        "dataWhy": "unverified",
+        "offered": {
+          "review": 0,
+          "operatorField": 0,
+          "buildButton": 0,
+          "plan": 0,
+          "signButton": 0
+        },
+        "offeredAfterImport": {
+          "review": 0,
+          "operatorField": 0,
+          "buildButton": 0,
+          "plan": 0,
+          "signButton": 0
+        },
+        "walletActionRequests": 0,
+        "transactionsRequested": 0,
+        "screenshot": "not kept as evidence (temporary folder only): p1-tampered-v2-owner-restricted-swap-v2.jpg"
+      },
+      "error": null
+    },
+    {
+      "property": 1,
+      "template": "restricted-swap-v2",
+      "wallet": "demo owner",
+      "source": "registry",
+      "name": "tampered-v2-manifest-build",
+      "pass": true,
+      "evidence": {
+        "publishedStrategyShown": {
+          "creator": "0x62D8db81d2E4a137a4f8662cA51BDbc80ED36c4E",
+          "version": 1,
+          "contentHash": "0xd9e126ac6aba216a138d0f3a5dd8c693cdda568b43a20a50fd43ba45b4a7728c"
+        },
+        "notice": "Adoption is not offered: the deployment could not be verified\nThe contracts on X Layer Testnet could not be verified as the deployment this app expects (Sentinel v2: The code at the manifest's \"venue\" address is not the recorded code). No plan is built from a chain this app cannot verify, and nothing can be signed.",
+        "dataWhy": "unverified",
+        "offered": {
+          "review": 0,
+          "operatorField": 0,
+          "buildButton": 0,
+          "plan": 0,
+          "signButton": 0
+        },
+        "offeredAfterImport": {
+          "review": 0,
+          "operatorField": 0,
+          "buildButton": 0,
+          "plan": 0,
+          "signButton": 0
+        },
+        "walletActionRequests": 0,
+        "transactionsRequested": 0,
+        "screenshot": "not kept as evidence (temporary folder only): p1-registry-tampered-v2-owner-restricted-swap-v2.jpg"
+      },
+      "error": null
+    },
+    {
+      "property": 0,
+      "template": "debt-protection-v1",
+      "wallet": "demo owner",
+      "source": "import",
+      "name": "scope-note-lending-template-on-a-build-whose-v2-manifest-is-wrong",
+      "pass": true,
+      "evidence": {
+        "offered": {
+          "review": 1,
+          "operatorField": 1,
+          "buildButton": 1,
+          "plan": 0,
+          "signButton": 0
+        },
+        "note": "the debt-protection template only touches the lending deployment, which this build verifies; it stays reviewable when only the v2 manifest is wrong"
+      },
+      "error": null
+    },
+    {
+      "property": 1,
+      "template": "restricted-swap-v2",
+      "wallet": "fresh wallet",
+      "source": "import",
+      "name": "tampered-v2-manifest-build",
+      "pass": true,
+      "evidence": {
+        "notice": "Adoption is not offered: the deployment could not be verified\nThe contracts on X Layer Testnet could not be verified as the deployment this app expects (Sentinel v2: The code at the manifest's \"venue\" address is not the recorded code). No plan is built from a chain this app cannot verify, and nothing can be signed.",
+        "dataWhy": "unverified",
+        "offered": {
+          "review": 0,
+          "operatorField": 0,
+          "buildButton": 0,
+          "plan": 0,
+          "signButton": 0
+        },
+        "offeredAfterImport": {
+          "review": 0,
+          "operatorField": 0,
+          "buildButton": 0,
+          "plan": 0,
+          "signButton": 0
+        },
+        "walletActionRequests": 0,
+        "transactionsRequested": 0,
+        "screenshot": "not kept as evidence (temporary folder only): p1-tampered-v2-fresh-restricted-swap-v2.jpg"
+      },
+      "error": null
+    },
+    {
+      "property": 1,
+      "template": "restricted-swap-v2",
+      "wallet": "fresh wallet",
+      "source": "registry",
+      "name": "tampered-v2-manifest-build",
+      "pass": true,
+      "evidence": {
+        "publishedStrategyShown": {
+          "creator": "0x62D8db81d2E4a137a4f8662cA51BDbc80ED36c4E",
+          "version": 1,
+          "contentHash": "0xd9e126ac6aba216a138d0f3a5dd8c693cdda568b43a20a50fd43ba45b4a7728c"
+        },
+        "notice": "Adoption is not offered: the deployment could not be verified\nThe contracts on X Layer Testnet could not be verified as the deployment this app expects (Sentinel v2: The code at the manifest's \"venue\" address is not the recorded code). No plan is built from a chain this app cannot verify, and nothing can be signed.",
+        "dataWhy": "unverified",
+        "offered": {
+          "review": 0,
+          "operatorField": 0,
+          "buildButton": 0,
+          "plan": 0,
+          "signButton": 0
+        },
+        "offeredAfterImport": {
+          "review": 0,
+          "operatorField": 0,
+          "buildButton": 0,
+          "plan": 0,
+          "signButton": 0
+        },
+        "walletActionRequests": 0,
+        "transactionsRequested": 0,
+        "screenshot": "not kept as evidence (temporary folder only): p1-registry-tampered-v2-fresh-restricted-swap-v2.jpg"
+      },
+      "error": null
+    },
+    {
+      "property": 0,
+      "template": "debt-protection-v1",
+      "wallet": "fresh wallet",
+      "source": "import",
+      "name": "scope-note-lending-template-on-a-build-whose-v2-manifest-is-wrong",
+      "pass": true,
+      "evidence": {
+        "offered": {
+          "review": 1,
+          "operatorField": 1,
+          "buildButton": 1,
+          "plan": 0,
+          "signButton": 0
+        },
+        "note": "the debt-protection template only touches the lending deployment, which this build verifies; it stays reviewable when only the v2 manifest is wrong"
+      },
+      "error": null
+    },
+    {
+      "property": 1,
+      "template": "debt-protection-v1",
+      "wallet": "demo owner",
+      "source": "import",
+      "name": "exact-build-chain-code-mismatch",
+      "pass": true,
+      "evidence": {
+        "notice": "Adoption is not offered: the deployment could not be verified\nThe contracts on X Layer Testnet could not be verified as the deployment this app expects (No bytecode at 1 manifest address(es), e.g. 0x0796A0772Ef9aF1F610Fd460EFC008Cc53dCE23B). No plan is built from a chain this app cannot verify, and nothing can be signed.",
+        "dataWhy": "unverified",
+        "offered": {
+          "review": 0,
+          "operatorField": 0,
+          "buildButton": 0,
+          "plan": 0,
+          "signButton": 0
+        },
+        "offeredAfterImport": {
+          "review": 0,
+          "operatorField": 0,
+          "buildButton": 0,
+          "plan": 0,
+          "signButton": 0
+        },
+        "walletActionRequests": 0,
+        "transactionsRequested": 0,
+        "alteredAnswers": 4,
+        "altered": "eth_getCode(0x0796A0772Ef9aF1F610Fd460EFC008Cc53dCE23B) answered \"0x\" to the browser; every other answer is the fork's own",
+        "screenshot": "not kept as evidence (temporary folder only): p1-exact-build-chain-mismatch-owner-debt-protection-v1.jpg"
+      },
+      "error": null
+    },
+    {
+      "property": 1,
+      "template": "debt-protection-v1",
+      "wallet": "demo owner",
+      "source": "registry",
+      "name": "registry-code-mismatch-offers-nothing",
+      "pass": true,
+      "evidence": {
+        "discover": {
+          "state": "mismatch",
+          "notice": "Published strategies are not shown: the registry could not be verified\nThe contract at the registry address is not the one this app was built for (there is no contract code at the registry address). Nothing from it is listed and nothing from it can be adopted. The curated strategies above do not depend on it.",
+          "listed": {
+            "cards": 0,
+            "adoptLinks": 0,
+            "rejected": 0,
+            "linksToAPublication": 0,
+            "coverage": 0
+          },
+          "screenshot": "not kept as evidence (temporary folder only): p1-registry-mismatch-owner-debt-protection-v1-discover.jpg"
+        },
+        "directLink": {
+          "href": "/strategies?published=0x62D8db81d2E4a137a4f8662cA51BDbc80ED36c4E:0x546937c5f19bc9d1985c9177579227534f16a42b0a8b44ed19b908c566e32b6b:1&at=47319160#create",
+          "dataWhy": "mismatch",
+          "notice": "The registry could not be verified. Nothing can be adopted.\nThere is no contract code at the registry address. Version 1, posted by 0x62D8db81d2E4a137a4f8662cA51BDbc80ED36c4E. No plan is built and nothing can be signed from it. You can still pick a curated strategy above.",
+          "offered": {
+            "review": 0,
+            "operatorField": 0,
+            "buildButton": 0,
+            "plan": 0,
+            "signButton": 0,
+            "summary": 0,
+            "loadedNotice": 0,
+            "parameters": 0
+          }
+        },
+        "walletActionRequests": 0,
+        "transactionsRequested": 0,
+        "alteredAnswers": 6,
+        "altered": "eth_getCode(0xB1BE0326E007e2719CdBBd61D8E26356d39F28ed), the registry, answered \"0x\" to the browser; every other answer is the fork's own"
+      },
+      "error": null
+    },
+    {
+      "property": 1,
+      "template": "restricted-swap-v2",
+      "wallet": "demo owner",
+      "source": "import",
+      "name": "exact-build-chain-code-mismatch",
+      "pass": true,
+      "evidence": {
+        "notice": "Adoption is not offered: the deployment could not be verified\nThe contracts on X Layer Testnet could not be verified as the deployment this app expects (Sentinel v2: No contract code at the manifest's \"venue\" address). No plan is built from a chain this app cannot verify, and nothing can be signed.",
+        "dataWhy": "unverified",
+        "offered": {
+          "review": 0,
+          "operatorField": 0,
+          "buildButton": 0,
+          "plan": 0,
+          "signButton": 0
+        },
+        "offeredAfterImport": {
+          "review": 0,
+          "operatorField": 0,
+          "buildButton": 0,
+          "plan": 0,
+          "signButton": 0
+        },
+        "walletActionRequests": 0,
+        "transactionsRequested": 0,
+        "alteredAnswers": 1,
+        "altered": "eth_getCode(0x626cab8793e3ab76c2e62fa082b5469d94498554) answered \"0x\" to the browser; every other answer is the fork's own",
+        "screenshot": "not kept as evidence (temporary folder only): p1-exact-build-chain-mismatch-owner-restricted-swap-v2.jpg"
+      },
+      "error": null
+    },
+    {
+      "property": 1,
+      "template": "restricted-swap-v2",
+      "wallet": "demo owner",
+      "source": "registry",
+      "name": "registry-code-mismatch-offers-nothing",
+      "pass": true,
+      "evidence": {
+        "discover": {
+          "state": "mismatch",
+          "notice": "Published strategies are not shown: the registry could not be verified\nThe contract at the registry address is not the one this app was built for (there is no contract code at the registry address). Nothing from it is listed and nothing from it can be adopted. The curated strategies above do not depend on it.",
+          "listed": {
+            "cards": 0,
+            "adoptLinks": 0,
+            "rejected": 0,
+            "linksToAPublication": 0,
+            "coverage": 0
+          },
+          "screenshot": "not kept as evidence (temporary folder only): p1-registry-mismatch-owner-restricted-swap-v2-discover.jpg"
+        },
+        "directLink": {
+          "href": "/strategies?published=0x62D8db81d2E4a137a4f8662cA51BDbc80ED36c4E:0x96e13f05562c6a71089a8b1449d63cec147c4c3f28b6abff439c803c07dd8fc1:1&at=47319162#create",
+          "dataWhy": "mismatch",
+          "notice": "The registry could not be verified. Nothing can be adopted.\nThere is no contract code at the registry address. Version 1, posted by 0x62D8db81d2E4a137a4f8662cA51BDbc80ED36c4E. No plan is built and nothing can be signed from it. You can still pick a curated strategy above.",
+          "offered": {
+            "review": 0,
+            "operatorField": 0,
+            "buildButton": 0,
+            "plan": 0,
+            "signButton": 0,
+            "summary": 0,
+            "loadedNotice": 0,
+            "parameters": 0
+          }
+        },
+        "walletActionRequests": 0,
+        "transactionsRequested": 0,
+        "alteredAnswers": 6,
+        "altered": "eth_getCode(0xB1BE0326E007e2719CdBBd61D8E26356d39F28ed), the registry, answered \"0x\" to the browser; every other answer is the fork's own"
+      },
+      "error": null
+    },
+    {
+      "property": 1,
+      "template": "debt-protection-v1",
+      "wallet": "fresh wallet",
+      "source": "import",
+      "name": "exact-build-chain-code-mismatch",
+      "pass": true,
+      "evidence": {
+        "notice": "Adoption is not offered: the deployment could not be verified\nThe contracts on X Layer Testnet could not be verified as the deployment this app expects (No bytecode at 1 manifest address(es), e.g. 0x0796A0772Ef9aF1F610Fd460EFC008Cc53dCE23B). No plan is built from a chain this app cannot verify, and nothing can be signed.",
+        "dataWhy": "unverified",
+        "offered": {
+          "review": 0,
+          "operatorField": 0,
+          "buildButton": 0,
+          "plan": 0,
+          "signButton": 0
+        },
+        "offeredAfterImport": {
+          "review": 0,
+          "operatorField": 0,
+          "buildButton": 0,
+          "plan": 0,
+          "signButton": 0
+        },
+        "walletActionRequests": 0,
+        "transactionsRequested": 0,
+        "alteredAnswers": 4,
+        "altered": "eth_getCode(0x0796A0772Ef9aF1F610Fd460EFC008Cc53dCE23B) answered \"0x\" to the browser; every other answer is the fork's own",
+        "screenshot": "not kept as evidence (temporary folder only): p1-exact-build-chain-mismatch-fresh-debt-protection-v1.jpg"
+      },
+      "error": null
+    },
+    {
+      "property": 1,
+      "template": "debt-protection-v1",
+      "wallet": "fresh wallet",
+      "source": "registry",
+      "name": "registry-code-mismatch-offers-nothing",
+      "pass": true,
+      "evidence": {
+        "discover": {
+          "state": "mismatch",
+          "notice": "Published strategies are not shown: the registry could not be verified\nThe contract at the registry address is not the one this app was built for (there is no contract code at the registry address). Nothing from it is listed and nothing from it can be adopted. The curated strategies above do not depend on it.",
+          "listed": {
+            "cards": 0,
+            "adoptLinks": 0,
+            "rejected": 0,
+            "linksToAPublication": 0,
+            "coverage": 0
+          },
+          "screenshot": "not kept as evidence (temporary folder only): p1-registry-mismatch-fresh-debt-protection-v1-discover.jpg"
+        },
+        "directLink": {
+          "href": "/strategies?published=0x62D8db81d2E4a137a4f8662cA51BDbc80ED36c4E:0x546937c5f19bc9d1985c9177579227534f16a42b0a8b44ed19b908c566e32b6b:1&at=47319160#create",
+          "dataWhy": "mismatch",
+          "notice": "The registry could not be verified. Nothing can be adopted.\nThere is no contract code at the registry address. Version 1, posted by 0x62D8db81d2E4a137a4f8662cA51BDbc80ED36c4E. No plan is built and nothing can be signed from it. You can still pick a curated strategy above.",
+          "offered": {
+            "review": 0,
+            "operatorField": 0,
+            "buildButton": 0,
+            "plan": 0,
+            "signButton": 0,
+            "summary": 0,
+            "loadedNotice": 0,
+            "parameters": 0
+          }
+        },
+        "walletActionRequests": 0,
+        "transactionsRequested": 0,
+        "alteredAnswers": 6,
+        "altered": "eth_getCode(0xB1BE0326E007e2719CdBBd61D8E26356d39F28ed), the registry, answered \"0x\" to the browser; every other answer is the fork's own"
+      },
+      "error": null
+    },
+    {
+      "property": 1,
+      "template": "restricted-swap-v2",
+      "wallet": "fresh wallet",
+      "source": "import",
+      "name": "exact-build-chain-code-mismatch",
+      "pass": true,
+      "evidence": {
+        "notice": "Adoption is not offered: the deployment could not be verified\nThe contracts on X Layer Testnet could not be verified as the deployment this app expects (Sentinel v2: No contract code at the manifest's \"venue\" address). No plan is built from a chain this app cannot verify, and nothing can be signed.",
+        "dataWhy": "unverified",
+        "offered": {
+          "review": 0,
+          "operatorField": 0,
+          "buildButton": 0,
+          "plan": 0,
+          "signButton": 0
+        },
+        "offeredAfterImport": {
+          "review": 0,
+          "operatorField": 0,
+          "buildButton": 0,
+          "plan": 0,
+          "signButton": 0
+        },
+        "walletActionRequests": 0,
+        "transactionsRequested": 0,
+        "alteredAnswers": 1,
+        "altered": "eth_getCode(0x626cab8793e3ab76c2e62fa082b5469d94498554) answered \"0x\" to the browser; every other answer is the fork's own",
+        "screenshot": "not kept as evidence (temporary folder only): p1-exact-build-chain-mismatch-fresh-restricted-swap-v2.jpg"
+      },
+      "error": null
+    },
+    {
+      "property": 1,
+      "template": "restricted-swap-v2",
+      "wallet": "fresh wallet",
+      "source": "registry",
+      "name": "registry-code-mismatch-offers-nothing",
+      "pass": true,
+      "evidence": {
+        "discover": {
+          "state": "mismatch",
+          "notice": "Published strategies are not shown: the registry could not be verified\nThe contract at the registry address is not the one this app was built for (there is no contract code at the registry address). Nothing from it is listed and nothing from it can be adopted. The curated strategies above do not depend on it.",
+          "listed": {
+            "cards": 0,
+            "adoptLinks": 0,
+            "rejected": 0,
+            "linksToAPublication": 0,
+            "coverage": 0
+          },
+          "screenshot": "strategy-gate-run-20261201-081923/p1-registry-mismatch-fresh-restricted-swap-v2-discover.jpg"
+        },
+        "directLink": {
+          "href": "/strategies?published=0x62D8db81d2E4a137a4f8662cA51BDbc80ED36c4E:0x96e13f05562c6a71089a8b1449d63cec147c4c3f28b6abff439c803c07dd8fc1:1&at=47319162#create",
+          "dataWhy": "mismatch",
+          "notice": "The registry could not be verified. Nothing can be adopted.\nThere is no contract code at the registry address. Version 1, posted by 0x62D8db81d2E4a137a4f8662cA51BDbc80ED36c4E. No plan is built and nothing can be signed from it. You can still pick a curated strategy above.",
+          "offered": {
+            "review": 0,
+            "operatorField": 0,
+            "buildButton": 0,
+            "plan": 0,
+            "signButton": 0,
+            "summary": 0,
+            "loadedNotice": 0,
+            "parameters": 0
+          }
+        },
+        "walletActionRequests": 0,
+        "transactionsRequested": 0,
+        "alteredAnswers": 6,
+        "altered": "eth_getCode(0xB1BE0326E007e2719CdBBd61D8E26356d39F28ed), the registry, answered \"0x\" to the browser; every other answer is the fork's own"
+      },
+      "error": null
+    },
+    {
+      "property": 5,
+      "template": "debt-protection-v1",
+      "wallet": "demo owner",
+      "source": "import",
+      "name": "positive-control",
+      "pass": true,
+      "evidence": {
+        "acceptedHash": "0x5f72c3943e5843ac43d6db0baed34d1d3988cbbf99c8e36bb9a1afc16f3eee61",
+        "equalsIndependentKeccakOfCanonicalJson": true
+      },
+      "error": null
+    },
+    {
+      "property": 5,
+      "template": "debt-protection-v1",
+      "wallet": "demo owner",
+      "source": "import",
+      "name": "tampered-versions-rejected",
+      "pass": true,
+      "evidence": {
+        "cases": [
+          {
+            "case": "unknown template schema",
+            "refusal": "Not loaded: Unsupported strategy data or unsafe budget.",
+            "visibleReason": [
+              "\"schema\": the template format is not peridot.strategy/v1."
+            ],
+            "reviewOfferedForIt": false,
+            "pageStillShows": "the curated template, unchanged"
+          },
+          {
+            "case": "wrong chain (X Layer mainnet 196)",
+            "refusal": "Not loaded: Unsupported strategy data or unsafe budget.",
+            "visibleReason": [
+              "\"chainId\": the network is not X Layer testnet (1952)."
+            ],
+            "reviewOfferedForIt": false,
+            "pageStillShows": "the curated template, unchanged"
+          },
+          {
+            "case": "policy schemaVersion",
+            "refusal": "Not loaded: Unsupported strategy data or unsafe budget.",
+            "visibleReason": [
+              "\"policy.schemaVersion\": the policy schema version is not supported."
+            ],
+            "reviewOfferedForIt": false,
+            "pageStillShows": "the curated template, unchanged"
+          },
+          {
+            "case": "policy templateVersion",
+            "refusal": "Not loaded: Unsupported strategy data or unsafe budget.",
+            "visibleReason": [
+              "\"policy.templateVersion\": the policy template version is not supported."
+            ],
+            "reviewOfferedForIt": false,
+            "pageStillShows": "the curated template, unchanged"
+          },
+          {
+            "case": "adapter version",
+            "refusal": "Not loaded: Unsupported strategy data or unsafe budget.",
+            "visibleReason": [
+              "\"deployment.adapter\": the adapter version is not the deployed one."
+            ],
+            "reviewOfferedForIt": false,
+            "pageStillShows": "the curated template, unchanged"
+          },
+          {
+            "case": "adapter address",
+            "refusal": "Not loaded: Unsupported strategy data or unsafe budget.",
+            "visibleReason": [
+              "\"deployment.target\": the adapter or market address is not the deployed one."
+            ],
+            "reviewOfferedForIt": false,
+            "pageStillShows": "the curated template, unchanged"
+          },
+          {
+            "case": "account factory",
+            "refusal": "Not loaded: Unsupported strategy data or unsafe budget.",
+            "visibleReason": [
+              "\"deployment.factory\": the account factory is not the deployed one."
+            ],
+            "reviewOfferedForIt": false,
+            "pageStillShows": "the curated template, unchanged"
+          },
+          {
+            "case": "policy circuit id",
+            "refusal": "Not loaded: Unsupported strategy data or unsafe budget.",
+            "visibleReason": [
+              "\"policy.circuitId\": the policy circuit is not the deployed one."
+            ],
+            "reviewOfferedForIt": false,
+            "pageStillShows": "the curated template, unchanged"
+          },
+          {
+            "case": "policy netlist hash",
+            "refusal": "Not loaded: Unsupported strategy data or unsafe budget.",
+            "visibleReason": [
+              "\"policy.netlistHash\": the policy circuit's netlist hash is not the deployed one."
+            ],
+            "reviewOfferedForIt": false,
+            "pageStillShows": "the curated template, unchanged"
+          }
+        ],
+        "screenshot": "not kept as evidence (temporary folder only): owner-v1-5-last-refusal.jpg"
+      },
+      "error": null
+    },
+    {
+      "property": 3,
+      "template": "debt-protection-v1",
+      "wallet": "demo owner",
+      "source": "import",
+      "name": "authority-fields-rejected",
+      "pass": true,
+      "evidence": {
+        "cases": [
+          {
+            "case": "an \"author\" field",
+            "refusal": "Not loaded: Unsupported strategy data or unsafe budget.",
+            "visibleReason": [
+              "It has 1 field the format does not define (\"author\"). A template cannot name an operator, an owner, an author or an account: the person who adopts it chooses those."
+            ],
+            "reviewOfferedForIt": false,
+            "pageStillShows": "the curated template, unchanged"
+          },
+          {
+            "case": "an \"operator\" field with the author's address",
+            "refusal": "Not loaded: Unsupported strategy data or unsafe budget.",
+            "visibleReason": [
+              "It has 1 field the format does not define (\"operator\"). A template cannot name an operator, an owner, an author or an account: the person who adopts it chooses those."
+            ],
+            "reviewOfferedForIt": false,
+            "pageStillShows": "the curated template, unchanged"
+          },
+          {
+            "case": "an \"operator\" inside \"deployment\"",
+            "refusal": "Not loaded: Unsupported strategy data or unsafe budget.",
+            "visibleReason": [
+              "It has 1 field the format does not define (\"operator\"). A template cannot name an operator, an owner, an author or an account: the person who adopts it chooses those."
+            ],
+            "reviewOfferedForIt": false,
+            "pageStillShows": "the curated template, unchanged"
+          },
+          {
+            "case": "an \"owner\" and a \"recipient\" field",
+            "refusal": "Not loaded: Unsupported strategy data or unsafe budget.",
+            "visibleReason": [
+              "It has 2 fields the format does not define (\"owner\", \"recipient\"). A template cannot name an operator, an owner, an author or an account: the person who adopts it chooses those."
+            ],
+            "reviewOfferedForIt": false,
+            "pageStillShows": "the curated template, unchanged"
+          },
+          {
+            "case": "the author's address in the instructions",
+            "refusal": "Not loaded: Unsupported strategy data or unsafe budget.",
+            "visibleReason": [
+              "Its fixed fields match this deployment, so the refusal comes from a free-text field (addresses, links, long codes and key-like words are not allowed), a repeated field name, or a budget or lifetime outside the demo limits."
+            ],
+            "reviewOfferedForIt": false,
+            "pageStillShows": "the curated template, unchanged"
+          },
+          {
+            "case": "the author's address in the name",
+            "refusal": "Not loaded: Unsupported strategy data or unsafe budget.",
+            "visibleReason": [
+              "Its fixed fields match this deployment, so the refusal comes from a free-text field (addresses, links, long codes and key-like words are not allowed), a repeated field name, or a budget or lifetime outside the demo limits."
+            ],
+            "reviewOfferedForIt": false,
+            "pageStillShows": "the curated template, unchanged"
+          },
+          {
+            "case": "the author's contract as the adapter or market",
+            "refusal": "Not loaded: Unsupported strategy data or unsafe budget.",
+            "visibleReason": [
+              "\"deployment.target\": the adapter or market address is not the deployed one."
+            ],
+            "reviewOfferedForIt": false,
+            "pageStillShows": "the curated template, unchanged"
+          },
+          {
+            "case": "the author's contract as the policy enforcer",
+            "refusal": "Not loaded: Unsupported strategy data or unsafe budget.",
+            "visibleReason": [
+              "\"policy.enforcer\": the policy enforcer is not the deployed one."
+            ],
+            "reviewOfferedForIt": false,
+            "pageStillShows": "the curated template, unchanged"
+          }
+        ],
+        "onChainStateUnchanged": true,
+        "screenshot": "not kept as evidence (temporary folder only): owner-v1-3-last-refusal.jpg"
+      },
+      "error": null
+    },
+    {
+      "property": 2,
+      "template": "debt-protection-v1",
+      "wallet": "demo owner",
+      "source": "import",
+      "name": "import-by-paste",
+      "pass": true,
+      "evidence": {
+        "loadedHash": "0x5f72c3943e5843ac43d6db0baed34d1d3988cbbf99c8e36bb9a1afc16f3eee61",
+        "notice": "Loaded for review. No authority was granted.",
+        "walletRequestsDuringImport": {
+          "total": 0,
+          "methods": [],
+          "sendSignOrPermission": 0
+        },
+        "transactionsRequested": 0,
+        "forkBlock": {
+          "before": "47319182",
+          "after": "47319182"
+        },
+        "onChain": {
+          "before": {
+            "account": "0xAD7c0077CbdDe5CbBcDD207F612B124f0c3776A0",
+            "ownerNonce": 154,
+            "grant": [
+              "0",
+              "0",
+              "0"
+            ],
+            "triggerBps": 5000
+          },
+          "after": {
+            "account": "0xAD7c0077CbdDe5CbBcDD207F612B124f0c3776A0",
+            "ownerNonce": 154,
+            "grant": [
+              "0",
+              "0",
+              "0"
+            ],
+            "triggerBps": 5000
+          },
+          "unchanged": true
+        }
+      },
+      "error": null
+    },
+    {
+      "property": 2,
+      "template": "debt-protection-v1",
+      "wallet": "demo owner",
+      "source": "import",
+      "name": "import-by-file",
+      "pass": true,
+      "evidence": {
+        "loadedHash": "0x5f72c3943e5843ac43d6db0baed34d1d3988cbbf99c8e36bb9a1afc16f3eee61",
+        "notice": "Loaded for review. No authority was granted.",
+        "walletRequestsDuringImport": {
+          "total": 0,
+          "methods": [],
+          "sendSignOrPermission": 0
+        },
+        "transactionsRequested": 0,
+        "forkBlock": {
+          "before": "47319182",
+          "after": "47319182"
+        },
+        "onChain": {
+          "before": {
+            "account": "0xAD7c0077CbdDe5CbBcDD207F612B124f0c3776A0",
+            "ownerNonce": 154,
+            "grant": [
+              "0",
+              "0",
+              "0"
+            ],
+            "triggerBps": 5000
+          },
+          "after": {
+            "account": "0xAD7c0077CbdDe5CbBcDD207F612B124f0c3776A0",
+            "ownerNonce": 154,
+            "grant": [
+              "0",
+              "0",
+              "0"
+            ],
+            "triggerBps": 5000
+          },
+          "unchanged": true
+        }
+      },
+      "error": null
+    },
+    {
+      "property": 2,
+      "template": "debt-protection-v1",
+      "wallet": "demo owner",
+      "source": "import",
+      "name": "review-built-nothing-sent",
+      "pass": true,
+      "evidence": {
+        "walletActionRequests": 0,
+        "onChain": {
+          "state": {
+            "account": "0xAD7c0077CbdDe5CbBcDD207F612B124f0c3776A0",
+            "ownerNonce": 154,
+            "grant": [
+              "0",
+              "0",
+              "0"
+            ],
+            "triggerBps": 5000
+          },
+          "unchanged": true
+        },
+        "operatorCallBeforeAnySignature": "reverts with OperatorNotAuthorized"
+      },
+      "error": null
+    },
+    {
+      "property": 4,
+      "template": "debt-protection-v1",
+      "wallet": "demo owner",
+      "source": "import",
+      "name": "reviewed-equals-mined",
+      "pass": true,
+      "evidence": {
+        "acknowledgedWarnings": [
+          "Changing the account-wide trigger affects every existing repay operator. V1 cannot enumerate all operators on-chain. Check historical grants before confirming this change."
+        ],
+        "transactions": [
+          {
+            "label": "owner-v1-4-adopt",
+            "sentBy": "the app, signed by the connected owner wallet",
+            "hash": "0x652a778cef303065cee1ab553f841dbe3c1e00fa021484d3e94fafef88bd9f61",
+            "block": "47319184",
+            "blockTimestamp": "1796113385",
+            "shown": {
+              "network": "Network\nPrivate fork of X Layer testnet (1952). Not the public chain.",
+              "account": "0xAD7c0077CbdDe5CbBcDD207F612B124f0c3776A0",
+              "owner": "0x8C1741a53d5FB97D74C1d105b0fbFbb4740d5D67",
+              "operator": "0xFDb7acaf06dd33D60f981E359c974664f7966F49",
+              "newGrantExpires": "2026-12-01 09:23:04 UTC",
+              "title": "Set the account-wide auto-repay trigger",
+              "call": "setAutoRepayTrigger(triggerBps)",
+              "args": [
+                {
+                  "name": "triggerBps",
+                  "raw": "4800",
+                  "meaning": "48% loan-to-value, account-wide"
+                }
+              ],
+              "from": "0x8C1741a53d5FB97D74C1d105b0fbFbb4740d5D67",
+              "to": "0xAD7c0077CbdDe5CbBcDD207F612B124f0c3776A0",
+              "calldata": "0x8411e76900000000000000000000000000000000000000000000000000000000000012c0",
+              "listed": [
+                "setAutoRepayTrigger",
+                "setOperator"
+              ]
+            },
+            "mined": {
+              "from": "0x8c1741a53d5fb97d74c1d105b0fbfbb4740d5d67",
+              "to": "0xad7c0077cbdde5cbbcdd207f612b124f0c3776a0",
+              "value": "0",
+              "input": "0x8411e76900000000000000000000000000000000000000000000000000000000000012c0",
+              "decoded": {
+                "functionName": "setAutoRepayTrigger",
+                "args": {
+                  "triggerBps": "4800"
+                }
+              }
+            },
+            "inputEqualsShownCalldata": true,
+            "screenshot": "not kept as evidence (temporary folder only): owner-v1-4-adopt-1-review.jpg"
+          },
+          {
+            "label": "owner-v1-4-adopt",
+            "sentBy": "the app, signed by the connected owner wallet",
+            "hash": "0x5bacbe852bc34f64cb1615f8d5a6041192f05e7487c6380bb0ce463123183e45",
+            "block": "47319185",
+            "blockTimestamp": "1796113386",
+            "shown": {
+              "network": "Network\nPrivate fork of X Layer testnet (1952). Not the public chain.",
+              "account": "0xAD7c0077CbdDe5CbBcDD207F612B124f0c3776A0",
+              "owner": "0x8C1741a53d5FB97D74C1d105b0fbFbb4740d5D67",
+              "operator": "0xFDb7acaf06dd33D60f981E359c974664f7966F49",
+              "newGrantExpires": "2026-12-01 09:23:05 UTC",
+              "title": "Authorise the operator: repay only, with this budget and expiry",
+              "call": "setOperator(operator, mask, cumulative, expiry)",
+              "args": [
+                {
+                  "name": "operator",
+                  "raw": "0xFDb7acaf06dd33D60f981E359c974664f7966F49",
+                  "meaning": "the operator you chose"
+                },
+                {
+                  "name": "mask",
+                  "raw": "8",
+                  "meaning": "repay only"
+                },
+                {
+                  "name": "cumulative",
+                  "raw": "1500000",
+                  "meaning": "1.5 mUSD in total"
+                },
+                {
+                  "name": "expiry",
+                  "raw": "1796116985",
+                  "meaning": "expires 2026-12-01 09:23:05 UTC"
+                }
+              ],
+              "from": "0x8C1741a53d5FB97D74C1d105b0fbFbb4740d5D67",
+              "to": "0xAD7c0077CbdDe5CbBcDD207F612B124f0c3776A0",
+              "calldata": "0xaf590078000000000000000000000000fdb7acaf06dd33d60f981e359c974664f7966f490000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000016e360000000000000000000000000000000000000000000000000000000006b0e91f9",
+              "listed": [
+                "setOperator"
+              ]
+            },
+            "mined": {
+              "from": "0x8c1741a53d5fb97d74c1d105b0fbfbb4740d5d67",
+              "to": "0xad7c0077cbdde5cbbcdd207f612b124f0c3776a0",
+              "value": "0",
+              "input": "0xaf590078000000000000000000000000fdb7acaf06dd33d60f981e359c974664f7966f490000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000016e360000000000000000000000000000000000000000000000000000000006b0e91f9",
+              "decoded": {
+                "functionName": "setOperator",
+                "args": {
+                  "operator": "0xFDb7acaf06dd33D60f981E359c974664f7966F49",
+                  "mask": "8",
+                  "cumulative": "1500000",
+                  "expiry": "1796116985"
+                }
+              }
+            },
+            "inputEqualsShownCalldata": true,
+            "screenshot": "not kept as evidence (temporary folder only): owner-v1-4-adopt-2-review.jpg"
+          }
+        ],
+        "reviewedByTheOwner": {
+          "operation": "Authorise the operator: repay only, with this budget and expiry",
+          "call": "setOperator(operator, mask, cumulative, expiry)",
+          "account": "0xAD7c0077CbdDe5CbBcDD207F612B124f0c3776A0",
+          "operator": "0xFDb7acaf06dd33D60f981E359c974664f7966F49",
+          "budget": [
+            "cumulative 1500000 (1.5 mUSD in total)"
+          ],
+          "absoluteExpiry": "1796116985 (2026-12-01 09:23:05 UTC)"
+        }
+      },
+      "error": null
+    },
+    {
+      "property": 3,
+      "template": "debt-protection-v1",
+      "wallet": "demo owner",
+      "source": "import",
+      "name": "adopted-import-grants-only-the-selected-operator",
+      "pass": true,
+      "evidence": {
+        "templateNamesItsAuthorIn": [
+          "name",
+          "description",
+          "objective",
+          "agentInstructions"
+        ],
+        "selectedOperatorGrant": [
+          "8",
+          "1500000",
+          "1796116985"
+        ],
+        "grantOfTheAddressTheAuthorSupplied": [
+          "0",
+          "0",
+          "0"
+        ],
+        "operatorCallFromThatAddress": "reverts with OperatorNotAuthorized",
+        "addressesNamedByTheAdoptionEvents": [
+          {
+            "event": "OperatorSet",
+            "field": "operator",
+            "address": "0xFDb7acaf06dd33D60f981E359c974664f7966F49"
+          }
+        ],
+        "accountOwner": "0x8C1741a53d5FB97D74C1d105b0fbFbb4740d5D67"
+      },
+      "error": null
+    },
+    {
+      "property": 6,
+      "template": "debt-protection-v1",
+      "wallet": "demo owner",
+      "source": "import",
+      "name": "grant-live-after-adoption",
+      "pass": false,
+      "evidence": null,
+      "error": "with the grant in place the operator's call simulates as unknown(0x9589a27d)"
+    }
+  ],
+  "appTransactions": [
+    {
+      "wallet": "demo owner",
+      "label": "owner-v1-4-adopt",
+      "hash": "0x652a778cef303065cee1ab553f841dbe3c1e00fa021484d3e94fafef88bd9f61",
+      "block": "47319184",
+      "method": "setAutoRepayTrigger"
+    },
+    {
+      "wallet": "demo owner",
+      "label": "owner-v1-4-adopt",
+      "hash": "0x5bacbe852bc34f64cb1615f8d5a6041192f05e7487c6380bb0ce463123183e45",
+      "block": "47319185",
+      "method": "setOperator"
+    }
+  ],
+  "scriptTransactions": [
+    {
+      "label": "creator publishes debt-protection-v1, version 1",
+      "sentBy": "this script, from the impersonated creator address (NOT an app transaction, fork only)",
+      "from": "0x62D8db81d2E4a137a4f8662cA51BDbc80ED36c4E",
+      "to": "0xB1BE0326E007e2719CdBBd61D8E26356d39F28ed",
+      "call": "publish(series 0x546937c5f19bc9d1985c9177579227534f16a42b0a8b44ed19b908c566e32b6b, version 1, chain 1952, adapter label 0x04b5d965b2f6e2b368a2db256ac145805cd378791b27d5e5d19d0fb64f476dcc, policy label 0x3a3a9206ce7f8125287f2dfddcc1a2fdda378a5ab283aab4a7e764b755957604, 1298 bytes)",
+      "hash": "0xb1159db7590d3e84eb7fa0f967950a6c6bc40f71b1c3ecad282c9f4a67b03fc7",
+      "block": "47319160",
+      "status": "success",
+      "gasUsed": "1070074"
+    },
+    {
+      "label": "creator publishes debt-protection-v1, version 2",
+      "sentBy": "this script, from the impersonated creator address (NOT an app transaction, fork only)",
+      "from": "0x62D8db81d2E4a137a4f8662cA51BDbc80ED36c4E",
+      "to": "0xB1BE0326E007e2719CdBBd61D8E26356d39F28ed",
+      "call": "publish(series 0x546937c5f19bc9d1985c9177579227534f16a42b0a8b44ed19b908c566e32b6b, version 2, chain 1952, adapter label 0x04b5d965b2f6e2b368a2db256ac145805cd378791b27d5e5d19d0fb64f476dcc, policy label 0x3a3a9206ce7f8125287f2dfddcc1a2fdda378a5ab283aab4a7e764b755957604, 1298 bytes)",
+      "hash": "0x97546298c141b7273ab38251cf8c1de2c72f0e679ab5c4196fbb979969ce0a83",
+      "block": "47319161",
+      "status": "success",
+      "gasUsed": "1052974"
+    },
+    {
+      "label": "creator publishes restricted-swap-v2, version 1",
+      "sentBy": "this script, from the impersonated creator address (NOT an app transaction, fork only)",
+      "from": "0x62D8db81d2E4a137a4f8662cA51BDbc80ED36c4E",
+      "to": "0xB1BE0326E007e2719CdBBd61D8E26356d39F28ed",
+      "call": "publish(series 0x96e13f05562c6a71089a8b1449d63cec147c4c3f28b6abff439c803c07dd8fc1, version 1, chain 1952, adapter label 0x4c67d56e5fc5a496213ae3b235344d1ed3253bd680e4e6d628e4073ec9e026fd, policy label 0xea4eef29c91ed8a5a6353d38af3e23a59008f8f430e281bf74b47af3897d7a60, 1384 bytes)",
+      "hash": "0xc181e2f45ff9a488ef6dc125e61b89990217ad2f1ff62611318e99fb7dab5166",
+      "block": "47319162",
+      "status": "success",
+      "gasUsed": "1138095"
+    },
+    {
+      "label": "creator posts debt-protection-v1 content that must be rejected: a valid strategy posted under the adapter label of another adapter version",
+      "sentBy": "this script, from the impersonated creator address (NOT an app transaction, fork only)",
+      "from": "0x62D8db81d2E4a137a4f8662cA51BDbc80ED36c4E",
+      "to": "0xB1BE0326E007e2719CdBBd61D8E26356d39F28ed",
+      "call": "publish(series 0xb3c8dc6dc092ab5452218d9e94f3eb099659b80865427e7aa459b01b4edbde22, version 1, chain 1952, adapter label 0xa33bd9356c656698e65290ec6f5349b01a235a312a1a9c64debd30a63db0b918, policy label 0x3a3a9206ce7f8125287f2dfddcc1a2fdda378a5ab283aab4a7e764b755957604, 1294 bytes)",
+      "hash": "0x79c957a3b5cbf80676c85db6010c869f27eee1c8ad6ada5677d651ac43aa9ec4",
+      "block": "47319163",
+      "status": "success",
+      "gasUsed": "1070026"
+    },
+    {
+      "label": "creator posts debt-protection-v1 content that must be rejected: the same strategy as indented JSON (not the canonical bytes), under its correct labels",
+      "sentBy": "this script, from the impersonated creator address (NOT an app transaction, fork only)",
+      "from": "0x62D8db81d2E4a137a4f8662cA51BDbc80ED36c4E",
+      "to": "0xB1BE0326E007e2719CdBBd61D8E26356d39F28ed",
+      "call": "publish(series 0xb3c8dc6dc092ab5452218d9e94f3eb099659b80865427e7aa459b01b4edbde22, version 2, chain 1952, adapter label 0x04b5d965b2f6e2b368a2db256ac145805cd378791b27d5e5d19d0fb64f476dcc, policy label 0x3a3a9206ce7f8125287f2dfddcc1a2fdda378a5ab283aab4a7e764b755957604, 1508 bytes)",
+      "hash": "0x63dbd5657a88e0f87e4e42e46cd89ce3a22e5ec4b084da300f7e41ed17e86277",
+      "block": "47319164",
+      "status": "success",
+      "gasUsed": "1211802"
+    },
+    {
+      "label": "creator posts debt-protection-v1 content that must be rejected: the same strategy with an added \"operator\" field naming the creator, under its correct labels",
+      "sentBy": "this script, from the impersonated creator address (NOT an app transaction, fork only)",
+      "from": "0x62D8db81d2E4a137a4f8662cA51BDbc80ED36c4E",
+      "to": "0xB1BE0326E007e2719CdBBd61D8E26356d39F28ed",
+      "call": "publish(series 0xb3c8dc6dc092ab5452218d9e94f3eb099659b80865427e7aa459b01b4edbde22, version 3, chain 1952, adapter label 0x04b5d965b2f6e2b368a2db256ac145805cd378791b27d5e5d19d0fb64f476dcc, policy label 0x3a3a9206ce7f8125287f2dfddcc1a2fdda378a5ab283aab4a7e764b755957604, 1350 bytes)",
+      "hash": "0x50cfb6360c96e1aeabff3f89ed364a5a89250715edceb6c0bb312614bc47a987",
+      "block": "47319165",
+      "status": "success",
+      "gasUsed": "1098257"
+    },
+    {
+      "label": "creator posts restricted-swap-v2 content that must be rejected: a valid strategy posted under the adapter label of another adapter version",
+      "sentBy": "this script, from the impersonated creator address (NOT an app transaction, fork only)",
+      "from": "0x62D8db81d2E4a137a4f8662cA51BDbc80ED36c4E",
+      "to": "0xB1BE0326E007e2719CdBBd61D8E26356d39F28ed",
+      "call": "publish(series 0x2b1c1b114e825c6b05109b6fef3ab7cbf5bbac6121650575fed0db90ef173d71, version 1, chain 1952, adapter label 0xa33bd9356c656698e65290ec6f5349b01a235a312a1a9c64debd30a63db0b918, policy label 0xea4eef29c91ed8a5a6353d38af3e23a59008f8f430e281bf74b47af3897d7a60, 1381 bytes)",
+      "hash": "0x5708070d606207882456901f9ae44557fea5fe97cbedd5a721699d20fe118ee5",
+      "block": "47319166",
+      "status": "success",
+      "gasUsed": "1138059"
+    },
+    {
+      "label": "creator posts restricted-swap-v2 content that must be rejected: the same strategy as indented JSON (not the canonical bytes), under its correct labels",
+      "sentBy": "this script, from the impersonated creator address (NOT an app transaction, fork only)",
+      "from": "0x62D8db81d2E4a137a4f8662cA51BDbc80ED36c4E",
+      "to": "0xB1BE0326E007e2719CdBBd61D8E26356d39F28ed",
+      "call": "publish(series 0x2b1c1b114e825c6b05109b6fef3ab7cbf5bbac6121650575fed0db90ef173d71, version 2, chain 1952, adapter label 0x4c67d56e5fc5a496213ae3b235344d1ed3253bd680e4e6d628e4073ec9e026fd, policy label 0xea4eef29c91ed8a5a6353d38af3e23a59008f8f430e281bf74b47af3897d7a60, 1629 bytes)",
+      "hash": "0x37d24a892d4e233cb510d2cc38d04b05224281c3a27147c2fd68ddb4324cc9d3",
+      "block": "47319167",
+      "status": "success",
+      "gasUsed": "1280244"
+    },
+    {
+      "label": "creator posts restricted-swap-v2 content that must be rejected: the same strategy with an added \"operator\" field naming the creator, under its correct labels",
+      "sentBy": "this script, from the impersonated creator address (NOT an app transaction, fork only)",
+      "from": "0x62D8db81d2E4a137a4f8662cA51BDbc80ED36c4E",
+      "to": "0xB1BE0326E007e2719CdBBd61D8E26356d39F28ed",
+      "call": "publish(series 0x2b1c1b114e825c6b05109b6fef3ab7cbf5bbac6121650575fed0db90ef173d71, version 3, chain 1952, adapter label 0x4c67d56e5fc5a496213ae3b235344d1ed3253bd680e4e6d628e4073ec9e026fd, policy label 0xea4eef29c91ed8a5a6353d38af3e23a59008f8f430e281bf74b47af3897d7a60, 1437 bytes)",
+      "hash": "0xd62c3a53c11ea1ea908abb37c4694252ac6965815743347ed1a16a2edd0e0d4d",
+      "block": "47319168",
+      "status": "success",
+      "gasUsed": "1143961"
+    }
+  ],
+  "walletTotals": {
+    "demo owner": {
+      "transactionsSent": 2,
+      "requests": 111
+    },
+    "fresh wallet": {
+      "transactionsSent": 0,
+      "requests": 45
+    }
+  },
+  "pageProblems": [],
+  "crash": "ContractFunctionExecutionError: The contract function \"executionQuote\" reverted.\n\nError: QuoteExpired()\n \nContract Call:\n  address:   0xf2e6d955158fe77252713d982f9d376f467e7cd3\n  function:  executionQuote(address tokenIn, uint256 amountIn)\n  args:                    (0x3a5f909912c4adbee8776264e6b9fad130321b26, 50000000000000000)\n\nDocs: https://viem.sh/docs/contract/readContract\nDetails: execution reverted: custom error 0x8727a7f9\nVersion: viem@2.58.6\n    at getContractError (file:///Users/joshua/Peridot/OKX/peridot-xlayer-preview/node_modules/viem/_esm/utils/errors/getContractError.js:34:12)\n    at readContract (file:///Users/joshua/Peridot/OKX/peridot-xlayer-preview/node_modules/viem/_esm/actions/public/readContract.js:58:15)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async operatorCall (file:///Users/joshua/Peridot/OKX/peridot-xlayer-preview/apps/web/scripts/strategy-gate.mjs:416:27)\n    at async Object.simulate (file:///Users/joshua/Peridot/OKX/peridot-xlayer-preview/apps/web/scripts/strategy-gate.mjs:420:18)\n    at async scenario (file:///Users/joshua/Peridot/OKX/peridot-xlayer-preview/apps/web/scripts/strategy-gate.mjs:1162:29)\n    at async file:///Users/joshua/Peridot/OKX/peridot-xlayer-preview/apps/web/scripts/strategy-gate.mjs:1341:26\n    at async withBuild (file:///Users/joshua/Peridot/OKX/peridot-xlayer-preview/apps/web/scripts/strategy-gate.mjs:276:12)\n    at async file:///Users/joshua/Peridot/OKX/peridot-xlayer-preview/apps/web/scripts/strategy-gate.mjs:1311:3"
+}

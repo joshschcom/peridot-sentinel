@@ -1,0 +1,5 @@
+ok empty-wallet /connect @1440 7343 ms
+ok empty-wallet /connect @390 6556 ms
+ok demo-owner-watch-only /connect @1440 6360 ms
+ok demo-owner-watch-only /connect @390 6905 ms
+testnet-live: all checks passed. [{"okxSwitches":{"portfolio":{"1":true,"196":true,"501":true,"8453":false},"quote":true}},{"wallet":"empty-wallet","width":1440,"judge":{"state":"ok","campaign":"judge-01","owner":"0x36bdf2AF3aAa8113c34a6d0168769F6Cc695D50B","operator":"0x2c7E78e47deBC84eFac28D336f98d54b4c1FCE88","block":"47654374","markets":[{"key":"A","controller":"0xfa1b92bdA3eDE700a38917238749D1d47990A1C4","account":"0xb7

@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { PortfolioDraftLink } from "@/components/portfolio/draft-link";
 import { useEffect, useState } from "react";
 import { AmountInput } from "@/components/domain/amount-input";
 import { Sheet } from "@/components/ui/sheet";
@@ -7,14 +8,14 @@ import { LtvMeter } from "@/components/domain/ltv-meter";
 import { Amount, marketTitle, tokenAmount, usdOf } from "@/components/domain/market-bits";
 import { PolicyRules } from "@/components/domain/policy-card";
 import { LogCoverageText, MergedCoverageText } from "@/components/domain/log-coverage";
-import { ACTIVE_STATUS_LABEL, useActiveStrategies } from "@/components/domain/strategy-bits";
-import { Badge, Button, ButtonLink, Card, CardHeader, DefinitionRow, EmptyState, ExampleTag, Notice, Skeleton, Stat, Value, cx } from "@/components/ui/core";
-import { IconArrowRight, IconBot, IconCheck, IconLock, IconShield } from "@/components/ui/icons";
+import { useActiveStrategies } from "@/components/domain/strategy-bits";
+import { Badge, Button, ButtonLink, DefinitionRow, EmptyState, ExampleTag, Notice, Skeleton, Value, cx } from "@/components/ui/core";
+import { IconArrowRight, IconBot, IconCheck, IconChevronDown, IconLock, IconShield, IconSpinner } from "@/components/ui/icons";
 import { TxFeedback } from "@/components/domain/tx-feedback";
 import { useChainTx } from "@/hooks/use-chain-tx";
 import { useAccounts, useActivity, useMarket, useMarkets } from "@/hooks/use-data";
 import { useEnvironment } from "@/hooks/use-environment";
-import { MainnetPilotAvailability } from "@/components/domain/mainnet-pilot";
+import { MainnetPilotNotice } from "@/components/domain/mainnet-pilot";
 import { FAUCET_URL, WRITE_CHAIN_ID } from "@/lib/chains";
 import { services } from "@/services";
 import { createAccountPlan, withdrawPlan } from "@/services/chain/plans";
@@ -28,16 +29,17 @@ import { positionLtv } from "./market-detail";
 import { OkxQuote } from "./okx-quote";
 import { OtherNetworks } from "./other-networks";
 import { Portfolio } from "./portfolio";
-import { SentinelHeader } from "./sentinel-common";
 import { EmergencyStop } from "./strategies";
 import { ActiveStrategies } from "./strategy-active";
 import { V2EmergencyStop } from "./v2-stop";
 
 /**
- * Portfolio: the primary dashboard (DECISIONS D23).
+ * Portfolio: the primary dashboard (DECISIONS D23; hierarchy per the run-10 redesign spec §9).
  * In Mainnet (196) mode, shows ONLY real read-only mainnet wallet portfolio via OKX Onchain OS, indicative mainnet
- * quote, and Mainnet Pilot Availability — never testnet mock balances.
- * In Testnet (1952) mode (default), shows live testnet Sentinel accounts, positions, strategies, budgets, and stops.
+ * quote, and the closed-pilot disclosure — never testnet mock balances.
+ * In Testnet (1952) mode (default): the balance, the account actions, active strategies, positions, recent activity,
+ * the emergency stop and the accounts. Grant-by-grant budgets and policy text live on Strategies and behind each
+ * account's "Limits, policy and automation".
  */
 export function PortfolioHome() {
   const { isMainnet } = useEnvironment();
@@ -45,28 +47,33 @@ export function PortfolioHome() {
   return <TestnetPortfolio />;
 }
 
+const PAGE_LABEL = "text-[0.9375rem] font-medium text-muted";
+
 function MainnetPortfolio() {
   const { setEnv } = useEnvironment();
   return (
-    <div className="space-y-6" data-testid="mainnet-portfolio" data-env="mainnet" data-writes-enabled="false">
-      <SentinelHeader
-        eyebrow="Personal · X Layer Mainnet (196)"
-        title="Portfolio"
-        description="Read-only mainnet wallet balances via OKX Onchain OS across X Layer, Ethereum and Solana (Base disabled). Testnet mock balances are completely excluded from this view."
-        actions={
-          <>
-            <ButtonLink href="/circuits" variant="secondary">
-              TapeOut Circuits (196)
-            </ButtonLink>
-            <Button onClick={() => setEnv("testnet")} data-testid="mainnet-portfolio-switch-testnet">
-              Switch to Testnet (1952)
-            </Button>
-          </>
-        }
-      />
+    <div className="space-y-10" data-testid="mainnet-portfolio" data-env="mainnet" data-writes-enabled="false">
+      <header className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0">
+          <h1 className={PAGE_LABEL}>Portfolio</h1>
+          <p className="title mt-3">Mainnet wallet balances</p>
+          <p className="mt-2 max-w-xl text-[0.9375rem] text-muted">Read-only, through OKX Onchain OS. Testnet mock balances are never shown in this view.</p>
+        </div>
+        <div className="flex shrink-0 flex-wrap gap-2">
+          <PortfolioDraftLink />
+          <ButtonLink href="/circuits" variant="secondary">
+            TapeOut Circuits (196)
+          </ButtonLink>
+          <Button variant="secondary" onClick={() => setEnv("testnet")} data-testid="mainnet-portfolio-switch-testnet">
+            Switch to Testnet (1952)
+          </Button>
+        </div>
+      </header>
       <OtherNetworks mode="mainnet" />
-      <OkxQuote />
-      <MainnetPilotAvailability />
+      <div className="grid gap-4 lg:grid-cols-2">
+        <OkxQuote />
+        <MainnetPilotNotice />
+      </div>
     </div>
   );
 }
@@ -81,50 +88,39 @@ function TestnetPortfolio() {
   const stoppable = (list ?? []).filter((account) => account.autoRepayTriggerBps > 0 || account.operators.some((grant) => !grant.revoked));
 
   return (
-    <div className="space-y-6" data-testid="portfolio-home">
-      <SentinelHeader
-        eyebrow="Personal"
-        title="Portfolio"
-        description="Your positions, the strategies acting on them, and what those strategies are still allowed to do. You own the accounts; software only acts inside the grants you signed."
-        actions={
-          <>
-            <ButtonLink href="/discover" variant="secondary" data-testid="portfolio-discover">
-              Discover strategies
-            </ButtonLink>
-            <ButtonLink href="/strategies#create" data-testid="portfolio-create">
-              Create strategy
-            </ButtonLink>
-          </>
-        }
-      />
+    <div className="space-y-14" data-testid="portfolio-home">
       {accounts.isPending ? (
-        <div className="space-y-4" data-loading>
-          <Skeleton className="h-40" />
+        <div className="space-y-6" data-loading>
+          <h1 className={PAGE_LABEL}>Portfolio</h1>
+          <Skeleton className="h-20 max-w-sm" />
           <Skeleton className="h-64" />
         </div>
-      ) : chain && !connected ? (
-        <>
-          <Onboarding connected={false} accounts={0} strategies={0} supplied={false} />
-          <p className="text-sm text-muted" data-testid="portfolio-disconnected">Connect a wallet to see your positions, strategies and budgets. Nothing is shown in their place: this page has no example numbers when it reads a real deployment.</p>
-        </>
+      ) : !connected && chain ? (
+        <Onboarding connected={false} accounts={0} strategies={0} supplied={false} />
       ) : list === null ? (
-        <EmptyState title="Account data unavailable">{accounts.data?.status === "unavailable" ? accounts.data.reason : "Your accounts could not be loaded."}</EmptyState>
+        <>
+          <h1 className={PAGE_LABEL}>Portfolio</h1>
+          <EmptyState title="Account data unavailable">{accounts.data?.status === "unavailable" ? accounts.data.reason : "Your accounts could not be loaded."}</EmptyState>
+        </>
       ) : (
         <>
-          {(chain && !connected) || list.length === 0 || (!active.loading && active.strategies.length === 0) ? <Onboarding connected={connected || !chain} accounts={list.length} strategies={active.loading ? null : active.strategies.length} supplied={list.some((account) => account.position.collateralSupplied > 0n || account.position.debt > 0n)} /> : null}
           <Summary accounts={list} />
+          {list.length === 0 || (!active.loading && active.strategies.length === 0) ? <Onboarding connected={connected || !chain} accounts={list.length} strategies={active.loading ? null : active.strategies.length} supplied={list.some((account) => account.position.collateralSupplied > 0n || account.position.debt > 0n)} /> : null}
           <ActiveStrategies compact />
-          <Budgets />
           <Portfolio accounts={list} />
           <RecentOperations />
-          <section id="stop" className="scroll-mt-28 space-y-3" data-testid="portfolio-stop">
-            <h2 className="text-lg font-semibold tracking-tight">Emergency revocation</h2>
-            {chain && stoppable.length === 0 ? <p className="text-sm text-muted" data-testid="portfolio-stop-empty">{list.length === 0 ? "You have no Sentinel account, so nothing can act for you." : "Nothing to stop on your v1 accounts: no operator was found and no trigger is set."} A stop is always one page away on <Link href="/strategies#stop" className="text-fg underline underline-offset-4">Strategies</Link>.</p> : null}
-            {chain ? stoppable.map((account) => <EmergencyStop key={account.marketId} account={account} />) : <p className="text-sm text-muted">Example data: the emergency stop sends real transactions and is available once the app reads a deployment. See <Link href="/strategies#stop" className="text-fg underline underline-offset-4">Strategies</Link>.</p>}
-            <V2EmergencyStop />
+          <section id="stop" className="scroll-mt-28" data-testid="portfolio-stop">
+            <h2 className="section-title">Emergency stop</h2>
+            {chain && stoppable.length === 0 ? <p className="mt-2 text-sm text-muted" data-testid="portfolio-stop-empty">{list.length === 0 ? "You have no Sentinel account, so nothing can act for you." : "Nothing to stop on your v1 accounts: no operator was found and no trigger is set."} A stop is always one page away on <Link href="/strategies#stop" className="text-fg underline underline-offset-4">Strategies</Link>.</p> : null}
+            {chain ? null : <p className="mt-2 text-sm text-muted">Example data: the emergency stop sends real transactions and is available once the app reads a deployment. See <Link href="/strategies#stop" className="text-fg underline underline-offset-4">Strategies</Link>.</p>}
+            {/* One group, one row per account: the control is always on the overview, the explanation one tap away. */}
+            <div className="mt-2 divide-y divide-line border-y border-line empty:hidden" data-testid="portfolio-stop-controls">
+              {chain ? stoppable.map((account) => <EmergencyStop key={account.marketId} account={account} compact />) : null}
+              <V2EmergencyStop compact />
+            </div>
           </section>
           <section id="accounts" className="scroll-mt-28 space-y-6">
-            <h2 className="text-lg font-semibold tracking-tight">Your accounts</h2>
+            <h2 className="section-title">Accounts</h2>
             {list.length === 0 && !chain ? <p className="text-sm text-muted">No example account.</p> : null}
             {list.map((account) => (
               <AccountView key={account.marketId} account={account} />
@@ -134,134 +130,188 @@ function TestnetPortfolio() {
         </>
       )}
       <OtherNetworks />
-      <HowItWorks />
     </div>
   );
 }
 
-/** First steps, each marked done only from state the app has actually read. */
+/**
+ * First steps, each marked done only from state the app has actually read. A visitor without a wallet gets one
+ * action (connect); after that the next open step is offered on its own, never four cards at once.
+ */
 function Onboarding({ connected, accounts, strategies, supplied }: { connected: boolean; accounts: number; strategies: number | null; supplied: boolean }) {
   const gate = useWriteGate("account");
-  const steps: Array<{ title: string; body: React.ReactNode; done: boolean; action?: React.ReactNode }> = [
+  const steps: Array<{ title: string; short: string; body: React.ReactNode; done: boolean; action?: React.ReactNode }> = [
     {
       title: "Connect a wallet on X Layer testnet",
+      short: "Connect",
       body: (
         <>
-          Use the Connect wallet button at the top. Transactions need a little test OKB for fees{FAUCET_URL ? <> (<a href={FAUCET_URL} target="_blank" rel="noreferrer" className="text-fg underline underline-offset-4">faucet</a>)</> : null}. Test tokens have no value.
+          Transactions need a little test OKB for fees{FAUCET_URL ? <> (<a href={FAUCET_URL} target="_blank" rel="noreferrer" className="text-fg underline underline-offset-4">faucet</a>)</> : null}. Test tokens have no value.
         </>
       ),
       done: connected,
     },
-    { title: "Create a Sentinel account", body: "A smart account you own, one per lending market. It holds your position and enforces your personal policy on every risk-increasing action.", done: accounts > 0, action: <ButtonLink href="#accounts" size="sm" variant="secondary">Create an account</ButtonLink> },
-    { title: "Fund it and open a position", body: "Supply collateral or lend through Earn, or borrow through Borrow. The account holds the position; withdrawals always pay you.", done: supplied, action: <ButtonLink href="/markets?view=earn" size="sm" variant="secondary">Open Earn</ButtonLink> },
-    { title: "Put a strategy on it", body: "Adopt a template, such as debt protection, by signing a bounded, expiring grant for an operator you choose. Or start from Discover.", done: (strategies ?? 0) > 0, action: <ButtonLink href="/strategies#create" size="sm">Create a strategy</ButtonLink> },
+    { title: "Create a Sentinel account", short: "Create account", body: "A smart account you own, one per lending market. It enforces your policy on every risk-increasing action.", done: accounts > 0, action: <ButtonLink href="#accounts">Create an account</ButtonLink> },
+    { title: "Fund it and open a position", short: "Fund", body: "Supply collateral or lend through Earn, or borrow through Borrow. Withdrawals always pay you.", done: supplied, action: <ButtonLink href="/markets?view=earn">Open Earn</ButtonLink> },
+    { title: "Put a strategy on it", short: "Add a strategy", body: "Adopt a template by signing a bounded, expiring grant for an operator you choose.", done: (strategies ?? 0) > 0, action: <ButtonLink href="/strategies#create">Create a strategy</ButtonLink> },
   ];
   const next = steps.findIndex((step) => !step.done);
+  const progress = (
+    <ol className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[0.8125rem] sm:justify-start" data-testid="onboarding-steps">
+      {steps.map((step, index) => (
+        <li key={step.title} className={cx("flex items-center gap-2", step.done ? "text-muted" : index === next ? "font-medium text-fg" : "text-faint")} data-step={index} data-done={String(step.done)} title={step.title}>
+          <span className={cx("grid size-5 shrink-0 place-items-center rounded-full text-[0.6875rem]", step.done ? "bg-success-soft text-success" : index === next ? "bg-inverse text-on-inverse" : "bg-raised text-muted")}>{step.done ? <IconCheck size={12} strokeWidth={2.6} /> : index + 1}</span>
+          {step.short}
+        </li>
+      ))}
+    </ol>
+  );
+  if (next <= 0) {
+    return (
+      <section className="mx-auto flex max-w-2xl flex-col items-center py-10 text-center sm:py-20" data-testid="portfolio-onboarding" data-next={next}>
+        <h1 className={PAGE_LABEL}>Portfolio</h1>
+        <h2 className="headline mt-5">Build your portfolio.</h2>
+        <p className="lede mt-5 max-w-md" data-testid="portfolio-disconnected">
+          Choose your assets and how to manage them. You can save a plan before connecting a wallet.
+        </p>
+        <div className="mt-9 flex flex-col items-center gap-3 xs:flex-row">
+          <PortfolioDraftLink />
+          <ButtonLink href="/discover" size="lg" variant="secondary" data-testid="portfolio-discover">
+            Explore strategies
+          </ButtonLink>
+        </div>
+        <div className="mt-12">{progress}</div>
+      </section>
+    );
+  }
+  const step = steps[next];
+  if (!step) return null;
   return (
-    <Card as="section" className="p-5 sm:p-7" data-testid="portfolio-onboarding" data-next={next}>
-      <p className="eyebrow">Getting started</p>
-      <h2 className="mt-2 text-xl font-semibold tracking-tight">{next <= 0 ? "Put your portfolio on autopilot, on your terms" : "Finish setting up"}</h2>
-      <ol className="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        {steps.map((step, index) => (
-          <li key={step.title} className={cx("flex flex-col rounded-control border p-4", index === next ? "border-line-strong" : "border-line")} data-step={index} data-done={String(step.done)}>
-            <div className="flex items-center gap-2 text-sm font-medium">
-              <span className={cx("grid size-6 shrink-0 place-items-center rounded-full text-xs", step.done ? "bg-success-soft text-success" : "bg-raised text-muted")}>{step.done ? <IconCheck size={13} strokeWidth={2.6} /> : index + 1}</span>
-              {step.title}
-            </div>
-            <p className="mt-2 flex-1 text-[0.8125rem] text-muted">{step.body}</p>
-            {step.action && index === next ? <div className="mt-3">{step.action}</div> : null}
-          </li>
-        ))}
-      </ol>
+    <section className="rounded-card bg-subtle p-5 sm:p-7" data-testid="portfolio-onboarding" data-next={next}>
+      <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <p className="text-[0.8125rem] text-muted">
+            Step {next + 1} of {steps.length}
+          </p>
+          <h2 className="mt-1 text-xl font-semibold tracking-tight">{step.title}</h2>
+          <p className="mt-1.5 max-w-xl text-sm text-muted">{step.body}</p>
+        </div>
+        {step.action ? <div className="shrink-0">{step.action}</div> : null}
+      </div>
+      <div className="mt-6 border-t border-line pt-4">{progress}</div>
       {gate.allowed || gate.reason === "disconnected" ? null : <p className="mt-4 text-[0.8125rem] text-muted">{gate.message}</p>}
-    </Card>
+    </section>
   );
 }
 
-/** Headline figures. The value covers v1 Sentinel accounts only, at the markets' mock prices; it says so. */
+/**
+ * The balance, its accurate name, an allocation bar and the account actions. The value covers v1 Sentinel accounts
+ * only, at the markets' mock prices; the line under the figure says so.
+ */
 function Summary({ accounts }: { accounts: SentinelAccount[] }) {
   const markets = useMarkets();
   const active = useActiveStrategies();
   const chain = services.account.source === "chain";
   const list = markets.data?.status === "ok" ? markets.data.value : null;
   let net: Maybe<bigint> = accounts.length === 0 ? unavailable("No Sentinel account") : list ? ok(0n) : unavailable("Market prices are not loaded");
+  // The same three sums the net figure is made of, kept apart for the allocation bar.
+  let parts: Maybe<[bigint, bigint, bigint]> = accounts.length === 0 ? unavailable("No Sentinel account") : list ? ok([0n, 0n, 0n]) : unavailable("Market prices are not loaded");
   for (const account of accounts) {
     const m = list?.find((entry) => entry.id === account.marketId);
     if (!m) {
       net = unavailable("A market of one account could not be read");
+      parts = unavailable("A market of one account could not be read");
       break;
     }
     const p = account.position;
-    const value = mapMaybe(all2(all2(usdOf(ok(p.collateralSupplied + p.idleCollateral), m.collateral.token, m.collateral.price), usdOf(ok(p.idleDebtAsset + p.lent), m.debt.token, m.debt.price)), usdOf(ok(p.debt), m.debt.token, m.debt.price)), ([[c, i], d]) => c + i - d);
+    const each = all2(all2(usdOf(ok(p.collateralSupplied + p.idleCollateral), m.collateral.token, m.collateral.price), usdOf(ok(p.idleDebtAsset + p.lent), m.debt.token, m.debt.price)), usdOf(ok(p.debt), m.debt.token, m.debt.price));
+    const value = mapMaybe(each, ([[c, i], d]) => c + i - d);
     net = mapMaybe(all2(net, value), ([sum, v]) => sum + v);
+    parts = mapMaybe(all2(parts, each), ([[sc, si, sd], [[c, i], d]]) => [sc + c, si + i, sd + d] as [bigint, bigint, bigint]);
   }
   const running = active.strategies.filter((entry) => entry.status === "active");
   const operators = new Set(active.strategies.map((entry) => entry.operator ?? entry.id)).size;
+  const assets = parts.status === "ok" ? parts.value[0] + parts.value[1] : 0n;
+  const share = (part: bigint) => `${Number((part * 10_000n) / assets) / 100}%`;
   return (
-    <Card as="section" className="p-5 sm:p-7" data-testid="portfolio-summary" data-accounts={accounts.length} data-strategies={active.loading ? "" : active.strategies.length} data-active={active.loading ? "" : running.length}>
-      <div className="grid gap-x-8 gap-y-6 md:grid-cols-[1.1fr_1fr]">
-        <div>
-          <div className="flex items-center gap-2 text-sm text-muted">
-            Portfolio value {chain ? null : <ExampleTag />}
-          </div>
-          <div className="num mt-1 text-4xl font-semibold tracking-tight sm:text-5xl" data-testid="portfolio-value">
-            {accounts.length === 0 ? <span className="text-faint">—</span> : <Value of={net}>{(v) => formatUsd(v)}</Value>}
-          </div>
-          <p className="mt-2 max-w-md text-[0.8125rem] text-muted">
-            {accounts.length === 0 ? "No Sentinel account yet." : "Net of your v1 Sentinel accounts: collateral, lent and idle funds minus debt, at each market's mock test price."} Test tokens have no real value. A v2 account's tokens are listed under Positions and are not part of this figure.
-          </p>
-        </div>
-        <div className="grid grid-cols-2 gap-x-6 gap-y-5">
-          <Stat label="Sentinel accounts" value={accounts.length} sub={accounts.length === 1 ? "One lending market" : "One per lending market"} />
-          <Stat label="Active strategies" value={active.loading ? "…" : running.length} sub={active.loading ? undefined : active.strategies.length > running.length ? `${active.strategies.length - running.length} expired, spent or without a trigger` : "Derived from on-chain grants"} />
-          <Stat label="Automation" value={active.loading ? "…" : operators === 0 ? "Off" : `${operators} operator${operators === 1 ? "" : "s"}`} sub={operators === 0 ? "Nothing can act for you" : "Can act inside its grant only"} />
-          <Stat label="Can withdraw" value="Only you" sub="No grant includes withdrawal" />
-        </div>
+    <section data-testid="portfolio-summary" data-accounts={accounts.length} data-strategies={active.loading ? "" : active.strategies.length} data-active={active.loading ? "" : running.length}>
+      <div className="flex items-center justify-between gap-4">
+        <h1 className={PAGE_LABEL}>Portfolio</h1>
+        <PortfolioDraftLink existing={accounts.length > 0} />
       </div>
-    </Card>
+      <div className="figure mt-3" data-testid="portfolio-value">
+        {accounts.length === 0 ? <span className="text-faint">—</span> : <Value of={net}>{(v) => formatUsd(v)}</Value>}
+      </div>
+      <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted" data-testid="portfolio-value-name">
+        {accounts.length === 0 ? "No Sentinel account yet." : "Sentinel accounts, net of debt, at mock test prices."} Test tokens have no real value. {chain ? null : <ExampleTag />}
+      </p>
+      {accounts.length > 0 ? (
+        <details className="group mt-1 text-[0.8125rem]" data-testid="portfolio-value-details">
+          <summary className="inline-flex min-h-7 items-center gap-1 text-faint hover:text-fg">
+            What this includes <IconChevronDown size={13} className="transition-transform group-open:rotate-180" />
+          </summary>
+          <p className="max-w-xl text-muted">The net of your v1 Sentinel accounts: collateral, lent and idle funds minus debt, at each market&apos;s mock test price. A v2 account&apos;s tokens are listed under Positions and are not part of it.</p>
+        </details>
+      ) : null}
+
+      {parts.status === "ok" && assets > 0n ? (
+        <div className="mt-7 max-w-xl" data-testid="portfolio-allocation">
+          <div className="flex h-2 gap-1 overflow-hidden rounded-full" aria-hidden="true">
+            {parts.value[0] > 0n ? <span className="rounded-full bg-fg" style={{ width: share(parts.value[0]) }} /> : null}
+            {parts.value[1] > 0n ? <span className="rounded-full bg-line-strong" style={{ width: share(parts.value[1]) }} /> : null}
+          </div>
+          <dl className="num mt-3 flex flex-wrap gap-x-6 gap-y-1.5 text-[0.8125rem] text-muted">
+            <div className="flex items-center gap-2">
+              <span className="size-2 rounded-full bg-fg" aria-hidden="true" />
+              <dt>Collateral</dt>
+              <dd className="text-fg">{formatUsd(parts.value[0])}</dd>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="size-2 rounded-full bg-line-strong" aria-hidden="true" />
+              <dt>Idle and lent</dt>
+              <dd className="text-fg">{formatUsd(parts.value[1])}</dd>
+            </div>
+            <div className="flex items-center gap-2">
+              <dt>Debt</dt>
+              <dd className="text-fg">{formatUsd(parts.value[2])}</dd>
+            </div>
+          </dl>
+        </div>
+      ) : null}
+
+      <div className="mt-8 grid grid-cols-3 gap-2 sm:flex sm:flex-wrap" data-testid="portfolio-actions">
+        <ButtonLink href="/strategies#create" className="col-span-3" data-testid="portfolio-create">
+          Create strategy
+        </ButtonLink>
+        <ButtonLink href="/markets?view=earn" variant="secondary">
+          Earn
+        </ButtonLink>
+        <ButtonLink href="/markets?view=borrow" variant="secondary">
+          Borrow
+        </ButtonLink>
+        <ButtonLink href="/trade" variant="secondary">
+          Trade
+        </ButtonLink>
+      </div>
+
+      <dl className="mt-10 grid grid-cols-2 gap-x-8 gap-y-6 border-t border-line pt-6 md:grid-cols-4">
+        <Fact label="Accounts" value={accounts.length} />
+        <Fact label="Active strategies" value={active.loading ? "…" : running.length} sub={active.loading || active.strategies.length <= running.length ? undefined : `${active.strategies.length - running.length} expired, spent or without a trigger`} />
+        <Fact label="Automation" value={active.loading ? "…" : operators === 0 ? "Off" : `${operators} operator${operators === 1 ? "" : "s"}`} />
+        <Fact label="Withdrawals" value="Only you" />
+      </dl>
+
+    </section>
   );
 }
 
-/**
- * Capital a strategy may still move. These are the contracts' own numbers: the budget left on each grant, and the
- * most that could move right now given the funds actually in the account. It is an upper bound, not a forecast.
- */
-function Budgets() {
-  const active = useActiveStrategies();
-  const rows = active.strategies;
-  if (active.loading || rows.length === 0) return null;
+function Fact({ label, value, sub }: { label: string; value: React.ReactNode; sub?: string }) {
   return (
-    <Card as="section" data-testid="portfolio-budgets">
-      <CardHeader eyebrow="Authorisations" title="What your strategies may still move" description="Per grant, straight from the account contracts. A budget only goes down as it is used; it is a ceiling, not an allocation that is invested somewhere." action={rows.some((entry) => entry.example) ? <ExampleTag /> : null} />
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[36rem] text-left text-sm">
-          <thead className="text-xs text-muted">
-            <tr className="border-b border-line">
-              <th scope="col" className="px-5 py-2.5 font-medium sm:px-6">Strategy</th>
-              <th scope="col" className="px-3 py-2.5 text-right font-medium">Budget left</th>
-              <th scope="col" className="px-3 py-2.5 text-right font-medium">Usable right now</th>
-              <th scope="col" className="px-5 py-2.5 text-right font-medium sm:px-6">Ends</th>
-            </tr>
-          </thead>
-          <tbody className="num divide-y divide-line">
-            {rows.map((entry) => (
-              <tr key={entry.id} data-budget-row={entry.id}>
-                <td className="px-5 py-3 sm:px-6">
-                  <span className="font-medium">{entry.title}</span> <span className="text-muted">· {entry.accountKind.replace("Sentinel account ", "")}</span>
-                </td>
-                <td className="px-3 py-3 text-right">
-                  {entry.budgetLeft}
-                  {entry.budgetOf ? <span className="text-muted"> of {entry.budgetOf}</span> : null}
-                </td>
-                <td className="px-3 py-3 text-right">{entry.status !== "active" ? <span className="text-faint">{ACTIVE_STATUS_LABEL[entry.status]}</span> : (entry.usableNow ?? <span className="text-faint">Not derivable</span>)}</td>
-                <td className="px-5 py-3 text-right sm:px-6">{entry.expires}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <p className="border-t border-line px-5 py-3 text-xs text-faint sm:px-6">"Usable right now" is the smallest of the budget left and the funds in the account the grant can spend (for a repayment: idle funds and outstanding debt, and only once the trigger is met; for a swap: the per-swap limit and the idle input token). "Budget left of" shows the original budget only when the grant's event is in the blocks this app has read.</p>
-    </Card>
+    <div className="min-w-0">
+      <dt className="text-[0.8125rem] text-muted">{label}</dt>
+      <dd className="num mt-1 text-xl font-semibold tracking-tight">{value}</dd>
+      {sub ? <dd className="mt-0.5 text-xs text-faint">{sub}</dd> : null}
+    </div>
   );
 }
 
@@ -271,47 +321,45 @@ function RecentOperations() {
   const fixture = services.activity.source === "fixture";
   const entries = (feed?.entries ?? []).slice(0, 5);
   return (
-    <Card as="section" data-testid="portfolio-recent" data-count={activity.isPending ? "" : entries.length}>
-      <CardHeader
-        eyebrow="Activity"
-        title="Recent operations"
-        description="The latest actions by you or an operator on your accounts, with their outcome."
-        action={
-          <Link href="/activity" className="text-sm font-medium underline underline-offset-4">
-            All activity
-          </Link>
-        }
-      />
+    <section className="space-y-4" data-testid="portfolio-recent" data-count={activity.isPending ? "" : entries.length}>
+      <div className="flex items-baseline justify-between gap-4">
+        <h2 className="section-title">Recent activity</h2>
+        <Link href="/activity" className="text-[0.8125rem] font-medium text-muted underline underline-offset-4 hover:text-fg">
+          All activity
+        </Link>
+      </div>
       {activity.isPending ? (
-        <Skeleton className="m-5 h-20" />
+        <p className="flex items-center gap-2 border-y border-line py-4 text-sm text-muted" data-testid="portfolio-recent-loading">
+          <IconSpinner size={15} /> Reading recent activity from the chain…
+        </p>
       ) : feed === null ? (
-        <p className="p-5 text-sm text-muted sm:p-6">{activity.data?.status === "unavailable" ? activity.data.reason : "Activity could not be loaded."}</p>
+        <p className="text-sm text-muted">{activity.data?.status === "unavailable" ? activity.data.reason : "Activity could not be loaded."}</p>
       ) : entries.length === 0 ? (
-        <p className="p-5 text-sm text-muted sm:p-6">No operation{feed.coverage && !feed.coverage.complete ? " was found in the blocks that were read" : " yet"}.</p>
+        <p className="border-y border-line py-4 text-sm text-muted">No operation{feed.coverage && !feed.coverage.complete ? " was found in the blocks that were read" : " yet"}.</p>
       ) : (
-        <ul className="divide-y divide-line">
+        <ul className="divide-y divide-line border-y border-line">
           {entries.map((entry) => (
-            <li key={entry.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-5 py-3 text-sm sm:px-6" data-recent={entry.id}>
-              <span className="flex min-w-0 flex-wrap items-center gap-2">
-                <Badge tone={entry.result === "allowed" ? "success" : "warning"}>{entry.result === "allowed" ? "Allowed" : entry.result === "rejected" ? "Rejected" : "Failed"}</Badge>
-                <Badge tone="outline">{entry.actor === "operator" ? "Operator" : "You"}</Badge>
-                <span className="min-w-0">{entry.title}</span>
-                {fixture ? <ExampleTag /> : null}
+            <li key={entry.id} className="flex items-center justify-between gap-4 py-3.5 text-sm" data-recent={entry.id}>
+              <span className="flex min-w-0 items-center gap-3">
+                <span className={cx("size-2 shrink-0 rounded-full", entry.result === "allowed" ? "bg-success" : "bg-danger")} aria-hidden="true" />
+                <span className="min-w-0">
+                  <span className="block truncate font-medium">{entry.title}</span>
+                  <span className="block text-xs text-faint">
+                    {entry.result === "allowed" ? "Allowed" : entry.result === "rejected" ? "Rejected" : "Failed"} · {entry.actor === "operator" ? "Operator" : "You"}
+                    {fixture ? <ExampleTag className="ml-2" /> : null}
+                  </span>
+                </span>
               </span>
-              <span className="num text-[0.8125rem] text-muted">
-                {entry.amount ? `${tokenAmount(entry.amount.value, entry.amount.token)} · ` : ""}
+              <span className="num shrink-0 text-right text-[0.8125rem] text-muted">
+                {entry.amount ? <span className="block text-fg">{tokenAmount(entry.amount.value, entry.amount.token)}</span> : null}
                 {formatTime(entry.at)}
               </span>
             </li>
           ))}
         </ul>
       )}
-      {feed?.coverage && !feed.coverage.complete ? (
-        <p className="border-t border-line px-5 py-3 text-xs text-faint sm:px-6">
-          {feed.snapshot ? <MergedCoverageText feed={feed} /> : <LogCoverageText coverage={feed.coverage} />}
-        </p>
-      ) : null}
-    </Card>
+      {feed?.coverage && !feed.coverage.complete ? <p className="text-xs text-faint">{feed.snapshot ? <MergedCoverageText feed={feed} /> : <LogCoverageText coverage={feed.coverage} />}</p> : null}
+    </section>
   );
 }
 
@@ -320,7 +368,14 @@ function AccountView({ account }: { account: SentinelAccount }) {
   const gate = useWriteGate("account");
   const [withdrawing, setWithdrawing] = useState(false);
   const m = market.data?.status === "ok" ? market.data.value : null;
-  if (market.isPending) return <Skeleton className="h-96" data-loading />;
+  // A line, not a grey block: a block that size reads as a broken page while the market is being read.
+  if (market.isPending) {
+    return (
+      <p className="flex items-center gap-2 border-t border-line pt-6 text-sm text-muted" data-loading>
+        <IconSpinner size={15} /> Reading account…
+      </p>
+    );
+  }
   if (!m) return <EmptyState title="Market data unavailable">The market for this account could not be loaded.</EmptyState>;
 
   const p = account.position;
@@ -336,116 +391,123 @@ function AccountView({ account }: { account: SentinelAccount }) {
   const chain = services.account.source === "chain";
 
   return (
-    <div className="space-y-6" data-testid="sentinel-account" data-market={m.id} data-account={account.address.status === "ok" ? account.address.value : undefined}>
-      <Card as="section" className="p-5 sm:p-7">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2 text-sm text-muted">
-            <IconShield size={17} className="text-fg" />
-            <span className="font-medium text-fg">Sentinel account</span>
-            {/* The separator is dropped at phone width, where the market name wraps onto its own line. */}
-            <span aria-hidden="true" className="hidden sm:inline">·</span>
-            <Link href={marketHref} className="rounded underline-offset-4 hover:text-fg hover:underline">
-              {marketTitle(m)}, market #{m.index}
-            </Link>
-          </div>
-          <Badge tone="outline">Owner-controlled</Badge>
-        </div>
-
-        <div className="mt-6 grid gap-x-8 gap-y-6 md:grid-cols-[1.1fr_1fr]">
-          <div>
-            <div className="text-sm text-muted">Net value</div>
-            <div className="num mt-1 text-4xl font-semibold tracking-tight sm:text-5xl">
+    <div className="border-t border-line pt-6" data-testid="sentinel-account" data-market={m.id} data-account={account.address.status === "ok" ? account.address.value : undefined}>
+      <div>
+        <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
+              <IconShield size={16} className="text-fg" />
+              <span className="font-medium text-fg">Sentinel account</span>
+              <Link href={marketHref} className="rounded underline-offset-4 hover:text-fg hover:underline">
+                {marketTitle(m)}, market #{m.index}
+              </Link>
+            </div>
+            <div className="num mt-2 text-2xl font-semibold tracking-tight sm:text-[1.75rem]">
               <Value of={net}>{(v) => formatUsd(v)}</Value>
             </div>
-            <div className="num mt-2 text-sm text-muted">Valued at the market's mock test prices. Test tokens have no real value.</div>
+            <p className="mt-1 text-xs text-faint">Net value at the market&apos;s mock test prices.</p>
           </div>
-          <div className="grid grid-cols-2 gap-x-6 gap-y-5">
-            <Stat label="Collateral" value={<Amount value={p.collateralSupplied} token={m.collateral.token} />} sub={p.collateralEntered ? "Enabled as collateral" : "Not enabled"} />
-            <Stat label="Debt" value={<Amount value={p.debt} token={m.debt.token} />} sub="Includes accrued interest" />
-            <Stat label="Idle funds" value={<Amount value={p.idleDebtAsset} token={m.debt.token} />} sub={tokenAmount(p.idleCollateral, m.collateral.token)} />
-            <Stat label="Loan-to-value" value={<Value of={ltv}>{(v) => formatBps(v)}</Value>} sub="Estimate" />
+          <div className="flex flex-wrap gap-2">
+            <ButtonLink href={marketHref} size="sm" variant="secondary">
+              Supply or borrow <IconArrowRight size={15} />
+            </ButtonLink>
+            <ButtonLink href={marketHref} size="sm" variant="secondary">
+              Repay
+            </ButtonLink>
+            <Button size="sm" variant="secondary" disabled={!gate.allowed || !chain} title={gate.allowed ? undefined : gate.message} onClick={() => setWithdrawing(true)} data-testid="withdraw-open">
+              {!gate.allowed ? <IconLock size={14} /> : null} Withdraw to owner
+            </Button>
           </div>
         </div>
 
-        <LtvMeter
-          className="mt-7"
-          value={ltv}
-          markers={[
-            ...(account.autoRepayTriggerBps > 0 ? [{ bps: account.autoRepayTriggerBps, label: "Auto-repay trigger" }] : []),
-            ...(account.policy.identified ? [{ bps: account.policy.spec.params.maxLtvBps, label: "Your cap" }] : []),
-            ...(m.policy.identified ? [{ bps: m.policy.spec.params.maxLtvBps, label: "Market policy cap" }] : []),
-            { bps: m.limits.liquidationLtvBps, label: "Liquidation", tone: "danger" as const },
-          ]}
-        />
-
-        <div className="mt-7 flex flex-wrap gap-2">
-          <ButtonLink href={marketHref}>
-            Supply or borrow <IconArrowRight size={16} />
-          </ButtonLink>
-          <ButtonLink href={marketHref} variant="secondary">
-            Repay
-          </ButtonLink>
-          <Button variant="secondary" disabled={!gate.allowed || !chain} title={gate.allowed ? undefined : gate.message} onClick={() => setWithdrawing(true)} data-testid="withdraw-open">
-            {!gate.allowed ? <IconLock size={15} /> : null} Withdraw to owner
-          </Button>
-        </div>
+        <dl className="num mt-5 grid grid-cols-2 gap-x-8 gap-y-3 text-sm md:grid-cols-4">
+          <Small label="Collateral" value={<Amount value={p.collateralSupplied} token={m.collateral.token} />} sub={p.collateralEntered ? "Enabled as collateral" : "Not enabled"} />
+          <Small label="Debt" value={<Amount value={p.debt} token={m.debt.token} />} sub="Includes accrued interest" />
+          <Small label="Idle funds" value={<Amount value={p.idleDebtAsset} token={m.debt.token} />} sub={tokenAmount(p.idleCollateral, m.collateral.token)} />
+          <Small label="Loan-to-value" value={<Value of={ltv}>{(v) => formatBps(v)}</Value>} sub="Estimate" />
+        </dl>
         {chain ? <WithdrawSheet account={account} market={m} open={withdrawing} onClose={() => setWithdrawing(false)} /> : null}
-        {!gate.allowed ? <p className="mt-3 text-[0.8125rem] text-muted">{gate.message}</p> : null}
-      </Card>
-
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Card as="section">
-          <CardHeader
-            eyebrow="Set by you"
-            title="Your policy"
-            description="Checked inside the contract before the market is asked."
-            action={
-              <Link href={policyHref} className="text-sm font-medium underline underline-offset-4">
-                Edit
-              </Link>
-            }
-          />
-          <div className="p-5 sm:p-6">
-            <PolicyRules record={account.policy} />
-          </div>
-        </Card>
-
-        <Card as="section">
-          <CardHeader
-            eyebrow="Automation"
-            title="Auto-repay"
-            description="A keeper may repay debt from this account's idle funds when your trigger is reached."
-            action={operator ? operator.expired ? <Badge tone="warning">Expired</Badge> : <Badge tone="success">Authorised</Badge> : <Badge>Off</Badge>}
-          />
-          <dl className="divide-y divide-line px-5 sm:px-6">
-            <DefinitionRow label="Trigger">{account.autoRepayTriggerBps > 0 ? `Loan-to-value ≥ ${formatBps(account.autoRepayTriggerBps)}` : "Disabled"}</DefinitionRow>
-            {operator ? (
-              <>
-                <DefinitionRow label="Operator">{operator.operator.status === "ok" ? <span className="font-mono text-[0.8125rem]">{shortAddress(operator.operator.value)}</span> : operator.label}</DefinitionRow>
-                <DefinitionRow label="May">
-                  {[(operator.opsMask & (1 << Op.REPAY)) !== 0 ? "Repay" : null, (operator.opsMask & (1 << Op.BORROW)) !== 0 ? "Borrow" : null].filter(Boolean).join(", ") || "Nothing"}
-                </DefinitionRow>
-                <DefinitionRow label="Budget left">
-                  {tokenAmount(operator.remaining, m.debt.token)}
-                  {operator.granted.status === "ok" ? ` of ${tokenAmount(operator.granted.value, m.debt.token, 0)}` : ""}
-                </DefinitionRow>
-                <DefinitionRow label="Expires">
-                  {formatDay(operator.expiresAt)}
-                  {operator.expired ? " (expired)" : ""}
-                </DefinitionRow>
-              </>
-            ) : null}
-          </dl>
-          <div className="p-5 sm:p-6">
-            <Notice icon={<IconBot size={18} />} title="An operator can never withdraw">
-              Withdrawals always pay the owner, and only the owner can change the policy or permissions. Automation is not a guarantee: prices, liquidity and network conditions can prevent a repayment in time.
-            </Notice>
-            <Link href={automateHref} className="mt-4 inline-block text-sm font-medium underline underline-offset-4">
-              Manage, check or revoke
-            </Link>
-          </div>
-        </Card>
+        {!gate.allowed ? <p className="mt-4 text-[0.8125rem] text-muted">{gate.message}</p> : null}
       </div>
+
+      {/* The account's own detail view: what bounds it and who may act on it. Collapsed on the overview. */}
+      <details className="group mt-3" data-testid="account-details">
+        <summary className="flex min-h-11 items-center justify-between gap-3 text-sm text-muted hover:text-fg">
+          <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            Limits, policy and automation
+            {operator ? operator.expired ? <Badge tone="warning">Grant expired</Badge> : <Badge tone="success">Operator authorised</Badge> : null}
+          </span>
+          <IconChevronDown size={16} className="shrink-0 transition-transform group-open:rotate-180" />
+        </summary>
+        <div className="space-y-8 pt-2 pb-6">
+          <LtvMeter
+            value={ltv}
+            markers={[
+              ...(account.autoRepayTriggerBps > 0 ? [{ bps: account.autoRepayTriggerBps, label: "Auto-repay trigger" }] : []),
+              ...(account.policy.identified ? [{ bps: account.policy.spec.params.maxLtvBps, label: "Your cap" }] : []),
+              ...(m.policy.identified ? [{ bps: m.policy.spec.params.maxLtvBps, label: "Market policy cap" }] : []),
+              { bps: m.limits.liquidationLtvBps, label: "Liquidation", tone: "danger" as const },
+            ]}
+          />
+          <div className="grid gap-8 lg:grid-cols-2">
+            <section>
+              <div className="flex items-baseline justify-between gap-4">
+                <h3 className="text-sm font-semibold">Your policy</h3>
+                <Link href={policyHref} className="text-sm font-medium underline underline-offset-4">
+                  Edit
+                </Link>
+              </div>
+              <p className="mt-1 text-[0.8125rem] text-muted">Checked inside the contract before the market is asked.</p>
+              <div className="mt-4">
+                <PolicyRules record={account.policy} />
+              </div>
+            </section>
+            <section>
+              <div className="flex items-baseline justify-between gap-4">
+                <h3 className="text-sm font-semibold">Auto-repay</h3>
+                {operator ? operator.expired ? <Badge tone="warning">Expired</Badge> : <Badge tone="success">Authorised</Badge> : <Badge>Off</Badge>}
+              </div>
+              <p className="mt-1 text-[0.8125rem] text-muted">A keeper may repay debt from this account&apos;s idle funds when your trigger is reached.</p>
+              <dl className="mt-3 divide-y divide-line">
+                <DefinitionRow label="Trigger">{account.autoRepayTriggerBps > 0 ? `Loan-to-value ≥ ${formatBps(account.autoRepayTriggerBps)}` : "Disabled"}</DefinitionRow>
+                {operator ? (
+                  <>
+                    <DefinitionRow label="Operator">{operator.operator.status === "ok" ? <span className="font-mono text-[0.8125rem]">{shortAddress(operator.operator.value)}</span> : operator.label}</DefinitionRow>
+                    <DefinitionRow label="May">
+                      {[(operator.opsMask & (1 << Op.REPAY)) !== 0 ? "Repay" : null, (operator.opsMask & (1 << Op.BORROW)) !== 0 ? "Borrow" : null].filter(Boolean).join(", ") || "Nothing"}
+                    </DefinitionRow>
+                    <DefinitionRow label="Budget left">
+                      {tokenAmount(operator.remaining, m.debt.token)}
+                      {operator.granted.status === "ok" ? ` of ${tokenAmount(operator.granted.value, m.debt.token, 0)}` : ""}
+                    </DefinitionRow>
+                    <DefinitionRow label="Expires">
+                      {formatDay(operator.expiresAt)}
+                      {operator.expired ? " (expired)" : ""}
+                    </DefinitionRow>
+                  </>
+                ) : null}
+              </dl>
+              <Notice className="mt-4" icon={<IconBot size={18} />} title="An operator can never withdraw">
+                Withdrawals always pay the owner, and only the owner can change the policy or permissions. Automation is not a guarantee: prices, liquidity and network conditions can prevent a repayment in time.
+              </Notice>
+              <Link href={automateHref} className="mt-4 inline-block text-sm font-medium underline underline-offset-4">
+                Manage, check or revoke
+              </Link>
+            </section>
+          </div>
+        </div>
+      </details>
+    </div>
+  );
+}
+
+/** A secondary figure on an account: small, so the net value stays the only large number. */
+function Small({ label, value, sub }: { label: string; value: React.ReactNode; sub?: React.ReactNode }) {
+  return (
+    <div className="min-w-0">
+      <dt className="text-xs text-muted">{label}</dt>
+      <dd className="mt-0.5 font-medium break-words">{value}</dd>
+      {sub ? <dd className="text-xs text-faint">{sub}</dd> : null}
     </div>
   );
 }
@@ -520,47 +582,25 @@ function CreateAccounts({ existing }: { existing: string[] }) {
   const open = markets.data?.status === "ok" ? markets.data.value.filter((market) => !existing.includes(market.id)) : [];
   if (open.length === 0 && tx.state.phase === "idle") return null;
   return (
-    <Card as="section">
-      <CardHeader title="Create a Sentinel account" description="One account per market. The published account policy is attached at creation; you fund the account with a plain token transfer and can withdraw to your own wallet at any time." />
-      <ul className="divide-y divide-line">
+    <section className="border-t border-line pt-6" data-testid="create-accounts">
+      <h3 className="text-sm font-medium">Create a Sentinel account</h3>
+      <p className="mt-0.5 text-[0.8125rem] text-muted">One account per market, with the published account policy attached.</p>
+      <ul className="mt-2 divide-y divide-line">
         {open.map((market) => (
-          <li key={market.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-6">
+          <li key={market.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
             <div className="text-sm">
               <span className="font-medium">{marketTitle(market)}</span> <span className="text-muted">· market #{market.index}{market.active ? "" : " · inactive"}</span>
             </div>
-            <Button size="sm" disabled={!gate.allowed || tx.state.phase === "running" || market.controller.status !== "ok"} onClick={() => market.controller.status === "ok" && tx.run(createAccountPlan(market.controller.value), `Sentinel account created for market #${market.index}.`)} data-testid={`create-account-${market.id}`}>
+            <Button size="sm" variant="secondary" disabled={!gate.allowed || tx.state.phase === "running" || market.controller.status !== "ok"} onClick={() => market.controller.status === "ok" && tx.run(createAccountPlan(market.controller.value), `Sentinel account created for market #${market.index}.`)} data-testid={`create-account-${market.id}`}>
               {!gate.allowed ? <IconLock size={15} /> : null} Create account
             </Button>
           </li>
         ))}
       </ul>
-      <div className="space-y-3 p-5 sm:p-6">
+      <div className="space-y-3 pt-2">
         {!gate.allowed ? <p className="text-[0.8125rem] text-muted">{gate.message}</p> : null}
         <TxFeedback state={tx.state} chainId={WRITE_CHAIN_ID} />
       </div>
-    </Card>
-  );
-}
-
-function HowItWorks() {
-  const steps = [
-    ["Create", "One account per market, with your personal policy attached from the first block."],
-    ["Fund", "Send test tokens to the account with a plain transfer. No special deposit call."],
-    ["Supply and borrow", "The account holds the collateral and the debt. Borrowed funds settle into the account."],
-    ["Stay in control", "Withdrawals always pay the owner. Repayment is never blocked by any policy."],
-  ] as const;
-  return (
-    <Card as="section" className="p-5 sm:p-7">
-      <h2 className="text-base font-semibold tracking-tight">How a Sentinel account works</h2>
-      <ol className="mt-5 grid gap-x-6 gap-y-5 sm:grid-cols-2 lg:grid-cols-4">
-        {steps.map(([title, body], index) => (
-          <li key={title}>
-            <div className="num font-mono text-xs text-faint">0{index + 1}</div>
-            <div className="mt-2 text-sm font-medium">{title}</div>
-            <p className="mt-1 text-[0.8125rem] text-muted">{body}</p>
-          </li>
-        ))}
-      </ol>
-    </Card>
+    </section>
   );
 }

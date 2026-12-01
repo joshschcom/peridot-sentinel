@@ -8,57 +8,169 @@
 import Link from "next/link";
 import { LogCoverageText } from "@/components/domain/log-coverage";
 import { ACTIVE_STATUS_LABEL, ACTIVE_STATUS_TONE, type ActiveStrategy, operatorText, useActiveStrategies } from "@/components/domain/strategy-bits";
-import { Badge, ButtonLink, Card, CardHeader, ExampleTag, Mono, Skeleton } from "@/components/ui/core";
+import { Badge, ButtonLink, ExampleTag, Mono, Skeleton } from "@/components/ui/core";
+import { IconChevronDown, IconSpinner } from "@/components/ui/icons";
 import { shortAddress } from "@/lib/format";
 
-export function ActiveStrategies({ compact = false }: { compact?: boolean }) {
-  const state = useActiveStrategies();
+/** Status as a dot and a word on the Strategies page. Green only for a grant that can act right now. */
+const STATUS_DOT: Record<ActiveStrategy["status"], string> = { active: "bg-success", expired: "bg-warning", spent: "bg-line-strong", "trigger-off": "bg-warning" };
+
+export function ActiveStrategies({ compact = false, art, market }: { compact?: boolean; art?: React.ReactNode; market?: string }) {
+  const all = useActiveStrategies();
+  // `market`: the Manage view lists one v1 account's authorisations only (a v1 row id is `v1:<market>:<operator>`).
+  const state = market ? { ...all, strategies: all.strategies.filter((entry) => entry.id.startsWith(`v1:${market}:`)) } : all;
   return (
-    <Card as="section" id="active" className="scroll-mt-28" data-testid="active-strategies" data-count={state.loading ? "" : state.strategies.length} data-v2={state.v2}>
-      <CardHeader
-        eyebrow="On your accounts"
-        title="Active strategies"
-        description={compact ? "What operators may do on your accounts right now, read from the chain." : "What operators may do on your accounts right now: each row is an authorisation the account contract holds, with the budget it still allows and when it ends."}
-        action={state.strategies.some((entry) => entry.example) ? <ExampleTag /> : null}
-      />
+    // No box in either variant: a heading and quiet rows. Compact (the Portfolio overview) keeps its own wording.
+    <section id="active" className="scroll-mt-28" data-testid="active-strategies" data-count={state.loading ? "" : state.strategies.length} data-v2={state.v2}>
+      <div className="flex items-baseline justify-between gap-4">
+        <h2 className="section-title">{compact ? "Active strategies" : market ? "Strategies on this account" : "My strategies"}</h2>
+        {state.strategies.some((entry) => entry.example) ? <ExampleTag /> : null}
+      </div>
       {state.loading ? (
-        <Skeleton className="m-5 h-24" />
+        compact ? (
+          <Skeleton className="mt-3 h-16" />
+        ) : (
+          <p className="mt-3 flex items-center gap-2 border-y border-line py-4 text-sm text-muted">
+            <IconSpinner size={15} /> Reading your accounts…
+          </p>
+        )
       ) : state.unavailable ? (
-        <p className="p-5 text-sm text-muted sm:p-6">{state.unavailable}</p>
+        compact ? (
+          <p className="mt-3 border-y border-line py-4 text-sm text-muted">{state.unavailable}</p>
+        ) : (
+          <Empty art={art} title="Nothing to show yet">
+            {state.unavailable}
+          </Empty>
+        )
       ) : state.strategies.length === 0 ? (
-        <div className="p-5 sm:p-6" data-testid="active-strategies-empty">
-          <p className="text-sm text-muted">{state.hasAccount ? "No operator is authorised on your accounts. Nothing can act for you." : "You have no Sentinel account yet, so there is nothing an operator could act on."}</p>
-          <div className="mt-4 flex flex-wrap gap-2">
-            <ButtonLink href="/strategies#create" size="sm">Create a strategy</ButtonLink>
-            <ButtonLink href="/discover" size="sm" variant="secondary">Discover strategies</ButtonLink>
+        compact ? (
+          <div className="mt-3 border-y border-line py-4" data-testid="active-strategies-empty">
+            <p className="text-sm text-muted">{state.hasAccount ? "No operator is authorised on your accounts. Nothing can act for you." : "You have no Sentinel account yet, so there is nothing an operator could act on."}</p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <ButtonLink href="/strategies#create" size="sm">Create a strategy</ButtonLink>
+              <ButtonLink href="/discover" size="sm" variant="secondary">Discover strategies</ButtonLink>
+            </div>
           </div>
-        </div>
+        ) : (
+          <Empty art={art} title="No active strategy" data-testid="active-strategies-empty">
+            {state.hasAccount ? "No operator is authorised on your accounts. Nothing can act for you." : "You have no Sentinel account yet, so there is nothing an operator could act on."}
+          </Empty>
+        )
       ) : (
-        <ul className="divide-y divide-line">
+        <ul className="mt-3 divide-y divide-line border-y border-line">
           {state.strategies.map((entry) => (
             <StrategyRow key={entry.id} entry={entry} compact={compact} />
           ))}
         </ul>
       )}
       {state.v1Partial ? (
-        <p className="border-t border-line px-5 py-3 text-xs text-warning sm:px-6" data-testid="active-strategies-partial">
-          {state.v1Partial.failed ? "The operator list of a v1 account could not be read from the chain's events just now." : "Operators of a v1 account are found from events in the blocks this app has read, which is not the account's whole history."} An authorisation granted in unread blocks would not be listed here.
-          {state.v1Partial.coverage ? (
-            <span className="text-faint">
-              {" "}
-              <LogCoverageText coverage={state.v1Partial.coverage} />
-            </span>
-          ) : null}
-        </p>
+        compact ? (
+          <p className="mt-2 text-xs text-warning" data-testid="active-strategies-partial">
+            {state.v1Partial.failed ? "The operator list of a v1 account could not be read from the chain's events just now." : "Operators of a v1 account are found from events in the blocks this app has read, which is not the account's whole history."} An authorisation granted in unread blocks would not be listed here.{" "}
+            {/* The overview keeps the caveat and leaves the block ranges to Strategies. */}
+            <Link href="/strategies#active" className="text-muted underline underline-offset-4">
+              Blocks read
+            </Link>
+          </p>
+        ) : (
+          // The caveat stays in one visible line; which blocks were read is one tap away.
+          <details className="group mt-2 text-[0.8125rem]" data-testid="active-strategies-partial">
+            <summary className="inline-flex min-h-8 items-center gap-1 text-warning">
+              {state.v1Partial.failed ? "The operator list of a v1 account could not be read just now." : "Found in the blocks read so far: a grant from unread blocks is not listed."}
+              <IconChevronDown size={13} className="shrink-0 transition-transform group-open:rotate-180" />
+            </summary>
+            <p className="max-w-2xl pb-1 text-muted">
+              Operators of a v1 account are found from events, which is not the account&apos;s whole history. An authorisation granted in unread blocks would not be listed here.
+              {state.v1Partial.coverage ? (
+                <>
+                  {" "}
+                  <LogCoverageText coverage={state.v1Partial.coverage} />
+                </>
+              ) : null}
+            </p>
+          </details>
+        )
       ) : null}
-      {state.v2 === "error" ? <p className="border-t border-line px-5 py-3 text-xs text-warning sm:px-6">Your Sentinel v2 account could not be read from the public testnet RPC, so its grants are not listed. That does not mean there are none.</p> : null}
-    </Card>
+      {state.v2 === "error" ? <p className="mt-2 text-xs text-warning">Your Sentinel v2 account could not be read from the public testnet RPC, so its grants are not listed. That does not mean there are none.</p> : null}
+    </section>
+  );
+}
+
+/** Strategies page only: one calm block with the reason, one way forward, and the illustration when the route passes it. */
+function Empty({ title, children, art, ...rest }: { title: string; children: React.ReactNode; art?: React.ReactNode } & Omit<React.ComponentProps<"div">, "title" | "children">) {
+  return (
+    <div className="mt-3 flex flex-col gap-8 border-y border-line py-8 sm:flex-row sm:items-center sm:justify-between sm:py-10" {...rest}>
+      <div className="min-w-0">
+        <h3 className="text-xl font-semibold tracking-tight">{title}</h3>
+        <p className="mt-1.5 max-w-md text-sm text-muted [overflow-wrap:anywhere]">{children}</p>
+        <p className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+          <Link href="/strategies?create=1" className="font-medium underline underline-offset-4">
+            Create a strategy
+          </Link>
+          <Link href="/discover" className="font-medium underline underline-offset-4">
+            Discover strategies
+          </Link>
+        </p>
+      </div>
+      {art ? <div className="w-full max-w-64 shrink-0 sm:w-64">{art}</div> : null}
+    </div>
   );
 }
 
 function StrategyRow({ entry, compact }: { entry: ActiveStrategy; compact: boolean }) {
+  const attrs = { "data-active-strategy": entry.id, "data-status": entry.status, "data-budget-left": entry.budgetLeftRaw.toString() };
+  if (!compact) {
+    // Strategies: name and status on the left, the remaining budget on the right, who and where one tap away.
+    return (
+      <li className="py-4 text-sm" {...attrs}>
+        <div className="flex items-start justify-between gap-4">
+          <div className="min-w-0">
+            <h3 className="font-medium">{entry.title}</h3>
+            <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[0.8125rem] text-muted">
+              <span className="inline-flex items-center gap-1.5 text-fg">
+                <span className={`size-1.5 shrink-0 rounded-full ${STATUS_DOT[entry.status]}`} aria-hidden="true" />
+                {ACTIVE_STATUS_LABEL[entry.status]}
+              </span>
+              <span>{entry.accountKind}</span>
+            </p>
+          </div>
+          <div className="num shrink-0 text-right">
+            <p className="font-medium">
+              {entry.budgetLeft}
+              {entry.budgetOf ? <span className="font-normal text-muted"> of {entry.budgetOf}</span> : null}
+            </p>
+            <p className="mt-0.5 text-[0.8125rem] text-faint">budget left</p>
+          </div>
+        </div>
+        <p className="num mt-2 text-[0.8125rem] text-muted">
+          {entry.operations}
+          {entry.trigger !== null ? ` · Trigger: ${entry.trigger}` : ""} · Ends {entry.expires}
+        </p>
+        <div className="mt-1 flex flex-wrap items-start justify-between gap-x-4">
+          <details className="group min-w-0 text-[0.8125rem]">
+            <summary className="inline-flex min-h-8 items-center gap-1 text-faint hover:text-fg">
+              Operator and account <IconChevronDown size={13} className="transition-transform group-open:rotate-180" />
+            </summary>
+            <p className="max-w-2xl pb-1 text-muted">
+              {entry.where}. Operator <Mono>{operatorText(entry.operator)}</Mono>
+              {entry.account ? (
+                <>
+                  {" "}
+                  on account <Mono>{shortAddress(entry.account)}</Mono>
+                </>
+              ) : null}
+              . {entry.shapeNote}
+            </p>
+          </details>
+          <Link href={entry.href} className="inline-flex min-h-8 items-center font-medium underline underline-offset-4">
+            Manage or revoke
+          </Link>
+        </div>
+      </li>
+    );
+  }
   return (
-    <li className="p-5 text-sm sm:px-6" data-active-strategy={entry.id} data-status={entry.status} data-budget-left={entry.budgetLeftRaw.toString()}>
+    <li className="py-4 text-sm" {...attrs}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-medium">{entry.title}</span>
@@ -78,19 +190,6 @@ function StrategyRow({ entry, compact }: { entry: ActiveStrategy; compact: boole
         <Cell label={entry.trigger !== null ? "Trigger" : "Where"}>{entry.trigger ?? entry.where}</Cell>
         <Cell label="Ends">{entry.expires}</Cell>
       </dl>
-      {compact ? null : (
-        <p className="mt-3 text-xs text-faint">
-          {entry.trigger !== null ? `${entry.where}. ` : ""}
-          Operator <Mono>{operatorText(entry.operator)}</Mono>
-          {entry.account ? (
-            <>
-              {" "}
-              on account <Mono>{shortAddress(entry.account)}</Mono>
-            </>
-          ) : null}
-          . {entry.shapeNote}
-        </p>
-      )}
     </li>
   );
 }

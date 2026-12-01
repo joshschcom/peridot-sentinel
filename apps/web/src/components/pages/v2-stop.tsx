@@ -15,7 +15,7 @@ import { shortAddress } from "@/lib/format";
 import { V2_OWNER_TARGET, readOwnerV2, revokeAllPlan } from "@/services/chain/v2-owner";
 import type { Address } from "@/services/types";
 
-export function V2EmergencyStop() {
+export function V2EmergencyStop({ compact = false }: { compact?: boolean } = {}) {
   const wallet = useWallet();
   const gate = useWriteGate("account");
   const tx = useChainTx();
@@ -27,6 +27,35 @@ export function V2EmergencyStop() {
   const count = account.operators.length;
   const allowed = target.writes && gate.allowed;
   const busy = tx.state.phase === "running";
+  const scope = count === 0 ? <span className="text-muted">Nothing to stop: the account lists no operator (read at block {account.block.number.toLocaleString("en-US")}).</span> : <span>Now listed by the account: {account.operators.map((operator) => shortAddress(operator)).join(", ")}.</span>;
+  const locked = !target.writes ? <span data-testid="v2-stop-locked">{target.writesReason}</span> : !gate.allowed ? gate.message : null;
+  // Portfolio: the same control as a quiet row next to the v1 stops.
+  if (compact) {
+    return (
+      <div className="py-4" data-testid="v2-emergency-stop" data-operators={count} data-account={account.account}>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0">
+            <h3 className="text-sm font-medium">
+              Sentinel v2 account <span className="font-mono text-[0.8125rem] font-normal text-muted">{shortAddress(account.account)}</span>
+            </h3>
+            <p className="mt-0.5 text-[0.8125rem]" data-testid="v2-stop-scope">
+              {scope}
+            </p>
+          </div>
+          <Button variant="danger" size="sm" className="shrink-0" disabled={!allowed || count === 0 || busy} onClick={() => void tx.run(revokeAllPlan(account.account), "All operators revoked on your v2 account.")} data-testid="v2-stop-submit">
+            {!allowed ? <IconLock size={14} /> : null} Revoke all operators
+          </Button>
+        </div>
+        <p className="mt-1.5 text-[0.8125rem] text-faint">One transaction, revokeAllOperators(), ends every grant on this account. Your tokens and positions are not touched.</p>
+        {locked ? <p className="mt-1 text-[0.8125rem] text-muted">{locked}</p> : null}
+        {tx.state.phase !== "idle" ? (
+          <div className="mt-3">
+            <TxFeedback state={tx.state} chainId={WRITE_CHAIN_ID} />
+          </div>
+        ) : null}
+      </div>
+    );
+  }
   return (
     <Card as="section" className="border-danger" data-testid="v2-emergency-stop" data-operators={count} data-account={account.account}>
       <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">

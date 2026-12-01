@@ -152,10 +152,10 @@ export const IconUser = (p: IconProps) => (
   </Svg>
 );
 
-/** Peridot mark: a faceted gem drawn in the brand accent. The only use of the accent colour. */
+/** Peridot mark: a faceted gem. Monochrome since run 10: colour is kept for financial and execution states. */
 export function PeridotMark({ size = 24 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className="text-accent">
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className="text-fg">
       <path d="M12 2 20.5 7v10L12 22 3.5 17V7L12 2Z" fill="currentColor" />
       <path d="M12 2v20M3.5 7 12 12l8.5-5M3.5 17 12 12l8.5 5" stroke="var(--bg)" strokeWidth="1.1" fill="none" strokeLinejoin="round" />
     </svg>
@@ -183,5 +183,22 @@ export const IconDiscover = (p: IconProps) => (
 export const IconActivity = (p: IconProps) => (
   <Svg {...p}>
     <path d="M3 12h4l2.5-7 5 14 2.5-7h4" />
+  </Svg>
+);
+export const IconDocs = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M6 3.5h8.5L19 8v12.5H6v-17Z" />
+    <path d="M14 3.5V8h5M9 13h6M9 16.5h4" />
+  </Svg>
+);
+export const IconEvidence = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M12 3 5 6v5.5c0 4.2 2.9 7.6 7 9.5 4.1-1.9 7-5.3 7-9.5V6l-7-3Z" />
+    <path d="m9 12 2.2 2.2L15.5 10" />
+  </Svg>
+);
+export const IconArrowDown = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M12 5v14M6 13l6 6 6-6" />
   </Svg>
 );
