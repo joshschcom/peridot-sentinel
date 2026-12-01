@@ -32,6 +32,7 @@ export interface FriendlyError {
 type Entry = Pick<FriendlyError, "category" | "title" | "message" | "hint">;
 
 const TABLE: Record<string, Entry> = {
+  BrowserOffline: {category:"network", title:"Connection lost", message:"Reconnect and review current data before submitting another transaction."},
   MarketPolicyRejected: {
     category: "market-policy",
     title: "Blocked by the market's policy",
