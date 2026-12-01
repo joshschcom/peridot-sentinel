@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
@@ -17,11 +17,26 @@ import { catalog, validate } from '../server.mjs'
 const TEST_OP_KEY = '0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d'
 const TEST_OP_ADDR = '0x70997970C51812dc3A010C7d01b50e0d17dc79C8'
 
-test('loadAaveProfile fails closed on awaiting-founder-approval mainnet-aave-196.json', () => {
-  assert.throws(
-    () => loadAaveProfile({ env: {} }),
-    (err) => err.code === 'NOT_DEPLOYED',
-  )
+test('loadAaveProfile loads live deployed mainnet-aave-196.json and fails closed on unpublished fixtures', () => {
+  const live = loadAaveProfile({ env: {} })
+  assert.equal(live.chainId, 196)
+  assert.equal(live.tapeout.aaveCircuitId, 6n)
+  assert.equal(live.contracts.MainnetAaveAccount, '0x4Cad2d82A85e3043B4f24c58D329C50D8f5E90d6')
+
+  const dir = mkdtempSync(join(tmpdir(), 'aave-unpub-'))
+  try {
+    const manifestPath = join(dir, 'unpub.json')
+    const raw = JSON.parse(readFileSync(new URL('../../../packages/chain-config/expansion/deployments/mainnet-aave-196.json', import.meta.url), 'utf8'))
+    raw.status = 'awaiting-founder-approval'
+    raw.contracts = null
+    writeFileSync(manifestPath, JSON.stringify(raw, null, 2))
+    assert.throws(
+      () => loadAaveProfile({ manifestPath, env: {} }),
+      (err) => err.code === 'NOT_DEPLOYED',
+    )
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
 })
 
 test('assertLoopbackForkRpc rejects non-loopback or authenticated URLs', () => {
