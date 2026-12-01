@@ -10,7 +10,7 @@ import {
   sanitizeUntrustedText,
   validateSecurityFields,
 } from '../sanitize.mjs'
-import { loadPinnedVenues } from '../rpc-venues.mjs'
+import { loadPinnedVenues, rayToApyPct } from '../rpc-venues.mjs'
 
 const USDC_LOWER = '0xb6ceceab302e2e4948951ee7843fc24e92933061'
 const USDC_CHECK = '0xB6CEceAB302E2E4948951eE7843FC24E92933061'
@@ -324,8 +324,14 @@ test('tools 1-3 compute live venue metrics, fail closed on codehash tampering, a
   assert.equal(lending.dataTrust, DATA_TRUST_TAG)
   assert.equal(lending.availability, 'live')
   assert.equal(lending.opportunities[0].codehashesVerified, true)
-  assert.equal(lending.opportunities[0].metrics.supplyApyPct, 2.7419)
-  assert.equal(lending.opportunities[0].metrics.borrowApyPct, 3.9029)
+  const quoted = lending.opportunities[0].metrics
+  assert.equal(quoted.supplyAprPct, '2.741926726321497673186211')
+  assert.equal(quoted.borrowAprPct, '3.9029381569968097228197234')
+  assert.equal(quoted.supplyApyPct, 2.7799)
+  assert.equal(quoted.borrowApyPct, 3.9801)
+  assert.match(quoted.apyBasis, /per-second compounding/)
+  assert.equal(rayToApyPct(0n), 0)
+  assert.equal(rayToApyPct(10n ** 38n), null)
   assert(lending.opportunities[0].metrics.utilizationPct > 75)
 
   const vault = (await handle('compare_vault_opportunities', {})).structuredContent.result
@@ -336,6 +342,15 @@ test('tools 1-3 compute live venue metrics, fail closed on codehash tampering, a
   const portfolio = (await handle('analyze_portfolio_opportunities', { capitalUsdc: 500 })).structuredContent.result
   assert.equal(portfolio.status, 'ok')
   assert.equal(portfolio.autonomousExecutionBlocked, true)
+  const model = portfolio.comparison.venues.aaveV3Usdc
+  assert.equal(model.supplyAprPct, quoted.supplyAprPct)
+  assert.match(model.breakEvenBasis, /Simple interest at the quoted supply APR/)
+  const gasUsd = Number(BigInt(model.estimatedRoundTripGas) * BigInt(portfolio.comparison.liveBaseFeePerGasWei)) / 1e18 * portfolio.comparison.okbUsdReference
+  assert.equal(model.estimatedBreakEvenDaysAtCapital, Number((365 * gasUsd / (500 * Number(quoted.supplyAprPct) / 100)).toFixed(2)))
+  const singleUsdc = (await handle('analyze_portfolio_opportunities', { capitalUsdc: 1 })).structuredContent.result.comparison.venues.aaveV3Usdc
+  const daysAtRate = pct => Number((365 * gasUsd * 100 / pct).toFixed(2))
+  assert.equal(singleUsdc.estimatedBreakEvenDaysAtCapital, daysAtRate(Number(quoted.supplyAprPct)))
+  assert.notEqual(singleUsdc.estimatedBreakEvenDaysAtCapital, daysAtRate(quoted.supplyApyPct))
   assert.equal(portfolio.comparison.accountIsolationNotice.silentInterAccountTransfersAllowed, false)
   assert.equal(portfolio.comparison.accountIsolationNotice.sparkAccountContract, 'MainnetVaultAccount')
   assert.equal(portfolio.comparison.accountIsolationNotice.aaveAccountContract, 'MainnetAaveAccount')
