@@ -1,20 +1,20 @@
 # Peridot Sentinel artwork inventory
 
-The founder-approved landing page and Portfolio introduction retain their established compositions. The shared server component at `apps/web/src/components/art/art.tsx` now resolves each consumer strategy and product independently. The 19 studio candidates are original review assets, pending founder approval. All 19 were inspected as 960 × 800 RGBA WebP files. Fourteen different candidates now serve the fourteen current and upcoming family pages. The existing eight SVG subjects remain available. No third-party reference photograph or commercial stock render is included in the application.
+The release uses 19 founder-approved studio renders. Each is a 960 × 800 RGBA WebP with a transparent background. Fourteen separate renders identify the fourteen Discover families. Seven of the eight foundation subjects have a matching studio render. The cross-network funding globe retains its dedicated light and dark illustrations. Landing and Portfolio introduction keep their established composition and six-by-five artwork frames.
 
-## Production delivery
+## Shipped assets and future replacements
 
-All subject keys in the tables below have a stable **6:5 landscape** frame. Deliver the master as a **2400 × 2000 RGBA PNG**, with the object and contact shadow inside the central 80%. Deliver production light and dark **1920 × 1600 alpha WebP** files, ideally below 220 KB per file. Use the same geometry, camera and crop for both, with lighting appropriate to each canvas. An AVIF or PNG at the same basename is also accepted.
+The approved files retain their published URLs under `apps/web/public/art/candidates/<basename>.webp`. The directory name dates from creative review. The browser composites each approved image on the current light or dark surface. Every published basename appears in the tables below.
 
-For **each exact key** below, the two production destinations are `apps/web/public/art/<key>-light.webp` and `apps/web/public/art/<key>-dark.webp`. Store the editable master outside the web bundle. For example, the Aave product key resolves to `apps/web/public/art/product-lending-light.webp` and `apps/web/public/art/product-lending-dark.webp`.
+For an independently lit replacement, deliver a **2400 × 2000 RGBA PNG master** and **1920 × 1600 alpha WebPs** for light and dark, ideally below 220 KB per web file. Keep the object and contact shadow inside the central 80% of the **6:5 landscape** frame. Deliver each pair to `apps/web/public/art/<key>-light.webp` and `apps/web/public/art/<key>-dark.webp`, substituting the exact key listed below. Keep editable masters outside the web bundle.
 
-The resolver checks a theme's dedicated AVIF, WebP and PNG in that order. Product and family slots then look for their named transparent WebP at `apps/web/public/art/candidates/<candidate>.webp`. The current candidates are 960 × 800 RGBA display files. The browser composites each single source on the active theme's tile. A slot awaiting an image renders its own typeset subject within the same frame. Foundation slots retain their original per-theme SVG fallback. A missing slot never requests a nonexistent file.
+The shared component at `apps/web/src/components/art/art.tsx` first resolves an installed theme-specific AVIF, WebP or PNG, in that order. Next it checks the approved transparent WebP assigned to the slot. Foundation slots also support their original theme-specific SVG. A slot without an available file renders its own typeset subject inside the same frame.
 
 ## Discover strategy families
 
-Every family appears in the Discover grid and on its own `/discover/<key>` detail route. Reusing the same object on a card and its detail identifies the same strategy. Eight current products and six upcoming products have different primary candidates. Product surfaces that use the same underlying financial concept are identified in the next table.
+Every family appears in the Discover grid and on its own `/discover/<key>` detail route. Reusing the same object on a card and its detail identifies the same strategy. Eight current products and six upcoming products have distinct approved images. Product surfaces that use the same underlying financial concept are identified in the next table.
 
-| Family and final file key | Candidate basename | Treatment while awaiting a render |
+| Family and final file key | Approved WebP basename | Typeset fallback |
 | --- | --- | --- |
 | Everyday Savings · `everyday-savings` | `savings` | Reserve |
 | Passive Income · `passive-income` | `lending` | Income |
@@ -31,11 +31,11 @@ Every family appears in the Discover grid and on its own `/discover/<key>` detai
 | Liquidity Income · `liquidity-income` | `liquidity-income` | Liquidity |
 | Leveraged Growth · `leveraged-growth` | `leveraged-growth` | Leverage |
 
-The six upcoming candidate motifs, in table order, are a desk calendar, ascending metal coil, stop collar on a measuring post, glass orb beneath a metal arch, paired glass reservoirs, and a counterweighted lever. The published status labels still come from the catalogue. The currently missing product-specific originals are `product-docs` and `product-evidence`. The higher-resolution approved delivery pairs remain outstanding for all slots, including the 19 review images.
+The six upcoming motifs, in table order, are a desk calendar, ascending metal coil, stop collar on a measuring post, glass orb beneath a metal arch, paired glass reservoirs, and a counterweighted lever. The published status labels still come from the catalogue. Docs and Evidence use intentional type treatments. The cross-network globe is the remaining illustrated foundation subject.
 
 ## Product placements and reuse
 
-| Final product file key | Candidate / direction | Placements |
+| Final product file key | Approved WebP / direction | Placements |
 | --- | --- | --- |
 | `product-portfolio` | `portfolio` · orbital glass disc | Builder asset-selection empty preview, Hold choice, manual-management choice and preview, review summary artwork. Also identifies the Balanced Portfolio family. |
 | `product-automation` | `automation` · intersecting metal rings | Builder automation preferences, deterministic management choice and preview, testnet Strategies empty-state art. Also identifies Stay Balanced. |
@@ -49,7 +49,7 @@ The six upcoming candidate motifs, in table order, are a desk calendar, ascendin
 | `product-intelligence` | `intelligence` · concentric optical assembly | Agent settings, Builder hosted AI choice and preview. |
 | `product-banking` | `banking` · brushed card with a glass support | Builder bank funding option. Capability text identifies availability independently of the picture. |
 | `product-activation` | `activation` · orbital assembly surrounding a core | Builder step 7 activation review, next to the readiness checklist. |
-| `product-yield` | `yield` · paired glass prisms on a balance | Available for future yield-specific product placement. Smart Yield uses the same candidate through its family key. |
+| `product-yield` | `yield` · paired glass prisms on a balance | Available for future yield-specific product placement. Smart Yield uses this render through its family key. |
 | `product-docs` | Type treatment “Guide” | Desktop Docs index heading. Individual documentation pages remain text-led. Commission an original glass folio with a single machined edge. |
 | `product-evidence` | Type treatment “Receipts” | Desktop Evidence heading. Commission an orderly stack of thin archival plates on a dark glass support. |
 
@@ -57,18 +57,18 @@ Amber, green and red interface states come from the application's status system.
 
 ## Founder-approved foundation
 
-These existing pairs are original Fable-authored SVG illustrations, generated from primitives by `apps/web/scripts/build-art.mjs`. They are 960 × 800, with independently tuned light and dark shading. Each pair lives under `apps/web/public/art/<key>-{light,dark}.svg`. The eight high-resolution PNG masters and approved production WebP pairs specified above are still outstanding. Preserve the existing geometry and placement when substituting approved renders.
+The four landing features use four different approved renders. The existing section order, alternating image placement, hero phone and labelled example portfolio remain intact. Each foundation slot retains its original Fable-authored, 960 × 800 light and dark illustrations in `apps/web/public/art/<key>-{light,dark}.svg`.
 
-| Foundation key | Existing motif | Current reuse |
+| Foundation key | Release artwork | Placements |
 | --- | --- | --- |
-| `automation` | Interlocking orbital rings | Landing automation feature and Portfolio introduction's Automate tile. |
-| `strategies` | Modular blocks | Landing Discover feature, Portfolio introduction's Invest tile and generic published-strategy artwork. |
-| `protection` | Metal shield | Landing control feature, Portfolio introduction's Protect tile and published or legacy debt-protection details. |
-| `liquidity` | Flowing ribbon | Published trading and legacy restricted-swap strategy details. |
-| `vaults` | Stacked discs | Retained foundation pair. Current product savings surfaces use their dedicated slot. |
-| `studio` | Modular structure | Landing creation feature. Product and workshop surfaces use their dedicated slot. |
-| `connect` | Linked objects | Retained foundation pair. Connect and management now have dedicated product placements. |
-| `multichain` | Glass globe with orbit lines | Builder crypto-transfer funding choice. The original reference brief calls this subject “Global”. |
+| `automation` | `automation.webp` · orbital rings | Landing automation feature and Portfolio introduction’s Automate tile. |
+| `strategies` | `portfolio.webp` · orbital allocation disc | Landing Discover feature, Portfolio introduction’s Invest tile and generic published strategy artwork. |
+| `protection` | `protection.webp` · shield | Landing control feature, Portfolio introduction’s Protect tile and published debt-protection details. |
+| `liquidity` | `trading.webp` · ribbon | Published trading and legacy restricted-swap details. |
+| `vaults` | `savings.webp` · stacked discs | Retained foundation slot. Current savings surfaces use their product slot. |
+| `studio` | `studio.webp` · glass structure | Landing creation feature. Product and workshop surfaces use their own slots. |
+| `connect` | `connect.webp` · linked forms | Retained foundation slot. Connection and management surfaces use product slots. |
+| `multichain` | `multichain-light.svg` and `multichain-dark.svg` · globe | Builder crypto-transfer funding choice. A future dedicated global-network render uses `multichain-light.webp` and `multichain-dark.webp` in the dimensions specified above. |
 
 ## Interface graphics and excluded references
 
