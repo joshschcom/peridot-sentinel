@@ -24,7 +24,10 @@ export function ActiveStrategies({ compact = false, art, market }: { compact?: b
     <section id="active" className="scroll-mt-28" data-testid="active-strategies" data-count={state.loading ? "" : state.strategies.length} data-v2={state.v2}>
       <div className="flex items-baseline justify-between gap-4">
         <h2 className="section-title">{compact ? "Active strategies" : market ? "Strategies on this account" : "My strategies"}</h2>
-        {state.strategies.some((entry) => entry.example) ? <ExampleTag /> : null}
+        <div className="flex items-center gap-3">
+          {state.strategies.some((entry) => entry.example) ? <ExampleTag /> : null}
+          {compact && <Link href="/strategies#active" className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4">My strategies</Link>}
+        </div>
       </div>
       {state.loading ? (
         compact ? (
