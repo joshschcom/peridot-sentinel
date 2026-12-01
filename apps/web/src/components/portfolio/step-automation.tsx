@@ -7,6 +7,7 @@
  * schedule. Lending loops and leverage are two separate opt-ins, each with its own risk text and its own
  * acknowledgement, and both remain planned.
  */
+import { AlphaPreferences } from "./research-preferences";
 import type { ReactNode } from "react";
 import { Help } from "@/components/ui/tooltip";
 import { cx } from "@/components/ui/core";
@@ -22,7 +23,8 @@ const PROTOCOLS: Array<{ id: DraftAutomation["approvedProtocols"][number]; label
   { id: "spark-spusdc-xlayer", label: "Spark savings vault", note: "X Layer mainnet · closed founder pilot" },
 ];
 
-export function StepAutomation({ draft, update, view }: StepProps) {
+export function StepAutomation(props: StepProps) {
+  const { draft, update, view, art } = props;
   const a = draft.automation;
   const set = (change: Partial<DraftAutomation>) => update((now) => ({ ...now, automation: { ...now.automation, ...change } }));
   const control = (id: string) => itemOf(view.automation, id);
@@ -35,44 +37,13 @@ export function StepAutomation({ draft, update, view }: StepProps) {
   const mark = (item: ItemView | null) => (item ? <StatusMark item={item} /> : null);
 
   return (
-    <div className="space-y-10">
-      <section aria-labelledby="builder-enforced" data-testid="builder-enforced">
-        <h3 id="builder-enforced" className="text-[0.9375rem] font-semibold">
-          Account protections
-          <Help label="Enforced" topic="enforced-today" href={docsHref("automation")}>
-            Checked by a contract on every action, once you have signed a grant. It does not depend on anyone being online or honest.
-          </Help>
-        </h3>
-        <div className={cx("mt-2", ROWS)}>
-          <Switch
-            checked={a.debtProtection}
-            onChange={(debtProtection) => set({ debtProtection })}
-            label="Debt protection"
-            aside={mark(debt)}
-            sub={debt?.reason}
-            testid="builder-debt-protection"
-            help={
-              <Help label="Debt protection" topic="debt-protection" href={docsHref("automation")}>
-                If a loan gets close to liquidation, an operator may repay part of it from the account&apos;s own idle funds. It cannot withdraw.
-              </Help>
-            }
-          />
-          {a.debtProtection && debt?.handoff ? (
-            <div className="flex flex-wrap items-center justify-between gap-3 py-3.5 text-sm text-muted">
-              <span className="min-w-0">Saved in the plan. It starts only when you sign it in the strategy wizard.</span>
-              <HandoffLink to={debt.handoff} label="Review it there" />
-            </div>
-          ) : null}
-          <Fact title="Operation, budget and expiry" body="Fixed in the grant you sign. An operator cannot do another operation, spend more or act after the expiry." />
-          <Fact title="Emergency stop" body="You can revoke every operator at any time from Portfolio or Strategies." />
-        </div>
-      </section>
-
+    <div className="space-y-3">
+      <AutomationPanel title="Automate" line="Rebalancing, drift and reward preferences" image={art?.automation}>
       <section aria-labelledby="builder-planned-automation" data-testid="builder-planned-automation">
         <h3 id="builder-planned-automation" className="text-[0.9375rem] font-semibold">
-          Planned
+          Allocation rules
         </h3>
-        <p className="mt-1 text-sm text-muted">Saved in your plan. Nothing checks or rebalances a portfolio on a schedule today.</p>
+        <p className="mt-1 text-sm text-muted">Saved in your plan. A scheduled allocation rebalancer is unavailable. The testnet monitoring service checks debt protection separately.</p>
         <div className={cx("mt-2", ROWS)}>
           <Switch
             disabled={!rebalancing?.activatable && !a.rebalancingEnabled}
@@ -103,6 +74,43 @@ export function StepAutomation({ draft, update, view }: StepProps) {
             <Segments label="Maximum drift" value={a.maxDriftBps} onChange={(maxDriftBps) => set({ maxDriftBps })} options={[{ value: 100, label: "1%" }, { value: 250, label: "2.5%" }, { value: 500, label: "5%" }, { value: 1000, label: "10%" }]} testid="builder-drift" />
           </Setting>
           <Switch checked={a.rewardCompounding} onChange={(rewardCompounding) => set({ rewardCompounding })} label="Reinvest rewards" aside={mark(compounding)} sub={compounding?.reason} testid="builder-compounding" />
+        </div>
+      </section>
+
+      </AutomationPanel>
+      <AutomationPanel title="Alpha Hunting" line={draft.alpha ? "Research allocation enabled" : "Optional market research allocation"} image={art?.studio} initial={Boolean(draft.alpha)}>
+        <AlphaPreferences {...props}/>
+      </AutomationPanel>
+      <AutomationPanel title="Protect" line="Debt protection, spending limits and reserve" image={art?.protection} initial={a.leverageOptIn || a.loopsOptIn}>
+      <section aria-labelledby="builder-enforced" data-testid="builder-enforced">
+        <h3 id="builder-enforced" className="text-[0.9375rem] font-semibold">
+          Debt and operator limits
+          <Help label="Enforced" topic="enforced-today" href={docsHref("automation")}>
+            Checked by a contract on every action, once you have signed a grant. It does not depend on anyone being online or honest.
+          </Help>
+        </h3>
+        <div className={cx("mt-2", ROWS)}>
+          <Switch
+            checked={a.debtProtection}
+            onChange={(debtProtection) => set({ debtProtection })}
+            label="Debt protection"
+            aside={mark(debt)}
+            sub={debt?.reason}
+            testid="builder-debt-protection"
+            help={
+              <Help label="Debt protection" topic="debt-protection" href={docsHref("automation")}>
+                If a loan gets close to liquidation, an operator may repay part of it from the account&apos;s own idle funds. It cannot withdraw.
+              </Help>
+            }
+          />
+          {a.debtProtection && debt?.handoff ? (
+            <div className="flex flex-wrap items-center justify-between gap-3 py-3.5 text-sm text-muted">
+              <span className="min-w-0">Saved in the plan. It starts only when you sign it in the strategy wizard.</span>
+              <HandoffLink step="3" to={debt.handoff} label="Review it there" />
+            </div>
+          ) : null}
+          <Fact title="Operation, budget and expiry" body="Fixed in the grant you sign. An operator cannot do another operation, spend more or act after the expiry." />
+          <Fact title="Emergency stop" body="You can revoke every operator at any time from Portfolio or Strategies." />
         </div>
       </section>
 
@@ -172,6 +180,7 @@ export function StepAutomation({ draft, update, view }: StepProps) {
           />
         </div>
       </details>
+      </AutomationPanel>
       {problem ? (
         <p className="text-sm text-muted" role="status" data-testid="builder-optin-problem">
           {problem}
@@ -179,6 +188,16 @@ export function StepAutomation({ draft, update, view }: StepProps) {
       ) : null}
     </div>
   );
+}
+
+function AutomationPanel({title,line,image,initial,children}:{title:string;line:string;image?:ReactNode;initial?:boolean;children:ReactNode}) {
+  return <details className="group/panel overflow-hidden rounded-card border border-line bg-surface" open={initial || undefined}>
+    <summary className="flex min-h-20 cursor-pointer items-center gap-3 p-3 sm:gap-4 sm:p-4">
+      {image && <span className="flex h-14 w-[4.5rem] shrink-0 items-center justify-center overflow-hidden rounded-control bg-subtle sm:h-16 sm:w-20 [&>*]:w-full">{image}</span>}
+      <span className="min-w-0 flex-1"><span className="block font-semibold">{title}</span><span className="mt-1 block text-sm text-muted">{line}</span></span><IconChevronDown size={18} className="shrink-0 text-muted transition-transform group-open/panel:rotate-180"/>
+    </summary>
+    <div className="border-t border-line px-4 pb-4 pt-3 sm:px-5">{children}</div>
+  </details>;
 }
 
 function Fact({ title, body }: { title: string; body: string }) {

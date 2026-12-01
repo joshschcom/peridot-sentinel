@@ -13,6 +13,7 @@ import { services } from "@/services";
 import { WalletButton } from "@/components/shell/wallet-button";
 import { EmergencyStop } from "./strategies";
 import { V2EmergencyStop } from "./v2-stop";
+import { RuntimeSettings } from "./runtime-settings";
 import { ActiveStrategies } from "./strategy-active";
 
 const MODES = [
@@ -91,6 +92,7 @@ function Settings({ mainnet, art }: { mainnet: boolean; art: ReactNode }) {
           </>}
         </aside>
       </div>
+      <RuntimeSettings mainnet={mainnet} />
     </div>
   );
 }

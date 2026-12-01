@@ -2,6 +2,8 @@
  * What the steps of the Portfolio Builder share: the list of steps, the props every step gets, and the small
  * lookups between a draft, the capability view and the curated strategy templates. No React, no chain access.
  */
+import type { ReactNode } from "react";
+import type { ArtName } from "@/components/art/art";
 import { CAPABILITIES, type AssetView, type CategoryView, type EnvironmentView, type Handoff, type ItemView, handoff } from "@/lib/portfolio/capabilities";
 import type { DraftAllocation, DraftStrategy, EnvironmentKey, PlanResult, PortfolioDraft, PortfolioFeasibilityReport, StrategyCategory } from "@/lib/portfolio/plan";
 import { CURATED, type CheckedStrategy } from "@/lib/strategy";
@@ -19,6 +21,7 @@ export type BuilderStepId = (typeof BUILDER_STEPS)[number]["id"];
 export const isStepId = (value: string | null): value is BuilderStepId => BUILDER_STEPS.some((step) => step.id === value);
 
 export interface StepProps {
+  art?: Partial<Record<ArtName, ReactNode>>;
   draft: PortfolioDraft;
   update: (change: (draft: PortfolioDraft) => PortfolioDraft) => void;
   env: EnvironmentKey;

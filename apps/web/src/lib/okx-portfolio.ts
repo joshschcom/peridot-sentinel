@@ -328,9 +328,10 @@ export function crossNetworkTotal(networks: readonly OkxNetworkView[]): CrossNet
 export const QUOTE_SCHEMA = "peridot.okx-quote/v1";
 const WOKB = "0xe538905cf8410324e03a5a23c1c177a474d59b2b";
 const USDC = "0xb6ceceab302e2e4948951ee7843fc24e92933061";
-/** The one question this app asks: what does 1 WOKB fetch in USDC on X Layer mainnet (chain 196)? */
+/** Default reference quote used beside the testnet swap. */
 export const INDICATIVE_QUOTE = { from: "WOKB", amountIn: "1000000000000000000", tokenIn: WOKB, tokenOut: USDC, chainId: 196 } as const;
-export const quotePath = (): string => `/api/onchainos/quote?${new URLSearchParams({ from: INDICATIVE_QUOTE.from, amount: INDICATIVE_QUOTE.amountIn })}`;
+export type QuoteInput = { from: "WOKB" | "USDC"; amountIn: string };
+export const quotePath = (input: QuoteInput = INDICATIVE_QUOTE): string => `/api/onchainos/quote?${new URLSearchParams({ from: input.from, amount: input.amountIn })}`;
 
 export type OkxQuoteView =
   | { status: "ok"; amountIn: string; amountOut: string; observedAt: string }
@@ -342,7 +343,7 @@ export const quoteFailure = (reason: string): OkxQuoteView => ({ status: "unavai
  * A number is shown only for a complete answer to exactly the question asked: chain 196, both token identities, the
  * echoed input amount, a positive raw output and a time. Anything else is a status without a number.
  */
-export function parseQuoteBody(json: unknown): OkxQuoteView {
+export function parseQuoteBody(json: unknown, input: QuoteInput = INDICATIVE_QUOTE): OkxQuoteView {
   const body = record(json);
   if (!body || body.schema !== QUOTE_SCHEMA) return quoteFailure(LOCAL_REASONS.invalid);
   const status = OKX_STATUSES.find((candidate) => candidate === body.status);
@@ -350,29 +351,31 @@ export function parseQuoteBody(json: unknown): OkxQuoteView {
   const observedAt = isoTime(body.observedAt);
   if (!status || status === "empty") return quoteFailure(LOCAL_REASONS.invalid);
   if (status !== "ok") return { status, reason, observedAt };
-  const tokenIn = QUOTE_TOKENS[INDICATIVE_QUOTE.tokenIn];
-  const tokenOut = QUOTE_TOKENS[INDICATIVE_QUOTE.tokenOut];
+  const inAddress = input.from === "WOKB" ? WOKB : USDC;
+  const outAddress = input.from === "WOKB" ? USDC : WOKB;
+  const tokenIn = QUOTE_TOKENS[inAddress];
+  const tokenOut = QUOTE_TOKENS[outAddress];
   const complete =
     body.chainId === INDICATIVE_QUOTE.chainId &&
     typeof body.tokenIn === "string" &&
-    body.tokenIn.toLowerCase() === INDICATIVE_QUOTE.tokenIn &&
+    body.tokenIn.toLowerCase() === inAddress &&
     typeof body.tokenOut === "string" &&
-    body.tokenOut.toLowerCase() === INDICATIVE_QUOTE.tokenOut &&
-    body.amountIn === INDICATIVE_QUOTE.amountIn &&
+    body.tokenOut.toLowerCase() === outAddress &&
+    /^[1-9]\d{0,77}$/.test(input.amountIn) && body.amountIn === input.amountIn &&
     typeof body.amountOut === "string" &&
     /^[1-9]\d{0,77}$/.test(body.amountOut) &&
     observedAt !== null;
   if (!complete || !tokenIn || !tokenOut) return quoteFailure(LOCAL_REASONS.invalid);
   return {
     status: "ok",
-    amountIn: `${formatAmount(BigInt(INDICATIVE_QUOTE.amountIn), tokenIn.decimals, { maxFractionDigits: 6 })} ${tokenIn.symbol}`,
-    amountOut: `${formatAmount(BigInt(body.amountOut as string), tokenOut.decimals, { maxFractionDigits: 6 })} ${tokenOut.symbol}`,
+    amountIn: `${formatAmount(BigInt(input.amountIn), tokenIn.decimals, { maxFractionDigits: tokenIn.decimals })} ${tokenIn.symbol}`,
+    amountOut: `${formatAmount(BigInt(body.amountOut as string), tokenOut.decimals, { maxFractionDigits: tokenOut.decimals })} ${tokenOut.symbol}`,
     observedAt: observedAt as string,
   };
 }
 
 /** A route answer (HTTP status and parsed JSON) as a view. Only a 200 can carry a number. */
-export function quoteFromAnswer(status: number, json: unknown): OkxQuoteView {
-  if (status === 200) return parseQuoteBody(json);
+export function quoteFromAnswer(status: number, json: unknown, input: QuoteInput = INDICATIVE_QUOTE): OkxQuoteView {
+  if (status === 200) return parseQuoteBody(json, input);
   return quoteFailure(status === 400 ? LOCAL_REASONS.refused : LOCAL_REASONS.route);
 }

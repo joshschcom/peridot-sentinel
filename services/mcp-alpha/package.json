@@ -1,0 +1,14 @@
+{
+  "name": "@peridot/mcp-alpha",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Strictly read-only Alpha Hunting MCP server for X Layer 196 (Aave V3 + Spark spUSDC live RPC + fail-closed OKX Onchain OS market analytics). Zero signing keys, zero write tools.",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "test": "node --test test/unit.test.mjs",
+    "test:live": "MCP_ALPHA_LIVE_TEST=1 node --test test/unit.test.mjs"
+  }
+}

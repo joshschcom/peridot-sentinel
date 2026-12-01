@@ -9,18 +9,22 @@ import { formatAmount, usdValueE18 } from "@/lib/amount";
 import { type FundingRail, formatMoney, parseMoney, usdE18ToCents, walletFunding } from "@/lib/portfolio/plan";
 import { client } from "@/services/chain/client";
 import { services } from "@/services";
-import { Choice, ROWS, StatusMark } from "./bits";
+import { Choice, HandoffLink, ROWS, StatusMark } from "./bits";
 import { assetOf, type StepProps } from "./model";
 
 export function StepFunding(props: StepProps) {
-  const { draft, update, view } = props;
+  const { draft, update, view, art } = props;
+  const rail = view.funding.find((item) => item.id === draft.funding);
+  const supply = draft.allocations.map((row) => assetOf(view,row.assetId)?.handoff).find((flow) => flow?.id === "supply");
+  const deposit = props.plan.ok && view.environment === "testnet" && rail?.id === "wallet" && rail.activatable && supply;
   return (
     <div className="space-y-6">
-      <div role="radiogroup" aria-label="Funding method" className="space-y-2">
+      <div role="radiogroup" aria-label="Funding method" className="grid gap-3 sm:grid-cols-2">
         {view.funding.map((rail) => (
-          <Choice key={rail.id} selected={draft.funding === rail.id} onSelect={() => update((now) => ({ ...now, funding: rail.id as FundingRail }))} title={rail.label} body={rail.reason} aside={<StatusMark item={rail} />} quiet={!rail.activatable} testid={`builder-funding-${rail.id}`} />
+          <Choice key={rail.id} image={art?.[rail.id === "wallet" ? "liquidity" : rail.id === "crypto-transfer" ? "multichain" : "vaults"]} selected={draft.funding === rail.id} onSelect={() => update((now) => ({ ...now, funding: rail.id as FundingRail }))} title={rail.label} body={rail.reason} aside={<StatusMark item={rail} />} quiet={!rail.activatable} testid={`builder-funding-${rail.id}`} />
         ))}
       </div>
+      {deposit && <div className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-line bg-subtle p-4"><div><p className="font-medium">Deposit test tokens</p><p className="text-sm text-muted">Review the asset and amount in Earn before signing.</p></div><HandoffLink step="6" to={deposit} label="Review testnet deposit" /></div>}
       {draft.funding === "wallet" && (view.environment === "testnet" ? <WalletAssets {...props} /> : <p className="text-sm text-muted">Public mainnet funding is closed. Wallet balances are available on Portfolio.</p>)}
     </div>
   );

@@ -6,6 +6,7 @@
  * "Save draft" keeps the plan on this device and needs no wallet. The plan is judged by the SDK
  * (`toPortfolioConfig`): a complete plan gets its content hash, an incomplete one is still saved and says why.
  */
+import { modeLabels, runtimeLabels } from "@/lib/portfolio/alpha";
 import type { ReactNode } from "react";
 import { Button, cx } from "@/components/ui/core";
 import { IconCheck, IconChevronDown } from "@/components/ui/icons";
@@ -16,7 +17,7 @@ import { NAME_LIMIT, PORTFOLIO_SCHEMA_VERSION, formatMoney, parseMoney, percentT
 import { Glyph, INPUT, ROWS, StatusMark, TEXT_LINK } from "./bits";
 import { type BuilderStepId, type StepProps, allocationStanding, categoryOf, docsHref, itemOf, strategyLabel } from "./model";
 
-export function StepReview({ draft, update, view, env, plan, feasibility, go, art, onSave, savedAt, storage }: StepProps & { art?: ReactNode; onSave: () => void; savedAt: string | null; storage: string }) {
+export function StepReview({ draft, update, view, env, plan, feasibility, go, reviewArt, onSave, savedAt, storage }: StepProps & { reviewArt?: ReactNode; onSave: () => void; savedAt: string | null; storage: string }) {
   const rows = draft.allocations.map((entry) => ({ entry, standing: allocationStanding(view, entry) }));
   const runs = rows.filter((row) => row.standing.runs);
   const waits = rows.filter((row) => !row.standing.runs);
@@ -49,9 +50,9 @@ export function StepReview({ draft, update, view, env, plan, feasibility, go, ar
           <span className="text-sm font-medium">Portfolio name</span>
           <input className={cx(INPUT, "mt-1.5")} value={draft.name} maxLength={NAME_LIMIT} onChange={(event) => update((now) => ({ ...now, name: event.target.value }))} onBlur={() => update((now) => ({ ...now, name: now.name.trim() }))} data-testid="builder-name" />
         </label>
-        {art ? (
+        {reviewArt ? (
           <div className="hidden sm:block" data-testid="builder-art-review">
-            {art}
+            {reviewArt}
           </div>
         ) : null}
       </div>
@@ -103,6 +104,18 @@ export function StepReview({ draft, update, view, env, plan, feasibility, go, ar
         )}
       </Section>
 
+      {draft.alpha && <Section title="Alpha research limits" edit={() => go("3")} editLabel="Edit Alpha research limits">
+        <dl className={ROWS}>
+          <Row label="Capital and position caps">{draft.alpha.maxCapitalDisplay} {draft.displayCurrency} total · {draft.alpha.maxPositionDisplay} {draft.displayCurrency} per position</Row>
+          <Row label="Allowed assets">{draft.alpha.allowedAssetIds.join(", ")}</Row>
+          <Row label="Categories">{draft.alpha.categories.join(", ")}</Row>
+          <Row label="Screening limits">{draft.alpha.minTokenAgeDays} days minimum age · {draft.alpha.minExecutableLiquidityUsd} USD minimum executable liquidity</Row>
+          <Row label="Concentration / execution loss / daily turnover">{draft.alpha.maxHolderConcentrationBps} / {draft.alpha.maxExecutionLossBps} / {draft.alpha.maxDailyTurnoverBps} bps</Row>
+          <Row label="Stop loss / take profit">{draft.alpha.stopLossBps ?? "Off"} / {draft.alpha.takeProfitBps ?? "Off"} (bps)</Row>
+          <Row label="Authority">{draft.alpha.mode === "read-only" ? "Research only" : "User approval required"}</Row>
+        </dl>
+      </Section>}
+
       <Section title="How it is run" edit={() => go("4")} editLabel="Edit management">
         <dl className={ROWS}>
           <Row label="Managed by">
@@ -110,7 +123,7 @@ export function StepReview({ draft, update, view, env, plan, feasibility, go, ar
             {method ? <StatusMark item={method} className="mt-1" /> : null}
           </Row>
           {draft.management.method === "byo-ai" || draft.management.method === "hosted-ai" ? <Row label="Execution mode">{mode?.label ?? "—"}</Row> : null}
-          <Row label="Monitoring">None. Nothing watches the plan continuously.</Row>
+          <Row label="Monitoring">{draft.monitoring ? `${runtimeLabels[draft.monitoring.runtime]} · ${modeLabels[draft.monitoring.mode]} · every ${draft.monitoring.intervalMinutes} minutes requested. Check enrollment in Agent settings.` : "No monitoring requested"}</Row>
           <Row label="Debt protection">{a.debtProtection ? "In the plan. It starts when you sign it in the strategy wizard." : "Not in the plan"}</Row>
         </dl>
       </Section>

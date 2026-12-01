@@ -342,9 +342,28 @@
     }
   ],
   "autonomyModes": [
+    { "id": "manual", "label": "Manual Only", "status": "executable-mainnet-closed-pilot", "requiresOnChainGrant": false },
     { "id": "read-only", "label": "Read & Recommend", "status": "executable-mainnet-closed-pilot", "requiresOnChainGrant": false },
+    { "id": "advisory-monitoring", "label": "Advisory & Continuous Monitoring", "status": "planned", "testnetStatus": "executable-testnet-demo", "requiresOnChainGrant": false },
     { "id": "approval-required", "label": "Request User Approval", "status": "executable-mainnet-closed-pilot", "requiresOnChainGrant": false },
     { "id": "bounded-independent", "label": "Execute Independently Within Limits", "status": "executable-mainnet-closed-pilot", "requiresOnChainGrant": true }
+  ],
+  "runtimeChoices": [
+    { "id": "none", "label": "No Continuous Runtime (Session / Manual)", "status": "executable-mainnet-closed-pilot", "testnetStatus": "executable-testnet-demo", "continuous": false },
+    { "id": "deterministic-runner", "label": "Deterministic Sentinel Runner", "status": "planned", "testnetStatus": "executable-testnet-demo", "continuous": true, "note": "Reuses DigitalOcean keeper architecture for frequent inexpensive deterministic checks on testnet; mainnet continuous runner planned." },
+    { "id": "hosted-sentinel-ai", "label": "Hosted Sentinel AI Runtime", "status": "planned", "testnetStatus": "planned", "continuous": true, "note": "Planned hybrid runner invoking hosted LLM only on meaningful threshold events; no paid inference enabled." },
+    { "id": "external-user-runtime", "label": "External User-Managed AI Runtime (MCP)", "status": "executable-mainnet-closed-pilot", "testnetStatus": "executable-testnet-demo", "continuous": false, "note": "Connecting an MCP client does NOT automatically establish continuous operation; uptime belongs to the user's host." },
+    { "id": "sentinel-hosted-byo-model", "label": "Sentinel-Hosted BYO Model Runtime", "status": "planned", "testnetStatus": "planned", "continuous": true, "note": "Planned isolated runtime calling user-supplied model credentials with zero custody." }
+  ],
+  "alphaOpportunityCategories": [
+    { "id": "trending-tokens", "label": "Trending Tokens", "status": "planned", "dataSource": "OKX Onchain OS Market API (pending tier verification)" },
+    { "id": "new-tokens", "label": "Newly Launched Tokens", "status": "planned", "dataSource": "OKX Onchain OS Market API (pending tier verification)" },
+    { "id": "volume-liquidity-changes", "label": "Volume & Liquidity Changes", "status": "planned", "dataSource": "OKX Onchain OS Market API (pending tier verification)" },
+    { "id": "smart-money-activity", "label": "Smart Money Activity", "status": "planned", "dataSource": "OKX Onchain OS Market API (pending tier verification)" },
+    { "id": "lending-opportunities", "label": "Lending Opportunities (Aave V3)", "status": "read-only", "dataSource": "X Layer 196 live Aave V3 RPC reads" },
+    { "id": "yield-vault-opportunities", "label": "Yield Vault Opportunities (Spark spUSDC)", "status": "read-only", "dataSource": "X Layer 196 live Spark spUSDC RPC reads" },
+    { "id": "portfolio-allocation-opportunities", "label": "Portfolio Allocation & Drift", "status": "read-only", "dataSource": "Deterministic portfolio drift vs live protocol quotes" },
+    { "id": "financial-risk-events", "label": "Financial Risk Events", "status": "executable-testnet-demo", "mainnetStatus": "read-only", "dataSource": "On-chain LTV, Chainlink freshness, reserve pause/liquidity monitors" }
   ],
   "fundingRails": [
     {
@@ -389,6 +408,8 @@
     { "slug": "assets-and-allocations", "title": "Assets and allocations" },
     { "slug": "strategies-and-sharing", "title": "Strategies and strategy sharing" },
     { "slug": "automation", "title": "Automation" },
+    { "slug": "alpha-hunting", "title": "Alpha Hunting" },
+    { "slug": "continuous-automation", "title": "Continuous automation" },
     { "slug": "sentinel-ai", "title": "Sentinel AI" },
     { "slug": "sentinel-connect", "title": "Sentinel Connect" },
     { "slug": "funding-and-withdrawals", "title": "Funding and withdrawals" },

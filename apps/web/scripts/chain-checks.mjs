@@ -939,7 +939,11 @@ if (mode === "wrong-network") {
           expect(bands.availableBadges.length === cards.length && !bands.availableBadges.includes("planned") && bands.availableBadgeBorders.every((style) => style !== "dashed") && bands.plannedAfterAvailable && /^Available on testnet/.test(bands.availableHeading) === (bands.allAvailable === "true") && (bands.allAvailable === "true") === cards.every((card) => card.availability === "available"), `${tag}: the band over the template cards does not follow their availability, or carries a Planned badge: ${JSON.stringify(bands)}`);
           // Inspecting a template shows its details without asking the wallet for anything.
           await page.locator('[data-testid="discover-inspect"]').first().click();
+          await page.getByTestId("discover-details").waitFor();
+          expect(await page.getByTestId("detail-use-in-plan").getAttribute("href") === `/portfolio/create?step=2&template=${cards[0].profile}`, `${tag}: incorrect draft strategy handoff`);
           expect((await page.locator('[data-testid="discover-details"]').count()) === 1 && (await overflow(page)) <= 0, `${tag}: the template details do not open, or overflow (${await overflow(page)}px)`);
+          await page.getByTestId("detail-back").click();
+          await page.getByTestId("discover").waitFor();
           // Third tier (run 8): what anyone published to the public strategy registry, read by this page from the
           // public RPC. Expected values come from the reviewed pin and from evidence/session10-registry/discovery.json.
           const tier = page.locator('[data-testid="discover-published"]');

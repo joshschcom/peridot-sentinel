@@ -13,10 +13,12 @@ const endpoints = Object.freeze({
   inventory: '/api/v6/dex/balance/all-token-balances-by-address',
   walletUsd: '/api/v6/dex/balance/total-value-by-address',
   quote: '/api/v6/dex/aggregator/quote',
+  discovery: '/api/v6/dex/market/token/hot-token',
+  marketChains: '/api/v6/dex/market/supported/chain',
 })
 const chains = ['196', '1', '8453', '501']
 
-function address(chainIndex, value) {
+export function address(chainIndex, value) {
   assert(chains.includes(chainIndex), 'Unsupported chain')
   if (chainIndex === '501') {
     assert(typeof value === 'string' && /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(value), 'Invalid Solana address')
@@ -72,7 +74,14 @@ export function quotePlan(from, amount) {
   })
 }
 
+export function discoveryPlan(chainIndex) {
+  assert(chains.includes(chainIndex), 'Unsupported discovery chain')
+  return request('discovery', {chainIndex}, {rankingType:'4',chainIndex,rankBy:'15',rankingTimeFrame:'2',riskFilter:'false',limit:'30'})
+}
+
 export function canonical(req) {
+  if (req.kind === 'discovery') return discoveryPlan(req.scope.chainIndex)
+  if (req.kind === 'marketChains') return request('marketChains', null, {})
   if (req.kind === 'chains') return request('chains', null, {})
   if (req.kind === 'quote') return quotePlan(req.scope.from, req.scope.amountIn)
   assert(req.kind === 'inventory' || req.kind === 'walletUsd', 'Unsupported request kind')

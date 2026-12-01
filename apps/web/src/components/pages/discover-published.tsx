@@ -119,11 +119,13 @@ export function StrategyBrief({ template, source, proof }: { template: Strategy;
   );
 }
 
-export function PublishedBand() {
-  return REGISTRY_PIN ? <Band pin={REGISTRY_PIN} /> : null;
+type PublicationArtwork = Partial<Record<string, ReactNode>>;
+
+export function PublishedBand({ art }: { art: PublicationArtwork }) {
+  return REGISTRY_PIN ? <Band pin={REGISTRY_PIN} art={art} /> : null;
 }
 
-function Band({ pin }: { pin: RegistryPinFile }) {
+function Band({ pin, art }: { pin: RegistryPinFile; art: PublicationArtwork }) {
   // "Read more" grows the recent end backwards: what was published lately is what a reader is most likely looking for.
   const [head, setHead] = useState(HEAD_PAGES);
   const scan = useQuery({ queryKey: ["registry-scan", pin.address, head], queryFn: () => scanRegistry(pin, { early: EARLY_PAGES, head }), staleTime: 60_000, retry: 0, placeholderData: keepPreviousData });
@@ -164,7 +166,7 @@ function Band({ pin }: { pin: RegistryPinFile }) {
           {verified.accepted.length === 0 ? <p className="text-sm text-muted" data-testid="published-none">No accepted publication in the blocks read so far (see below for what was read).</p> : null}
           <ul className="divide-y divide-line border-y border-line empty:hidden" data-testid="published-list">
             {verified.accepted.map((item) => (
-              <PublishedCard key={`${item.transactionHash}:${item.logIndex}`} item={item} />
+              <PublishedCard key={`${item.transactionHash}:${item.logIndex}`} item={item} art={art[strategyCategory(item.template).art]} />
             ))}
           </ul>
           {verified.rejected.length > 0 ? <RejectedList items={verified.rejected} /> : null}
@@ -175,7 +177,7 @@ function Band({ pin }: { pin: RegistryPinFile }) {
   );
 }
 
-function PublishedCard({ item }: { item: PublishedStrategy }) {
+function PublishedCard({ item, art }: { item: PublishedStrategy; art: ReactNode }) {
   const [open, setOpen] = useState(false);
   const template = item.template;
   const availability = templateAvailability(template, STRATEGY_CONTEXT);
@@ -223,9 +225,14 @@ function PublishedCard({ item }: { item: PublishedStrategy }) {
         </div>
       </div>
       {open ? (
-        <div className="mt-5 max-w-3xl space-y-5 pb-1" data-testid="published-details">
-          <TemplateText label="Description" text={template.description} untrusted source="published" />
-          <StrategyBrief template={template} source="published" />
+        <div className="mt-6 space-y-7 pb-3" data-testid="published-details">
+          <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,.8fr)_minmax(0,1.2fr)]">
+            <div className="mx-auto w-full max-w-lg">{art}</div>
+            <div className="min-w-0 space-y-5">
+              <TemplateText label="Description" text={template.description} untrusted source="published" />
+              <StrategyBrief template={template} source="published" />
+            </div>
+          </div>
           <div className="space-y-1 text-sm">
             <div className="text-[0.8125rem] text-muted">Publication</div>
             <p>

@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { MainnetAreaNotice } from "@/components/domain/mainnet-pilot";
+import { MainnetBorrow, MainnetEarn } from "./mainnet-markets";
 import { MarketLine, SourceLine, TokenPair, marketTitle, tokenAmount } from "@/components/domain/market-bits";
 import { capText } from "@/components/domain/policy-card";
 import { Value, cx } from "@/components/ui/core";
@@ -23,25 +23,10 @@ const VIEW = {
   borrow: { title: "Borrow", description: "Borrow test tokens against collateral." },
 } as const;
 
-export function MarketsList({ art }: { art?: React.ReactNode }) {
+export function MarketsList({ art, poolArt }: { art?: React.ReactNode; poolArt?: React.ReactNode }) {
   const view = useSearchParams().get("view") === "borrow" ? "borrow" : "earn";
   const { isMainnet } = useEnvironment();
-  if (isMainnet) {
-    return (
-      <MainnetAreaNotice
-        area={view}
-        eyebrow="Finance"
-        title={VIEW[view].title}
-        description={view === "earn" ? "Explore Spark vault shares and Aave reserve liquidity on X Layer." : "Inspect Aave reserve liquidity on X Layer."}
-        summary="Sentinel offers public lending and borrowing on testnet with test tokens and a mock price feed. Mainnet venue data is available to read."
-        whatIsDisabled={[
-          "Supplying real assets or earning interest on X Layer Mainnet (196).",
-          "Borrowing against collateral or opening mainnet Sentinel lending accounts.",
-          "Third-party deposits (not invited; experimental unaudited software).",
-        ]}
-      />
-    );
-  }
+  if (isMainnet) return view === "earn" ? <MainnetEarn vaultArt={art} poolArt={poolArt} /> : <MainnetBorrow />;
   return <TestnetMarketsList view={view} art={art} />;
 }
 

@@ -27,6 +27,10 @@ import { formatAmount, parseAmount } from "@/lib/amount";
 import { TARGET_KIND } from "@/lib/chains";
 import { V2_OWNER_TARGET, V2_OWNER_TARGET_REASON } from "@/services/chain/v2-owner";
 import { V2OwnerFlows } from "./v2-owner";
+import { readIndicativeQuote, OKX_SOURCE } from "@/services/okx";
+import { OKX_SWITCHES } from "@/lib/okx-switches";
+import { STALE_AFTER_MS, statusWords } from "@/lib/okx-portfolio";
+import { useNow, useOkxScenario } from "./other-networks";
 import { OKX_QUOTE_ON, OkxQuote } from "./okx-quote";
 import { EXPANSION, type ExpansionManifest, V2_OP_LABEL, V2_SCOPE_LABEL, V2_SWAP_LABEL, type V2Demo } from "@/lib/expansion";
 import { KNOWN_ERROR_NAMES, extractRaw } from "@/lib/errors";
@@ -125,13 +129,75 @@ function MainnetTrade() {
   return (
     <div className="mx-auto max-w-widget space-y-4" data-testid="mainnet-trade" data-env="mainnet" data-writes-enabled="false">
       <TradeHeader scope="X Layer Mainnet · read-only" />
-      <VenuePreview venue="uniswap" />
-      <Button size="lg" className="w-full" onClick={() => setEnv("testnet")} data-testid="mainnet-trade-switch-testnet">
-        Try a swap on Testnet (1952)
+      <MainnetQuoteForm />
+      <div className="divide-y divide-line border-y border-line">
+        <details className="group">
+          <summary className="flex items-center justify-between gap-3 py-4 text-sm font-medium">Uniswap V3 pool reference <IconChevronDown size={16} className="transition-transform group-open:rotate-180" /></summary>
+          <div className="pb-4"><VenuePreview venue="uniswap" /></div>
+        </details>
+        <details className="group">
+          <summary className="flex items-center justify-between gap-3 py-4 text-sm font-medium">Pilot access and receipts <IconChevronDown size={16} className="transition-transform group-open:rotate-180" /></summary>
+          <div className="pb-4"><MainnetPilotNotice focus="swap" /></div>
+        </details>
+      </div>
+      <Button variant="secondary" className="w-full" onClick={() => setEnv("testnet")} data-testid="mainnet-trade-switch-testnet">
+        Try a swap on Testnet <IconArrowRight size={16} />
       </Button>
-      <OkxQuote />
-      <MainnetPilotNotice focus="swap" />
     </div>
+  );
+}
+
+function MainnetQuoteForm() {
+  const [from, setFrom] = useState<"WOKB" | "USDC">("WOKB");
+  const [text, setText] = useState("1");
+  const to = from === "WOKB" ? "USDC" : "WOKB";
+  const parsed = parseAmount(text, from === "WOKB" ? 18 : 6);
+  const amount = parsed.ok && parsed.value > 0n ? parsed.value.toString() : null;
+  const scenario = useOkxScenario();
+  const example = OKX_SOURCE === "example";
+  const enabled = OKX_SWITCHES.quote && !!amount && (!example || (from === "WOKB" && amount === "1000000000000000000"));
+  const quote = useQuery({
+    queryKey: ["mainnet-rate", from, amount, scenario],
+    queryFn: ({ signal }) => readIndicativeQuote(scenario, signal, { from, amountIn: amount! }),
+    enabled: false, gcTime: 0, retry: false,
+  });
+  const result = enabled && !quote.isFetching ? quote.data : undefined;
+  const now = useNow(result?.status === "ok");
+  const resultText = result?.status === "ok" ? result.amountOut.replace(` ${to}`, "") : "—";
+  const status = result?.status === "ok"
+    ? `Observed ${result.observedAt.slice(0, 19).replace("T", " ")} UTC${now - Date.parse(result.observedAt) > STALE_AFTER_MS ? " · stale" : ""}`
+    : result ? statusWords(result.status, result.reason, "quotes").label
+      : quote.isFetching ? "Reading the quote…" : "Request a quote to see the estimate.";
+  return (
+    <form className="rounded-widget border border-line bg-surface p-2.5 sm:p-3" aria-label="Indicative swap quote" data-testid="mainnet-quote-form"
+      onSubmit={(event) => { event.preventDefault(); if (enabled && !quote.isFetching) void quote.refetch(); }}>
+      <div className="flex items-center justify-between px-3 py-3.5">
+        <h2 className="text-lg font-semibold tracking-tight">Swap preview</h2>
+        <span className="text-xs text-muted">OKX Onchain OS{example ? " · example" : ""}</span>
+      </div>
+      <Panel label="You pay">
+        <div className="mt-2 flex items-center gap-3">
+          <input inputMode="decimal" aria-label={`Amount of ${from} to quote`} autoComplete="off" maxLength={80} value={text} onChange={(event) => setText(event.target.value)} className="amount-field min-w-0 flex-1 text-[2rem] leading-tight font-semibold tracking-tight sm:text-[2.4rem]" />
+          <TokenChip symbol={from} />
+        </div>
+      </Panel>
+      <div className="relative z-10 -my-3 flex justify-center">
+        <button type="button" aria-label="Reverse token pair" onClick={() => setFrom(to)} className="grid size-9 place-items-center rounded-full border-4 border-surface bg-inverse text-on-inverse"><IconArrowDown size={14} /></button>
+      </div>
+      <Panel label="Estimated receive">
+        <div className="mt-2 flex items-center gap-3">
+          <output className="num min-w-0 flex-1 break-all text-[1.875rem] leading-tight font-semibold tracking-tight" aria-live="polite">{resultText}</output>
+          <TokenChip symbol={to} />
+        </div>
+        <p className="mt-2 text-xs text-muted" role="status">{status}</p>
+      </Panel>
+      <div className="px-1 pt-3 pb-1">
+        <Button type="submit" size="lg" className="w-full" disabled={!enabled || quote.isFetching}>
+          {quote.isFetching ? "Reading quote…" : result ? "Refresh quote" : "Get quote"}
+        </Button>
+        <p className="px-2 pt-2.5 text-center text-xs text-muted">{!OKX_SWITCHES.quote ? "OKX quotes are disabled in this build." : !amount ? "Enter a positive token amount within the token’s precision." : example && !enabled ? "This example supports 1 WOKB to USDC." : "Indicative price only. No transaction or wallet connection."}</p>
+      </div>
+    </form>
   );
 }
 
