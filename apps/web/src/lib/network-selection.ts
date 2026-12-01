@@ -15,3 +15,22 @@ export const DEFAULT_ENVIRONMENT: AppEnvironment = parseAppEnvironment(process.e
 export function resolveInitialEnvironment(url: string | null | undefined, stored: string | null | undefined, deployment = DEFAULT_ENVIRONMENT): AppEnvironment {
   return parseAppEnvironment(url) ?? parseAppEnvironment(stored) ?? deployment;
 }
+
+/** Shared by the UI and wallet connector when a browser blocks persistent storage. */
+export function createNetworkPreference() {
+  let selected: AppEnvironment | null = null;
+  return {
+    read(query: string | null, getStored: () => string | null): AppEnvironment {
+      const explicit = parseAppEnvironment(query);
+      if (explicit) return explicit;
+      if (selected) return selected;
+      try { return resolveInitialEnvironment(null, getStored()); } catch { return DEFAULT_ENVIRONMENT; }
+    },
+    select(value: AppEnvironment, persist: (env: AppEnvironment) => void) {
+      selected = value;
+      try { persist(value); } catch { /* retain the selection for this visit */ }
+    },
+  };
+}
+
+export const browserNetwork = createNetworkPreference();

@@ -1,7 +1,7 @@
 "use client";
 import { createConnector } from "wagmi";
 import type { Address } from "viem";
-import { ENVIRONMENT_STORAGE_KEY, resolveInitialEnvironment } from "../../lib/network-selection.ts";
+import { ENVIRONMENT_STORAGE_KEY, browserNetwork } from "../../lib/network-selection.ts";
 import { OKX_CONNECT_ID, OKX_CONNECT_NAME } from "../../lib/mobile-wallet.ts";
 import { createOkxSession, sessionError } from "./okx-session.ts";
 
@@ -13,9 +13,7 @@ const session = createOkxSession({
     return OKXUniversalProvider.init({dappMetaData:{name:"Peridot Sentinel",icon:new URL("/icons/sentinel-192.png",location.origin).href}});
   },
   page() {
-    let stored: string | null = null;
-    try { stored = localStorage.getItem(ENVIRONMENT_STORAGE_KEY); } catch { /* use the current route */ }
-    const environment = resolveInitialEnvironment(new URL(location.href).searchParams.get("env"), stored);
+    const environment = browserNetwork.read(new URL(location.href).searchParams.get("env"), () => localStorage.getItem(ENVIRONMENT_STORAGE_KEY));
     return {href:location.href,environment};
   },
   remembered() {

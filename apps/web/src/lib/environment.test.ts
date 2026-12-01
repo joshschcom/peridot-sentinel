@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { DEFAULT_ENVIRONMENT, MAINNET_PILOT, mainnetCapabilityMatrix, mainnetStatusSummary, parseAppEnvironment, parseMainnetPilotManifest, resolveInitialEnvironment } from "./environment.ts";
+import { createNetworkPreference } from "./network-selection.ts";
 import { ok, unavailable } from "./maybe.ts";
 import { OKX_SWITCHES, okxSwitches } from "./okx-switches.ts";
 import { TAPEOUT, type TapeoutConfig } from "./tapeout.ts";
@@ -27,6 +28,17 @@ test("URL and stored selections override the build default independently", () =>
   assert.equal(resolveInitialEnvironment("mainnet", "testnet"), "mainnet");
   assert.equal(resolveInitialEnvironment("invalid", "mainnet"), "mainnet");
   assert.equal(resolveInitialEnvironment("invalid", "garbage"), DEFAULT_ENVIRONMENT);
+});
+
+test("the wallet and UI keep an explicit session network when persistent storage is blocked", () => {
+  const preference = createNetworkPreference();
+  const blocked = () => { throw new Error("storage blocked"); };
+  assert.equal(preference.read(null, blocked), DEFAULT_ENVIRONMENT);
+  preference.select("mainnet", blocked);
+  assert.equal(preference.read(null, blocked), "mainnet");
+  assert.equal(preference.read("1952", blocked), "testnet");
+  preference.select("testnet", blocked);
+  assert.equal(preference.read(null, blocked), "testnet");
 });
 
 test("mainnetStatusSummary reflects current repo config: X Layer/Ethereum/Solana on, Base disabled, TapeOut pending or published, writes strictly disabled", () => {

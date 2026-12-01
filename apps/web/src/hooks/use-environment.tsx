@@ -1,6 +1,6 @@
 "use client";
 import { type ReactNode, Suspense, createContext, useCallback, useContext, useEffect, useState } from "react";
-import { type AppEnvironment, DEFAULT_ENVIRONMENT, ENVIRONMENT_STORAGE_KEY, parseAppEnvironment, resolveInitialEnvironment } from "@/lib/network-selection";
+import { type AppEnvironment, DEFAULT_ENVIRONMENT, ENVIRONMENT_STORAGE_KEY, browserNetwork, parseAppEnvironment } from "@/lib/network-selection";
 
 import { readDeviceStep } from "@/lib/portfolio/device-draft";
 import { useSearchParams } from "next/navigation";
@@ -17,28 +17,15 @@ const EnvironmentContext = createContext<EnvironmentContextValue>({
   setEnv: () => {},
 });
 
-function readStoredEnvironment(): string | null {
-  try {
-    return window.localStorage.getItem(ENVIRONMENT_STORAGE_KEY);
-  } catch {
-    return null;
-  }
-}
-
-function writeStoredEnvironment(value: AppEnvironment): void {
-  try {
-    window.localStorage.setItem(ENVIRONMENT_STORAGE_KEY, value);
-  } catch {
-    // Storage may be blocked in restricted browser contexts; in-memory state still works.
-  }
-}
+const stored = () => window.localStorage.getItem(ENVIRONMENT_STORAGE_KEY);
+const persist = (value: AppEnvironment) => window.localStorage.setItem(ENVIRONMENT_STORAGE_KEY, value);
 
 function SyncEnvironment({ select }: { select: (value: AppEnvironment) => void }) {
   const params = useSearchParams();
   const fromUrl = parseAppEnvironment(params.get("env"));
   useEffect(() => {
-    select(resolveInitialEnvironment(fromUrl, readStoredEnvironment()));
-    if (fromUrl) writeStoredEnvironment(fromUrl);
+    if (fromUrl) browserNetwork.select(fromUrl, persist);
+    select(browserNetwork.read(fromUrl, stored));
   }, [fromUrl, select]);
   return null;
 }
@@ -48,7 +35,7 @@ export function EnvironmentProvider({ children }: { children: ReactNode }) {
 
   const setEnv = useCallback((next: AppEnvironment) => {
     setEnvState(next);
-    writeStoredEnvironment(next);
+    browserNetwork.select(next, persist);
     try {
       const url = new URL(window.location.href);
       if (url.pathname === "/portfolio/create") {
