@@ -34,6 +34,7 @@ export function StudioHome({ art = {} }: { art?: StudioArt }) {
     return (
       <MainnetAreaNotice
         area="studio"
+        extra={<ButtonLink href="/studio/strategies" variant="secondary">Open strategy workshop</ButtonLink>}
         eyebrow="Builders"
         title="Studio"
         description="Create isolated lending markets, publish strategy templates, and inspect reusable policy circuits."
@@ -99,7 +100,7 @@ function TestnetStudioHome({ art }: { art: StudioArt }) {
         <ul className="grid grid-cols-2 gap-x-3 gap-y-9 sm:gap-x-5 lg:grid-cols-4">
           <Tile
             id="strategies"
-            href="/strategies#create"
+            href="/studio/strategies"
             testid="studio-create-strategy"
             art={art.strategy}
             title="Create strategy"

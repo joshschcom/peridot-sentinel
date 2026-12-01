@@ -740,7 +740,7 @@ function PlannedTransaction({ transaction, index, total, asset }: { transaction:
 
 /* ---------- export ---------- */
 
-function ExportPanel({ strategy }: { strategy: CheckedStrategy }) {
+export function ExportPanel({ strategy }: { strategy: CheckedStrategy }) {
   const [copied, setCopied] = useState<"json" | "hash" | null>(null);
   const copy = async (what: "json" | "hash") => {
     try {
@@ -781,7 +781,7 @@ function ExportPanel({ strategy }: { strategy: CheckedStrategy }) {
 
 /* ---------- import ---------- */
 
-function ImportCard({ onImported, current, hidden = false }: { onImported: (strategy: CheckedStrategy) => void; current: CheckedStrategy | null; hidden?: boolean }) {
+export function ImportCard({ onImported, current, hidden = false }: { onImported: (strategy: CheckedStrategy) => void; current: CheckedStrategy | null; hidden?: boolean }) {
   const [text, setText] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [hints, setHints] = useState<string[]>([]);

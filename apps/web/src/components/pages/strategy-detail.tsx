@@ -126,6 +126,7 @@ function DetailView({ profile, art, fromBuilder }: DetailProps & { fromBuilder: 
         <h2 className="mb-2 text-base font-semibold" id="recorded-execution">Recorded testnet execution</h2>
         <ExecutionReceipt template={template} />
       </section>
+      <div className="mb-5"><ButtonLink variant="secondary" href={`/studio/strategies?template=${profile}`}>Fork in Studio</ButtonLink></div>
       <Fold label="Technical details and template source" className="border-b">
         <TemplateFacts template={template} />
         <p className="text-sm"><span className="text-muted">Instructions for the operator · </span>{template.agentInstructions}</p>
