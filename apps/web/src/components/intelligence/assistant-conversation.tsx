@@ -1,11 +1,13 @@
 "use client";
 import Link from "next/link";
+import { consumerStrategy } from "@/lib/consumer-strategies";
 import { AssistantStrategyProposal } from "./assistant-strategy-proposal";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/core";
 import { IconArrowRight, IconWallet } from "@/components/ui/icons";
-import { DRAFT_STORAGE_KEY } from "@/lib/portfolio/plan";
+import { readDeviceDraft } from "@/lib/portfolio/device-draft";
+import { serialiseDraft } from "@/lib/portfolio/plan";
 import { OKX_SWITCHES } from "@/lib/okx-switches";
 import type { OkxNetworkView } from "@/lib/okx-portfolio";
 import { localAssistant, PROMPTS, type Answer, type AssistantPage, type Topic } from "@/lib/intelligence/assistant";
@@ -19,6 +21,8 @@ export default function Conversation({page,pathname,template,step,network,wallet
   page:AssistantPage;pathname:string;template:string|null;step:string|null;network:"mainnet"|"testnet";wallet:WalletState;close:()=>void;
 }) {
   const cache=useQueryClient();
+  const detailSlug=pathname.startsWith("/discover/") ? pathname.split("/")[2] ?? null : null;
+  const product=consumerStrategy(detailSlug);
   const [text,setText]=useState("");
   const [modelEnabled,setModelEnabled]=useState(false);
   const [useModel,setUseModel]=useState(false);
@@ -44,7 +48,7 @@ export default function Conversation({page,pathname,template,step,network,wallet
   useEffect(()=>{if(history.length) response.current?.focus({preventScroll:true});},[history]);
   async function ask(question: string, topic: string | Topic=question, walletRead=balance) {
     let draftText=null;
-    try { draftText=window.localStorage.getItem(DRAFT_STORAGE_KEY); } catch { /* Device storage may be disabled. */ }
+    try { const draft = readDeviceDraft(window.localStorage, network); draftText = draft ? serialiseDraft(draft) : null; } catch { /* Device storage may be disabled. */ }
     answerRequest.current?.abort();
     const controller=new AbortController();
     answerRequest.current=controller;
@@ -110,7 +114,7 @@ export default function Conversation({page,pathname,template,step,network,wallet
       {latest.result.sources.map(source=><Link key={source.href} href={source.href} onClick={close} className="mt-3 inline-flex min-h-9 items-center gap-1 text-sm font-medium underline underline-offset-4">{source.label}<IconArrowRight size={14}/></Link>)}
     </section>}
     {history.length>1 && <div><button type="button" onClick={()=>setShowHistory(!showHistory)} aria-expanded={showHistory} className="min-h-9 text-xs text-muted underline underline-offset-4">{showHistory ? "Hide" : "Show"} earlier questions ({history.length-1})</button>{showHistory && <ul className="space-y-2">{history.slice(0,-1).map((turn,index)=><li className="text-sm" key={index}><b>{turn.question}</b><p className="text-muted">{turn.result.lines.join(" ")}</p></li>)}</ul>}</div>}
-    {["Strategy","Portfolio","Portfolio Builder","Discover","Agent settings"].includes(page) && <AssistantStrategyProposal profile={pathname.startsWith("/discover/") ? pathname.split("/")[2] ?? null : template}/>}
+    {(!product || product.profile || product.destination==="workshop") && ["Strategy","Portfolio","Portfolio Builder","Discover","Agent settings"].includes(page) && <AssistantStrategyProposal profile={product?.profile ?? detailSlug ?? template}/>}
     {modelEnabled && <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1" checked={useModel} onChange={event=>setUseModel(event.target.checked)}/><span>Use local model for unmatched questions<span className="mt-1 block text-xs text-muted">Only the page name and question are sent to the local development server. Answers still use the same page evidence.</span></span></label>}
     <form onSubmit={submit}><label htmlFor="sentinel-assistant-question" className="block text-sm font-medium">Ask about this page</label>
       <div className="mt-1.5 flex items-center gap-2"><input id="sentinel-assistant-question" type="text" autoComplete="off" maxLength={320} placeholder="What can I review here?" value={text} onChange={event=>setText(event.target.value)} className="h-11 min-w-0 flex-1 rounded-control border border-line-strong bg-bg px-3 text-sm"/><Button type="submit" disabled={!text.trim()}>Ask</Button></div>

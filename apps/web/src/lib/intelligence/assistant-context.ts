@@ -1,6 +1,7 @@
 import type { QueryClient, QueryKey } from "@tanstack/react-query";
 import type { DiscoveryResponse } from "@onchainos/discovery.mjs";
 import { formatAmount, formatBps } from "../amount.ts";
+import { consumerStrategy, productAction, productStatus, CONSUMER_STRATEGIES, UPCOMING_STRATEGIES } from "../consumer-strategies.ts";
 import { EXPANSION } from "../expansion.ts";
 import { recentHeartbeat, type RuntimeHealth } from "../runner-status.ts";
 import type { Maybe } from "../maybe.ts";
@@ -125,6 +126,16 @@ function marketTopics(input: PageReads): {markets: Answer; risk: Answer} {
 
 function strategyTopics(input: PageReads) {
   const profile=input.pathname.startsWith("/discover/") ? input.pathname.split("/")[2] : input.template;
+  const product=consumerStrategy(profile ?? null);
+  if (product) {
+    const target="/discover/"+product.slug;
+    const action=productAction(product);
+    return {
+      overview:answer(product.name,[product.description,product.mechanics,productStatus(product)],action?.label ?? "Read the roadmap details",action?.href ?? target),
+      risk:answer(product.name+" risks",[product.risk,product.fees],"Review the strategy",target),
+      permissions:answer(product.name+" access",[product.manager,action ? "Opening this product or editing its plan grants no account permissions." : "This roadmap entry has no adoption or execution flow."],"Review availability",target),
+    };
+  }
   const template=CURATED.find(item=>item.template.profile===profile)?.template;
   if (!template) return {overview:answer("Strategy templates",CURATED.map(({template:t})=>`${t.name}: ${t.objective}`),"Explore strategies","/discover")};
   const asset=budgetAsset(template);
@@ -189,7 +200,7 @@ export function readAssistantContext(input: PageReads): AssistantContext {
     topics.discovery=answer("Opportunity signals",feed ? [
       `OKX Onchain OS · chain ${feed.chain} · ${feed.category} · received ${feed.receivedAt}.`,
       feed.status==="ok" && current ? `${feed.items.length} observations returned. ${feed.items.slice(0,3).map(item=>item.symbol+" ("+item.risk+" risk)").join(", ")}.` : `Usable signals unavailable: ${feed.status==="ok" ? "stale" : feed.status}.`,
-    ] : [`${CURATED.length} curated templates are available in Discover. Open Market opportunities for chain-specific liquidity, launch and risk observations.`],"Open market opportunities","/discover/opportunities");
+    ] : [`${CONSUMER_STRATEGIES.length} consumer strategies and ${UPCOMING_STRATEGIES.length} upcoming products are listed alongside ${CURATED.length} curated templates on testnet. Open Market opportunities for chain-specific liquidity, launch and risk observations.`],"Open market opportunities","/discover/opportunities");
     topics.risk=answer("Read discovery signals",["A trending rank or provider flag describes a market observation. Token age, concentration and the exact chain and contract identity determine whether it matches your research filters.","Reported pool liquidity does not guarantee executable size, a particular price, or an exit."],"Alpha research limits","/docs/alpha-hunting");
   }
   if(page==="Strategy") Object.assign(topics,strategyTopics(input));

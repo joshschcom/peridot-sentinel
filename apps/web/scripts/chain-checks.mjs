@@ -911,32 +911,18 @@ if (mode === "wrong-network") {
           for (const card of cards) expect((card.adopt === null || card.adopt === `/strategies?template=${card.profile}#create`) && (card.canSign === "true" ? /^Adopt/.test(card.adoptText ?? "") : card.adopt === null || /^Review the transaction/.test(card.adoptText ?? "")), `${tag}: the adopt link of ${card.profile} does not follow its availability: ${JSON.stringify(card)}`);
           const v2Card = cards.find((card) => card.availability === "demonstration");
           expect(v2Manifest.uiEnabled === true || (v2Card !== undefined && v2Card.canSign === "false"), `${tag}: with the v2 switch off, no template is shown as a demonstration that cannot be signed here`);
-          expect(/Performance figures are not shown, because none exist yet/.test(main), `${tag}: Discover does not state that it shows no metrics`);
-          const claims = main;
-          expect(!/\bAPY\b|\bTVL\b/.test(claims) && !/\d[\d.,]*\s*%\s*(APR|yield|return)/i.test(claims) && !/\d[\d,]*\+?\s+(users|adopters|depositors)\b/i.test(claims), `${tag}: Discover shows a performance, TVL or user figure`);
-          expect((await page.locator('[data-testid="discover-planned"] li').count()) >= 1 && /Not available yet/i.test(main), `${tag}: planned items are not listed apart`);
-          // D24: "Available on testnet" and "Planned" cannot be mistaken for one another. The planned band holds no
-          // card that can be adopted, no link and no button; its border is dashed and every badge in it says Planned;
-          // no badge outside it does; and the band over the cards says "Available on testnet" only if each can be signed.
-          const bands = await page.evaluate(() => {
-            const planned = document.querySelector('[data-testid="discover-planned"]');
-            const available = document.querySelector('[data-testid="discover-available"]');
-            const badge = (node) => node.getAttribute("data-strategy-availability");
-            return {
-              plannedControls: planned.querySelectorAll('a, button, [data-testid="discover-card"]').length,
-              plannedBorder: getComputedStyle(planned).borderTopStyle,
-              plannedItemBorders: [...planned.querySelectorAll("li")].map((item) => getComputedStyle(item).borderTopStyle),
-              plannedBadges: [...planned.querySelectorAll("[data-strategy-availability]")].map(badge),
-              plannedBadgeBorders: [...planned.querySelectorAll("[data-strategy-availability]")].map((node) => getComputedStyle(node.parentElement).borderTopStyle),
-              availableBadges: [...available.querySelectorAll("[data-strategy-availability]")].map(badge),
-              availableBadgeBorders: [...available.querySelectorAll("[data-strategy-availability]")].map((node) => getComputedStyle(node.parentElement).borderTopStyle),
-              availableHeading: available.querySelector("h2").innerText.replace(/\s+/g, " "),
-              allAvailable: available.dataset.allAvailable,
-              plannedAfterAvailable: Boolean(available.compareDocumentPosition(planned) & Node.DOCUMENT_POSITION_FOLLOWING),
-            };
+          expect(!/\bAPY\b|\bTVL\b/.test(main) && !/\d[\d.,]*\s*%\s*(APR|yield|return)/i.test(main) && !/\d[\d,]*\+?\s+(users|adopters|depositors)\b/i.test(main), `${tag}: Discover shows an unverified performance, TVL or user figure`);
+          const catalogue = await page.evaluate(() => {
+            const readBand = (id) => [...document.querySelectorAll(`[data-testid="${id}"] [data-testid="consumer-card"]`)].map(card => ({
+              slug:card.dataset.product,
+              links:[...card.querySelectorAll("a[href]")].map(link=>link.getAttribute("href")),
+              buttons:card.querySelectorAll("button").length,
+            }));
+            return { products:readBand("discover-available"), upcoming:readBand("discover-planned") };
           });
-          expect(bands.plannedControls === 0 && bands.plannedBorder === "dashed" && bands.plannedItemBorders.every((style) => style === "dashed") && bands.plannedBadges.length >= 1 && bands.plannedBadges.every((status) => status === "planned") && bands.plannedBadgeBorders.every((style) => style === "dashed"), `${tag}: the planned band is not visibly apart (dashed, Planned badges only, no control): ${JSON.stringify(bands)}`);
-          expect(bands.availableBadges.length === cards.length && !bands.availableBadges.includes("planned") && bands.availableBadgeBorders.every((style) => style !== "dashed") && bands.plannedAfterAvailable && /^Available on testnet/.test(bands.availableHeading) === (bands.allAvailable === "true") && (bands.allAvailable === "true") === cards.every((card) => card.availability === "available"), `${tag}: the band over the template cards does not follow their availability, or carries a Planned badge: ${JSON.stringify(bands)}`);
+          expect(catalogue.products.length === 8 && catalogue.upcoming.length === 6 && /Coming soon/.test(main), `${tag}: consumer and upcoming products are not clearly separated`);
+          const entries = [...catalogue.products,...catalogue.upcoming];
+          expect(new Set(entries.map(row=>row.slug)).size===14 && entries.every(row=>row.buttons===0 && row.links.length===1 && row.links[0]===`/discover/${row.slug}`), `${tag}: a catalogue card has an unexpected action or duplicate slug`);
           // Inspecting a template shows its details without asking the wallet for anything.
           await page.locator('[data-testid="discover-inspect"]').first().click();
           await page.getByTestId("discover-details").waitFor();
