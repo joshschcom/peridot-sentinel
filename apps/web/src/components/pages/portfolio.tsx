@@ -5,12 +5,14 @@
  * or directly by the wallet. Other position types are added here only when their adapters are deployed.
  */
 import Link from "next/link";
+import { AssetIcon } from "@/components/marks";
+import { WRITE_CHAIN_ID } from "@/lib/chains";
 import { marketTitle, tokenAmount } from "@/components/domain/market-bits";
 import { ExampleTag, Value } from "@/components/ui/core";
 import { useDirectPosition, useMarkets } from "@/hooks/use-data";
 import { formatBps } from "@/lib/amount";
 import { services } from "@/services";
-import type { Market, Position, SentinelAccount } from "@/services/types";
+import type { Market, Position, SentinelAccount, TokenInfo } from "@/services/types";
 import { positionLtv } from "./market-detail";
 import { V2Portfolio } from "./public-records";
 import { VAULT_UI_ON } from "@/lib/strategy-context";
@@ -80,10 +82,18 @@ function MarketRows({ market, account }: { market: Market; account: SentinelAcco
   );
 }
 
+function TokenQuantity({ value, token }: { value: bigint; token: TokenInfo }) {
+  const address = token.address.status === "ok" ? token.address.value : undefined;
+  return <span className="inline-flex items-center gap-1 align-middle">
+    <AssetIcon chainId={WRITE_CHAIN_ID} address={address} size={20} />
+    {tokenAmount(value, token)}
+  </span>;
+}
+
 /** One holding: what is held on the first line, what is owed against it on the second. */
 function Row({ market, position, holder, name }: { market: Market; position: Position; holder: string; name: React.ReactNode }) {
   const ltv = positionLtv(market, position);
-  const held = [position.collateralSupplied > 0n ? <>{tokenAmount(position.collateralSupplied, market.collateral.token)} <span className="text-xs font-normal text-faint">collateral</span></> : null, position.lent > 0n ? <>{tokenAmount(position.lent, market.debt.token)} <span className="text-xs font-normal text-faint">lent</span></> : null].filter((part) => part !== null);
+  const held = [position.collateralSupplied > 0n ? <><TokenQuantity value={position.collateralSupplied} token={market.collateral.token} /> <span className="text-xs font-normal text-faint">collateral</span></> : null, position.lent > 0n ? <><TokenQuantity value={position.lent} token={market.debt.token} /> <span className="text-xs font-normal text-faint">lent</span></> : null].filter((part) => part !== null);
   return (
     <tr data-portfolio-row={holder === "Wallet" ? "wallet" : "sentinel"} data-market={market.id}>
       <td className="py-3.5 pr-4 align-top">
@@ -95,7 +105,7 @@ function Row({ market, position, holder, name }: { market: Market; position: Pos
           {held.length === 0 ? <span className="font-normal text-faint">Nothing supplied</span> : held.map((part, index) => <span key={index}>{index > 0 ? " · " : ""}{part}</span>)}
         </span>
         <span className="block text-xs text-muted">
-          {position.debt === 0n ? "No debt" : <>Debt {tokenAmount(position.debt, market.debt.token)} · loan-to-value <Value of={ltv} short>{(v) => formatBps(v)}</Value></>}
+          {position.debt === 0n ? "No debt" : <>Debt <TokenQuantity value={position.debt} token={market.debt.token} /> · loan-to-value <Value of={ltv} short>{(v) => formatBps(v)}</Value></>}
         </span>
       </td>
     </tr>
