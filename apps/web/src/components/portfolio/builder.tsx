@@ -20,6 +20,7 @@ import { CAPABILITIES } from "@/lib/portfolio/capabilities";
 import { DRAFT_STORAGE_KEY, DRAFT_STEP_KEY, type PortfolioDraft, allocationProblem, emptyDraft, evaluatePortfolioFeasibility, optInProblem, parseMoney, readDraft, serialiseDraft, toPortfolioConfig } from "@/lib/portfolio/plan";
 import { type CheckedStrategy, parseStrategy } from "@/lib/strategy";
 import { BUILDER_STEPS, type BuilderStepId, KNOWN_ASSET_IDS, type StepProps, isStepId } from "./model";
+import { DraftPlanner } from "./draft-planner";
 import { StepActivation } from "./step-activation";
 import { StepAssets } from "./step-assets";
 import { MonitoringPreferences, alphaProblem } from "./research-preferences";
@@ -95,6 +96,7 @@ export function PortfolioBuilder({ art = {} }: { art?: StepProps["art"] }) {
 
   const go = useCallback((next: BuilderStepId) => {
     const query = new URLSearchParams(window.location.search);
+    query.delete("assistant");
     query.set("step", next);
     window.history.pushState(null, "", `${window.location.pathname}?${query.toString()}`);
     window.scrollTo({ top: 0 });
@@ -135,6 +137,8 @@ export function PortfolioBuilder({ art = {} }: { art?: StepProps["art"] }) {
   const blocked = step === "1" ? (allocationProblem(draft) ?? (draft.targetAmount !== "" && parseMoney(draft.targetAmount) === null ? "Enter a valid budget or leave it blank." : null)) : step === "3" ? (optInProblem(draft.automation) ?? alphaProblem(draft.alpha)) : step === "5" && !plan.ok ? plan.error : null;
   const previous = at > 0 ? BUILDER_STEPS[at - 1]! : null;
   const following = at < BUILDER_STEPS.length - 1 ? BUILDER_STEPS[at + 1]! : null;
+
+  if (params.get("assistant") === "draft") return <DraftPlanner key={env} environment={env} restoring={storage === "loading"} existing={storage === "restored" || storage === "saved" || dirty.current} onClose={() => go(step)} onApply={(next) => { update(() => next); go("5"); }} />;
 
   return (
     <div className="grid items-start gap-x-10 gap-y-6 pb-32 lg:grid-cols-[minmax(0,1.65fr)_minmax(17rem,.9fr)] lg:pb-6 xl:gap-x-16" data-testid="portfolio-builder" data-step={step} data-step-key={current.key} data-env={env} data-storage={storage} data-plan={plan.ok ? "valid" : "incomplete"} data-plan-hash={plan.ok ? plan.hash : ""}>
@@ -189,6 +193,7 @@ export function PortfolioBuilder({ art = {} }: { art?: StepProps["art"] }) {
             {current.title}
           </h1>
           <p className="mt-1 text-sm text-muted">{current.line}</p>
+          {step === "1" && <button className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4" onClick={() => { const url = new URL(location.href); url.searchParams.set("assistant","draft"); history.pushState(null,"",url); }}>Build with Sentinel AI</button>}
 
           {(step === "1" || step === "5") && draft.allocations.length > 0 ? (
             <div className="mt-5 rounded-card border border-line bg-surface p-3 lg:hidden">

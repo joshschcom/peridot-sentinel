@@ -24,6 +24,7 @@ export function PortfolioIntroduction() {
           <p className="lede mt-4 max-w-md" data-testid="portfolio-disconnected">Choose what to own, how to put it to work and which decisions stay with you. Start with a plan, even before connecting a wallet.</p>
           <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
             <PortfolioDraftLink />
+            <Link href="/portfolio/create?assistant=draft" className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4">Build with Sentinel AI</Link>
             <Link href="/discover" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium hover:underline" data-testid="portfolio-discover">Explore strategies <IconArrowRight size={15} /></Link>
           </div>
         </header>

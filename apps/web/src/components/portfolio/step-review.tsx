@@ -15,7 +15,7 @@ import { EXPANSION } from "@/lib/expansion";
 import { CAPABILITIES } from "@/lib/portfolio/capabilities";
 import { NAME_LIMIT, PORTFOLIO_SCHEMA_VERSION, formatMoney, parseMoney, percentText, budgetPortions } from "@/lib/portfolio/plan";
 import { Glyph, INPUT, ROWS, StatusMark, TEXT_LINK } from "./bits";
-import { type BuilderStepId, type StepProps, allocationStanding, categoryOf, docsHref, itemOf, strategyLabel } from "./model";
+import { type BuilderStepId, type StepProps, assetOf, allocationStanding, categoryOf, docsHref, itemOf, strategyLabel } from "./model";
 
 export function StepReview({ draft, update, view, env, plan, feasibility, go, reviewArt, onSave, savedAt, storage }: StepProps & { reviewArt?: ReactNode; onSave: () => void; savedAt: string | null; storage: string }) {
   const rows = draft.allocations.map((entry) => ({ entry, standing: allocationStanding(view, entry) }));
@@ -114,6 +114,14 @@ export function StepReview({ draft, update, view, env, plan, feasibility, go, re
           <Row label="Stop loss / take profit">{draft.alpha.stopLossBps ?? "Off"} / {draft.alpha.takeProfitBps ?? "Off"} (bps)</Row>
           <Row label="Authority">{draft.alpha.mode === "read-only" ? "Research only" : "User approval required"}</Row>
         </dl>
+      </Section>}
+
+      {draft.operationPreferences?.some(op => draft.allocations.some(a=>a.assetId===op.assetId)) && <Section title="Requested operations">
+        <p className="text-sm text-muted">Planning preferences only. Each financial permission needs a separate review.</p>
+        <ul className={ROWS}>{draft.operationPreferences.map((op,index) => draft.allocations.some(a=>a.assetId===op.assetId) && <li key={op.operation+op.assetId} className="flex items-center justify-between gap-3 py-3 text-sm">
+          <div><p className="font-medium">{op.operation.replaceAll("_"," ").toLowerCase()} · {assetOf(view,op.assetId)?.symbol}</p><p className="text-muted">{op.maxPerCallDisplay} per call · {op.cumulativeLimitDisplay} total</p></div>
+          <button type="button" className="min-h-11 underline" onClick={()=>update(now=>({...now,operationPreferences:now.operationPreferences?.filter((_,i)=>i!==index)}))}>Remove</button>
+        </li>)}</ul>
       </Section>}
 
       <Section title="How it is run" edit={() => go("4")} editLabel="Edit management">
