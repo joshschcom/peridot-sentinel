@@ -40,3 +40,14 @@ test("understands explicit plain-language targets and asks about underspecified 
   assert.ok(proposePortfolio("Put €100 into USDC.","mainnet","draft").ok);
   assert.equal(proposePortfolio("Build a conservative portfolio for retirement.","mainnet","draft").ok,false);
 });
+test("dictated EUR amounts, percentages and cadence keep exact SDK values",()=>{
+  const plan=proposePortfolio("Invest 1,000 euros with 75 percent in USDC and 25 percent in WOKB. Rebalance every month at 3 percent drift.","mainnet","voice");
+  assert.ok(plan.ok);
+  assert.equal(plan.config.funding?.targetAmountDisplay,"1000.00");
+  assert.equal(plan.config.displayCurrency,"EUR");
+  assert.equal(plan.config.automation.checkCadence,"monthly");
+  assert.equal(plan.config.automation.maxDriftBps,300);
+  assert.ok(proposePortfolio("Invest USD 1.25 in USDC.","mainnet","usd").ok);
+  for (const invalid of ["Invest 800 Canadian dollars in USDC.","Invest USD -200 in USDC.","Invest 5.005 EUR in USDC."])
+    assert.equal(proposePortfolio(invalid,"mainnet","invalid").ok,false);
+});
