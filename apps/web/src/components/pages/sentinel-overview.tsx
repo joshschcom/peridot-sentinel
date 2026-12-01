@@ -16,7 +16,7 @@ import { Badge, Button, ButtonLink, DefinitionRow, EmptyState, ExampleTag, Notic
 import { IconArrowRight, IconBot, IconCheck, IconChevronDown, IconLock, IconShield, IconSpinner } from "@/components/ui/icons";
 import { TxFeedback } from "@/components/domain/tx-feedback";
 import { useChainTx } from "@/hooks/use-chain-tx";
-import { useAccounts, useActivity, useMarket, useMarkets } from "@/hooks/use-data";
+import { usePortfolioAccountDetails, useActivity, useMarket, useMarkets } from "@/hooks/use-data";
 import { useEnvironment } from "@/hooks/use-environment";
 import { MainnetPilotNotice } from "@/components/domain/mainnet-pilot";
 import { FAUCET_URL, WRITE_CHAIN_ID } from "@/lib/chains";
@@ -94,7 +94,7 @@ function TestnetPortfolio({ introduction }: { introduction: React.ReactNode }) {
 
 function ConnectedPortfolio({ owner }: { owner: `0x${string}` | null }) {
   const online = useOnline();
-  const accounts = useAccounts();
+  const accounts = usePortfolioAccountDetails();
   const chain = services.account.source === "chain";
   const list = accounts.data?.status === "ok" ? accounts.data.value : null;
   const snapshot = useQuery({
