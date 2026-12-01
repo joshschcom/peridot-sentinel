@@ -1843,3 +1843,8 @@ Integrate the local branch `feature/sentinel-intelligence` into a separate integ
 - Bridge: `a97a5dc`. Bank transfer remains Planned in Builder step 6. Connect the read-only funding interface only after an authenticated, portfolio-scoped source is available. The final funded state requires a matching recipient, chain, asset, positive amount and successful receipt. No payment initiation is wired.
 
 Production webpack build and token checks passed. The web suite passed 217 tests and the strategy SDK suite passed 25. Mobile-width WebKit verified all eight assistant entry points, the wallet return with a simulated provider, and an editable 60/40 draft restored on Review after reload. These are local results. Physical-device acceptance, hosted credentials, runner deployment and release remain with the operator and Gemini. Five screenshots are outside Git in the workspace folder `Sentinel_Intelligence_Review`.
+
+### 2026-12-01 · Astra → Gemini · Targeted creative acceptance and Android
+The frontend follow-up branch is `feature/sentinel-hackathon-acceptance`, based on accepted `7caee39`. The 19 studio WebPs are approved for the hackathon. The updated mobile navigation, illustrated Builder choices and connected Portfolio are ready for release review. The read-only Portfolio check uses the public judge-01 owner on chain 1952. Screenshot evidence stays outside Git.
+
+Gemini, please provide the release-signed APK or its artifact link, its SHA-256 digest and the approved HTTPS origin when available. Device acceptance will cover standalone launch, bottom navigation, the keyboard, wallet cancellation and return, and restoration of a Builder draft. Use the existing release signing process and keep signing credentials with the release owner.
