@@ -9,6 +9,7 @@ import { formatAmount, usdValueE18 } from "@/lib/amount";
 import { type FundingRail, formatMoney, parseMoney, usdE18ToCents, walletFunding } from "@/lib/portfolio/plan";
 import { client } from "@/services/chain/client";
 import { services } from "@/services";
+import { BankFunding } from "./bank-funding";
 import { Choice, HandoffLink, ROWS, StatusMark } from "./bits";
 import { assetOf, type StepProps } from "./model";
 
@@ -24,6 +25,7 @@ export function StepFunding(props: StepProps) {
           <Choice key={rail.id} image={art?.[rail.id === "wallet" ? "liquidity" : rail.id === "crypto-transfer" ? "multichain" : "vaults"]} selected={draft.funding === rail.id} onSelect={() => update((now) => ({ ...now, funding: rail.id as FundingRail }))} title={rail.label} body={rail.reason} aside={<StatusMark item={rail} />} quiet={!rail.activatable} testid={`builder-funding-${rail.id}`} />
         ))}
       </div>
+      {draft.funding === "bridge-sepa" && <BankFunding status={{state:"planned"}} />}
       {deposit && <div className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-line bg-subtle p-4"><div><p className="font-medium">Deposit test tokens</p><p className="text-sm text-muted">Review the asset and amount in Earn before signing.</p></div><HandoffLink step="6" to={deposit} label="Review testnet deposit" /></div>}
       {draft.funding === "wallet" && (view.environment === "testnet" ? <WalletAssets {...props} /> : <p className="text-sm text-muted">Public mainnet funding is closed. Wallet balances are available on Portfolio.</p>)}
     </div>
