@@ -133,6 +133,18 @@
         "status": "reverted",
         "decodedError": "OperatorNotAuthorized",
         "attemptedAmountInRaw": "1"
+      },
+      "ownerWithdrawWokb": {
+        "hash": "0x6f3b247b3e4419b6e4a65b89b34eb1aa1bd80fcae5f2e7531e96457fea262373",
+        "blockNumber": 77346781,
+        "status": "success",
+        "amountWokb": "0.05"
+      },
+      "ownerWithdrawUsdc": {
+        "hash": "0x3603c4fa9fcfde946724382331cf935f7ffe9016ca0bc319e081a88b747f1895",
+        "blockNumber": 77346786,
+        "status": "success",
+        "amountUsdc": "2.572654"
       }
     }
   }

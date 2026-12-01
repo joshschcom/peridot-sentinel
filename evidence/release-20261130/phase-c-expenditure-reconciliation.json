@@ -1,25 +1,28 @@
 {
-  "schema": "peridot.phase-c-expenditure-reconciliation/v1",
+  "schema": "peridot.phase-c-expenditure-reconciliation/v2",
   "label": "PUBLIC-MAINNET",
   "chainId": 196,
-  "reconciledAtUtc": "2026-11-30T18:57:00.000Z",
+  "reconciledAtUtc": "2026-12-01T12:47:36.000Z",
   "dualRpcLiveVerification": {
     "rpcs": [
       "https://rpc.xlayer.tech",
       "https://xlayerrpc.okx.com"
     ],
     "dualRpcIdentical": true,
-    "verifiedAtBlock": "77295972",
-    "verifiedAtBlockHash": "0xf739d3621ee2dd1c647d8c624d66b6374e0f2ad4f225e2ab790d004c91394946",
-    "verifiedAtTimestamp": "1796065008",
-    "chainlinkOkbUsd": 85.772126,
-    "chainlinkOkbUsdRaw8Dec": "8577212600"
+    "verifiedAtBlock": "77360199",
+    "verifiedAtBlockHash": "0xa918b92e3a7a12ba2c70c849a18bbddf26fe1b0eb67f03986edad23d80b4f50c",
+    "verifiedAtTimestamp": "1796129235",
+    "chainlinkOkbUsd": 87.58579102,
+    "chainlinkOkbUsdRaw8Dec": "8758579102",
+    "phaseCPreCloseoutBaselineBlock": "77295972",
+    "phaseCPreCloseoutOkbUsd": 85.772126
   },
   "actors": {
     "founderOwner": "0xEcC234FCe91fF2bb112f8f4a4aB4F235A5cE3937",
     "dedicatedDeployer": "0x36664cC6D129181572C7EF1b9572828A048B3914",
     "restrictedOperator": "0x88D1EAD62979F500A7164e414C23463e825c3bb2",
-    "sentinelAccount": "0x3f78Fc245Bb93f0e669bD2EEd7eD2777e8bc80C2"
+    "sentinelAccount": "0x3f78Fc245Bb93f0e669bD2EEd7eD2777e8bc80C2",
+    "sparkVaultAccount": "0x0B7A33dda3d94867d3cB91A51022Bf2116CF3d81"
   },
   "d8bNativeTapeoutPublication": {
     "description": "Publication of Peridot MARKET (#2), ACCOUNT (#3), and EXECUTION (#4) circuits on X Layer 196 TapeOut CPU #410 (0x423446EEFAa885B804C7bD9B0bdD130cE2Ee00B5).",
@@ -52,7 +55,9 @@
         "circuit3_ACCOUNT": { "gates": 87, "txHash": "0xfcfbbe5c9fb56ae9bab0d44788939474636c6c0e3f873d8e86475f393634d933", "block": 77276035, "tapeoutFeeWei": "1300000000000000" },
         "circuit4_EXECUTION": { "gates": 59, "txHash": "0xe7e5f02e699a2dcff8a4867b27fb6c2bd5e9e610aa2dbbe45f392fff69c86241", "block": 77276046, "tapeoutFeeWei": "1300000000000000" }
       },
-      "unusedNandRetainedByFounderLive": 209,
+      "unusedNandAfterD8b": 209,
+      "nandConsumedByP1aCircuit5VaultPolicy": 66,
+      "unusedNandRetainedByFounderLive": 143,
       "nandAccountingExact": true
     },
     "d8bExpenditure": {
@@ -67,12 +72,13 @@
     }
   },
   "phaseCMainnetPilotExpenditure": {
-    "clarificationOfPriorFigure": "The previously reported 0.08009470 OKB combined allocated trading capital (0.08000000 OKB) plus actual nonrecoverable gas (0.00009470 OKB), excluding recoverable unspent gas balances sitting in the deployer (0.000921644076082204 OKB) and operator (0.004983656039182802 OKB) wallets. All four categories are separated below and reconciled to 0 wei discrepancy.",
+    "status": "closed-out-and-fully-recovered",
+    "clarificationOfPriorFigure": "The previously reported 0.08009470 OKB combined allocated trading capital (0.08000000 OKB) plus actual pre-closeout nonrecoverable gas (0.00009470 OKB), excluding recoverable unspent gas balances sitting in the deployer (0.000921644076082204 OKB) and operator (0.004983656039182802 OKB) wallets. All four categories are separated below, updated through Phase C closeout (emergency revoke, post-revoke mined rejection, and 100% owner asset recovery) and P1 Spark continuation, with 0 wei discrepancy.",
     "category1_totalFounderWalletOutflow": {
       "founderBalancePrePhaseCWei": "122486950000000000",
       "founderBalancePrePhaseCOKB": "0.12248695",
-      "founderBalancePostPhaseCWei": "36486950000000000",
-      "founderBalancePostPhaseCOKB": "0.03648695",
+      "founderBalancePostPhaseCPreP1Wei": "36486950000000000",
+      "founderBalancePostPhaseCPreP1OKB": "0.03648695",
       "totalOutflowWei": "86000000000000000",
       "totalOutflowOKB": "0.08600000",
       "founderErc4337GasFeesWei": "0",
@@ -124,49 +130,120 @@
         "differenceOKB": "+0.00068875",
         "differenceWei": "688750000000000",
         "consolidatedPacketCeilingOKB": "0.0863125",
-        "note": "The +0.00068875 OKB variance vs the 0.08531125 OKB ceiling was strictly the rounded 0.001 OKB deployer gas transfer (instead of exact ~0.00031125 OKB ceiling), of which 0.000921644076082204 OKB (92.16%) remains unspent and recoverable in the dedicated deployer wallet."
+        "note": "The +0.00068875 OKB variance vs the 0.08531125 OKB ceiling was strictly the rounded 0.001 OKB deployer gas transfer (instead of exact ~0.00031125 OKB ceiling), of which 0.000921644076082204 OKB (92.16%) remained unspent after Phase C deploys and 0.000834760931738047 OKB (83.48%) remains unspent and recoverable even after P1 Spark deploys."
       }
     },
-    "category2_capitalHeldInSentinelAccount": {
-      "ownerRecoverable": true,
-      "recoveryMethod": "MainnetSentinelAccount.withdraw(asset, amount) — owner-only",
+    "category2_capitalRecoveryAndCloseoutProof": {
       "initialCapitalAllocatedWei": "80000000000000000",
       "initialCapitalAllocatedOKB": "0.08000000",
-      "currentHoldingsLive": {
-        "WOKB": {
-          "raw": "50000000000000000",
-          "formatted": "0.05"
-        },
+      "preCloseoutHoldingsInSentinelAccount": {
+        "WOKB": { "raw": "50000000000000000", "formatted": "0.05" },
         "USDC": {
           "raw": "2572654",
           "formatted": "2.572654",
           "source": "Acquired via live Uniswap V3 swap of 0.03 WOKB (tx 0x3a78295bc8205d0b8bc0b9e5d5f06adf99fbca3ee904bb97842286d23bb6c655, block 77294390, slippageBps=93)"
         }
       },
+      "emergencyRevocation": {
+        "txHash": "0x4bf6c1c343e57a319f9669ba19a8b25d98b574509b4bab036935ef0eb4b454ea",
+        "blockNumber": "77342518",
+        "blockHash": "0xbf100ebdfa3314a2349e08737c3eec34eaa82bf9a10651872d2a1f5b17097a40",
+        "status": "success",
+        "dualRpcMatch": true,
+        "event": "AllOperatorsRevoked(1)",
+        "newOperatorEpoch": "1",
+        "operatorCountAfter": "0",
+        "gasUsed": "119085",
+        "effectiveGasPriceWei": "0",
+        "feeWei": "0"
+      },
+      "postRevokeMinedRejection": {
+        "txHash": "0x6320f04233dff3f47f37a37daee72b3a291778ca370b1d10bf00576a41b7b310",
+        "blockNumber": "77343235",
+        "blockHash": "0xaf4fb67f19da9ba87551b69b6e1e7311e0dca8c02bb30a24f5e69506dba0ae74",
+        "status": "reverted",
+        "dualRpcMatch": true,
+        "from": "0x88D1EAD62979F500A7164e414C23463e825c3bb2",
+        "to": "0x3f78Fc245Bb93f0e669bD2EEd7eD2777e8bc80C2",
+        "gasUsed": "54838",
+        "effectiveGasPriceWei": "20000001",
+        "feeWei": "1096760054838",
+        "feeOKB": "0.000001096760054838",
+        "decodedError": "OperatorNotAuthorized",
+        "revertSelector": "0x2e430953"
+      },
+      "ownerWithdrawals": [
+        {
+          "label": "WITHDRAW_WOKB",
+          "txHash": "0x6f3b247b3e4419b6e4a65b89b34eb1aa1bd80fcae5f2e7531e96457fea262373",
+          "blockNumber": "77346781",
+          "blockHash": "0x448c78715146b412e935dcdbad4a6d893229925f6a2ad88896ee4225f24b7d45",
+          "dualRpcMatch": true,
+          "status": "success",
+          "asset": "0xe538905cf8410324e03A5A23C1c177a474D59b2b",
+          "assetSymbol": "WOKB",
+          "recipientOwner": "0xEcC234FCe91fF2bb112f8f4a4aB4F235A5cE3937",
+          "amountRaw": "50000000000000000",
+          "amountFormatted": "0.05",
+          "gasUsed": "129154",
+          "effectiveGasPriceWei": "0",
+          "feeWei": "0"
+        },
+        {
+          "label": "WITHDRAW_USDC",
+          "txHash": "0x3603c4fa9fcfde946724382331cf935f7ffe9016ca0bc319e081a88b747f1895",
+          "blockNumber": "77346786",
+          "blockHash": "0x4530abc2fb2c3165af4a226f53c7bb11f00fbba6317f905f3529a872e4ad2a02",
+          "dualRpcMatch": true,
+          "status": "success",
+          "asset": "0xB6CEceAB302E2E4948951eE7843FC24E92933061",
+          "assetSymbol": "USDC",
+          "recipientOwner": "0xEcC234FCe91fF2bb112f8f4a4aB4F235A5cE3937",
+          "amountRaw": "2572654",
+          "amountFormatted": "2.572654",
+          "gasUsed": "141026",
+          "effectiveGasPriceWei": "0",
+          "feeWei": "0"
+        }
+      ],
+      "postCloseoutSentinelAccountLive": {
+        "verifiedAtBlock": "77360199",
+        "WOKB": "0",
+        "USDC": "0",
+        "OKB": "0",
+        "operatorEpoch": "1",
+        "operatorCount": "0",
+        "allowances": {
+          "accountToAdapterWokb": "0",
+          "accountToAdapterUsdc": "0",
+          "adapterToRouterWokb": "0",
+          "adapterToRouterUsdc": "0",
+          "allZeroVerified": true
+        },
+        "fullOwnerRecoveryConfirmed": true
+      },
       "operatorTokenCustody": {
         "WOKB": "0",
         "USDC": "0",
+        "spUSDC": "0",
         "zeroCustodyVerified": true
       }
     },
     "category3_recoverableUnspentGasBalances": {
-      "dedicatedDeployer": {
-        "address": "0x36664cC6D129181572C7EF1b9572828A048B3914",
-        "fundedWei": "1000000000000000",
-        "spentWei": "78355923917796",
-        "remainingWei": "921644076082204",
-        "remainingOKB": "0.000921644076082204"
+      "atEndOfPhaseC_postCloseout": {
+        "dedicatedDeployerRemainingWei": "921644076082204",
+        "dedicatedDeployerRemainingOKB": "0.000921644076082204",
+        "restrictedOperatorRemainingWei": "4982559279127964",
+        "restrictedOperatorRemainingOKB": "0.004982559279127964",
+        "totalRecoverableGasWei": "5904203355210168",
+        "totalRecoverableGasOKB": "0.005904203355210168"
       },
-      "restrictedOperator": {
-        "address": "0x88D1EAD62979F500A7164e414C23463e825c3bb2",
-        "fundedWei": "5000000000000000",
-        "spentWei": "16343960817198",
-        "remainingWei": "4983656039182802",
-        "remainingOKB": "0.004983656039182802"
-      },
-      "totalRecoverableGasWei": "5905300115265006",
-      "totalRecoverableGasOKB": "0.005905300115265006",
-      "totalRecoverableGasUsdApprox": 0.5065
+      "atEndOfPhaseC_preCloseout": {
+        "dedicatedDeployerRemainingWei": "921644076082204",
+        "restrictedOperatorRemainingWei": "4983656039182802",
+        "totalRecoverableGasWei": "5905300115265006",
+        "totalRecoverableGasOKB": "0.005905300115265006"
+      }
     },
     "category4_actualNonrecoverableGasExpenditure": {
       "deployer5ContractDeploys": {
@@ -182,38 +259,125 @@
           { "id": "TX9_OPTIONAL_DEPLOY_WITNESS", "hash": "0x2973f167cdb11f7907bf729778b33a0cda0cb4bedcbc0829a1c1af49b0f42bae", "block": 77292689, "gasUsed": "477407", "effectiveGasPriceWei": "20000001", "feeWei": "9548140477407" }
         ]
       },
-      "operator3TxLiveLlmSession": {
-        "totalGasUsed": "817198",
+      "operator4TxPhaseCSessionAndCloseout": {
+        "preCloseout3TxFeeWei": "16343960817198",
+        "preCloseout3TxFeeOKB": "0.000016343960817198",
+        "postRevokeRejectFeeWei": "1096760054838",
+        "postRevokeRejectFeeOKB": "0.000001096760054838",
+        "totalGasUsed": "872036",
         "effectiveGasPriceWei": "20000001",
-        "totalFeeWei": "16343960817198",
-        "totalFeeOKB": "0.000016343960817198",
+        "totalFeeWei": "17440720872036",
+        "totalFeeOKB": "0.000017440720872036",
         "transactions": [
           { "id": "llmBoundedSwap", "hash": "0x3a78295bc8205d0b8bc0b9e5d5f06adf99fbca3ee904bb97842286d23bb6c655", "block": 77294390, "status": "success", "gasUsed": "457952", "effectiveGasPriceWei": "20000001", "feeWei": "9159040457952" },
           { "id": "llmPolicySlippageReject", "hash": "0xf34e38e9fae670045655c7b48b9bfbfa36c51f845a9fd166d36795ab3d08a2b9", "block": 77294457, "status": "reverted", "gasUsed": "302185", "effectiveGasPriceWei": "20000001", "feeWei": "6043700302185" },
-          { "id": "llmExcessBudgetReject", "hash": "0xcfc95f36629bb2da888abce21fca1f5b753c892e9e00ca3bd49e7692c611b402", "block": 77294498, "status": "reverted", "gasUsed": "57061", "effectiveGasPriceWei": "20000001", "feeWei": "1141220057061" }
+          { "id": "llmExcessBudgetReject", "hash": "0xcfc95f36629bb2da888abce21fca1f5b753c892e9e00ca3bd49e7692c611b402", "block": 77294498, "status": "reverted", "gasUsed": "57061", "effectiveGasPriceWei": "20000001", "feeWei": "1141220057061" },
+          { "id": "postRevokeOperatorReject", "hash": "0x6320f04233dff3f47f37a37daee72b3a291778ca370b1d10bf00576a41b7b310", "block": 77343235, "status": "reverted", "gasUsed": "54838", "effectiveGasPriceWei": "20000001", "feeWei": "1096760054838" }
         ]
       },
       "founderGasFeesWei": "0",
-      "totalActualNonrecoverableGasWei": "94699884734994",
-      "totalActualNonrecoverableGasOKB": "0.000094699884734994",
-      "totalActualNonrecoverableGasUsdAt85_77": 0.00812
+      "totalPhaseCNonrecoverableGasPreCloseoutWei": "94699884734994",
+      "totalPhaseCNonrecoverableGasPreCloseoutOKB": "0.000094699884734994",
+      "totalPhaseCNonrecoverableGasIncludingCloseoutWei": "95796644789832",
+      "totalPhaseCNonrecoverableGasIncludingCloseoutOKB": "0.000095796644789832",
+      "totalPhaseCNonrecoverableGasUsdApprox": 0.00839
     }
   },
-  "arithmeticInvariantCheck": {
-    "formula": "founderOutflowWei === capitalAllocatedToSentinelWei + recoverableGasBalancesWei + actualNonrecoverableGasWei",
-    "founderOutflowWei": "86000000000000000",
-    "capitalAllocatedToSentinelWei": "80000000000000000",
-    "recoverableGasBalancesWei": "5905300115265006",
-    "actualNonrecoverableGasWei": "94699884734994",
-    "rhsSumWei": "86000000000000000",
-    "discrepancyWei": "0",
-    "exactWeiMatch": true,
-    "endToEndFounderBalanceCheck": {
-      "formula": "founderBeforeD8bWei - d8bTotalOutflowWei - phaseCFounderOutflowWei === founderLiveBalanceWei",
-      "lhsWei": "36486950000000000",
-      "founderLiveBalanceWei": "36486950000000000",
+  "p1SparkVaultContinuationAndCurrentLiveBalances": {
+    "description": "Subsequent P1 Spark spUSDC Vault pilot (circuit #5, MainnetVaultAccount 0x0B7A33dda3d94867d3cB91A51022Bf2116CF3d81) reusing the same dedicated deployer and restricted operator gas wallets and 2.00 USDC from the 2.572654 USDC recovered in Phase C.",
+    "p1aTapeoutCircuit5Fabrication": {
+      "txHash": "0xd5f1ddec21f4ee9d21fc9ab4418df59434cbb832ab357275c5bf65cd3e30d54b",
+      "block": 77346823,
+      "gatesConsumed": 66,
+      "protocolFeeWei": "1300000000000000",
+      "protocolFeeOKB": "0.0013",
+      "founderGasFeesWei": "0"
+    },
+    "p1bDeployer3ContractGasWei": "86883144344157",
+    "p1bDeployer3ContractGasOKB": "0.000086883144344157",
+    "p1bOperator4TxSessionGasWei": "21334141066707",
+    "p1bOperator4TxSessionGasOKB": "0.000021334141066707",
+    "recoveredUsdcReallocatedToSparkVaultRaw": "2000000",
+    "recoveredUsdcReallocatedToSparkVaultFormatted": "2.000000",
+    "liveBalancesAtBlock77360199": {
+      "founderOwner": {
+        "okbWei": "35186950000000000",
+        "okb": "0.03518695",
+        "wokbRaw": "50000000000000000",
+        "wokb": "0.05",
+        "usdcRaw": "572654",
+        "usdc": "0.572654",
+        "unusedNandId0": 143
+      },
+      "dedicatedDeployer": {
+        "okbWei": "834760931738047",
+        "okb": "0.000834760931738047",
+        "wokb": "0",
+        "usdc": "0"
+      },
+      "restrictedOperator": {
+        "okbWei": "4961225138061257",
+        "okb": "0.004961225138061257",
+        "wokb": "0",
+        "usdc": "0",
+        "spUsdc": "0"
+      },
+      "sentinelAccount_PhaseC": {
+        "okb": "0",
+        "wokb": "0",
+        "usdc": "0",
+        "operatorEpoch": "1",
+        "operatorCount": "0"
+      },
+      "sparkVaultAccount_P1": {
+        "okb": "0",
+        "wokb": "0",
+        "usdcRaw": "1499999",
+        "usdc": "1.499999",
+        "spUsdcRaw": "496497",
+        "spUsdc": "0.496497"
+      },
+      "totalRecoverableGasRemainingAcrossDeployerAndOperatorWei": "5795986069799304",
+      "totalRecoverableGasRemainingAcrossDeployerAndOperatorOKB": "0.005795986069799304"
+    }
+  },
+  "arithmeticInvariantChecks": {
+    "phaseCCloseoutExactWei": {
+      "formula": "founderOutflowWei === capitalAllocatedToSentinelWei + phaseCPostCloseoutRecoverableGasWei + phaseCNonrecoverableGasIncludingCloseoutWei",
+      "founderOutflowWei": "86000000000000000",
+      "capitalAllocatedToSentinelWei": "80000000000000000",
+      "phaseCPostCloseoutRecoverableGasWei": "5904203355210168",
+      "phaseCNonrecoverableGasIncludingCloseoutWei": "95796644789832",
+      "rhsSumWei": "86000000000000000",
       "discrepancyWei": "0",
       "exactWeiMatch": true
+    },
+    "cumulativeThroughP1SparkExactWei": {
+      "founderBalanceCheck": {
+        "formula": "founderBeforeD8b (127706950000000000) - d8b (5220000000000000) - phaseC (86000000000000000) - p1aCircuit5 (1300000000000000) === founderLive (35186950000000000)",
+        "discrepancyWei": "0",
+        "exactWeiMatch": true
+      },
+      "deployerBalanceCheck": {
+        "formula": "funded (1000000000000000) - phaseCDeployGas (78355923917796) - p1bDeployGas (86883144344157) === deployerLive (834760931738047)",
+        "discrepancyWei": "0",
+        "exactWeiMatch": true
+      },
+      "operatorBalanceCheck": {
+        "formula": "funded (5000000000000000) - phaseC4TxGas (17440720872036) - p1b4TxGas (21334141066707) === operatorLive (4961225138061257)",
+        "discrepancyWei": "0",
+        "exactWeiMatch": true
+      },
+      "founderUsdcSplitCheck": {
+        "formula": "recoveredUsdc (2572654) - fundedToSparkVault (2000000) === founderLiveUsdc (572654)",
+        "discrepancyRaw": "0",
+        "exactMatch": true
+      },
+      "founderNandSplitCheck": {
+        "formula": "minted (418) - d8bCircuits234 (209) - p1aCircuit5 (66) === founderLiveNand (143)",
+        "discrepancy": 0,
+        "exactMatch": true
+      }
     }
   }
 }
