@@ -331,7 +331,7 @@ export function buildCapabilities(matrix: CapabilityMatrix, context: AppContext)
     };
 
     const assets: AssetView[] = matrix.assets
-      .filter((asset) => testnet || asset.assetClass !== "testnet-mock")
+      .filter((asset) => testnet || (asset.chainId !== ENVIRONMENT_CHAIN_ID.testnet && asset.assetClass !== "testnet-mock"))
       .map((asset) => {
         const onThisChain = asset.chainId === ENVIRONMENT_CHAIN_ID[environment];
         // An asset has one status, on its own network. Elsewhere it is what it is there, and never executable here.

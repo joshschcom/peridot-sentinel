@@ -4,13 +4,13 @@ import Link from "next/link";
 import { formatBps, formatUsd } from "@/lib/amount";
 import { allocationAnalytics, tokenId, type AllocationSnapshot, type TargetWeight } from "@/lib/portfolio/analytics";
 import { CAPABILITIES } from "@/lib/portfolio/capabilities";
-import { DRAFT_STORAGE_KEY, allocationProblem, readDraft } from "@/lib/portfolio/plan";
+import { readDeviceDraft } from "@/lib/portfolio/device-draft";
+import { allocationProblem } from "@/lib/portfolio/plan";
 
 function savedTargets(chain: AllocationSnapshot["chain"]) {
   const environment = chain === 196 ? "mainnet" : "testnet";
   const assets = CAPABILITIES[environment].assets;
-  const text = window.localStorage.getItem(DRAFT_STORAGE_KEY);
-  const draft = text ? readDraft(text,assets.map(asset => asset.id)) : null;
+  const draft = readDeviceDraft(window.localStorage, environment);
   if (!draft || allocationProblem(draft) || draft.environment !== environment || draft.reserveBps !== 0) return null;
   const targets: TargetWeight[] = [];
   for (const allocation of draft.allocations) {

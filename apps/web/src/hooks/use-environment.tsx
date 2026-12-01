@@ -1,15 +1,9 @@
 "use client";
-/**
- * Client-side environment context: lets users and judges switch seamlessly between
- *   - "testnet" (default): X Layer Testnet (1952) interactive lending, swaps, strategies, Studio, Connect
- *   - "mainnet": X Layer Mainnet (196) read-only OKX portfolio, TapeOut native circuit evaluator, and pilot availability
- *
- * Syncs with `?env=mainnet` / `?env=testnet` on mount/navigation and persists explicit user selections in
- * `localStorage["peridot-env"]`. SSR always renders `"testnet"` initially so prerendering stays deterministic
- * and hydration never diverges before mount.
- */
-import { type ReactNode, createContext, useCallback, useContext, useEffect, useState } from "react";
-import { type AppEnvironment, DEFAULT_ENVIRONMENT, ENVIRONMENT_STORAGE_KEY, parseAppEnvironment, resolveInitialEnvironment } from "@/lib/environment";
+import { type ReactNode, Suspense, createContext, useCallback, useContext, useEffect, useState } from "react";
+import { type AppEnvironment, DEFAULT_ENVIRONMENT, ENVIRONMENT_STORAGE_KEY, parseAppEnvironment, resolveInitialEnvironment } from "@/lib/network-selection";
+
+import { readDeviceStep } from "@/lib/portfolio/device-draft";
+import { useSearchParams } from "next/navigation";
 
 interface EnvironmentContextValue {
   env: AppEnvironment;
@@ -19,7 +13,7 @@ interface EnvironmentContextValue {
 
 const EnvironmentContext = createContext<EnvironmentContextValue>({
   env: DEFAULT_ENVIRONMENT,
-  isMainnet: false,
+  isMainnet: DEFAULT_ENVIRONMENT === "mainnet",
   setEnv: () => {},
 });
 
@@ -39,32 +33,37 @@ function writeStoredEnvironment(value: AppEnvironment): void {
   }
 }
 
+function SyncEnvironment({ select }: { select: (value: AppEnvironment) => void }) {
+  const params = useSearchParams();
+  const fromUrl = parseAppEnvironment(params.get("env"));
+  useEffect(() => {
+    select(resolveInitialEnvironment(fromUrl, readStoredEnvironment()));
+    if (fromUrl) writeStoredEnvironment(fromUrl);
+  }, [fromUrl, select]);
+  return null;
+}
+
 export function EnvironmentProvider({ children }: { children: ReactNode }) {
   const [env, setEnvState] = useState<AppEnvironment>(DEFAULT_ENVIRONMENT);
-
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const fromUrl = parseAppEnvironment(params.get("env"));
-    const resolved = resolveInitialEnvironment(fromUrl, readStoredEnvironment());
-    setEnvState(resolved);
-    if (fromUrl) writeStoredEnvironment(fromUrl);
-  }, []);
 
   const setEnv = useCallback((next: AppEnvironment) => {
     setEnvState(next);
     writeStoredEnvironment(next);
     try {
       const url = new URL(window.location.href);
-      if (url.searchParams.has("env")) {
-        url.searchParams.set("env", next);
-        window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+      if (url.pathname === "/portfolio/create") {
+        let savedStep: string | null = null;
+        try { savedStep = readDeviceStep(window.localStorage, next); } catch { /* start at Assets */ }
+        url.searchParams.set("step", savedStep && /^[1-7]$/.test(savedStep) ? savedStep : "1");
       }
+      url.searchParams.set("env", next);
+      window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
     } catch {
       // Ignore history errors in restricted frames.
     }
   }, []);
 
-  return <EnvironmentContext.Provider value={{ env, isMainnet: env === "mainnet", setEnv }}>{children}</EnvironmentContext.Provider>;
+  return <EnvironmentContext.Provider value={{ env, isMainnet: env === "mainnet", setEnv }}><Suspense fallback={null}><SyncEnvironment select={setEnvState} /></Suspense>{children}</EnvironmentContext.Provider>;
 }
 
 export function useEnvironment(): EnvironmentContextValue {

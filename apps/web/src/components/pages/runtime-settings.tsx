@@ -14,8 +14,8 @@ import type { Address, SentinelAccount } from "@/services/types";
 import { AssistantDecisionExplanation } from "@/components/intelligence/assistant-decision-explanation";
 import { readJobHistory, outcomeLabel, type JobHistory } from "@/lib/intelligence/job-history";
 import { publicHealth, recentHeartbeat, readSnapshot, validControlChallenge, type MonitorSnapshot } from "@/lib/runner-status";
-import { DRAFT_STORAGE_KEY, readDraft, toPortfolioConfig } from "@/lib/portfolio/plan";
-import { KNOWN_ASSET_IDS } from "@/components/portfolio/model";
+import { readDeviceDraft } from "@/lib/portfolio/device-draft";
+import { toPortfolioConfig } from "@/lib/portfolio/plan";
 import { INPUT } from "@/components/portfolio/bits";
 import { modeLabels, runtimeLabels } from "@/lib/portfolio/alpha";
 
@@ -65,7 +65,7 @@ function OwnerMonitoring({owner}:{owner:Address}) {
 
 function savedPlan() {
   try {
-    const draft = readDraft(localStorage.getItem(DRAFT_STORAGE_KEY) ?? "", KNOWN_ASSET_IDS);
+    const draft = readDeviceDraft(localStorage, "testnet");
     if (!draft || draft.environment !== "testnet" || !draft.monitoring) return null;
     const plan = toPortfolioConfig(draft);
     return plan.ok ? { hash: plan.hash, name: draft.name, monitoring: draft.monitoring } : null;

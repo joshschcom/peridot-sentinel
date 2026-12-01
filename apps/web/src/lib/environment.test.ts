@@ -17,14 +17,16 @@ test("parseAppEnvironment accepts mainnet/196 and testnet/1952 and rejects unkno
   assert.equal(parseAppEnvironment(undefined), null);
 });
 
-test("resolveInitialEnvironment prefers URL param over storage and defaults to testnet", () => {
-  assert.equal(DEFAULT_ENVIRONMENT, "testnet");
-  assert.equal(resolveInitialEnvironment(null, null), "testnet");
+test("URL and stored selections override the build default independently", () => {
+  assert.equal(DEFAULT_ENVIRONMENT, parseAppEnvironment(process.env.NEXT_PUBLIC_SENTINEL_ENVIRONMENT) ?? "testnet");
+  assert.equal(resolveInitialEnvironment(null, null), DEFAULT_ENVIRONMENT);
+  assert.equal(resolveInitialEnvironment(null, null, "mainnet"), "mainnet");
+  assert.equal(resolveInitialEnvironment("testnet", null, "mainnet"), "testnet");
   assert.equal(resolveInitialEnvironment(undefined, "mainnet"), "mainnet");
   assert.equal(resolveInitialEnvironment("testnet", "mainnet"), "testnet");
   assert.equal(resolveInitialEnvironment("mainnet", "testnet"), "mainnet");
   assert.equal(resolveInitialEnvironment("invalid", "mainnet"), "mainnet");
-  assert.equal(resolveInitialEnvironment("invalid", "garbage"), "testnet");
+  assert.equal(resolveInitialEnvironment("invalid", "garbage"), DEFAULT_ENVIRONMENT);
 });
 
 test("mainnetStatusSummary reflects current repo config: X Layer/Ethereum/Solana on, Base disabled, TapeOut pending or published, writes strictly disabled", () => {

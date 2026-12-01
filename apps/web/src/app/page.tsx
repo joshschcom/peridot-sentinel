@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Art, type ArtName } from "@/components/art/art";
 import { HeroPreview } from "@/components/landing/hero-preview";
+import { LandingNetworkLabel } from "@/components/shell/environment-switcher";
 import { Brand } from "@/components/shell/brand";
 import { ThemeToggle } from "@/components/shell/theme-toggle";
 import { ButtonLink } from "@/components/ui/core";
@@ -49,8 +50,8 @@ export default function LandingPage() {
     <div className="min-h-dvh">
       <header className="sticky top-0 z-30 border-b border-line bg-bg">
         <div className="mx-auto flex h-16 max-w-[90rem] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-8">
-            <Brand />
+          <div className="flex items-center gap-4 lg:gap-8">
+            <div className="flex items-center gap-2 sm:gap-3"><Brand /><LandingNetworkLabel /></div>
             <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
               {NAV.map((item) => (
                 <Link key={item.href} href={item.href} className="inline-flex h-10 items-center rounded-full px-3.5 text-[0.9375rem] font-medium text-muted hover:text-fg">

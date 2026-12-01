@@ -296,30 +296,28 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div className="sticky top-0 z-30 bg-bg pt-[env(safe-area-inset-top)]">
         {!online && <p role="status" className="border-b border-line bg-subtle px-4 py-2 text-center text-sm">You’re offline. Reconnect for current balances and transactions.</p>}
         <MainnetPilotBanner />
-        <FixtureBanner />
-        <DeploymentBanner />
-        <WrongNetworkBanner />
-        <GasBanner />
+        {!isMainnet && <>
+          <FixtureBanner />
+          <DeploymentBanner />
+          <WrongNetworkBanner />
+          <GasBanner />
+        </>}
         <header className="screen-insets border-b border-line bg-bg" data-testid="app-header">
           <div className="mx-auto flex h-16 max-w-[90rem] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
             <div className="flex min-w-0 items-center gap-6">
-              <Brand compact />
+              <div className="flex flex-col items-start md:block"><Brand compact /><span className="md:hidden"><EnvironmentSwitcher compact /></span></div>
               {viewAware((view) => (
                 <TopNav view={view} />
               ))}
             </div>
             <div className="flex shrink-0 items-center gap-1.5">
               <div className="mr-1.5 hidden md:block">
-                <EnvironmentSwitcher labels="short" />
+                <EnvironmentSwitcher />
               </div>
               <Suspense fallback={null}><AssistantEntry /></Suspense>
               <ThemeToggle />
               <WalletButton />
             </div>
-          </div>
-          {/* Below the tablet width the selector gets its own row, so the active network is never truncated. */}
-          <div className="px-4 pb-2.5 sm:px-6 md:hidden">
-            <EnvironmentSwitcher compact />
           </div>
         </header>
       </div>

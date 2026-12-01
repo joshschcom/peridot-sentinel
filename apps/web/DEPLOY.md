@@ -19,10 +19,11 @@ The install and build commands are also in `apps/web/vercel.json`, so the dashbo
 
 ## Environment variables
 
-None is required. The `NEXT_PUBLIC_*` ones and `KEEPER_API_URL` are not secrets; leave them unset for the public demo. The three `OKX_*` variables are secrets and are set in Vercel only, as sensitive server-side variables.
+None is required. Set `NEXT_PUBLIC_SENTINEL_ENVIRONMENT=mainnet` for the mainnet investment site and `NEXT_PUBLIC_SENTINEL_ENVIRONMENT=testnet` for its testnet demo. Build each origin separately. A fresh browser opens the configured network before hydration. Existing explicit network choices and `?env=mainnet` or `?env=testnet` links remain available for operator handoffs. Each browser stores a separate draft and Builder step for each network. The three `OKX_*` variables are secrets and are set in Vercel only, as sensitive server-side variables.
 
 | Variable | Default | Effect |
 |---|---|---|
+| `NEXT_PUBLIC_SENTINEL_ENVIRONMENT` | `testnet` | Initial frontend read view for this deployment. The mainnet site uses `mainnet` (chain 196), and the demo uses `testnet` (chain 1952). Wallet permissions and public write gates are independent. |
 | `NEXT_PUBLIC_PERIDOT_TARGET` | unset = X Layer testnet 1952 | `local` builds against a local Anvil chain. **Never set on Vercel.** |
 | `NEXT_PUBLIC_TESTNET_RPC_URL` | `https://testrpc.xlayer.tech` | Another public RPC for chain 1952. A public URL, never one with a key in it: it ships to every browser. |
 | `NEXT_PUBLIC_LOG_PAGE_BLOCKS`, `NEXT_PUBLIC_LOG_MAX_PAGES`, `NEXT_PUBLIC_LOG_EARLY_PAGES` | 100, 40, 10 | Paging of `eth_getLogs` scans. |
