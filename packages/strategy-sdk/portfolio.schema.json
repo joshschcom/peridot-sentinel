@@ -1,0 +1,193 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://peridot.finance/schemas/portfolio-v1.schema.json",
+  "title": "Peridot Sentinel Portfolio Configuration v1",
+  "description": "Declarative, versioned portfolio configuration strictly separated from on-chain financial authorization. Importing or saving a portfolio config NEVER grants operator permissions or signing authority.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "name",
+    "displayCurrency",
+    "allocations",
+    "unallocatedReserveBps",
+    "strategy",
+    "automation",
+    "management",
+    "activationState"
+  ],
+  "properties": {
+    "schema": { "const": "peridot.portfolio/v1" },
+    "id": { "type": "string", "minLength": 3, "maxLength": 64, "pattern": "^[a-z0-9][a-z0-9-]{2,63}$" },
+    "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "displayCurrency": { "type": "string", "enum": ["USD", "EUR"] },
+    "allocations": {
+      "type": "array",
+      "minLength": 1,
+      "maxLength": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["assetId", "weightBps"],
+        "properties": {
+          "assetId": { "type": "string", "minLength": 3, "maxLength": 64 },
+          "weightBps": { "type": "integer", "minimum": 1, "maximum": 10000 },
+          "strategyCategory": {
+            "type": "string",
+            "enum": [
+              "hold",
+              "bounded-swap",
+              "vault-allocation",
+              "lending",
+              "yield-farming",
+              "auto-compounding",
+              "lending-loops",
+              "concentrated-liquidity",
+              "leveraged-trading",
+              "custom-composition"
+            ]
+          },
+          "strategyTemplateHash": { "type": ["string", "null"], "pattern": "^0x[0-9a-f]{64}$" }
+        }
+      }
+    },
+    "unallocatedReserveBps": { "type": "integer", "minimum": 0, "maximum": 9999 },
+    "strategy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "categories", "importedStrategyHashes"],
+      "properties": {
+        "mode": { "type": "string", "enum": ["hold", "curated", "import", "custom"] },
+        "categories": {
+          "type": "array",
+          "maxLength": 10,
+          "items": {
+            "type": "string",
+            "enum": [
+              "hold",
+              "bounded-swap",
+              "vault-allocation",
+              "lending",
+              "yield-farming",
+              "auto-compounding",
+              "lending-loops",
+              "concentrated-liquidity",
+              "leveraged-trading",
+              "custom-composition"
+            ]
+          }
+        },
+        "importedStrategyHashes": {
+          "type": "array",
+          "maxLength": 10,
+          "items": { "type": "string", "pattern": "^0x[0-9a-f]{64}$" }
+        }
+      }
+    },
+    "automation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rebalancingEnabled",
+        "checkCadence",
+        "maxDriftBps",
+        "rewardCompounding",
+        "debtProtection",
+        "maxTransactionCostBps",
+        "approvedProtocols",
+        "minLiquidReserveBps",
+        "leverageOptIn",
+        "leverageRiskAcknowledged"
+      ],
+      "properties": {
+        "rebalancingEnabled": { "type": "boolean" },
+        "checkCadence": { "type": "string", "enum": ["manual", "daily", "weekly", "monthly"] },
+        "maxDriftBps": { "type": "integer", "minimum": 50, "maximum": 5000 },
+        "rewardCompounding": { "type": "boolean" },
+        "debtProtection": { "type": "boolean" },
+        "maxTransactionCostBps": { "type": "integer", "minimum": 1, "maximum": 500 },
+        "approvedProtocols": {
+          "type": "array",
+          "maxLength": 10,
+          "items": { "type": "string", "enum": ["uniswap-v3-xlayer", "spark-spusdc-xlayer", "peridot-v1-testnet"] }
+        },
+        "minLiquidReserveBps": { "type": "integer", "minimum": 0, "maximum": 10000 },
+        "leverageOptIn": { "type": "boolean" },
+        "leverageRiskAcknowledged": { "type": "boolean" }
+      }
+    },
+    "management": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["method", "autonomyMode", "permissionDurationHours", "operationIntents"],
+      "properties": {
+        "method": { "type": "string", "enum": ["hosted-ai", "byo-ai", "rule-based", "manual"] },
+        "autonomyMode": { "type": "string", "enum": ["read-only", "approval-required", "bounded-independent"] },
+        "permissionDurationHours": { "type": "integer", "minimum": 0, "maximum": 720 },
+        "operationIntents": {
+          "type": "array",
+          "maxLength": 10,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["operation", "assetId", "maxPerCallDisplay", "cumulativeLimitDisplay"],
+            "properties": {
+              "operation": { "type": "string", "enum": ["SWAP", "VAULT_DEPOSIT", "VAULT_REDEEM", "AUTO_REPAY"] },
+              "assetId": { "type": "string", "minLength": 3, "maxLength": 64 },
+              "maxPerCallDisplay": { "type": "string", "pattern": "^[0-9]+(\\.[0-9]{1,8})?$" },
+              "cumulativeLimitDisplay": { "type": "string", "pattern": "^[0-9]+(\\.[0-9]{1,8})?$" }
+            }
+          }
+        }
+      }
+    },
+    "funding": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["method", "targetAmountDisplay"],
+      "properties": {
+        "method": { "type": "string", "enum": ["wallet", "crypto-transfer", "bridge-sepa"] },
+        "targetAmountDisplay": { "type": "string", "pattern": "^[0-9]+(\\.[0-9]{1,2})?$" },
+        "boundPlan": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["chainId", "recipient", "assets", "expiryUnix"],
+          "properties": {
+            "chainId": { "type": "integer", "enum": [196, 1952] },
+            "recipient": { "type": "string", "pattern": "^0x[0-9a-fA-F]{40}$" },
+            "assets": {
+              "type": "array",
+              "minLength": 1,
+              "maxLength": 10,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["assetId", "amountRaw"],
+                "properties": {
+                  "assetId": { "type": "string", "minLength": 3, "maxLength": 64 },
+                  "amountRaw": { "type": "string", "pattern": "^[1-9][0-9]{0,77}$" }
+                }
+              }
+            },
+            "expiryUnix": { "type": "integer", "minimum": 1700000000 }
+          }
+        }
+      }
+    },
+    "activationState": {
+      "type": "string",
+      "enum": [
+        "pending-funding",
+        "partially-funded",
+        "ready-to-allocate",
+        "allocation-in-progress",
+        "allocation-complete",
+        "authorization-pending",
+        "active",
+        "paused",
+        "recovery-required"
+      ]
+    }
+  }
+}

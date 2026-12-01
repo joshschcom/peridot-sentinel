@@ -7,10 +7,13 @@
     ".": "./index.ts",
     "./registry": "./registry.ts",
     "./schema": "./strategy.schema.json",
+    "./portfolio": "./portfolio.ts",
+    "./portfolio-schema": "./portfolio.schema.json",
+    "./capabilities": "./portfolio-capabilities.json",
     "./templates/*": "./templates/*.json"
   },
   "scripts": {
-    "check": "tsc --project tsconfig.json && node --test test.mjs registry.test.mjs"
+    "check": "tsc --project tsconfig.json && node --test test.mjs registry.test.mjs portfolio.test.mjs"
   },
   "dependencies": {
     "@peridot/chain-config": "1.0.0",

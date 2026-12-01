@@ -1,0 +1,403 @@
+{
+  "schema": "peridot.portfolio-capabilities/v1",
+  "updatedAt": "2026-12-01",
+  "financialFeatureFreeze": "2026-12-02",
+  "mainnetClosedPilotNotice": "X Layer Mainnet (196) execution is strictly restricted to the founder-owned closed pilot (MainnetSentinelAccount 0x3f78Fc245Bb93f0e669bD2EEd7eD2777e8bc80C2). Public users may explore, plan, inspect live quotes/portfolios, and save unfunded drafts without a wallet.",
+  "testnetDemoNotice": "X Layer Testnet (1952) uses mock assets, mock venues, mock oracles, and a development reference TapeOut processor. Never equate testnet balances with real funds.",
+  "statusDefinitions": {
+    "executable-mainnet-closed-pilot": {
+      "label": "Mainnet Closed Pilot",
+      "canPlan": true,
+      "canExecutePublic": false,
+      "canExecuteFounderPilot": true,
+      "description": "Verified on X Layer Mainnet (196) with live TapeOut CPU #410 enforcement; restricted to founder-owned pilot account."
+    },
+    "executable-testnet-demo": {
+      "label": "Testnet Demo",
+      "canPlan": true,
+      "canExecutePublic": true,
+      "canExecuteFounderPilot": true,
+      "description": "Executable on X Layer Testnet (1952) using mock tokens and a development reference processor."
+    },
+    "read-only": {
+      "label": "Read-Only",
+      "canPlan": true,
+      "canExecutePublic": false,
+      "canExecuteFounderPilot": false,
+      "description": "Live portfolio balances and/or market quotes supported; on-chain execution not yet enabled."
+    },
+    "planned": {
+      "label": "Planned",
+      "canPlan": true,
+      "canExecutePublic": false,
+      "canExecuteFounderPilot": false,
+      "description": "Supported in Portfolio Builder planning drafts only; cannot be funded or executed yet."
+    }
+  },
+  "assetCategories": [
+    { "id": "cash-stablecoins", "label": "Cash & Stablecoins", "docsAnchor": "assets-and-allocations" },
+    { "id": "cryptocurrencies", "label": "Cryptocurrencies", "docsAnchor": "assets-and-allocations" },
+    { "id": "layer1-blockchain", "label": "Layer 1 & Blockchain", "docsAnchor": "assets-and-allocations" },
+    { "id": "bitcoin", "label": "Bitcoin", "docsAnchor": "assets-and-allocations" },
+    { "id": "defi-tokens", "label": "DeFi & Vaults", "docsAnchor": "financial-products" },
+    { "id": "tokenized-stocks", "label": "Tokenized Stocks", "docsAnchor": "financial-products" },
+    { "id": "etfs-funds", "label": "ETFs & Funds", "docsAnchor": "financial-products" },
+    { "id": "rwas", "label": "Future RWAs", "docsAnchor": "financial-products" }
+  ],
+  "assets": [
+    {
+      "id": "xlayer-196:usdc",
+      "symbol": "USDC",
+      "name": "USD Coin (Circle Native)",
+      "category": "cash-stablecoins",
+      "assetClass": "stablecoin",
+      "chainId": 196,
+      "network": "X Layer Mainnet",
+      "address": "0xB6CEceAB302E2E4948951eE7843FC24E92933061",
+      "decimals": 6,
+      "status": "executable-mainnet-closed-pilot",
+      "underlyingAccount": "MainnetSentinelAccount",
+      "disclosure": "Fiat-backed ERC-20 stablecoin issued by Circle, not a bank deposit or sovereign fiat currency.",
+      "docsAnchor": "assets-and-allocations"
+    },
+    {
+      "id": "xlayer-196:wokb",
+      "symbol": "WOKB",
+      "name": "Wrapped OKB",
+      "category": "layer1-blockchain",
+      "secondaryCategories": ["cryptocurrencies"],
+      "assetClass": "crypto",
+      "chainId": 196,
+      "network": "X Layer Mainnet",
+      "address": "0xe538905cf8410324e03A5A23C1c177a474D59b2b",
+      "decimals": 18,
+      "status": "executable-mainnet-closed-pilot",
+      "underlyingAccount": "MainnetSentinelAccount",
+      "disclosure": "Wrapped native gas asset of X Layer (ERC-20). Live Uniswap V3 5bps swap verified under TapeOut CPU #410 circuit #4.",
+      "docsAnchor": "assets-and-allocations"
+    },
+    {
+      "id": "xlayer-196:spusdc",
+      "symbol": "spUSDC",
+      "name": "Spark Savings USDC Vault",
+      "category": "defi-tokens",
+      "secondaryCategories": ["cash-stablecoins"],
+      "assetClass": "erc4626-vault-share",
+      "chainId": 196,
+      "network": "X Layer Mainnet",
+      "address": "0xf90E63079D97a0A1f479b2b168457F420CAFf6ba",
+      "decimals": 6,
+      "status": "planned",
+      "p1ProposalReady": true,
+      "underlyingAccount": "MainnetVaultAccount",
+      "disclosure": "Spark Savings ERC-4626 share token on X Layer Mainnet. P1 deployment packet and dedicated TapeOut VAULT_POLICY_V1 circuit (#5) fork-verified; awaiting founder execution approval.",
+      "docsAnchor": "financial-products"
+    },
+    {
+      "id": "xlayer-1952:musdc",
+      "symbol": "mUSDC",
+      "name": "Testnet Mock USDC",
+      "category": "cash-stablecoins",
+      "assetClass": "testnet-mock",
+      "chainId": 1952,
+      "network": "X Layer Testnet",
+      "address": "0x0000000000000000000000000000000000000000",
+      "decimals": 6,
+      "status": "executable-testnet-demo",
+      "underlyingAccount": "SentinelV2Testnet",
+      "disclosure": "Testnet mock token with zero real monetary value. Used for interactive judge and user demonstrations.",
+      "docsAnchor": "getting-started"
+    },
+    {
+      "id": "xlayer-1952:mwokb",
+      "symbol": "mWOKB",
+      "name": "Testnet Mock WOKB",
+      "category": "layer1-blockchain",
+      "secondaryCategories": ["cryptocurrencies"],
+      "assetClass": "testnet-mock",
+      "chainId": 1952,
+      "network": "X Layer Testnet",
+      "address": "0x0000000000000000000000000000000000000000",
+      "decimals": 18,
+      "status": "executable-testnet-demo",
+      "underlyingAccount": "SentinelV2Testnet",
+      "disclosure": "Testnet mock token with zero real monetary value. Used for bounded swap demonstrations on chain 1952.",
+      "docsAnchor": "getting-started"
+    },
+    {
+      "id": "xlayer-1952:mcol",
+      "symbol": "mCOL",
+      "name": "Testnet Mock Collateral",
+      "category": "defi-tokens",
+      "assetClass": "testnet-mock",
+      "chainId": 1952,
+      "network": "X Layer Testnet",
+      "address": "0x0000000000000000000000000000000000000000",
+      "decimals": 18,
+      "status": "executable-testnet-demo",
+      "underlyingAccount": "SentinelV1Testnet",
+      "disclosure": "Testnet mock collateral asset for v1 lending and debt-protection auto-repay demonstrations.",
+      "docsAnchor": "getting-started"
+    },
+    {
+      "id": "ethereum-1:eth",
+      "symbol": "ETH",
+      "name": "Ether (Ethereum Mainnet)",
+      "category": "layer1-blockchain",
+      "secondaryCategories": ["cryptocurrencies"],
+      "assetClass": "crypto",
+      "chainId": 1,
+      "network": "Ethereum Mainnet",
+      "address": null,
+      "decimals": 18,
+      "status": "read-only",
+      "underlyingAccount": null,
+      "disclosure": "Live read-only balance visibility via OKX Onchain OS. Execution on Ethereum is not enabled.",
+      "docsAnchor": "multichain"
+    },
+    {
+      "id": "solana:sol",
+      "symbol": "SOL",
+      "name": "Solana",
+      "category": "layer1-blockchain",
+      "secondaryCategories": ["cryptocurrencies"],
+      "assetClass": "crypto",
+      "chainId": null,
+      "network": "Solana",
+      "address": null,
+      "decimals": 9,
+      "status": "read-only",
+      "underlyingAccount": null,
+      "disclosure": "Live read-only balance visibility via OKX Onchain OS. Execution on Solana is not enabled.",
+      "docsAnchor": "multichain"
+    },
+    {
+      "id": "fiat:eur",
+      "symbol": "EUR",
+      "name": "Euro (Fiat Cash Reserve)",
+      "category": "cash-stablecoins",
+      "assetClass": "fiat",
+      "chainId": null,
+      "network": "SEPA / Bridge (Planned)",
+      "address": null,
+      "decimals": 2,
+      "status": "planned",
+      "underlyingAccount": null,
+      "disclosure": "Sovereign fiat currency (EUR), distinct from on-chain stablecoins. Fiat SEPA funding via Bridge.xyz is planned and pending account verification.",
+      "docsAnchor": "funding-and-withdrawals"
+    },
+    {
+      "id": "bitcoin:btc",
+      "symbol": "BTC",
+      "name": "Bitcoin (Wrapped / Spot Planned)",
+      "category": "bitcoin",
+      "secondaryCategories": ["cryptocurrencies"],
+      "assetClass": "crypto",
+      "chainId": null,
+      "network": "Planned",
+      "address": null,
+      "decimals": 8,
+      "status": "planned",
+      "underlyingAccount": null,
+      "disclosure": "Planning target only. No verified X Layer mainnet BTC execution route is active.",
+      "docsAnchor": "assets-and-allocations"
+    },
+    {
+      "id": "rwa:tokenized-sp500",
+      "symbol": "SPYx",
+      "name": "Tokenized S&P 500 Tracker (Planned)",
+      "category": "etfs-funds",
+      "secondaryCategories": ["tokenized-stocks", "rwas"],
+      "assetClass": "tokenized-security",
+      "chainId": null,
+      "network": "Planned",
+      "address": null,
+      "decimals": 18,
+      "status": "planned",
+      "underlyingAccount": null,
+      "disclosure": "Tokenized security representation, distinct from conventional brokerage shares and subject to issuer, custody, and regional eligibility rules. Planning only; not executable.",
+      "docsAnchor": "financial-products"
+    },
+    {
+      "id": "rwa:tokenized-equity",
+      "symbol": "NVDAx",
+      "name": "Tokenized Equity Exposure (Planned)",
+      "category": "tokenized-stocks",
+      "secondaryCategories": ["rwas"],
+      "assetClass": "tokenized-security",
+      "chainId": null,
+      "network": "Planned",
+      "address": null,
+      "decimals": 18,
+      "status": "planned",
+      "underlyingAccount": null,
+      "disclosure": "Tokenized equity exposure, distinct from conventional shares with direct shareholder voting rights. Planning only; not executable.",
+      "docsAnchor": "financial-products"
+    },
+    {
+      "id": "rwa:tokenized-tbill",
+      "symbol": "TBILL",
+      "name": "Tokenized Treasury Reserve (Planned)",
+      "category": "rwas",
+      "secondaryCategories": ["etfs-funds"],
+      "assetClass": "rwa",
+      "chainId": null,
+      "network": "Planned",
+      "address": null,
+      "decimals": 6,
+      "status": "planned",
+      "underlyingAccount": null,
+      "disclosure": "Tokenized real-world treasury exposure subject to KYC/eligibility verification. Planning only; not executable.",
+      "docsAnchor": "financial-products"
+    }
+  ],
+  "strategyModes": [
+    { "id": "hold", "label": "Hold Without Automation", "status": "executable-mainnet-closed-pilot", "docsAnchor": "strategies-and-sharing" },
+    { "id": "curated", "label": "Discover Published / Curated", "status": "executable-testnet-demo", "docsAnchor": "strategies-and-sharing" },
+    { "id": "import", "label": "Import JSON Strategy", "status": "executable-testnet-demo", "docsAnchor": "strategies-and-sharing" },
+    { "id": "custom", "label": "Create Custom Strategy", "status": "executable-testnet-demo", "docsAnchor": "strategies-and-sharing" }
+  ],
+  "strategyCategories": [
+    {
+      "id": "bounded-swap",
+      "label": "Bounded Spot Rebalance / Swap",
+      "status": "executable-mainnet-closed-pilot",
+      "testnetStatus": "executable-testnet-demo",
+      "requiresExplicitOptIn": false,
+      "sdkTemplate": "restricted-swap-v2",
+      "docsAnchor": "strategies-and-sharing"
+    },
+    {
+      "id": "vault-allocation",
+      "label": "ERC-4626 Vault Allocation (Spark spUSDC)",
+      "status": "planned",
+      "p1ProposalReady": true,
+      "testnetStatus": "executable-testnet-demo",
+      "requiresExplicitOptIn": false,
+      "sdkTemplate": null,
+      "docsAnchor": "financial-products"
+    },
+    {
+      "id": "lending",
+      "label": "Lending & Debt Protection",
+      "status": "planned",
+      "testnetStatus": "executable-testnet-demo",
+      "requiresExplicitOptIn": false,
+      "sdkTemplate": "debt-protection-v1",
+      "docsAnchor": "financial-products"
+    },
+    { "id": "yield-farming", "label": "Yield Farming", "status": "planned", "testnetStatus": "planned", "requiresExplicitOptIn": false, "sdkTemplate": null, "docsAnchor": "financial-products" },
+    { "id": "auto-compounding", "label": "Auto-Compounding", "status": "planned", "testnetStatus": "planned", "requiresExplicitOptIn": false, "sdkTemplate": null, "docsAnchor": "automation" },
+    { "id": "lending-loops", "label": "Lending Loops", "status": "planned", "testnetStatus": "planned", "requiresExplicitOptIn": true, "sdkTemplate": null, "docsAnchor": "security-and-risks" },
+    { "id": "concentrated-liquidity", "label": "Concentrated Liquidity (CL LP)", "status": "planned", "testnetStatus": "planned", "requiresExplicitOptIn": false, "sdkTemplate": null, "docsAnchor": "financial-products" },
+    { "id": "leveraged-trading", "label": "Leveraged Trading", "status": "planned", "testnetStatus": "planned", "requiresExplicitOptIn": true, "sdkTemplate": null, "docsAnchor": "security-and-risks" },
+    { "id": "custom-composition", "label": "Custom Strategy Composition", "status": "planned", "testnetStatus": "planned", "requiresExplicitOptIn": false, "sdkTemplate": null, "docsAnchor": "strategies-and-sharing" }
+  ],
+  "automationControls": {
+    "rebalancing": { "status": "planned", "note": "Drift-gated, cost-aware rebalancing planned; never executes unconditional daily trades." },
+    "rewardCompounding": { "status": "planned", "note": "Planned alongside persistent automation runtime." },
+    "debtProtection": { "status": "executable-testnet-demo", "mainnetStatus": "planned", "note": "Live auto-repay keeper & circuit proven on X Layer Testnet (1952); mainnet lending out of pilot scope." },
+    "maxTransactionCostBps": { "status": "executable-mainnet-closed-pilot", "note": "Enforced via 100 bps TapeOut CPU #410 slippage circuit and MCP gas fee ceilings." },
+    "approvedProtocols": { "status": "executable-mainnet-closed-pilot", "note": "Immutable codehash-pinned Uniswap V3 5bps adapter (mainnet live); Spark spUSDC adapter (P1 prepared)." },
+    "minLiquidReserveBps": { "status": "planned", "note": "Stored in declarative portfolio draft; enforced via operator cumulative/position caps." },
+    "leveragePermissions": { "status": "planned", "requiresExplicitOptIn": true, "note": "Disabled on mainnet; requires separate opt-in and explicit liquidation risk disclosure." }
+  },
+  "managementMethods": [
+    {
+      "id": "hosted-ai",
+      "label": "Hosted Sentinel AI",
+      "status": "planned",
+      "embedsMcpOnboarding": false,
+      "continuousMonitoringActive": false,
+      "description": "Planned branded read-only and strategy-proposal assistant. Not active; zero paid inference enabled.",
+      "docsAnchor": "sentinel-ai"
+    },
+    {
+      "id": "byo-ai",
+      "label": "Bring Your Own AI (Sentinel Connect MCP)",
+      "status": "executable-mainnet-closed-pilot",
+      "testnetStatus": "executable-testnet-demo",
+      "embedsMcpOnboarding": true,
+      "continuousMonitoringActive": false,
+      "description": "Connect Claude, Codex, or another MCP client in an isolated session. Session-scoped only; no background monitoring between sessions.",
+      "docsAnchor": "sentinel-connect"
+    },
+    {
+      "id": "rule-based",
+      "label": "Rule-Based Management",
+      "status": "planned",
+      "testnetStatus": "executable-testnet-demo",
+      "embedsMcpOnboarding": false,
+      "continuousMonitoringActive": false,
+      "description": "Deterministic policy triggers (proven on testnet debt protection). Persistent mainnet automation runtime is planned.",
+      "docsAnchor": "automation"
+    },
+    {
+      "id": "manual",
+      "label": "Manual Management",
+      "status": "executable-mainnet-closed-pilot",
+      "testnetStatus": "executable-testnet-demo",
+      "embedsMcpOnboarding": false,
+      "continuousMonitoringActive": false,
+      "description": "Owner signs every transaction directly with browser wallet; zero operator grants required.",
+      "docsAnchor": "portfolio-creation"
+    }
+  ],
+  "autonomyModes": [
+    { "id": "read-only", "label": "Read & Recommend", "status": "executable-mainnet-closed-pilot", "requiresOnChainGrant": false },
+    { "id": "approval-required", "label": "Request User Approval", "status": "executable-mainnet-closed-pilot", "requiresOnChainGrant": false },
+    { "id": "bounded-independent", "label": "Execute Independently Within Limits", "status": "executable-mainnet-closed-pilot", "requiresOnChainGrant": true }
+  ],
+  "fundingRails": [
+    {
+      "id": "wallet",
+      "label": "Existing Wallet Assets",
+      "status": "executable-mainnet-closed-pilot",
+      "testnetStatus": "executable-testnet-demo",
+      "description": "Fund from connected OKX/EVM wallet using existing supported assets. Delta-minimal allocation avoids unnecessary sell-and-repurchase.",
+      "docsAnchor": "funding-and-withdrawals"
+    },
+    {
+      "id": "crypto-transfer",
+      "label": "Crypto Transfer",
+      "status": "executable-mainnet-closed-pilot",
+      "testnetStatus": "executable-testnet-demo",
+      "description": "Transfer supported ERC-20 tokens directly to your verified Sentinel account on X Layer.",
+      "docsAnchor": "funding-and-withdrawals"
+    },
+    {
+      "id": "bridge-sepa",
+      "label": "Bank Transfer (SEPA EUR via Bridge)",
+      "status": "planned",
+      "testnetStatus": "planned",
+      "description": "Planned EUR virtual IBAN via Bridge.xyz pending verification of account permissions, supported settlement networks (do not assume direct X Layer support), fees, and KYC.",
+      "docsAnchor": "funding-and-withdrawals"
+    }
+  ],
+  "activationStates": [
+    { "id": "pending-funding", "label": "Pending funding", "terminal": false },
+    { "id": "partially-funded", "label": "Partially funded", "terminal": false },
+    { "id": "ready-to-allocate", "label": "Ready to allocate", "terminal": false },
+    { "id": "allocation-in-progress", "label": "Allocation in progress", "terminal": false },
+    { "id": "allocation-complete", "label": "Allocation complete", "terminal": false },
+    { "id": "authorization-pending", "label": "Authorization pending", "terminal": false },
+    { "id": "active", "label": "Active", "terminal": false },
+    { "id": "paused", "label": "Paused", "terminal": false },
+    { "id": "recovery-required", "label": "Recovery required", "terminal": false }
+  ],
+  "docsSections": [
+    { "slug": "getting-started", "title": "Getting started" },
+    { "slug": "portfolio-creation", "title": "Portfolio creation" },
+    { "slug": "assets-and-allocations", "title": "Assets and allocations" },
+    { "slug": "strategies-and-sharing", "title": "Strategies and strategy sharing" },
+    { "slug": "automation", "title": "Automation" },
+    { "slug": "sentinel-ai", "title": "Sentinel AI" },
+    { "slug": "sentinel-connect", "title": "Sentinel Connect" },
+    { "slug": "funding-and-withdrawals", "title": "Funding and withdrawals" },
+    { "slug": "financial-products", "title": "Financial products" },
+    { "slug": "multichain", "title": "Multichain" },
+    { "slug": "security-and-risks", "title": "Security and financial risks" },
+    { "slug": "creator-and-developer-tools", "title": "Creator and developer tools" },
+    { "slug": "technical-evidence", "title": "Technical evidence" }
+  ]
+}

@@ -94,3 +94,21 @@ ChatGPT accepted Phase C as the **flagship technical demonstration** for our hac
      - Permission duration (`expiry`)
      - Emergency revocation (`revokeAllOperators()` across active accounts)
    - [HOSTED_SENTINEL_AI.md](../HOSTED_SENTINEL_AI.md) — read-only & strategy-proposal assistant design (zero custodial signing, zero paid inference without approval).
+
+---
+
+## 6. Visual Portfolio Builder (`/portfolio/create`) & `/docs` Integration Contract (Dec 1 Update)
+
+Gemini has published the authoritative, tested schema and capability matrix for Fable's Portfolio Builder and `/docs` section (zero contract or execution-gate changes):
+
+- **Import directly from `@peridot/strategy-sdk` (`packages/strategy-sdk/`, `23/23` checks passing):**
+  - `import { PORTFOLIO_CAPABILITIES, validatePortfolioConfig, importPortfolioConfig, evaluatePortfolioFeasibility, planWalletFundingDelta, portfolioConfigHash } from '@peridot/strategy-sdk/portfolio'`
+  - Raw capability matrix JSON: `@peridot/strategy-sdk/capabilities` (`packages/strategy-sdk/portfolio-capabilities.json`)
+  - JSON Schema: `@peridot/strategy-sdk/portfolio-schema` (`packages/strategy-sdk/portfolio.schema.json`)
+- **Architecture & Bridge / Creator Economy reference:** [PORTFOLIO_BUILDER_ARCHITECTURE.md](../PORTFOLIO_BUILDER_ARCHITECTURE.md)
+- **Key Contracts for Fable's Implementation:**
+  1. **No wallet required to plan:** allow full exploration, donut allocation editing, draft persistence (`peridot.portfolio/v1`), and saving unfunded drafts with zero wallet connection.
+  2. **Honest capability gating:** drive every asset badge, strategy toggle, management method, and funding rail from `PORTFOLIO_CAPABILITIES` + `evaluatePortfolioFeasibility(config, env)` so planned assets/strategies/Bridge SEPA/Hosted AI can be planned in drafts without ever enabling unsupported execution or fabricating bank details / APY / TVL.
+  3. **Branch-specific MCP onboarding:** embed Sentinel Connect MCP instructions **only** when the user chooses `management.method === 'byo-ai'` (`embedsMcpOnboarding === true`); never show MCP setup for Manual, Rule-Based, or Hosted AI branches.
+  4. **Contextual `?` tooltips:** link every tooltip to the exact 13 canonical `/docs` slugs listed in `PORTFOLIO_CAPABILITIES.docsSections`.
+  5. **Independent custody preserved:** keep `MainnetSentinelAccount` (swaps) and upcoming `MainnetVaultAccount` (Spark P1) distinct on-chain even when managed from one unified Agent Configuration UI.
