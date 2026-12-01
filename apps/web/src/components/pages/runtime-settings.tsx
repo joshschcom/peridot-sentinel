@@ -10,6 +10,7 @@ import { useAccounts } from "@/hooks/use-data";
 import { services } from "@/services";
 import { wagmiConfig } from "@/services/chain/wagmi";
 import type { Address, SentinelAccount } from "@/services/types";
+import { readJobHistory, outcomeLabel, type JobHistory } from "@/lib/intelligence/job-history";
 import { publicHealth, recentHeartbeat, readSnapshot, validControlChallenge, type MonitorSnapshot } from "@/lib/runner-status";
 import { DRAFT_STORAGE_KEY, readDraft, toPortfolioConfig } from "@/lib/portfolio/plan";
 import { KNOWN_ASSET_IDS } from "@/components/portfolio/model";
@@ -81,6 +82,7 @@ function AccountMonitor({ owner, account, info }: { owner: Address; account: Add
   const [plan,setPlan] = useState<ReturnType<typeof savedPlan>>(null);
   const [selectedOperator,setOperator] = useState("");
   const [snapshot,setSnapshot] = useState<MonitorSnapshot | null>(null);
+  const [history,setHistory] = useState<JobHistory | null>(null);
   const [feedback,setFeedback] = useState("");
   const [busy,setBusy] = useState(false);
   const lock = useRef(false);
@@ -98,6 +100,8 @@ function AccountMonitor({ owner, account, info }: { owner: Address; account: Add
     if (lock.current || !gate.allowed || (operation === "enroll" && !enrollable)) return;
     lock.current = true;
     setBusy(true);
+    setSnapshot(null);
+    setHistory(null);
     setFeedback("Preparing owner verification…");
     try {
       const scope = { operation, owner, account, ...(operation === "enroll" && plan ? {
@@ -117,6 +121,7 @@ function AccountMonitor({ owner, account, info }: { owner: Address; account: Add
       if (!next || next.account.toLowerCase() !== account.toLowerCase() || next.owner.toLowerCase() !== owner.toLowerCase()) throw new Error("Account status could not be verified. Read its status before retrying.");
       if (operation === "enroll" && next.portfolioHash !== plan?.hash) throw new Error("The runner reported a different portfolio. Read its status before retrying.");
       setSnapshot(next);
+      setHistory(readJobHistory(answer.jobHistory,next));
       setFeedback("Runner account status received.");
     } catch (error) {
       setFeedback(error instanceof Error ? error.message : "The request could not be completed.");
@@ -131,10 +136,26 @@ function AccountMonitor({ owner, account, info }: { owner: Address; account: Add
       <Button key={op} size="sm" variant="secondary" disabled={busy || !gate.allowed || (op === "enroll" && !enrollable) || (op === "pause" && snapshot?.status !== "monitoring") || (op === "resume" && snapshot?.status !== "paused")} onClick={() => void run(op)}>{labels[op]}</Button>)}</div>
     {!gate.allowed && <p className="text-sm text-muted">{gate.message}</p>}
     {feedback && <p role="status" className="break-words text-sm">{feedback}</p>}
+    {history && <JobDecisions history={history} />}
     {snapshot ? <SnapshotView snapshot={snapshot} /> : <p className="text-sm text-muted">Read this account’s status to see its schedule and recent decisions.</p>}
   </div>;
 }
 
+
+function JobDecisions({history}:{history:JobHistory}) {
+  const {job,decisions} = history;
+  return <section className="space-y-2 rounded-card border border-line p-4 text-sm">
+    <h3 className="font-semibold">Automation job history</h3>
+    <p>Reported job status · {job.state}</p>
+    <p>Last evaluation · {job.lastEvaluatedAt ? new Date(job.lastEvaluatedAt).toLocaleString() : "Unavailable"}</p>
+    <p>Next evaluation · {job.state === "active" && job.nextRunAt ? new Date(job.nextRunAt).toLocaleString() : "None scheduled"}</p>
+    {decisions.length ? <ul className="divide-y divide-line">{decisions.map(d => <li key={d.decisionId} className="space-y-1 py-2">
+      <strong>{outcomeLabel(d.outcome)}</strong> · {new Date(d.evaluatedAt).toLocaleString()}
+      <p className="text-muted">{d.outcome.replaceAll("-"," ")}{d.blockNumber && " · Block " + d.blockNumber}</p>
+      {d.txHash && <p className="break-all font-mono text-xs">Transaction {d.txHash}</p>}
+    </li>)}</ul> : <p>No decisions recorded for this job.</p>}
+  </section>;
+}
 
 function SnapshotView({snapshot}:{snapshot:MonitorSnapshot}) {
   return <div className="space-y-2 border-y border-line py-4 text-sm">
@@ -142,7 +163,7 @@ function SnapshotView({snapshot}:{snapshot:MonitorSnapshot}) {
       <p>Last evaluation · {snapshot.observedAt ?? "No evaluation recorded yet"}</p>
       <p>Next scheduled evaluation · {snapshot.nextEvaluationAt ?? "None reported"}</p>
       <p className="font-medium">Recent decisions</p>
-      {snapshot.decisions.length > 0 ? <ul className="divide-y divide-line">{snapshot.decisions.map((decision,i) => <li key={i} className="py-2"><strong>{decision.state === "revoked" ? "No active permission" : decision.state}</strong> · {decision.observedAt}<p>{decision.state === "revoked" ? `No active repayment permission observed${decision.blockNumber ? " at block " + decision.blockNumber : ""}.` : decision.reason}</p>{decision.proposalId && <p className="break-all text-xs">Proposal {decision.proposalId}</p>}</li>)}</ul> : <p>No decisions recorded.</p>}
+      {snapshot.decisions.length > 0 ? <ul className="divide-y divide-line">{snapshot.decisions.map((decision,i) => <li key={i} className="py-2"><strong>{decision.state === "revoked" ? "No active permission" : decision.state === "proposal" ? "Proposed" : decision.state === "no-action" ? "Skipped" : decision.state}</strong> · {decision.observedAt}<p>{decision.state === "revoked" ? `No active repayment permission observed${decision.blockNumber ? " at block " + decision.blockNumber : ""}.` : decision.reason}</p>{decision.proposalId && <p className="break-all text-xs">Proposal {decision.proposalId}</p>}</li>)}</ul> : <p>No decisions recorded.</p>}
     </div>;
 }
 
