@@ -58,6 +58,7 @@ export function VenuePreview({ venue }: { venue: Venue }) {
           {readLabel}
         </Button>
       </div>
+      {venue === "uniswap" && <p className="mt-3 text-xs text-muted">Uniswap is a trademark of Uniswap Labs.</p>}
       {receipts.length > 0 && (
         <div className="mt-4 border-t border-line pt-3">
           <p className="text-xs font-medium text-muted">Founder pilot receipts</p>
