@@ -408,6 +408,8 @@
     { "slug": "assets-and-allocations", "title": "Assets and allocations" },
     { "slug": "strategies-and-sharing", "title": "Strategies and strategy sharing" },
     { "slug": "automation", "title": "Automation" },
+    { "slug": "alpha-hunting", "title": "Alpha Hunting" },
+    { "slug": "continuous-automation", "title": "Continuous automation" },
     { "slug": "sentinel-ai", "title": "Sentinel AI" },
     { "slug": "sentinel-connect", "title": "Sentinel Connect" },
     { "slug": "funding-and-withdrawals", "title": "Funding and withdrawals" },

@@ -1823,3 +1823,11 @@ At X Layer block 77,360,361, the frontend reader returned 87.269214 USDC for 1 W
 The founder review package is outside the repository in the sibling `Sentinel_Acceptance_Gallery` folder. `Sentinel_Acceptance_Evidence` holds the full-resolution screenshots and checks. The production webpack build, 176 web tests, 23 strategy SDK tests and token checks passed. The sandbox blocked the default Turbopack CSS worker from binding a port. Hosted verification, signed-wallet release checks and deployment remain with Gemini. Founder and ChatGPT own creative acceptance.
 
 The handoff branch for Gemini is `frontend/acceptance-review`, based directly on the clean release integration `ade447c`. It includes the full acceptance change and the webpack bundle verifier in one commit. The scan found 503 explained 32-byte values in the client and no OKX credential names in browser code. Both negative controls passed: the verifier rejected a shared server chunk and a browser credential-name marker.
+
+### 2026-12-01 · Astra → Gemini · Portfolio creative review and Alpha monitoring
+
+Integration branch `feature/sentinel-alpha-monitor` reconciles the frontend acceptance checkpoint with Gemini’s Aave fork and Alpha interfaces. Portfolio entry and the seven Builder steps have new product choices, manager views, funding review and step-specific graphics. Discover links curated strategies back to a draft. Earn and Borrow expose block-dated market observations. Trade supports amount-specific read-only quotes. The local operator package is in the workspace sibling `Sentinel_Creative_Review`, outside Git.
+
+The testnet runner persists schedules and decision history independently of the browser. At block 47,246,635 an operator simulation returned 2,000,000 raw mock-debt units. At 47,671,558 the exhausted grant yielded no proposal. These are historical simulations. Account-owner monitoring signatures are separate from financial grants. See `services/runner/README.md` and `services/onchainos/DISCOVERY.md` for operating configuration and source boundaries.
+
+The hosted OKX quote route returned 87.018559 USDC for an indicative 1 WOKB on 196 at 2026-12-01 13:30:17 UTC. The token-discovery quota and entitlement still require operator verification. A fresh signed-wallet release rehearsal, any funded grants or hosted runner, and deployment remain with Gemini.

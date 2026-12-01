@@ -1,7 +1,6 @@
 // Authenticated read-only OKX Onchain OS market analytics client for services/mcp-alpha.
 // Strictly READ-ONLY. Fails closed whenever credentials, endpoint tier, or security fields
 // are missing, stale, or contradictory. NEVER fabricates token opportunities or safety scores.
-import { createHmac } from 'node:crypto'
 import {
   normalizeChainId,
   normalizeTokenIdentity,
@@ -23,21 +22,9 @@ export function readOkxCredentials(env = process.env) {
   return { apiKey, apiSecret, passphrase }
 }
 
-function buildOkxHeaders(creds, method, requestPath, timestamp) {
-  const prehash = `${timestamp}${method.toUpperCase()}${requestPath}`
-  const sign = createHmac('sha256', creds.apiSecret).update(prehash).digest('base64')
-  return {
-    'OK-ACCESS-KEY': creds.apiKey,
-    'OK-ACCESS-SIGN': sign,
-    'OK-ACCESS-TIMESTAMP': timestamp,
-    'OK-ACCESS-PASSPHRASE': creds.passphrase,
-    Accept: 'application/json',
-  }
-}
-
-export function createOkxMarketClient({ env = process.env, fetcher = fetch, now = () => Date.now() } = {}) {
-  const baseUrl = (env.OKX_ONCHAIN_OS_BASE_URL ?? DEFAULT_OKX_BASE_URL).replace(/\/+$/, '')
-
+// These six v5 response shapes have only fixture evidence. Replay is an in-process test
+// dependency and receives a path alone. The public stdio entrypoint never provides it.
+export function createOkxMarketClient({ env = process.env, replayFixture, now = () => Date.now() } = {}) {
   async function requestJson(requestPath, { chainId, token = null }) {
     const observedAt = new Date(now()).toISOString()
     const creds = readOkxCredentials(env)
@@ -46,7 +33,7 @@ export function createOkxMarketClient({ env = process.env, fetcher = fetch, now 
         ok: false,
         response: unavailableResponse({
           reason:
-            'MISSING_OKX_ONCHAIN_OS_CREDENTIALS: Set OKX_API_KEY, OKX_API_SECRET, and OKX_API_PASSPHRASE on the server to query live OKX Onchain OS endpoints. Synthetic data is forbidden.',
+            'MISSING_OKX_ONCHAIN_OS_CREDENTIALS: No authenticated account is configured for this reader. Discovery entitlement remains unverified.',
           source: SOURCE,
           chainId,
           token,
@@ -55,26 +42,16 @@ export function createOkxMarketClient({ env = process.env, fetcher = fetch, now 
       }
     }
 
-    const timestamp = new Date(now()).toISOString()
-    let res
-    try {
-      res = await fetcher(`${baseUrl}${requestPath}`, {
-        method: 'GET',
-        headers: buildOkxHeaders(creds, 'GET', requestPath, timestamp),
-        signal: AbortSignal.timeout(12_000),
-      })
-    } catch {
+    if (!replayFixture) {
       return {
         ok: false,
         response: unavailableResponse({
-          reason: 'UPSTREAM_NETWORK_ERROR: Failed to reach OKX Onchain OS market endpoint.',
-          source: SOURCE,
-          chainId,
-          token,
-          observedAt,
+          reason: 'DISCOVERY_ENTITLEMENT_UNVERIFIED: No authenticated account observation, reviewed endpoint pricing or approved response contract for this feed.',
+          source: SOURCE, chainId, token, observedAt,
         }),
       }
     }
+    const res = await replayFixture(requestPath)
 
     if (!res || !res.ok) {
       const code = res?.status ?? 'unknown'

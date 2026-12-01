@@ -3,6 +3,7 @@
  * only says which text belongs to which slug. A slug the SDK adds later renders a short honest placeholder instead
  * of failing the build.
  */
+import { alphaHunting, continuousAutomation } from "./content-alpha";
 import { automation, fundingAndWithdrawals, sentinelAi, sentinelConnect } from "./content-manage";
 import { creatorAndDeveloperTools, financialProducts, multichain, securityAndRisks, technicalEvidence } from "./content-reference";
 import { assetsAndAllocations, gettingStarted, portfolioCreation, strategiesAndSharing } from "./content-start";
@@ -14,6 +15,8 @@ const CONTENT: Record<string, DocContent | (() => DocContent)> = {
   "assets-and-allocations": assetsAndAllocations,
   "strategies-and-sharing": strategiesAndSharing,
   automation,
+  "alpha-hunting": alphaHunting,
+  "continuous-automation": continuousAutomation,
   "sentinel-ai": sentinelAi,
   "sentinel-connect": sentinelConnect,
   "funding-and-withdrawals": fundingAndWithdrawals,

@@ -1,7 +1,7 @@
 /**
  * The documentation's table of contents and the capability matrix it quotes, read from the strategy SDK's own file
  * (packages/strategy-sdk/portfolio-capabilities.json, imported by source path like src/lib/strategy.ts imports the
- * SDK). The 13 slugs and titles are never copied by hand.
+ * SDK). The slugs and titles are never copied by hand.
  *
  * SERVER ONLY: the matrix carries addresses and internal wording. Client components get the `{ slug, title }` pairs
  * as props and must not import this file.

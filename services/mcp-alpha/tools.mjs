@@ -20,7 +20,7 @@ export function createAlphaMcpContext(options = {}) {
   const rpcClient = options.rpcClient ?? createReadOnlyClient(rpcUrl)
   const venues = options.venues ?? loadPinnedVenues()
   const now = options.now ?? (() => Date.now())
-  const okx = createOkxMarketClient({ env, fetcher: options.fetcher ?? fetch, now })
+  const okx = createOkxMarketClient({ env, replayFixture: options.replayFixture, now })
 
   return {
     async compare_lending_opportunities() {

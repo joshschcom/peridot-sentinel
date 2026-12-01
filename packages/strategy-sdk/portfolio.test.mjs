@@ -58,6 +58,7 @@ test('validates versioned portfolio config, computes deterministic hash, and nev
   assert.equal(imported.grantsAuthority, false)
   assert.match(imported.hash, /^0x[0-9a-f]{64}$/)
   assert.equal(imported.hash, portfolioConfigHash(VALID_MAINNET_DRAFT))
+  assert.equal(imported.hash, '0xfc14221cc11be06636e2130858359b0a62a0119b123efe398e2d30bf4fd34ed2')
 
   const report = evaluatePortfolioFeasibility(imported.config, 'mainnet')
   assert.equal(report.canSaveUnfundedDraft, true)
@@ -134,10 +135,10 @@ test('delta-minimal wallet funding planner keeps existing target assets without 
   )
 })
 
-test('authoritative capability matrix covers all 8 asset categories, 9 activation states, and 13 docs sections', () => {
+test('authoritative capability matrix covers all 8 asset categories, 9 activation states, and 15 docs sections', () => {
   assert.equal(PORTFOLIO_CAPABILITIES.assetCategories.length, 8)
   assert.equal(PORTFOLIO_CAPABILITIES.activationStates.length, 9)
-  assert.equal(PORTFOLIO_CAPABILITIES.docsSections.length, 13)
+  assert.equal(PORTFOLIO_CAPABILITIES.docsSections.length, 15)
   const byoAi = PORTFOLIO_CAPABILITIES.managementMethods.find((m) => m.id === 'byo-ai')
   const hostedAi = PORTFOLIO_CAPABILITIES.managementMethods.find((m) => m.id === 'hosted-ai')
   assert.equal(byoAi?.embedsMcpOnboarding, true)
@@ -168,6 +169,7 @@ test('validates optional Alpha allocation, enforces isolatedAccountRequired, and
     isolatedAccountRequired: true,
   }
   const validated = validatePortfolioConfig(withAlpha)
+  assert.equal(portfolioConfigHash(validated), '0x6a4cb0d52e36adf23f6d05d0c70e491dfbb3c1b8262aca79edc5a179d3ad276a')
   const report = evaluatePortfolioFeasibility(validated, 'mainnet')
   assert.equal(report.canExecuteNow, false)
   assert.ok(report.plannedComponents.some((c) => c.includes('newly discovered/unverified tokens')))
@@ -177,4 +179,22 @@ test('validates optional Alpha allocation, enforces isolatedAccountRequired, and
   const nonIsolated = structuredClone(withAlpha)
   nonIsolated.alphaAllocation.isolatedAccountRequired = false
   assert.throws(() => validatePortfolioConfig(nonIsolated), /isolatedAccountRequired must be true/)
+})
+
+test('monitoring schedule augments the selected runtime without changing authority or unscheduled legacy hashes', () => {
+  const prior = structuredClone(VALID_MAINNET_DRAFT)
+  prior.management.runtimeChoice = 'deterministic-runner'
+  const source = structuredClone(prior)
+  source.management.monitoringSchedule = { mode: 'advisory', intervalMinutes: 15 }
+  const { config, grantsAuthority } = importPortfolioConfig(JSON.stringify(source))
+  assert.equal(grantsAuthority, false)
+  assert.deepEqual(config.management,source.management)
+  assert.notEqual(portfolioConfigHash(config),portfolioConfigHash(prior))
+  for (const change of [{intervalMinutes: 4},{intervalMinutes: 1441},{mode:'execute'},{authority:'grant'}]) {
+    const candidate = structuredClone(source)
+    Object.assign(candidate.management.monitoringSchedule,change)
+    assert.throws(() => validatePortfolioConfig(candidate))
+  }
+  assert.throws(() => validatePortfolioConfig({...source,management:{...source.management,runtimeChoice:'none'}}))
+  assert.throws(() => validatePortfolioConfig({...source,alpha:{},monitoring:{}}))
 })

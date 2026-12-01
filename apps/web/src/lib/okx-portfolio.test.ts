@@ -328,3 +328,12 @@ test("the example scenarios cover every status, the missing-credentials answer, 
   assert.equal(parseOkxScenario("mixed"), "mixed");
   for (const value of [null, undefined, "", "on", "MIXED", "live"]) assert.equal(parseOkxScenario(value), null);
 });
+
+test("the mainnet quote form binds reverse quotes to the exact raw USDC input", () => {
+  const input = { from: "USDC", amountIn: "1234567" } as const;
+  const response = quote({ tokenIn: INDICATIVE_QUOTE.tokenOut, tokenOut: INDICATIVE_QUOTE.tokenIn, amountIn: input.amountIn, amountOut: "1000000000000001" });
+  assert.equal(quotePath(input), "/api/onchainos/quote?from=USDC&amount=1234567");
+  assert.deepEqual(parseQuoteBody(response, input), { status: "ok", amountIn: "1.234567 USDC", amountOut: "0.001000000000000001 WOKB", observedAt: ISO });
+  assert.equal(parseQuoteBody(response).status, "unavailable");
+  assert.equal(parseQuoteBody(response, { ...input, amountIn: "1234568" }).status, "unavailable");
+});

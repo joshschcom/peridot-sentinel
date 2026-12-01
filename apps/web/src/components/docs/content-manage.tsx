@@ -22,12 +22,12 @@ export const automation: DocContent = {
           ]}
         />
         <P>
-          Enforced means the account contract checks it inside the transaction. It does not mean something is watching: an operator still has to send the transaction, and Peridot runs no service that acts for you.
+          Enforced means the account contract checks it inside the transaction. The deterministic testnet runner can monitor an enrolled account and prepare a repayment proposal. A separate authorized process must submit any transaction.
         </P>
       </Block>
 
       <Block id="planned" title="Planned: portfolio automation">
-        <P>The Builder lets you record these settings in a plan. Nothing checks or rebalances a portfolio on a schedule today.</P>
+        <P>The Builder lets you record these settings in a plan. The available testnet schedule covers debt protection. Scheduled portfolio rebalancing is planned.</P>
         <Points
           items={[
             "Rebalancing back to your target shares, with daily, weekly or monthly checks.",
@@ -47,13 +47,14 @@ export const automation: DocContent = {
     </>
   ),
   today: ["Operation, budget and expiry on every grant. Debt protection. The 1% swap price limit. The emergency stop.", "On mainnet, the founder pilot separately demonstrated bounded Uniswap swaps and Spark vault deposits and redemptions."],
-  planned: ["Scheduled checks, rebalancing, drift and cost limits, reward compounding, reserves.", "Leverage and lending loops."],
+  planned: ["Scheduled rebalancing, drift and cost limits, reward compounding, reserves.", "Leverage and lending loops."],
   risks: [
     "Automation is not a guarantee: prices, liquidity and the network can prevent an action in time.",
     "Debt protection needs a fresh price. During a price outage it can fail; you can still repay yourself.",
     "A trigger applies to the whole account, so changing it affects every repay operator of that account.",
   ],
   links: [
+    { href: "/docs/continuous-automation", label: "Set up continuous monitoring" },
     { href: "/strategies", label: "Your strategies and the emergency stop" },
     { href: "/docs/security-and-risks", label: "Security and financial risks" },
   ],
@@ -65,7 +66,7 @@ export const sentinelAi: DocContent = {
     <>
       <Block id="status" title="Where it stands">
         <P>
-          Peridot hosts no AI today. No assistant reads your account in the background, and nothing monitors it between your visits.
+          Hosted AI is planned. An enrolled testnet account can use the separate deterministic runner between visits.
         </P>
         <P>
           Where the app says <B>Hosted Sentinel AI</B>, it is always marked Planned. You can choose it in a plan; it cannot be switched on.
@@ -94,8 +95,8 @@ export const sentinelAi: DocContent = {
       </Block>
     </>
   ),
-  today: ["Nothing. No hosted model, no paid AI service, no background monitoring."],
-  planned: ["A read-only assistant that explains your portfolio and drafts proposals for you to sign.", "Always-on automation is a separate, later step."],
+  today: ["Deterministic testnet monitoring is available to enrolled accounts with an operator-run service."],
+  planned: ["A read-only assistant that explains your portfolio and drafts proposals for you to sign.", "Always-on hosted model reasoning is planned."],
   risks: ["An assistant can be wrong. A proposal is a suggestion until you have read and signed it.", "It is planned, and no date is promised. Anything that presents itself as a live Sentinel AI today is not this product."],
   links: [
     { href: "/connect", label: "Connect your own AI" },
@@ -112,7 +113,7 @@ export const sentinelConnect: DocContent = {
           Sentinel Connect is a small server that speaks <B>MCP</B>, the protocol AI clients use to call tools. It runs on your machine, next to your model. Peridot hosts no model.
         </P>
         <P>
-          It is <B>agent-directed</B>: it acts only when your AI calls a tool. Nothing monitors your account, and nothing acts between sessions.
+          An <B>agent-directed</B> MCP client calls tools during a session. A background schedule requires a running service and account enrollment.
         </P>
       </Block>
 
@@ -163,7 +164,7 @@ export const sentinelConnect: DocContent = {
     </>
   ),
   today: ["Available on X Layer testnet, agent-directed.", "Without a key every read, quote and simulate tool works, and the execute tool is disabled."],
-  planned: ["Agent execution for visitors on mainnet is not offered.", "Continuous monitoring is not built on any network."],
+  planned: ["Agent execution for visitors on mainnet is not offered.", "Continuous execution by a hosted model is planned."],
   risks: ["Whoever holds the operator key can use the whole grant. Give it only to a server you run yourself.", "The account can change between a simulation and the transaction, so a simulated result is not a promise.", "Keep grants small and short."],
   links: [
     { href: "/connect", label: "Open Connect" },

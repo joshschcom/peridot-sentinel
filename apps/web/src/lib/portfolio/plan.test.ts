@@ -331,3 +331,35 @@ test("adding assets preserves a usable allocation, the explicit reserve and prio
   const over = { ...two, reserveBps: 300 };
   assert.equal(addDraftAsset(over, MWOKB), over);
 });
+
+test("Alpha and monitoring are optional version-one plan preferences and survive a draft round trip", () => {
+  const ordinary = config(base());
+  assert.equal(ordinary.alphaAllocation, undefined);
+  assert.equal(ordinary.management.monitoringSchedule, undefined);
+  const draft: PortfolioDraft = {
+    ...base(), alpha: { maxCapitalDisplay: "50.00", maxPositionDisplay: "10.00", allowedChainIds: [1952], allowedAssetIds: [MCOL, MUSDC], categories: ["vaults", "trending"], minTokenAgeDays: 30, minExecutableLiquidityUsd: "1000", maxHolderConcentrationBps: 1000, maxExecutionLossBps: 100, maxDailyTurnoverBps: 1000, stopLossBps: null, takeProfitBps: null, mode: "read-only" },
+    monitoring: { runtime: "deterministic", mode: "approval-required", intervalMinutes: 30 },
+  };
+  const restored = readDraft(serialiseDraft(draft), KNOWN);
+  assert.deepEqual(restored?.alpha, draft.alpha);
+  assert.deepEqual(restored?.monitoring, draft.monitoring);
+  const converted = config(restored!);
+  assert.deepEqual(converted.alphaAllocation, {
+    enabled: true, isolatedAccountRequired: true, maxCapitalDisplay: "50.00", maxPositionSizeBps: 2000,
+    allowedChainIds: [1952], allowedAssetIds: [MCOL, MUSDC], opportunityCategories: ["yield-vault-opportunities", "trending-tokens"],
+    minTokenAgeHours: 720, minExecutableLiquidityUsd: 1000, maxTopHolderConcentrationBps: 1000,
+    maxExecutionLossBps: 100, maxTurnoverBps: 1000, stopLossBps: null, takeProfitBps: null, executionMode: "read-only",
+  });
+  assert.equal(converted.management.runtimeChoice,"deterministic-runner");
+  assert.deepEqual(converted.management.monitoringSchedule,{mode:"approval-required",intervalMinutes:30});
+  assert.equal("alpha" in converted, false);
+  assert.equal("monitoring" in converted, false);
+  assert.deepEqual(config(restored!).management.operationIntents, []);
+  assert.equal(toPortfolioConfig({ ...draft, alpha: { ...draft.alpha!, maxPositionDisplay: "51" } }).ok, false);
+  const incomplete = readDraft(serialiseDraft({ ...draft, alpha: { ...draft.alpha!, maxCapitalDisplay: "" } }), KNOWN);
+  assert.equal(incomplete?.alpha?.maxCapitalDisplay, "");
+  const bad = readDraft(JSON.stringify({ ...draft, monitoring: { ...draft.monitoring, privateKey: "abcd" }, alpha: { ...draft.alpha, extra: "untrusted", maxCapitalDisplay: "untrusted" } }), KNOWN);
+  assert.equal(bad?.monitoring, undefined);
+  assert.equal(bad?.alpha?.maxCapitalDisplay, "");
+  assert.equal("extra" in bad!.alpha!, false);
+});

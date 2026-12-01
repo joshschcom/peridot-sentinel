@@ -127,6 +127,7 @@ export interface PortfolioConfig {
     method: ManagementMethod
     autonomyMode: AutonomyMode
     runtimeChoice?: RuntimeChoice
+    monitoringSchedule?: { intervalMinutes: number; mode: 'advisory' | 'approval-required' | 'bounded-independent' }
     permissionDurationHours: number
     operationIntents: OperationIntentDraft[]
   }
@@ -255,10 +256,89 @@ export function portfolioConfigHash(config: PortfolioConfig): `0x${string}` {
   return keccak256(stringToHex(canonicalPortfolioJson(validated)))
 }
 
+/** Validate the isolated Alpha allocation independently, using the same rules as a complete portfolio. */
+export function validateAlphaAllocationConfig(value: unknown): AlphaAllocationConfig {
+  if (!isPlainObject(value)) fail('alphaAllocation must be an object or null')
+  scanForbiddenKeys(value)
+  const al = value
+  if (typeof al.enabled !== 'boolean') fail('alphaAllocation.enabled must be boolean')
+  if (typeof al.maxCapitalDisplay !== 'string' || !CURRENCY_RE.test(al.maxCapitalDisplay)) {
+    fail('Invalid alphaAllocation.maxCapitalDisplay')
+  }
+  if (typeof al.maxPositionSizeBps !== 'number' || !Number.isSafeInteger(al.maxPositionSizeBps) || al.maxPositionSizeBps < 50 || al.maxPositionSizeBps > 10000) {
+    fail('Invalid alphaAllocation.maxPositionSizeBps')
+  }
+  if (!Array.isArray(al.allowedAssetIds) || al.allowedAssetIds.length > 20) fail('Invalid alphaAllocation.allowedAssetIds')
+  const allowedAssetIds = al.allowedAssetIds.map((id) => {
+    if (typeof id !== 'string' || !KNOWN_ASSETS.has(id)) fail(`Unknown alpha assetId "${String(id)}"`)
+    return id
+  })
+  if (!Array.isArray(al.allowedChainIds) || al.allowedChainIds.length > 6) fail('Invalid alphaAllocation.allowedChainIds')
+  const allowedChainIds = al.allowedChainIds.map((cid) => {
+    if (typeof cid !== 'number' || !ALPHA_CHAINS.has(cid)) fail(`Unsupported alpha chainId "${String(cid)}"`)
+    return cid as 196 | 1952 | 1 | 501
+  })
+  if (!Array.isArray(al.opportunityCategories) || al.opportunityCategories.length > 8) {
+    fail('Invalid alphaAllocation.opportunityCategories')
+  }
+  const opportunityCategories = al.opportunityCategories.map((cat) => {
+    if (typeof cat !== 'string' || !ALPHA_CATEGORIES.has(cat)) fail(`Unknown alpha category "${String(cat)}"`)
+    return cat as AlphaOpportunityCategory
+  })
+  for (const [field, min, max] of [
+    ['minTokenAgeHours', 0, 87600],
+    ['minExecutableLiquidityUsd', 0, 1000000000],
+    ['maxTopHolderConcentrationBps', 100, 10000],
+    ['maxExecutionLossBps', 1, 500],
+    ['maxTurnoverBps', 0, 10000],
+  ] as const) {
+    const val = al[field]
+    if (typeof val !== 'number' || !Number.isSafeInteger(val) || val < min || val > max) {
+      fail(`Invalid alphaAllocation.${field}`)
+    }
+  }
+  if (al.stopLossBps !== undefined && al.stopLossBps !== null) {
+    if (typeof al.stopLossBps !== 'number' || !Number.isSafeInteger(al.stopLossBps) || al.stopLossBps < 50 || al.stopLossBps > 9500) {
+      fail('Invalid alphaAllocation.stopLossBps')
+    }
+  }
+  if (al.takeProfitBps !== undefined && al.takeProfitBps !== null) {
+    if (typeof al.takeProfitBps !== 'number' || !Number.isSafeInteger(al.takeProfitBps) || al.takeProfitBps < 50 || al.takeProfitBps > 100000) {
+      fail('Invalid alphaAllocation.takeProfitBps')
+    }
+  }
+  if (al.executionMode !== 'read-only' && al.executionMode !== 'approval-required' && al.executionMode !== 'bounded-independent') {
+    fail('Invalid alphaAllocation.executionMode')
+  }
+  if (al.isolatedAccountRequired !== true) {
+    fail('alphaAllocation.isolatedAccountRequired must be true (Alpha authority must remain isolated from core portfolio)')
+  }
+  return {
+    enabled: al.enabled,
+    maxCapitalDisplay: al.maxCapitalDisplay,
+    maxPositionSizeBps: al.maxPositionSizeBps,
+    allowedAssetIds,
+    allowedChainIds,
+    opportunityCategories,
+    minTokenAgeHours: al.minTokenAgeHours as number,
+    minExecutableLiquidityUsd: al.minExecutableLiquidityUsd as number,
+    maxTopHolderConcentrationBps: al.maxTopHolderConcentrationBps as number,
+    maxExecutionLossBps: al.maxExecutionLossBps as number,
+    maxTurnoverBps: al.maxTurnoverBps as number,
+    ...(al.stopLossBps !== undefined ? { stopLossBps: al.stopLossBps as number | null } : {}),
+    ...(al.takeProfitBps !== undefined ? { takeProfitBps: al.takeProfitBps as number | null } : {}),
+    executionMode: al.executionMode,
+    isolatedAccountRequired: true,
+  }
+}
+
 /** Validate a declarative PortfolioConfig. Fails closed on duplicate assets, invalid weights, or authority fields. */
 export function validatePortfolioConfig(input: unknown): PortfolioConfig {
   if (!isPlainObject(input)) fail('Portfolio configuration must be an object')
   scanForbiddenKeys(input)
+  if (input.alpha !== undefined || input.monitoring !== undefined) {
+    fail('Use alphaAllocation and management.runtimeChoice for portfolio research and monitoring preferences')
+  }
 
   if (input.schema !== PORTFOLIO_SCHEMA_VERSION) fail(`Unsupported schema (expected ${PORTFOLIO_SCHEMA_VERSION})`)
   if (typeof input.id !== 'string' || !ID_RE.test(input.id)) fail('Invalid portfolio id')
@@ -362,6 +442,15 @@ export function validatePortfolioConfig(input: unknown): PortfolioConfig {
   if (m.runtimeChoice !== undefined && (typeof m.runtimeChoice !== 'string' || !RUNTIME_CHOICES.has(m.runtimeChoice))) {
     fail('Invalid runtimeChoice')
   }
+  let monitoringSchedule: PortfolioConfig['management']['monitoringSchedule']
+  if (m.monitoringSchedule !== undefined) {
+    const schedule = m.monitoringSchedule
+    if (!m.runtimeChoice || m.runtimeChoice === 'none') fail('A monitoring schedule requires a runtimeChoice')
+    if (!isPlainObject(schedule) || Object.keys(schedule).some(key => key !== 'intervalMinutes' && key !== 'mode')) fail('Invalid monitoringSchedule')
+    if (typeof schedule.intervalMinutes !== 'number' || !Number.isSafeInteger(schedule.intervalMinutes) || schedule.intervalMinutes < 5 || schedule.intervalMinutes > 1440) fail('Invalid monitoring interval (5..1440 minutes)')
+    if (schedule.mode !== 'advisory' && schedule.mode !== 'approval-required' && schedule.mode !== 'bounded-independent') fail('Invalid monitoring mode')
+    monitoringSchedule = { intervalMinutes: schedule.intervalMinutes, mode: schedule.mode }
+  }
   if (typeof m.permissionDurationHours !== 'number' || !Number.isSafeInteger(m.permissionDurationHours) || m.permissionDurationHours < 0 || m.permissionDurationHours > 720) {
     fail('Invalid permissionDurationHours (0..720)')
   }
@@ -385,77 +474,7 @@ export function validatePortfolioConfig(input: unknown): PortfolioConfig {
     if (input.alphaAllocation === null) {
       alphaAllocation = null
     } else {
-      if (!isPlainObject(input.alphaAllocation)) fail('alphaAllocation must be an object or null')
-      const al = input.alphaAllocation
-      if (typeof al.enabled !== 'boolean') fail('alphaAllocation.enabled must be boolean')
-      if (typeof al.maxCapitalDisplay !== 'string' || !CURRENCY_RE.test(al.maxCapitalDisplay)) {
-        fail('Invalid alphaAllocation.maxCapitalDisplay')
-      }
-      if (typeof al.maxPositionSizeBps !== 'number' || !Number.isSafeInteger(al.maxPositionSizeBps) || al.maxPositionSizeBps < 50 || al.maxPositionSizeBps > 10000) {
-        fail('Invalid alphaAllocation.maxPositionSizeBps')
-      }
-      if (!Array.isArray(al.allowedAssetIds) || al.allowedAssetIds.length > 20) fail('Invalid alphaAllocation.allowedAssetIds')
-      const allowedAssetIds = al.allowedAssetIds.map((id) => {
-        if (typeof id !== 'string' || !KNOWN_ASSETS.has(id)) fail(`Unknown alpha assetId "${String(id)}"`)
-        return id
-      })
-      if (!Array.isArray(al.allowedChainIds) || al.allowedChainIds.length > 6) fail('Invalid alphaAllocation.allowedChainIds')
-      const allowedChainIds = al.allowedChainIds.map((cid) => {
-        if (typeof cid !== 'number' || !ALPHA_CHAINS.has(cid)) fail(`Unsupported alpha chainId "${String(cid)}"`)
-        return cid as 196 | 1952 | 1 | 501
-      })
-      if (!Array.isArray(al.opportunityCategories) || al.opportunityCategories.length > 8) {
-        fail('Invalid alphaAllocation.opportunityCategories')
-      }
-      const opportunityCategories = al.opportunityCategories.map((cat) => {
-        if (typeof cat !== 'string' || !ALPHA_CATEGORIES.has(cat)) fail(`Unknown alpha category "${String(cat)}"`)
-        return cat as AlphaOpportunityCategory
-      })
-      for (const [field, min, max] of [
-        ['minTokenAgeHours', 0, 87600],
-        ['minExecutableLiquidityUsd', 0, 1000000000],
-        ['maxTopHolderConcentrationBps', 100, 10000],
-        ['maxExecutionLossBps', 1, 500],
-        ['maxTurnoverBps', 0, 10000],
-      ] as const) {
-        const val = al[field]
-        if (typeof val !== 'number' || !Number.isSafeInteger(val) || val < min || val > max) {
-          fail(`Invalid alphaAllocation.${field}`)
-        }
-      }
-      if (al.stopLossBps !== undefined && al.stopLossBps !== null) {
-        if (typeof al.stopLossBps !== 'number' || !Number.isSafeInteger(al.stopLossBps) || al.stopLossBps < 50 || al.stopLossBps > 9500) {
-          fail('Invalid alphaAllocation.stopLossBps')
-        }
-      }
-      if (al.takeProfitBps !== undefined && al.takeProfitBps !== null) {
-        if (typeof al.takeProfitBps !== 'number' || !Number.isSafeInteger(al.takeProfitBps) || al.takeProfitBps < 50 || al.takeProfitBps > 100000) {
-          fail('Invalid alphaAllocation.takeProfitBps')
-        }
-      }
-      if (al.executionMode !== 'read-only' && al.executionMode !== 'approval-required' && al.executionMode !== 'bounded-independent') {
-        fail('Invalid alphaAllocation.executionMode')
-      }
-      if (al.isolatedAccountRequired !== true) {
-        fail('alphaAllocation.isolatedAccountRequired must be true (Alpha authority must remain isolated from core portfolio)')
-      }
-      alphaAllocation = {
-        enabled: al.enabled,
-        maxCapitalDisplay: al.maxCapitalDisplay,
-        maxPositionSizeBps: al.maxPositionSizeBps,
-        allowedAssetIds,
-        allowedChainIds,
-        opportunityCategories,
-        minTokenAgeHours: al.minTokenAgeHours as number,
-        minExecutableLiquidityUsd: al.minExecutableLiquidityUsd as number,
-        maxTopHolderConcentrationBps: al.maxTopHolderConcentrationBps as number,
-        maxExecutionLossBps: al.maxExecutionLossBps as number,
-        maxTurnoverBps: al.maxTurnoverBps as number,
-        ...(al.stopLossBps !== undefined ? { stopLossBps: al.stopLossBps as number | null } : {}),
-        ...(al.takeProfitBps !== undefined ? { takeProfitBps: al.takeProfitBps as number | null } : {}),
-        executionMode: al.executionMode,
-        isolatedAccountRequired: true,
-      }
+      alphaAllocation = validateAlphaAllocationConfig(input.alphaAllocation)
     }
   }
 
@@ -523,6 +542,7 @@ export function validatePortfolioConfig(input: unknown): PortfolioConfig {
       method: m.method as ManagementMethod,
       autonomyMode: m.autonomyMode as AutonomyMode,
       ...(m.runtimeChoice !== undefined ? { runtimeChoice: m.runtimeChoice as RuntimeChoice } : {}),
+      ...(monitoringSchedule ? { monitoringSchedule } : {}),
       permissionDurationHours: m.permissionDurationHours as number,
       operationIntents,
     },

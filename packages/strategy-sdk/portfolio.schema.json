@@ -121,10 +121,21 @@
       "type": "object",
       "additionalProperties": false,
       "required": ["method", "autonomyMode", "permissionDurationHours", "operationIntents"],
+      "if": { "required": ["monitoringSchedule"] },
+      "then": { "required": ["runtimeChoice"], "properties": { "runtimeChoice": { "not": { "const": "none" } } } },
       "properties": {
         "method": { "type": "string", "enum": ["hosted-ai", "byo-ai", "rule-based", "manual"] },
         "autonomyMode": { "type": "string", "enum": ["manual", "read-only", "advisory-monitoring", "approval-required", "bounded-independent"] },
         "runtimeChoice": { "type": "string", "enum": ["none", "deterministic-runner", "hosted-sentinel-ai", "external-user-runtime", "sentinel-hosted-byo-model"] },
+        "monitoringSchedule": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["intervalMinutes", "mode"],
+          "properties": {
+            "intervalMinutes": { "type": "integer", "minimum": 5, "maximum": 1440 },
+            "mode": { "enum": ["advisory", "approval-required", "bounded-independent"] }
+          }
+        },
         "permissionDurationHours": { "type": "integer", "minimum": 0, "maximum": 720 },
         "operationIntents": {
           "type": "array",

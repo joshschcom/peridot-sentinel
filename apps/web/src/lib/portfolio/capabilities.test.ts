@@ -23,7 +23,8 @@ test("the view covers the whole matrix and takes every status from it", () => {
   assert.equal(view.testnet.autonomy.length, matrix.autonomyModes.length);
   assert.equal(view.testnet.funding.length, matrix.fundingRails.length);
   assert.equal(view.activationStates.length, 9);
-  assert.equal(view.docs.length, 13);
+  assert.equal(view.docs.length, 15);
+  for (const slug of ["alpha-hunting", "continuous-automation"]) assert.ok(view.docs.some((section) => section.href === `/docs/${slug}`));
   for (const asset of matrix.assets) assert.equal(view.testnet.assets.find((entry) => entry.id === asset.id)?.status, asset.status, asset.id);
   for (const environment of ["testnet", "mainnet"] as const) {
     for (const entry of groups(view[environment])) {

@@ -102,8 +102,13 @@ export function createReadOnlyClient(rpcUrl = DEFAULT_MAINNET_RPC) {
   })
 }
 
+const SECONDS_PER_YEAR = 365 * 24 * 60 * 60
+const APY_BASIS = 'Modeled from the quoted APR, with a constant rate and per-second compounding for 365 days.'
+
 export function rayToApyPct(ray) {
-  return Number((BigInt(ray) * 10_000n) / 10n ** 25n) / 10_000
+  const annualRate = Number(formatUnits(BigInt(ray), 27))
+  const compoundedPercent = 100 * Math.expm1(SECONDS_PER_YEAR * Math.log1p(annualRate / SECONDS_PER_YEAR))
+  return Number.isFinite(compoundedPercent) ? Number(compoundedPercent.toFixed(4)) : null
 }
 
 async function verifyCodeHash(client, address, expectedHash, blockNumber) {
@@ -222,6 +227,9 @@ export async function readLiveAaveV3Usdc(client, venues = loadPinnedVenues()) {
       reserveFactorBps: Number(rConfig[4]),
     },
     metrics: {
+      supplyAprPct: formatUnits(liquidityRateRay, 25),
+      borrowAprPct: formatUnits(variableBorrowRateRay, 25),
+      apyBasis: APY_BASIS,
       supplyApyPct: rayToApyPct(liquidityRateRay),
       borrowApyPct: rayToApyPct(variableBorrowRateRay),
       liquidityRateRay: liquidityRateRay.toString(),
@@ -353,8 +361,8 @@ export function buildPortfolioComparison({ aave, spark, capitalUsdc = 100, okbUs
   const aaveRoundTripUsd = gasCostUsd(aaveRoundTripGas)
   const sparkRoundTripUsd = gasCostUsd(sparkRoundTripGas)
 
-  const aaveAnnualUsdOnCapital = (capitalUsdc * aave.metrics.supplyApyPct) / 100
-  const aaveBreakEvenDays = aaveAnnualUsdOnCapital > 0 ? (aaveRoundTripUsd / aaveAnnualUsdOnCapital) * 365 : null
+  const annualSimpleIncomeUsdc = capitalUsdc * Number(aave.metrics.supplyAprPct) / 100
+  const aaveBreakEvenDays = annualSimpleIncomeUsdc > 0 ? (aaveRoundTripUsd / annualSimpleIncomeUsdc) * 365 : null
 
   return {
     advisoryOnly: true,
@@ -363,6 +371,9 @@ export function buildPortfolioComparison({ aave, spark, capitalUsdc = 100, okbUs
     okbUsdReference,
     venues: {
       aaveV3Usdc: {
+        supplyAprPct: aave.metrics.supplyAprPct,
+        borrowAprPct: aave.metrics.borrowAprPct,
+        apyBasis: APY_BASIS,
         supplyApyPct: aave.metrics.supplyApyPct,
         borrowApyPct: aave.metrics.borrowApyPct,
         utilizationPct: aave.metrics.utilizationPct,
@@ -370,6 +381,7 @@ export function buildPortfolioComparison({ aave, spark, capitalUsdc = 100, okbUs
         supplyCapHeadroomUsdc: aave.metrics.supplyCapHeadroomUsdc,
         estimatedRoundTripGas: aaveRoundTripGas.toString(),
         estimatedRoundTripGasUsd: Number(aaveRoundTripUsd.toFixed(6)),
+        breakEvenBasis: 'Simple interest at the quoted supply APR, constant principal and rate, 1 USDC = 1 USD, and estimated round-trip gas costs.',
         estimatedBreakEvenDaysAtCapital: aaveBreakEvenDays !== null ? Number(aaveBreakEvenDays.toFixed(2)) : null,
         deployed: aave.sentinelIntegration.deployed,
         manifestStatus: aave.sentinelIntegration.manifestStatus,

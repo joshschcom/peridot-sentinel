@@ -6,7 +6,8 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { buttonClass, cx } from "@/components/ui/core";
-import { IconArrowRight } from "@/components/ui/icons";
+import { IconArrowRight, IconCheck, IconCircuit, IconMarkets, IconPortfolio } from "@/components/ui/icons";
+import type { BuilderStepId } from "./model";
 import type { CapabilityStatus, Handoff, ItemView } from "@/lib/portfolio/capabilities";
 
 export const INPUT = "h-11 w-full min-w-0 rounded-control border border-line-strong bg-bg px-3 text-[0.9375rem] outline-none focus:border-fg";
@@ -34,36 +35,40 @@ export function StatusMark({ item, className }: { item: Pick<ItemView, "status" 
   );
 }
 
-/**
- * A locally drawn monogram: the first letters of the symbol in a neutral shape. No brand logo is used anywhere.
- * The shape says what kind of thing it is: a filled disc for a token, a square for fiat money, a ring for a token
- * that tracks a security or another real-world asset.
- */
-export function Glyph({ symbol, assetClass, size = 36, muted = false }: { symbol: string; assetClass: string; size?: number; muted?: boolean }) {
-  const letters = symbol.replace(/^m(?=[A-Z])/, "").replace(/[^A-Za-z0-9]/g, "").slice(0, symbol.length > 4 ? 2 : 3).toUpperCase();
-  const fiat = assetClass === "fiat";
-  const tracked = assetClass === "tokenized-security" || assetClass === "rwa";
-  return (
-    <span
-      className={cx("grid shrink-0 place-items-center font-semibold tracking-tight", fiat ? "rounded-[0.5rem]" : "rounded-full", tracked ? "border border-line-strong text-muted" : muted ? "bg-raised text-muted" : "bg-inverse text-on-inverse")}
-      style={{ width: size, height: size, fontSize: Math.round(size * (letters.length > 2 ? 0.3 : 0.36)) }}
-      aria-hidden="true"
-      data-glyph={assetClass}
-    >
-      {letters}
-    </span>
-  );
+/** Mock assets retain a small test marker. Fund, equity and collateral icons describe the asset class. */
+export function Glyph({ symbol, assetClass, size = 36 }: { symbol: string; assetClass: string; size?: number; muted?: boolean }) {
+  const mock = /^m[A-Z]/.test(symbol);
+  const code = mock ? symbol.slice(1) : symbol;
+  const logo = (paths: ReactNode) => <svg width="66%" height="66%" viewBox="0 0 24 24" fill="currentColor">{paths}</svg>;
+  let mark: ReactNode;
+  switch (code) {
+    case "ETH": mark = logo(<><path d="M12 1 5 12l7 4 7-4Z" /><path opacity=".6" d="m5 14 7 9 7-9-7 4Z" /></>); break;
+    case "SOL": mark = logo(<path d="M6 4h16l-4 4H2zm-4 6h16l4 4H6zm4 6h16l-4 4H2z" />); break;
+    case "WOKB": mark = logo(<><circle cx="7" cy="12" r="5"/><circle cx="13" cy="6" r="5" opacity=".8"/><circle cx="18" cy="14" r="5" opacity=".65"/><circle cx="11" cy="18" r="5" opacity=".78"/></>); break;
+    case "USDC": mark = logo(<><path d="M7.4 3.8a9 9 0 0 0 0 16.4m9.2-16.4a9 9 0 0 1 0 16.4m-1.6-12c-1-2.8-7-2.4-7 .6 0 3.6 8 1.8 8 5.7 0 3.1-6.7 3.6-8 .4m4-11v2.3m0 9.8v2.4" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/></>); break;
+    case "BTC": mark = <b className="rotate-12">₿</b>; break;
+    case "EUR": mark = "€"; break;
+    case "spUSDC": mark = logo(<path d="m14 1-12 13h8l-1 9L22 9h-9z"/>); break;
+    case "COL": mark = <IconCircuit size={Math.round(size*.6)}/>; break;
+    case "NVDAx": mark = <IconMarkets size={Math.round(size*.6)}/>; break;
+    default: mark = <IconPortfolio size={Math.round(size*.6)}/>;
+  }
+  return <span aria-hidden="true" data-glyph={assetClass} className="relative grid shrink-0 place-items-center rounded-full border border-line-strong bg-inverse font-medium text-on-inverse" style={{width:size,height:size,fontSize:size*.62}}>
+    {mark}{mock && <span className="absolute -right-1 -bottom-0.5 rounded-full border border-line-strong bg-surface px-1 text-[8px] font-semibold leading-3 text-fg">T</span>}
+  </span>;
 }
 
 /** One option of a single choice, as a card. Used inside an element with role="radiogroup". */
-export function Choice({ selected, onSelect, title, body, aside, children, testid, quiet = false }: { selected: boolean; onSelect: () => void; title: ReactNode; body?: ReactNode; aside?: ReactNode; children?: ReactNode; testid: string; quiet?: boolean }) {
+export function Choice({ selected, onSelect, title, body, aside, image, children, testid, quiet = false }: { selected: boolean; onSelect: () => void; title: ReactNode; body?: ReactNode; image?: ReactNode; aside?: ReactNode; children?: ReactNode; testid: string; quiet?: boolean }) {
   return (
-    <div className={cx("rounded-control border transition-colors", selected ? "border-fg" : quiet ? "border-dashed border-line-strong" : "border-line hover:border-line-strong")}>
+    <div className={cx("overflow-hidden rounded-card border bg-surface transition-colors", selected ? "border-fg" : "border-line hover:border-line-strong")}>
       <button type="button" role="radio" aria-checked={selected} onClick={onSelect} className="block w-full rounded-control p-4 text-left" data-testid={testid}>
-        <span className="flex items-start justify-between gap-3">
+        {image && <span className="mb-4 flex h-24 items-center justify-center overflow-hidden rounded-control bg-subtle [&>*]:w-28">{image}</span>}
+        <span className="flex flex-wrap items-start justify-between gap-2">
           <span className={cx("font-medium", quiet && !selected ? "text-muted" : "")}>{title}</span>
-          {aside}
+          <span aria-hidden="true" className={cx("ml-auto grid size-5 shrink-0 place-items-center rounded-full border", selected ? "border-fg bg-inverse text-on-inverse" : "border-line-strong")}>{selected && <IconCheck size={12}/>}</span>
         </span>
+        {aside && <span className="mt-1.5 block">{aside}</span>}
         {body ? <span className="mt-1 block text-sm text-muted">{body}</span> : null}
       </button>
       {children ? <div className="border-t border-line px-4 pt-3.5 pb-4">{children}</div> : null}
@@ -109,9 +114,12 @@ export function Segments<T extends string | number>({ value, options, onChange, 
  * The way out of the Builder into an existing page, where the person reviews and signs. A link, nothing more:
  * the Builder builds no transaction and asks no wallet for anything.
  */
-export function HandoffLink({ to, primary = false, label, className }: { to: Handoff; primary?: boolean; label?: string; className?: string }) {
+export function HandoffLink({ to, step, primary = false, label, className }: { to: Handoff; step: BuilderStepId; primary?: boolean; label?: string; className?: string }) {
+  const url = new URL(to.href, "https://sentinel.local");
+  url.searchParams.set("builderStep", step);
+  const href = url.pathname + url.search + url.hash;
   return (
-    <Link href={to.href} className={cx(buttonClass(primary ? "primary" : "secondary", "sm"), className)} data-testid={`builder-handoff-${to.id}`} data-href={to.href}>
+    <Link href={href} className={cx(buttonClass(primary ? "primary" : "secondary", "sm"), className)} data-testid={`builder-handoff-${to.id}`} data-href={href}>
       {label ?? to.label} <IconArrowRight size={15} />
     </Link>
   );

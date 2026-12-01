@@ -249,7 +249,38 @@ const viewAware = (render: (view: string | null) => ReactNode) => (
   </Suspense>
 );
 
+/** Preserve the originating Builder step through a reviewed product flow in this tab. */
+function DraftReturn() {
+  const path = usePathname();
+  const supplied = useSearchParams().get("builderStep");
+  const section = path.split("/")[1] ?? "";
+  const eligible = ["markets", "trade", "strategies", "connect"].includes(section) || path === "/discover/opportunities";
+  const current = eligible && supplied && /^[1-7]$/.test(supplied) ? supplied : null;
+  const [saved, setSaved] = useState<{ section: string; step: string } | null>(null);
+  useEffect(() => {
+    const key = "peridot-builder-return";
+    try {
+      if (current) {
+        const scope = { section, step: current };
+        sessionStorage.setItem(key, JSON.stringify(scope));
+        setSaved(scope);
+      } else {
+        const prior = JSON.parse(sessionStorage.getItem(key) ?? "null");
+        if (eligible && prior?.section === section && typeof prior.step === "string" && /^[1-7]$/.test(prior.step)) {
+          setSaved({ section, step: prior.step });
+        } else {
+          sessionStorage.removeItem(key);
+          setSaved(null);
+        }
+      }
+    } catch { setSaved(null); }
+  }, [current, section, eligible]);
+  const step = current ?? (eligible && saved?.section === section ? saved.step : null);
+  return step ? <Link href={`/portfolio/create?step=${step}`} className="mb-4 inline-flex min-h-11 items-center gap-2 text-sm font-medium underline-offset-4 hover:underline" data-testid="return-to-portfolio-draft"><span aria-hidden="true">←</span> Back to portfolio draft</Link> : null;
+}
+
 export function AppShell({ children }: { children: ReactNode }) {
+  const onboarding = usePathname() === "/portfolio/create";
   const { isMainnet } = useEnvironment();
   return (
     <div className="flex min-h-dvh flex-col">
@@ -286,11 +317,12 @@ export function AppShell({ children }: { children: ReactNode }) {
       </div>
 
       <main id="main" className="page flex-1 pt-8 pb-16 sm:pt-12 lg:pb-24">
+        <Suspense fallback={null}><DraftReturn /></Suspense>
         {children}
       </main>
 
       {/* Network identity and the standing caveat, on every app page. The tab bar sits below it on phones. */}
-      <footer className="border-t border-line pb-20 xl:pb-0" data-testid="app-footer">
+      <footer className={cx("border-t border-line", onboarding ? "pb-32 lg:pb-0" : "pb-20 xl:pb-0")} data-testid="app-footer">
         <div className="page flex flex-col gap-3 py-5 text-xs text-faint sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
             <NetworkPill />
@@ -309,7 +341,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </footer>
 
-      {viewAware((view) => (
+      {onboarding ? null : viewAware((view) => (
         <TabBar view={view} />
       ))}
     </div>

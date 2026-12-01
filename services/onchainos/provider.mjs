@@ -95,6 +95,10 @@ export function createProvider({env, fetch:request, now}) {
       if (subjectBudget) subjectBudget.remaining--
       const res = await request(origin + path, {method, redirect:'error', cache:'no-store',
         signal:AbortSignal.timeout(6000), headers, ...(method === 'POST' ? {body:bodyStr} : {})})
+      if (res.status === 402) {
+        await res.body?.cancel()
+        return {result:{status:'paid', reason:'payment-required'}}
+      }
       if (res.status === 401 || res.status === 403 || res.status === 429 || res.status >= 500) {
         await res.body?.cancel()
         if (res.status === 401 || res.status === 403) return {result:notEntitled()}
@@ -132,7 +136,7 @@ export function createProvider({env, fetch:request, now}) {
       const first = await attempt(method, path, rawBody, subjectBudget)
       // Capability discovery has a strict daily call budget. A long Retry-After
       // is respected by returning the failure instead of retrying early.
-      if (kind === 'chains' || subjectBudget?.remaining === 0 || first.retryMs === undefined || first.retryMs > 1500) return first.result
+      if (['chains','marketChains','discovery'].includes(kind) || subjectBudget?.remaining === 0 || first.retryMs === undefined || first.retryMs > 1500) return first.result
       await delay(first.retryMs)
       return (await attempt(method, path, rawBody, subjectBudget)).result
     } catch {

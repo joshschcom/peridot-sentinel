@@ -4,7 +4,7 @@
  * allocation in percent. An amount is a second, optional figure: the person's own planned total in the display
  * currency. A token quantity is shown only for an asset this app really reads a price for, and says which price.
  */
-import { type ReactNode, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Button, cx } from "@/components/ui/core";
 import { IconCheck, IconX } from "@/components/ui/icons";
 import { Help } from "@/components/ui/tooltip";
@@ -16,7 +16,7 @@ import { Glyph, INPUT, ROWS, Segments, StatusMark } from "./bits";
 import { shadeOf } from "./donut";
 import { type StepProps, assetOf, docsHref } from "./model";
 
-export function StepAssets({ draft, update, view, env, art }: StepProps & { art?: ReactNode }) {
+export function StepAssets({ draft, update, view, env }: StepProps) {
   const [query, setQuery] = useState("");
   const [expanded, setExpanded] = useState(false);
   const [category, setCategory] = useState<string>("all");
@@ -26,6 +26,7 @@ export function StepAssets({ draft, update, view, env, art }: StepProps & { art?
   const sorted = [...catalogue].sort((a, b) => Number(b.activatable) - Number(a.activatable));
   const limited = !expanded && !needle && category === "all";
   const displayed = limited ? sorted.slice(0, 5) : sorted;
+  const groups = CAPABILITIES.categories.map((group) => ({...group, assets: displayed.filter((asset) => asset.categories[0] === group.id)})).filter((group) => group.assets.length);
   const left = unassignedBps(draft);
   const hasRoom = draft.allocations.length < Math.min(MAX_ALLOCATIONS, BPS_TOTAL - draft.reserveBps) && left >= 0;
   const problem = allocationProblem(draft);
@@ -65,6 +66,7 @@ export function StepAssets({ draft, update, view, env, art }: StepProps & { art?
               </Help>
             </h3>
             <div className="flex flex-wrap gap-2">
+              <Button variant="secondary" size="sm" onClick={() => document.getElementById("builder-asset-search")?.focus()} data-testid="builder-open-catalogue">Add asset +</Button>
               <Button variant="secondary" size="sm" onClick={splitEvenly} disabled={draft.allocations.length < 2} data-testid="builder-split-evenly">
                 Split evenly
               </Button>
@@ -142,7 +144,7 @@ export function StepAssets({ draft, update, view, env, art }: StepProps & { art?
         <p className="mt-1 text-sm text-muted">{!hasRoom ? "Adjust your allocation or reserve to make room for another asset." : chosen.size === 0 ? "Select an asset to start. Add more to build a mix." : left === 0 ? "Adding an asset shares the invested portion proportionally. Your reserve stays the same." : "The next asset takes the unallocated share."}</p>
         <label className="mt-3 block">
           <span className="sr-only">Search assets</span>
-          <input className={INPUT} type="search" placeholder="Search by name or symbol" value={query} onChange={(event) => setQuery(event.target.value)} data-testid="builder-search" />
+          <input id="builder-asset-search" className={INPUT+" scroll-mt-24"} type="search" placeholder="Search by name or symbol" value={query} onChange={(event) => setQuery(event.target.value)} data-testid="builder-search" />
         </label>
         <div className="-mx-1 mt-3 flex gap-1.5 overflow-x-auto px-1 pb-1 sm:flex-wrap sm:overflow-visible" role="radiogroup" aria-label="Category" data-testid="builder-categories">
           {[{ id: "all", label: "All" }, ...CAPABILITIES.categories].map((entry) => (
@@ -156,19 +158,19 @@ export function StepAssets({ draft, update, view, env, art }: StepProps & { art?
             No asset matches. Clear the search or pick another category.
           </p>
         ) : (
-          <ul className={cx("mt-4", ROWS)}>
-            {displayed.map((asset) => {
+          <div className="mt-4 space-y-4">{groups.map((group) => <div key={group.id}><h4 className="mb-1.5 text-xs font-medium text-muted">{group.label}</h4><ul className="divide-y divide-line overflow-hidden rounded-card border border-line bg-surface">
+            {group.assets.map((asset) => {
               const selected = chosen.has(asset.id);
               return (
                 <li key={asset.id}>
-                  <button type="button" aria-pressed={selected} onClick={() => toggle(asset)} aria-label={`${selected ? "Remove" : "Add"} ${asset.symbol}, ${asset.label}, ${asset.statusLabel}`} disabled={!selected && !hasRoom} className="group flex w-full items-center gap-3 py-3.5 text-left disabled:opacity-45" data-testid={`builder-asset-${asset.id}`} data-status={asset.status} data-selected={String(selected)}>
+                  <button type="button" aria-pressed={selected} onClick={() => toggle(asset)} aria-label={`${selected ? "Remove" : "Add"} ${asset.symbol}, ${asset.label}, ${asset.statusLabel}`} disabled={!selected && !hasRoom} className={cx("group flex w-full items-center gap-3 px-3 py-3 text-left transition-colors hover:bg-raised disabled:opacity-45", selected && "bg-subtle")} data-testid={`builder-asset-${asset.id}`} data-status={asset.status} data-selected={String(selected)}>
                     <Glyph symbol={asset.symbol} assetClass={asset.assetClass} muted={!asset.activatable} />
                     <span className="min-w-0 flex-1">
-                      <span className="flex items-baseline gap-2">
+                      <span className="block sm:flex sm:items-baseline sm:gap-2">
                         <span className="text-[0.9375rem] font-medium">{asset.symbol}</span>
-                        <span className="truncate text-sm text-muted">{asset.label}</span>
+                        <span className="block truncate text-xs text-muted sm:text-sm">{asset.label}</span>
                       </span>
-                      <span className="mt-0.5 block text-xs text-faint">{asset.classNote ?? asset.reason}</span>
+                      <span className="mt-0.5 block text-xs text-faint">{asset.network}</span>
                     </span>
                     <span className="flex shrink-0 flex-col items-end gap-1.5 sm:flex-row sm:items-center sm:gap-4">
                       <StatusMark item={asset} />
@@ -180,7 +182,7 @@ export function StepAssets({ draft, update, view, env, art }: StepProps & { art?
                 </li>
               );
             })}
-          </ul>
+          </ul></div>)}</div>
         )}
         {!needle && category === "all" && catalogue.length > 5 && (
           <Button variant="ghost" size="sm" onClick={() => setExpanded(!expanded)} aria-expanded={expanded} data-testid="builder-expand-assets">

@@ -41,19 +41,20 @@ import { V2EmergencyStop } from "./v2-stop";
  * the emergency stop and the accounts. Grant-by-grant budgets and policy text live on Strategies and behind each
  * account's "Limits, policy and automation".
  */
-export function PortfolioHome() {
+export function PortfolioHome({ introduction }: { introduction: React.ReactNode }) {
   const { isMainnet } = useEnvironment();
-  if (isMainnet) return <MainnetPortfolio />;
-  return <TestnetPortfolio />;
+  if (isMainnet) return <MainnetPortfolio introduction={introduction} />;
+  return <TestnetPortfolio introduction={introduction} />;
 }
 
 const PAGE_LABEL = "text-[0.9375rem] font-medium text-muted";
 
-function MainnetPortfolio() {
+function MainnetPortfolio({ introduction }: { introduction: React.ReactNode }) {
+  const wallet = useWallet();
   const { setEnv } = useEnvironment();
   return (
     <div className="space-y-10" data-testid="mainnet-portfolio" data-env="mainnet" data-writes-enabled="false">
-      <header className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+      {wallet.status !== "connected" ? introduction : <header className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
           <h1 className={PAGE_LABEL}>Portfolio</h1>
           <p className="title mt-3">Mainnet wallet balances</p>
@@ -68,7 +69,7 @@ function MainnetPortfolio() {
             Switch to Testnet (1952)
           </Button>
         </div>
-      </header>
+      </header>}
       <OtherNetworks mode="mainnet" />
       <div className="grid gap-4 lg:grid-cols-2">
         <OkxQuote />
@@ -78,7 +79,7 @@ function MainnetPortfolio() {
   );
 }
 
-function TestnetPortfolio() {
+function TestnetPortfolio({ introduction }: { introduction: React.ReactNode }) {
   const accounts = useAccounts();
   const wallet = useWallet();
   const list = accounts.data?.status === "ok" ? accounts.data.value : null;
@@ -89,14 +90,13 @@ function TestnetPortfolio() {
 
   return (
     <div className="space-y-14" data-testid="portfolio-home">
-      {accounts.isPending ? (
+      {!connected && chain ? introduction : accounts.isPending ? (
         <div className="space-y-6" data-loading>
           <h1 className={PAGE_LABEL}>Portfolio</h1>
           <Skeleton className="h-20 max-w-sm" />
           <Skeleton className="h-64" />
         </div>
-      ) : !connected && chain ? (
-        <Onboarding connected={false} accounts={0} strategies={0} supplied={false} />
+
       ) : list === null ? (
         <>
           <h1 className={PAGE_LABEL}>Portfolio</h1>
@@ -166,24 +166,6 @@ function Onboarding({ connected, accounts, strategies, supplied }: { connected: 
       ))}
     </ol>
   );
-  if (next <= 0) {
-    return (
-      <section className="mx-auto flex max-w-2xl flex-col items-center py-10 text-center sm:py-20" data-testid="portfolio-onboarding" data-next={next}>
-        <h1 className={PAGE_LABEL}>Portfolio</h1>
-        <h2 className="headline mt-5">Build your portfolio.</h2>
-        <p className="lede mt-5 max-w-md" data-testid="portfolio-disconnected">
-          Choose your assets and how to manage them. You can save a plan before connecting a wallet.
-        </p>
-        <div className="mt-9 flex flex-col items-center gap-3 xs:flex-row">
-          <PortfolioDraftLink />
-          <ButtonLink href="/discover" size="lg" variant="secondary" data-testid="portfolio-discover">
-            Explore strategies
-          </ButtonLink>
-        </div>
-        <div className="mt-12">{progress}</div>
-      </section>
-    );
-  }
   const step = steps[next];
   if (!step) return null;
   return (

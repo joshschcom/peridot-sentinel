@@ -9,7 +9,7 @@
  *
  * Either way the answer goes through the same checks (src/lib/okx-portfolio.ts) before a component sees it.
  */
-import { LOCAL_REASONS, type OkxPortfolioView, type OkxQuoteView, type OkxSubject, portfolioFailure, portfolioFromAnswer, portfolioPath, quoteFailure, quoteFromAnswer, quotePath } from "../lib/okx-portfolio.ts";
+import { INDICATIVE_QUOTE, type QuoteInput, LOCAL_REASONS, type OkxPortfolioView, type OkxQuoteView, type OkxSubject, portfolioFailure, portfolioFromAnswer, portfolioPath, quoteFailure, quoteFromAnswer, quotePath } from "../lib/okx-portfolio.ts";
 import { type OkxFixtureScenario, fixturePortfolio, fixtureQuote } from "./fixture/okx.ts";
 import { FORCE_FIXTURE } from "./runtime.ts";
 
@@ -40,12 +40,12 @@ export async function lookupPortfolio(subjects: readonly OkxSubject[], scenario:
 }
 
 /** The indicative 1 WOKB → USDC price. It names no address. */
-export async function readIndicativeQuote(scenario: OkxFixtureScenario | null, signal?: AbortSignal): Promise<OkxQuoteView> {
+export async function readIndicativeQuote(scenario: OkxFixtureScenario | null, signal?: AbortSignal, input: QuoteInput = INDICATIVE_QUOTE): Promise<OkxQuoteView> {
   if (OKX_SOURCE === "example") {
     await settle();
     const answer = fixtureQuote(scenario ?? DEFAULT_OKX_SCENARIO, Date.now());
-    return quoteFromAnswer(answer.status, answer.body);
+    return quoteFromAnswer(answer.status, answer.body, input);
   }
-  const answer = await routeAnswer(quotePath(), signal);
-  return answer ? quoteFromAnswer(answer.status, answer.body) : quoteFailure(LOCAL_REASONS.failed);
+  const answer = await routeAnswer(quotePath(input), signal);
+  return answer ? quoteFromAnswer(answer.status, answer.body, input) : quoteFailure(LOCAL_REASONS.failed);
 }

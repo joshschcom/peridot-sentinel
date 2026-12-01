@@ -1,0 +1,62 @@
+{
+  "chainId": 196,
+  "rpcSources": [
+    "https://rpc.xlayer.tech",
+    "https://xlayerrpc.okx.com"
+  ],
+  "from": {
+    "number": 76931173,
+    "hash": "0x10908ada4cb486c8d506ba492aca1927e47a5a51e56f19e444f06f46c3acb574",
+    "utc": "2026-11-26T13:36:49.000Z"
+  },
+  "to": {
+    "number": 77362141,
+    "hash": "0x77c42e95a89c91a905d54eac9145948e7b68852880a621328bd5c155e787f769",
+    "utc": "2026-12-01T13:19:37.000Z"
+  },
+  "spark": {
+    "vault": "0xf90E63079D97a0A1f479b2b168457F420CAFf6ba",
+    "shareDecimals": 6,
+    "asset": "0xB6CEceAB302E2E4948951eE7843FC24E92933061",
+    "assetDecimals": 6,
+    "method": "convertToAssets(uint256)",
+    "inputSharesRaw": "1000000000000",
+    "fromAssetsRaw": "1006546901573",
+    "toAssetsRaw": "1007060049837"
+  },
+  "aave": {
+    "pool": "0xE3F3Caefdd7180F884c01E57f65Df979Af84f116",
+    "provider": "0xdFf435BCcf782f11187D3a4454d96702eD78e092",
+    "asset": "0xB6CEceAB302E2E4948951eE7843FC24E92933061",
+    "aToken": "0x7Da9B238CBd6A227ff054704Ec5cF7e700f03414",
+    "variableDebtToken": "0x585Eb919387F82bc9B2B440C4F3D8615B079465A",
+    "reserveDataMethod": "getReserveData(address)",
+    "configuration": "7237005577332262213973186568751987088571957003945246953211524196925343006720",
+    "liquidityRateRay": "27419276193869000152565105",
+    "variableBorrowRateRay": "39029387926043768789270102",
+    "reserveUpdatedAt": "2026-12-01T13:00:04.000Z",
+    "virtualUnderlyingBalance": "3010393968459",
+    "priceOracle": "0x91fc11136d5615575a0fc5981ab5c0c54418e2c6",
+    "assetPrice": "99985000",
+    "collaterals": [
+      {
+        "symbol": "xETH",
+        "address": "0xe7b000003a45145decf8a28fc755ad5ec5ea025a",
+        "decimals": 18,
+        "price": "171147715425",
+        "configuration": "7237005577332262213973186571606480397895900825323868146505727260632139176792",
+        "aToken": "0xe6639ba6c1d79be6d4c776e4c17504538d1719cd",
+        "variableDebtToken": "0xb756fc7065369602f2ccb8356283e8b997fdfe2a"
+      },
+      {
+        "symbol": "xBTC",
+        "address": "0xb7c00000bcdeeF966b20b3d884b98e64d2b06b4f",
+        "decimals": 8,
+        "price": "6120863800000",
+        "configuration": "7237005577332262213973186568751985011669828915783014775648099458550355204952",
+        "aToken": "0xf5f9d4e9e2afe7e0b193d291befb41d61930464e",
+        "variableDebtToken": "0x5f874396f28dfdbd6ba2be80f52fd013ce388c75"
+      }
+    ]
+  }
+}

@@ -22,6 +22,8 @@
  * Arithmetic: weights are integer basis points, money is integer cents or a decimal string. No float is involved.
  * Pure: no React, no chain access, no storage.
  */
+import { toAlphaAllocation, wireRuntimes, type ResearchDraft } from "./research-draft.ts";
+import { restoreAlpha, restoreMonitoring, type Monitoring } from "./alpha.ts";
 import {
   type ActivationState,
   type AutonomyMode,
@@ -100,6 +102,8 @@ export interface DraftAutomation {
 }
 
 export interface PortfolioDraft {
+  alpha?: ResearchDraft;
+  monitoring?: Monitoring;
   version: 1;
   /** The plan's id (the SDK's `id`): lower-case letters, digits and dashes. Made once per draft. */
   id: string;
@@ -206,6 +210,7 @@ export function candidateConfig(draft: PortfolioDraft): unknown {
   const cents = parseMoney(draft.targetAmount);
   return {
     schema: PORTFOLIO_SCHEMA_VERSION,
+    ...(draft.alpha ? { alphaAllocation: toAlphaAllocation(draft.alpha) } : {}),
     id: draft.id,
     name: draft.name,
     displayCurrency: draft.displayCurrency,
@@ -229,7 +234,15 @@ export function candidateConfig(draft: PortfolioDraft): unknown {
     },
     // No operation intent and no permission duration are drafted here: the exact operation, budget and expiry are
     // set and reviewed in the strategy wizard, where they are signed.
-    management: { method: draft.management.method, autonomyMode: draft.management.autonomyMode, permissionDurationHours: 0, operationIntents: [] },
+    management: {
+      method: draft.management.method,
+      autonomyMode: draft.management.autonomyMode,
+      ...(draft.monitoring ? {
+        runtimeChoice: wireRuntimes[draft.monitoring.runtime],
+        monitoringSchedule: { mode: draft.monitoring.mode, intervalMinutes: draft.monitoring.intervalMinutes },
+      } : {}),
+      permissionDurationHours: 0, operationIntents: [],
+    },
     funding: draft.funding ? { method: draft.funding, targetAmountDisplay: cents === null ? "0" : moneyText(cents), boundPlan: null } : null,
     activationState: "pending-funding" satisfies ActivationState,
   };
@@ -256,7 +269,7 @@ export function toPortfolioConfig(draft: PortfolioDraft): PlanResult {
 const CHOICES = ["hold", "curated", "custom", "import", "planned"];
 const CADENCES: ReadonlyArray<string> = ["manual", "daily", "weekly", "monthly"];
 const METHODS: ReadonlyArray<string> = ["hosted-ai", "byo-ai", "rule-based", "manual"];
-const AUTONOMY: ReadonlyArray<string> = ["read-only", "approval-required", "bounded-independent"];
+const AUTONOMY: ReadonlyArray<string> = PORTFOLIO_CAPABILITIES.autonomyModes.map((mode) => mode.id);
 const RAILS: ReadonlyArray<string> = ["wallet", "crypto-transfer", "bridge-sepa"];
 const PROTOCOLS: ReadonlyArray<string> = ["uniswap-v3-xlayer", "spark-spusdc-xlayer", "peridot-v1-testnet"];
 const CATEGORIES: ReadonlyArray<string> = ["hold", "bounded-swap", "vault-allocation", "lending", "yield-farming", "auto-compounding", "lending-loops", "concentrated-liquidity", "leveraged-trading", "custom-composition"];
@@ -301,6 +314,8 @@ export function serialiseDraft(draft: PortfolioDraft): string {
     version: 1,
     id: draft.id,
     name: storedName(draft.name),
+    ...(draft.alpha ? { alpha: restoreAlpha(draft.alpha) } : {}),
+    ...(draft.monitoring ? { monitoring: restoreMonitoring(draft.monitoring) } : {}),
     displayCurrency: draft.displayCurrency,
     environment: draft.environment,
     allocations: draft.allocations.map((entry) => ({ assetId: entry.assetId, weightBps: entry.weightBps, strategy: readStrategy(entry.strategy) })),
@@ -345,6 +360,8 @@ export function readDraft(text: string, knownAssetIds: ReadonlyArray<string>): P
     version: 1,
     id: typeof root.id === "string" && /^[a-z0-9][a-z0-9-]{2,63}$/.test(root.id) ? root.id : base.id,
     name: storedName(root.name),
+    ...(root.alpha ? { alpha: restoreAlpha(root.alpha) } : {}),
+    ...(root.monitoring ? { monitoring: restoreMonitoring(root.monitoring) } : {}),
     displayCurrency: root.displayCurrency === "EUR" ? "EUR" : "USD",
     environment: base.environment,
     allocations,

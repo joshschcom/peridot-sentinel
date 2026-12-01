@@ -54,9 +54,9 @@ if (NEXT_DIR) {
   for (const part of ["static", "server"]) if (existsSync(join(NEXT_DIR, part))) walk(join(NEXT_DIR, part));
   const clientFiles = files.filter((file) => file.startsWith(join(NEXT_DIR, "static")));
   const hits = { loopback: [], credentialNames: [], okxNames: [] };
-  // The OKX Onchain OS credentials are server-side variables read by the reader behind the two api/onchainos routes
+  // The OKX Onchain OS credentials are server-side variables read by the reader behind the api/onchainos routes
   // (DECISIONS D25). Their names may therefore exist in the SERVER build, but only in JavaScript chunks that those
-  // two route entries load and no other entry (page or route) loads. Everywhere else they are forbidden like every
+  // three route entries load exclusively, or in one of those server entry files. Everywhere else they are forbidden like every
   // other credential name: in every client chunk, every prerendered document and every other server file.
   const OKX_NAMES = /OKX_API|OK-ACCESS-/i;
   function entryChunks(entry, directOnly) {
@@ -75,7 +75,7 @@ if (NEXT_DIR) {
     return chunks;
   }
   const serverEntries = files.filter((file) => file.startsWith(join(NEXT_DIR, "server", "app") + "/") && /\/(route|page)\.js$/.test(file));
-  const okxEntries = serverEntries.filter((file) => /\/server\/app\/api\/onchainos\/(portfolio|quote)\/route\.js$/.test(file));
+  const okxEntries = serverEntries.filter((file) => /\/server\/app\/api\/onchainos\/(portfolio|quote|discovery)\/route\.js$/.test(file));
   const okxChunks = new Set(okxEntries.flatMap((entry) => entryChunks(entry, true)));
   const otherChunks = new Set(serverEntries.filter((file) => !okxEntries.includes(file)).flatMap((entry) => entryChunks(entry, false)));
   const okxServerFiles = [];
@@ -110,7 +110,8 @@ if (NEXT_DIR) {
     if (OKX_NAMES.test(text)) {
       if (clientFiles.includes(file)) okxClientFiles.push(short);
       // `short` is relative to NEXT_DIR ("server/chunks/x.js"), which is also how an entry names its chunks.
-      const allowed = !clientFiles.includes(file) && /^server\/chunks\/[^/]+\.js$/.test(short) && okxChunks.has(short) && !otherChunks.has(short);
+      const isolatedServerChunk = /^server\/chunks\/[^/]+\.js$/.test(short) && okxChunks.has(short) && !otherChunks.has(short);
+      const allowed = okxEntries.includes(file) || isolatedServerChunk;
       if (allowed) okxServerFiles.push(short);
       else hits.okxNames.push(short);
     }
@@ -138,7 +139,7 @@ if (NEXT_DIR) {
   notes.bundle = { files: files.length, clientFiles: clientFiles.length, hex64InClient: hex64.size, unexplained, loopback: hits.loopback, credentialNames: hits.credentialNames, okxNamesInClientChunks: okxClientFiles, okxNamesOutsideTheRouteChunks: hits.okxNames, okxRouteEntries: okxEntries.map((file) => file.slice(NEXT_DIR.length + 1)), okxNamesInRouteOnlyServerChunks: okxServerFiles };
   expect(okxClientFiles.length === 0, `bundle: an OKX credential name appears in the CLIENT chunks: ${okxClientFiles.slice(0, 5).join(", ")}`);
   expect(hits.okxNames.length === 0, `bundle: an OKX credential name appears outside the server chunks that only the api/onchainos routes load: ${hits.okxNames.slice(0, 5).join(", ")}`);
-  expect(okxEntries.length === 2, `bundle: expected the two api/onchainos route entries in the server build, found ${okxEntries.length}`);
+  expect(okxEntries.length === 3, `bundle: expected the three api/onchainos route entries in the server build, found ${okxEntries.length}`);
   // The scan must be able to see the names where they are allowed, or "none found" would prove nothing.
   expect(okxServerFiles.length >= 1, "bundle: the scan found no OKX credential name in the onchainos route chunks; the reader is not in this build, or the scan no longer sees it");
   expect(hits.loopback.length === 0, `bundle: loopback address or local port in ${hits.loopback.slice(0, 5).join(", ")}`);

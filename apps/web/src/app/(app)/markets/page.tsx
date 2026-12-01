@@ -9,7 +9,7 @@ export default function MarketsPage() {
   // The list reads `?view=earn|borrow`; Suspense keeps the page statically prerendered.
   return (
     <Suspense fallback={null}>
-      <MarketsList art={<Art name="vaults" />} />
+      <MarketsList art={<Art name="vaults" tile={false} />} poolArt={<Art name="liquidity" tile={false} />} />
     </Suspense>
   );
 }

@@ -13,7 +13,7 @@
  * mounted only while shown; what was entered lives in the draft, so moving between steps loses nothing.
  */
 import { useSearchParams } from "next/navigation";
-import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Button, ButtonLink, cx } from "@/components/ui/core";
 import { useEnvironment } from "@/hooks/use-environment";
 import { CAPABILITIES } from "@/lib/portfolio/capabilities";
@@ -22,17 +22,18 @@ import { type CheckedStrategy, parseStrategy } from "@/lib/strategy";
 import { BUILDER_STEPS, type BuilderStepId, KNOWN_ASSET_IDS, type StepProps, isStepId } from "./model";
 import { StepActivation } from "./step-activation";
 import { StepAssets } from "./step-assets";
+import { MonitoringPreferences, alphaProblem } from "./research-preferences";
 import { StepAutomation } from "./step-automation";
 import { StepFunding } from "./step-funding";
 import { StepManagement } from "./step-management";
 import { StepReview } from "./step-review";
 import { StepStrategy } from "./step-strategy";
-import { PlanSummary } from "./summary";
+import { PlanSummary, StepPreview } from "./summary";
 
 /** One draft per device. It holds the plan only: no address, no key, nothing a wallet gave. */
 const newSeed = () => `${Date.now().toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`;
 
-export function PortfolioBuilder({ art = {} }: { art?: { welcome?: ReactNode; review?: ReactNode } }) {
+export function PortfolioBuilder({ art = {} }: { art?: StepProps["art"] }) {
   const params = useSearchParams();
   const requested = params.get("step");
   const step: BuilderStepId = isStepId(requested) ? requested : "1";
@@ -129,14 +130,14 @@ export function PortfolioBuilder({ art = {} }: { art?: { welcome?: ReactNode; re
   const imported = useMemo(() => draft.imports.flatMap((text): CheckedStrategy[] => { const parsed = parseStrategy(text); return parsed.ok ? [parsed.strategy] : []; }), [draft.imports]);
   const plan = useMemo(() => toPortfolioConfig(draft), [draft]);
   const feasibility = useMemo(() => (plan.ok ? evaluatePortfolioFeasibility(plan.config, env) : null), [plan, env]);
-  const props: StepProps = { draft, update, env, view, plan, feasibility, imported, go };
+  const props: StepProps = { art, draft, update, env, view, plan, feasibility, imported, go };
 
-  const blocked = step === "1" ? (allocationProblem(draft) ?? (draft.targetAmount !== "" && parseMoney(draft.targetAmount) === null ? "Enter a valid budget or leave it blank." : null)) : step === "3" ? optInProblem(draft.automation) : step === "5" && !plan.ok ? plan.error : null;
+  const blocked = step === "1" ? (allocationProblem(draft) ?? (draft.targetAmount !== "" && parseMoney(draft.targetAmount) === null ? "Enter a valid budget or leave it blank." : null)) : step === "3" ? (optInProblem(draft.automation) ?? alphaProblem(draft.alpha)) : step === "5" && !plan.ok ? plan.error : null;
   const previous = at > 0 ? BUILDER_STEPS[at - 1]! : null;
   const following = at < BUILDER_STEPS.length - 1 ? BUILDER_STEPS[at + 1]! : null;
 
   return (
-    <div className="grid gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,22.5rem)]" data-testid="portfolio-builder" data-step={step} data-step-key={current.key} data-env={env} data-storage={storage} data-plan={plan.ok ? "valid" : "incomplete"} data-plan-hash={plan.ok ? plan.hash : ""}>
+    <div className="grid items-start gap-x-10 gap-y-6 pb-32 lg:grid-cols-[minmax(0,1.65fr)_minmax(17rem,.9fr)] lg:pb-6 xl:gap-x-16" data-testid="portfolio-builder" data-step={step} data-step-key={current.key} data-env={env} data-storage={storage} data-plan={plan.ok ? "valid" : "incomplete"} data-plan-hash={plan.ok ? plan.hash : ""}>
       <div className="min-w-0">
         <header className="flex items-start justify-between gap-4">
           <div className="min-w-0">
@@ -165,7 +166,7 @@ export function PortfolioBuilder({ art = {} }: { art?: { welcome?: ReactNode; re
           </div>
         </header>
 
-        <nav aria-label="Steps" className="mt-8">
+        <nav aria-label="Steps" className="mt-5">
           <p className="num text-[0.8125rem] text-muted sm:hidden" data-testid="builder-progress-text">
             Step {at + 1} of {BUILDER_STEPS.length} · <span className="font-medium text-fg">{current.label}</span>
           </p>
@@ -183,31 +184,35 @@ export function PortfolioBuilder({ art = {} }: { art?: { welcome?: ReactNode; re
           </ol>
         </nav>
 
-        <section className="mt-9" aria-labelledby="builder-step-title" data-testid={`builder-step-root-${current.key}`}>
+        <section className="mt-5" aria-labelledby="builder-step-title" data-testid={`builder-step-root-${current.key}`}>
           <h1 id="builder-step-title" ref={heading} tabIndex={-1} className="title outline-none">
             {current.title}
           </h1>
           <p className="mt-1 text-sm text-muted">{current.line}</p>
 
-          {/* On a phone the picture of the plan sits above the first step, where it changes as you pick, and below the others. */}
-          {step === "1" && draft.allocations.length > 0 ? (
-            <div className="mt-6 lg:hidden">
+          {(step === "1" || step === "5") && draft.allocations.length > 0 ? (
+            <div className="mt-5 rounded-card border border-line bg-surface p-3 lg:hidden">
               <PlanSummary draft={draft} view={view} env={env} compact />
             </div>
+          ) : step !== "1" && step !== "5" ? (
+            <details key={step} className="mt-4 rounded-control border border-line bg-surface text-sm lg:hidden">
+              <summary className="cursor-pointer px-3 py-2.5 font-medium">View {current.label.toLowerCase()} preview</summary>
+              <StepPreview {...props} step={step} />
+            </details>
           ) : null}
 
           <div className="mt-7">
-            {step === "1" ? <StepAssets {...props} art={art.welcome} /> : null}
-            {step === "2" ? <StepStrategy {...props} /> : null}
+            {step === "1" ? <StepAssets {...props} /> : null}
+            {step === "2" ? <StepStrategy {...props} requestedProfile={params.get("template")} /> : null}
             {step === "3" ? <StepAutomation {...props} /> : null}
-            {step === "4" ? <StepManagement {...props} /> : null}
-            {step === "5" ? <StepReview {...props} art={art.review} onSave={save} savedAt={savedAt} storage={storage} /> : null}
+            {step === "4" ? <div className="space-y-10"><StepManagement {...props} /><MonitoringPreferences {...props} /></div> : null}
+            {step === "5" ? <StepReview {...props} reviewArt={art.multichain} onSave={save} savedAt={savedAt} storage={storage} /> : null}
             {step === "6" ? <StepFunding {...props} /> : null}
             {step === "7" ? <StepActivation {...props} /> : null}
           </div>
         </section>
 
-        <footer className="mt-10 border-t border-line pt-5">
+        <footer className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:sticky lg:inset-x-auto lg:bottom-0 lg:mt-7 lg:rounded-t-card lg:border lg:px-4">
           {blocked ? (
             <p className="mb-3 text-sm text-muted sm:text-right" id="builder-blocked" data-testid="builder-blocked">
               {blocked}
@@ -223,7 +228,7 @@ export function PortfolioBuilder({ art = {} }: { art?: { welcome?: ReactNode; re
             )}
             {following ? (
               <Button variant={step === "5" ? "secondary" : "primary"} onClick={() => go(following.id)} disabled={blocked !== null} aria-describedby={blocked ? "builder-blocked" : undefined} data-testid="builder-next">
-                Continue<span className="hidden xs:inline"> to {following.label.toLowerCase()}</span>
+                Continue <span aria-hidden="true">→</span>
               </Button>
             ) : (
               <ButtonLink href="/portfolio" variant="secondary" data-testid="builder-done">
@@ -231,16 +236,14 @@ export function PortfolioBuilder({ art = {} }: { art?: { welcome?: ReactNode; re
               </ButtonLink>
             )}
           </div>
-          <p className="mt-4 text-xs text-faint" data-testid="builder-storage-note">
+          <p className="mt-2 hidden text-xs text-faint lg:block" data-testid="builder-storage-note">
             {storage === "unavailable" ? "This browser does not let the page store a draft. The Builder works for this visit; nothing is kept." : storage === "loading" ? "Looking for a draft on this device…" : "Your draft is kept on this device only. It holds the plan, never a key or a wallet."}
           </p>
         </footer>
       </div>
 
-      <aside className={cx("min-w-0 lg:sticky lg:top-24 lg:self-start", step === "1" ? "hidden lg:block" : "")} aria-label="Your plan">
-        <div className="rounded-widget border border-line bg-surface p-6 sm:p-7">
-          <PlanSummary draft={draft} view={view} env={env} art={step === "1" ? art.welcome : undefined} />
-        </div>
+      <aside className="hidden min-w-0 overflow-hidden rounded-widget border border-line bg-surface lg:sticky lg:top-20 lg:block lg:self-start" aria-label="Your plan">
+        {step === "1" ? <div className="p-6"><PlanSummary draft={draft} view={view} env={env} art={art.strategies} /></div> : <StepPreview {...props} step={step} />}
       </aside>
     </div>
   );
