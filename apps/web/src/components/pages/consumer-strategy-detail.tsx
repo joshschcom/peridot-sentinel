@@ -36,15 +36,27 @@ function ProtocolHistory({venue}:{venue:"spark"|"aave"}) {
       <p className="num mt-1 text-[1.8rem] leading-tight font-semibold">{isSpark ? change===null ? "Unavailable" : change+"%" : ratePercent(aave.liquidityRateRay)+"%"}</p>
       <p className="mt-1 text-sm text-muted">{isSpark ? `Recorded change from ${from.utc.slice(0,10)} through ${to.utc.slice(0,10)}, across blocks ${from.number.toLocaleString("en-US")}–${to.number.toLocaleString("en-US")}. This is a period return.` : `Annualized rate recorded at block ${to.number.toLocaleString("en-US")} on ${to.utc.slice(0,10)}. The rate changes with reserve demand.`}</p>
     </div>
-    <VenuePreview venue={venue}/>
+    <details className="text-sm"><summary className="min-h-11 cursor-pointer py-3 font-medium">Inspect reserve or vault evidence</summary><VenuePreview venue={venue}/></details>
   </div>;
 }
+const productFlows: Record<string,readonly string[]> = {
+  "everyday-savings":["Choose USDC","Review vault shares","Set your allocation"],
+  "passive-income":["Choose USDC","Check the lending rate","Plan your position"],
+  "balanced-portfolio":["Choose assets","Set target weights","Review the mix"],
+  "stay-balanced":["Set targets","Choose a tolerance","Review drift"],
+  "alpha-hunter":["Select a network","Inspect a signal","Check the risks"],
+  "debt-protection":["Inspect the loan","Set repayment limits","Review each permission"],
+  "smart-yield":["Read the dates","Compare the products","Check withdrawal terms"],
+  "custom-strategy":["Choose a template","Set your limits","Save a version"],
+};
 function ProductView({slug,art,fromBuilder}:DetailProps & {fromBuilder:boolean}) {
   const {isMainnet}=useEnvironment();
   const product=consumerStrategy(slug);
   if(!product) return null;
   const action=productAction(product);
   const profile=product.profile ? CURATED.find(entry=>entry.template.profile===product.profile) : undefined;
+  const crossNetwork=product.destination==="builder" && product.network!=="both" && product.network!==(isMainnet ? "mainnet" : "testnet");
+  const provider=slug==="smart-yield" ? "Aave and Spark" : slug==="everyday-savings" ? "Spark" : slug==="passive-income" ? "Aave" : slug==="alpha-hunter" ? "OKX Onchain OS" : product.destination==="upcoming" ? "To be confirmed" : "Peridot Sentinel";
   const network=product.destination==="upcoming" ? "To be announced" : product.network==="mainnet" ? "X Layer Mainnet · 196" : product.network==="testnet" ? "X Layer Testnet · 1952" : product.destination==="research" ? "Network-specific feeds" : "Portfolio planning";
   const spark=slug==="everyday-savings" || slug==="smart-yield";
   const aave=slug==="passive-income" || slug==="smart-yield";
@@ -56,15 +68,15 @@ function ProductView({slug,art,fromBuilder}:DetailProps & {fromBuilder:boolean})
         <h1 className="headline mt-3">{product.name}</h1>
         <p className="lede mt-4">{product.description}</p>
         <p className="mt-5 text-sm text-muted">{productAccess(product,isMainnet)}</p>
-        {action && <div className="mt-5 flex flex-wrap gap-2"><ButtonLink href={action.href} data-testid="product-action">{action.label} <IconArrowRight size={16}/></ButtonLink>
+        {action && <div className="mt-5 flex flex-wrap gap-2"><ButtonLink href={crossNetwork ? action.href+"&env="+product.network : action.href} data-testid="product-action">{crossNetwork ? "Open "+product.network+" plan" : action.label} <IconArrowRight size={16}/></ButtonLink>
           {profile && <ButtonLink variant="secondary" href={`/discover/${profile.template.profile}${fromBuilder?"?from=builder":""}`}>Inspect testnet template</ButtonLink>}
         </div>}
       </div>
     </header>
-    <dl className="my-9 grid gap-5 border-y border-line py-6 sm:grid-cols-3">
-      {[[ "Assets",product.assets ],["Network",network],["Management",product.manager]].map(([label,value])=><div key={label}><dt className="text-sm text-muted">{label}</dt><dd className="mt-1 font-medium">{value}</dd></div>)}
+    <dl className="my-9 grid gap-5 border-y border-line py-6 sm:grid-cols-2 lg:grid-cols-4">
+      {[["Provider",provider],[ "Assets",product.assets ],["Network",network],["Management",product.manager]].map(([label,value])=><div key={label}><dt className="text-sm text-muted">{label}</dt><dd className="mt-1 font-medium">{value}</dd></div>)}
     </dl>
-    <div className="grid gap-7 md:grid-cols-2"><section><h2 className="section-title">How it works</h2><p className="mt-3 leading-relaxed text-muted">{product.mechanics}</p></section>
+    <div className="grid gap-7 md:grid-cols-2"><section><h2 className="section-title">How it works</h2>{productFlows[slug] && <ol className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-medium">{productFlows[slug].map((step,i)=><li className="inline-flex items-center gap-2" key={step}>{i>0 && <span aria-hidden="true" className="text-muted">→</span>}{step}</li>)}</ol>}<p className="mt-3 leading-relaxed text-muted">{product.mechanics}</p></section>
       <section><h2 className="section-title">What to watch</h2><p className="mt-3 leading-relaxed text-muted">{product.risk}</p></section></div>
     <section className="my-7 rounded-card bg-subtle p-5"><h2 className="font-semibold">Costs and fees</h2><p className="mt-2 text-sm leading-relaxed text-muted">{product.fees}</p></section>
     {(spark || aave) && <section className="space-y-5 border-t border-line pt-6"><h2 className="section-title">Recorded market observations</h2><div className={spark && aave?"grid gap-6 lg:grid-cols-2":"max-w-2xl"}>{spark && <ProtocolHistory venue="spark"/>}{aave && <ProtocolHistory venue="aave"/>}</div></section>}

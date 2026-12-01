@@ -52,8 +52,8 @@ function Catalogue({art,publishedArt,fromBuilder}:DiscoverProps & {fromBuilder:b
       <p className="mt-2 text-sm text-muted">Explore the ideas in development. Availability and release dates are still open.</p>
       <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{UPCOMING_STRATEGIES.map(product=><ProductCard key={product.slug} product={product} art={art[product.slug]} fromBuilder={fromBuilder}/>)}</ul>
     </section>
-    <section className="border-t border-line pt-7" aria-labelledby="original-templates">
-      <h2 id="original-templates" className="section-title">Testnet templates</h2>
+    {!isMainnet && <details className="border-t border-line pt-7">
+      <summary className="section-title cursor-pointer">Testnet templates and permissions</summary>
       <p className="mt-2 text-sm text-muted">Inspect the exact permissions, contracts and recorded executions behind the original templates.</p>
       <ul className="mt-4 grid gap-3 sm:grid-cols-2">{CURATED.map(({template,hash})=>{
         const access=templateAvailability(template,STRATEGY_CONTEXT);
@@ -67,7 +67,7 @@ function Catalogue({art,publishedArt,fromBuilder}:DiscoverProps & {fromBuilder:b
         </li>;
       })}</ul>
       <Link className="mt-3 inline-flex min-h-11 items-center text-sm underline underline-offset-4" href="/studio/strategies#import">Import a shared strategy</Link>
-    </section>
+    </details>}
     {!isMainnet && <PublishedBand art={publishedArt}/>}
   </div>;
 }
