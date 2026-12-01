@@ -10,6 +10,7 @@ import { useAccounts } from "@/hooks/use-data";
 import { services } from "@/services";
 import { wagmiConfig } from "@/services/chain/wagmi";
 import type { Address, SentinelAccount } from "@/services/types";
+import { AssistantDecisionExplanation } from "@/components/intelligence/assistant-decision-explanation";
 import { readJobHistory, outcomeLabel, type JobHistory } from "@/lib/intelligence/job-history";
 import { publicHealth, recentHeartbeat, readSnapshot, validControlChallenge, type MonitorSnapshot } from "@/lib/runner-status";
 import { DRAFT_STORAGE_KEY, readDraft, toPortfolioConfig } from "@/lib/portfolio/plan";
@@ -137,7 +138,7 @@ function AccountMonitor({ owner, account, info }: { owner: Address; account: Add
     {!gate.allowed && <p className="text-sm text-muted">{gate.message}</p>}
     {feedback && <p role="status" className="break-words text-sm">{feedback}</p>}
     {history && <JobDecisions history={history} />}
-    {snapshot ? <SnapshotView snapshot={snapshot} /> : <p className="text-sm text-muted">Read this account’s status to see its schedule and recent decisions.</p>}
+    {snapshot ? <><AssistantDecisionExplanation snapshot={snapshot} history={history}/><SnapshotView snapshot={snapshot} /></> : <p className="text-sm text-muted">Read this account’s status to see its schedule and recent decisions.</p>}
   </div>;
 }
 

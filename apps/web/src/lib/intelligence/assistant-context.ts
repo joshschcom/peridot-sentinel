@@ -94,10 +94,17 @@ function marketTopics(input: PageReads): {markets: Answer; risk: Answer} {
     const {aave,spark,from,to}=observation;
     const change=trailingShareChange(spark.fromAssetsRaw,spark.toAssetsRaw);
     const risk=borrow ? aave.collaterals.map(asset=>`${asset.symbol} had a liquidation threshold of ${formatBps(liquidationThreshold(asset.configuration))} at block ${to.number}.`) : ["Spark’s share value measures the USDC backing each share. Deposits and redemptions depend on the vault.","Aave’s supply APR varies with borrowing demand. A quoted APR can change before withdrawal."];
+    const previews = (["aave","spark"] as const).flatMap(venue=>{
+      const read=activeRead<Awaited<ReturnType<typeof readVenuePreview>>>(input.cache,key=>key[0]==="venue-preview" && key[1]===196 && key[2]===venue);
+      if(!read) return [];
+      const metric=venue==="aave" ? "Aave reserve liquidity" : "Spark shares quoted for 100 USDC";
+      return [`${metric}: ${read.data.amount} ${read.data.symbol} at block ${read.data.blockNumber}. Read at ${iso(read.at)}.`];
+    });
     return { markets:answer(borrow ? "Aave variable borrowing rate" : "Aave and Spark measure different things",[
       `At recorded X Layer block ${to.number} (${to.utc}), Aave's USDC ${borrow ? "variable borrowing" : "supply"} APR was ${ratePercent(borrow ? aave.variableBorrowRateRay : aave.liquidityRateRay)}%.`,
       borrow ? "A variable borrowing rate accrues against outstanding debt. Collateral prices also affect loan-to-value." : `Spark's USDC backing per vault share changed ${change ?? "unavailable"}${change===null ? "" : "%"} between ${from.utc.slice(0,10)} and ${to.utc.slice(0,10)}. This period change is not an annual rate.`,
-      "These figures are historical observations from the market page.",
+      "The rate figures are historical observations. Aave supply accrues interest at a variable rate; a Spark withdrawal converts redeemed shares back to underlying assets.",
+      ...previews,
     ],"Inspect market observations",href), risk:answer(borrow ? "Collateral and liquidation" : "How to read yield",risk,"Market details",href)};
   }
   const who=input.wallet.status==="connected" ? `${input.wallet.address}:${input.wallet.chainId}` : "nobody";
@@ -189,6 +196,11 @@ export function readAssistantContext(input: PageReads): AssistantContext {
   if(page==="Earn" || page==="Borrow") Object.assign(topics,marketTopics(input));
   if(page==="Trade") Object.assign(topics,tradeTopics(input));
   if(page==="Agent settings") {
+    topics.decisions=answer("Read the account decision",
+      network==="testnet" ? ["Open the runtime section and verify the account status with its owner wallet. Expand “Explain the latest decisions” beside the returned history.",
+        "The explanation uses each recorded outcome, observation block and receipt. A simulation, skipped proposal or missing observation cannot establish an executed transaction."] :
+        ["Account decision history is available for verified X Layer testnet jobs. Public mainnet views contain no personal runner decision history."],
+      "Account decision history","/strategies/agent#runtime");
     const read=activeRead<{health?:RuntimeHealth|null}>(input.cache,key=>key[0]==="runner" && key[1]==="aggregate");
     const health=network==="testnet" ? read?.data.health : null;
     topics.runtime=answer("Monitoring runtime",health?.heartbeatAt ? [`${recentHeartbeat(health,input.now) ? "Recent" : "Stale"} aggregate runner heartbeat: ${health.heartbeatAt}. ${health.pendingProposals} proposals awaiting review across its enrolled accounts.`,"Use an owner-verified snapshot in Agent settings to inspect the selected account's enrollment, schedule and decisions."] : ["There is no successful runner heartbeat available from this page. A stored monitoring preference alone cannot confirm enrollment."],"Runtime and private account status","/strategies/agent#runtime");

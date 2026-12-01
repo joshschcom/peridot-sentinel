@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { AssistantStrategyProposal } from "./assistant-strategy-proposal";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/core";
@@ -13,12 +14,23 @@ import { services } from "@/services";
 import { lookupPortfolio, OKX_SOURCE } from "@/services/okx";
 import type { WalletState } from "@/services/types";
 
-type Turn={ question:string; result:Answer };
+type Turn={ question:string; result:Answer; routing?:string };
 export default function Conversation({page,pathname,template,step,network,wallet,close}:{
   page:AssistantPage;pathname:string;template:string|null;step:string|null;network:"mainnet"|"testnet";wallet:WalletState;close:()=>void;
 }) {
   const cache=useQueryClient();
   const [text,setText]=useState("");
+  const [modelEnabled,setModelEnabled]=useState(false);
+  const [useModel,setUseModel]=useState(false);
+  useEffect(()=>{
+    if(!["localhost","127.0.0.1","[::1]"].includes(location.hostname)) return;
+    const controller=new AbortController();
+    fetch("/api/intelligence/intent",{cache:"no-store",signal:controller.signal})
+      .then(async response=>response.ok && (await response.json()).enabled===true)
+      .then(value=>{if(!controller.signal.aborted) setModelEnabled(Boolean(value));})
+      .catch(()=>{});
+    return ()=>controller.abort();
+  },[]);
   const [history,setHistory]=useState<Turn[]>([]);
   const [balance,setBalance]=useState<OkxNetworkView>();
   const [isReading,setReading]=useState(false);
@@ -40,10 +52,23 @@ export default function Conversation({page,pathname,template,step,network,wallet
     try {
       const context=readAssistantContext({page,pathname,template,step,network,wallet,draftText,cache,walletRead,
       accountSource:services.account.source,marketSource:services.market.source,okxSource:OKX_SOURCE,now:Date.now()});
-      const result=await localAssistant.answer(context,topic,controller.signal);
+      let result=await localAssistant.answer(context,topic,controller.signal);
+      let routing:string|undefined;
+      if(useModel && modelEnabled && result.unmatched && question===topic) {
+        try {
+          const response=await fetch("/api/intelligence/intent",{method:"POST",headers:{"content-type":"application/json"},cache:"no-store",signal:controller.signal,body:JSON.stringify({page,question})});
+          const selected=response.ok ? (await response.json()).topic : null;
+          if(typeof selected==="string" && Object.hasOwn(context.topics,selected)) {
+            result=await localAssistant.answer(context,selected,controller.signal);
+            routing="Topic matched by local Llama 3.2. Answer drawn from page evidence.";
+          } else routing="Local model unavailable or no matching topic. Showing the deterministic response.";
+        } catch {
+          routing="Local model unavailable. Showing the deterministic response.";
+        }
+      }
       if(controller.signal.aborted) return;
-    setHistory(prior=>[...prior.slice(-7),{question,result}]);
-    setShowHistory(false);
+      setHistory(prior=>[...prior.slice(-7),{question,result,routing}]);
+      setShowHistory(false);
       setText("");
     } catch {
       if(!controller.signal.aborted) setHistory(prior=>[...prior.slice(-7),{question,result:{title:"Context unavailable",lines:["The current page data could not be read. Return to the page and refresh its source before asking again."],sources:[]}}]);
@@ -81,15 +106,18 @@ export default function Conversation({page,pathname,template,step,network,wallet
     {latest && <section ref={response} tabIndex={-1} aria-live="polite" aria-label="Assistant response" className="rounded-card border border-line bg-subtle p-4 outline-none" data-testid="assistant-response">
       <p className="break-words text-xs text-muted">{latest.question}</p><h4 className="mt-2 font-semibold">{latest.result.title}</h4>
       <div className="mt-2 space-y-2">{latest.result.lines.map((line,i)=><p key={i} className="break-words text-sm leading-relaxed">{line}</p>)}</div>
+      {latest.routing && <p className="mt-2 text-xs text-muted">{latest.routing}</p>}
       {latest.result.sources.map(source=><Link key={source.href} href={source.href} onClick={close} className="mt-3 inline-flex min-h-9 items-center gap-1 text-sm font-medium underline underline-offset-4">{source.label}<IconArrowRight size={14}/></Link>)}
     </section>}
     {history.length>1 && <div><button type="button" onClick={()=>setShowHistory(!showHistory)} aria-expanded={showHistory} className="min-h-9 text-xs text-muted underline underline-offset-4">{showHistory ? "Hide" : "Show"} earlier questions ({history.length-1})</button>{showHistory && <ul className="space-y-2">{history.slice(0,-1).map((turn,index)=><li className="text-sm" key={index}><b>{turn.question}</b><p className="text-muted">{turn.result.lines.join(" ")}</p></li>)}</ul>}</div>}
+    {["Strategy","Portfolio","Portfolio Builder","Discover","Agent settings"].includes(page) && <AssistantStrategyProposal profile={pathname.startsWith("/discover/") ? pathname.split("/")[2] ?? null : template}/>}
+    {modelEnabled && <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1" checked={useModel} onChange={event=>setUseModel(event.target.checked)}/><span>Use local model for unmatched questions<span className="mt-1 block text-xs text-muted">Only the page name and question are sent to the local development server. Answers still use the same page evidence.</span></span></label>}
     <form onSubmit={submit}><label htmlFor="sentinel-assistant-question" className="block text-sm font-medium">Ask about this page</label>
       <div className="mt-1.5 flex items-center gap-2"><input id="sentinel-assistant-question" type="text" autoComplete="off" maxLength={320} placeholder="What can I review here?" value={text} onChange={event=>setText(event.target.value)} className="h-11 min-w-0 flex-1 rounded-control border border-line-strong bg-bg px-3 text-sm"/><Button type="submit" disabled={!text.trim()}>Ask</Button></div>
     </form>
     <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
       <Link href="/portfolio/create?assistant=draft" onClick={close} className="inline-flex min-h-10 items-center gap-1 text-sm font-semibold">Build with Sentinel AI <IconArrowRight size={14}/></Link>
-      <span className="text-xs text-muted">Model inference is not enabled.</span>
+      <span className="text-xs text-muted">{useModel && modelEnabled ? "Local intent matching enabled." : "Deterministic question matching."}</span>
     </div>
   </div>;
 }
