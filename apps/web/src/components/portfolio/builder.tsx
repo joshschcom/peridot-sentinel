@@ -17,7 +17,7 @@ import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } fro
 import { Button, ButtonLink, cx } from "@/components/ui/core";
 import { useEnvironment } from "@/hooks/use-environment";
 import { CAPABILITIES } from "@/lib/portfolio/capabilities";
-import { DRAFT_STORAGE_KEY, DRAFT_STEP_KEY, type PortfolioDraft, allocationProblem, emptyDraft, evaluatePortfolioFeasibility, optInProblem, readDraft, serialiseDraft, toPortfolioConfig } from "@/lib/portfolio/plan";
+import { DRAFT_STORAGE_KEY, DRAFT_STEP_KEY, type PortfolioDraft, allocationProblem, emptyDraft, evaluatePortfolioFeasibility, optInProblem, parseMoney, readDraft, serialiseDraft, toPortfolioConfig } from "@/lib/portfolio/plan";
 import { type CheckedStrategy, parseStrategy } from "@/lib/strategy";
 import { BUILDER_STEPS, type BuilderStepId, KNOWN_ASSET_IDS, type StepProps, isStepId } from "./model";
 import { StepActivation } from "./step-activation";
@@ -131,7 +131,7 @@ export function PortfolioBuilder({ art = {} }: { art?: { welcome?: ReactNode; re
   const feasibility = useMemo(() => (plan.ok ? evaluatePortfolioFeasibility(plan.config, env) : null), [plan, env]);
   const props: StepProps = { draft, update, env, view, plan, feasibility, imported, go };
 
-  const blocked = step === "1" ? allocationProblem(draft) : step === "3" ? optInProblem(draft.automation) : step === "5" && !plan.ok ? plan.error : null;
+  const blocked = step === "1" ? (allocationProblem(draft) ?? (draft.targetAmount !== "" && parseMoney(draft.targetAmount) === null ? "Enter a valid budget or leave it blank." : null)) : step === "3" ? optInProblem(draft.automation) : step === "5" && !plan.ok ? plan.error : null;
   const previous = at > 0 ? BUILDER_STEPS[at - 1]! : null;
   const following = at < BUILDER_STEPS.length - 1 ? BUILDER_STEPS[at + 1]! : null;
 
@@ -172,8 +172,8 @@ export function PortfolioBuilder({ art = {} }: { art?: { welcome?: ReactNode; re
           <ol className="mt-2.5 grid grid-cols-7 gap-1.5 sm:mt-0 sm:gap-2" data-testid="builder-steps">
             {BUILDER_STEPS.map((entry, index) => (
               <li key={entry.id}>
-                <button type="button" onClick={() => go(entry.id)} aria-current={step === entry.id ? "step" : undefined} aria-label={`Step ${index + 1} of ${BUILDER_STEPS.length}: ${entry.label}`} className="block w-full pt-2 pb-1 text-left" data-testid={`builder-step-${entry.id}`}>
-                  <span className={cx("block h-0.5 rounded-full", at >= index ? "bg-fg" : "bg-line")} aria-hidden="true" />
+                <button type="button" onClick={() => go(entry.id)} aria-current={step === entry.id ? "step" : undefined} aria-label={`Step ${index + 1} of ${BUILDER_STEPS.length}: ${entry.label}`} className="flex min-h-11 w-full flex-col justify-center py-1 text-left" data-testid={`builder-step-${entry.id}`}>
+                  <span className={cx("block h-0.5 w-full rounded-full", at >= index ? "bg-fg" : "bg-line")} aria-hidden="true" />
                   <span className={cx("mt-2.5 hidden truncate text-[0.8125rem] sm:block", step === entry.id ? "font-medium text-fg" : "text-muted")} aria-hidden="true">
                     {entry.label}
                   </span>
@@ -190,7 +190,7 @@ export function PortfolioBuilder({ art = {} }: { art?: { welcome?: ReactNode; re
           <p className="mt-1 text-sm text-muted">{current.line}</p>
 
           {/* On a phone the picture of the plan sits above the first step, where it changes as you pick, and below the others. */}
-          {step === "1" ? (
+          {step === "1" && draft.allocations.length > 0 ? (
             <div className="mt-6 lg:hidden">
               <PlanSummary draft={draft} view={view} env={env} compact />
             </div>

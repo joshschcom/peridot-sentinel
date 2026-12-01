@@ -148,6 +148,27 @@ export const sumBps = (allocations: ReadonlyArray<{ weightBps: number }>): numbe
 /** Basis points not yet given to an asset or to the reserve. Negative: over 100%. */
 export const unassignedBps = (draft: Pick<PortfolioDraft, "allocations" | "reserveBps">): number => BPS_TOTAL - sumBps(draft.allocations) - draft.reserveBps;
 
+/** Use the remaining weight first. A full allocation gives the added asset a proportional starting share.
+ * Keep the explicit reserve and at least one basis point per asset. An overallocated draft needs a user edit.
+ */
+export function addDraftAsset(draft: PortfolioDraft, assetId: string): PortfolioDraft {
+  const allocations = draft.allocations;
+  const count = allocations.length + 1;
+  const available = BPS_TOTAL - draft.reserveBps;
+  const free = unassignedBps(draft);
+  if (count > MAX_ALLOCATIONS || count > available || free < 0 || allocations.some((row) => row.assetId === assetId)) return draft;
+
+  let existing = allocations;
+  let weight = free;
+  if (free === 0) {
+    weight = Math.floor(available / count);
+    const remainder = available - weight - allocations.length;
+    const shares = splitByWeights(BigInt(remainder), allocations.map((row) => BigInt(Math.max(0, row.weightBps - 1))));
+    existing = allocations.map((row, i) => ({ ...row, weightBps: 1 + Number(shares[i]) }));
+  }
+  return { ...draft, allocations: [...existing, { assetId, weightBps: weight, strategy: { choice: "hold" } }] };
+}
+
 /** Why the allocation step is not finished, in the form's own words, or null. The SDK still judges the whole plan. */
 export function allocationProblem(draft: Pick<PortfolioDraft, "allocations" | "reserveBps">): string | null {
   if (draft.allocations.length === 0) return "Choose at least one asset.";

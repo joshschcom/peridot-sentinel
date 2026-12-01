@@ -19,7 +19,7 @@ import { type StepProps, docsHref, itemOf } from "./model";
 const PROTOCOLS: Array<{ id: DraftAutomation["approvedProtocols"][number]; label: string; note: string }> = [
   { id: "peridot-v1-testnet", label: "Peridot lending market", note: "X Layer testnet" },
   { id: "uniswap-v3-xlayer", label: "Uniswap v3 pool", note: "X Layer mainnet · closed pilot" },
-  { id: "spark-spusdc-xlayer", label: "Spark savings vault", note: "X Layer mainnet · planned" },
+  { id: "spark-spusdc-xlayer", label: "Spark savings vault", note: "X Layer mainnet · closed founder pilot" },
 ];
 
 export function StepAutomation({ draft, update, view }: StepProps) {

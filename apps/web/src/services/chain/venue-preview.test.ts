@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createPublicClient, custom } from "viem";
-import { PILOT_RECEIPTS, pilotReceiptLinks, readVenuePreview, recordedVenuePreview } from "./venue-preview.ts";
+import { RAW_CONFIG } from "../../generated/config.ts";
+import { PILOT_RECEIPTS, SPARK_PILOT_VERIFIED, SPARK_RECEIPTS, pilotReceiptLinks, readVenuePreview, recordedVenuePreview } from "./venue-preview.ts";
 
 test("release snapshots keep block, asset units and Spark deposit size together", () => {
   assert.deepEqual(recordedVenuePreview("spark"), { blockNumber: 76931173n, amount: "99.349568", symbol: "spUSDC", label: "Shares per 100 USDC" });
@@ -14,6 +15,22 @@ test("recorded swaps and independent protection receipts require a verified chai
   assert.match(PILOT_RECEIPTS[0]?.href ?? "", /xlayer\/tx\/0x[0-9a-f]{64}$/);
   assert.deepEqual(pilotReceiptLinks({ chainId: 1952, liveEvidence: { status: "executed-and-verified" } }), []);
   assert.deepEqual(pilotReceiptLinks(null), []);
+});
+
+test("Spark records the closed pilot deposit, partial redemption and both mined rejections", () => {
+  assert.equal(SPARK_PILOT_VERIFIED, true);
+  assert.deepEqual(SPARK_RECEIPTS.map((receipt) => [receipt.id, receipt.blockNumber, receipt.amounts]), [
+    ["boundedDeposit", 77358866, "1.00 USDC → 0.992993 spUSDC"],
+    ["boundedRedeem", 77359004, "0.496496 spUSDC → 0.499999 USDC"],
+    ["vaultPolicySlippageReject", 77359100, null],
+    ["vaultExcessBudgetReject", 77359158, null],
+  ]);
+  assert.equal(pilotReceiptLinks(RAW_CONFIG.sparkPilot.json, "uniswap").length, 0);
+  assert.equal(pilotReceiptLinks(RAW_CONFIG.mainnetPilot.json, "spark").length, 0);
+  const manifest = RAW_CONFIG.sparkPilot.json as { writesEnabled: boolean };
+  assert.equal(manifest.writesEnabled, false);
+  assert.equal(pilotReceiptLinks({ ...manifest, status: "awaiting-founder-approval" }, "spark").length, 0);
+  assert.equal(pilotReceiptLinks({ ...manifest, liveEvidence: { dualRpcVerified: false } }, "spark").length, 0);
 });
 
 test("every venue rejects a wrong network or changed runtime before requesting a financial read", async () => {

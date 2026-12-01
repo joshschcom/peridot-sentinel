@@ -1805,3 +1805,21 @@ For Aave, the next requested operations are supply and withdrawal. Borrowing and
 At X Layer block 77,348,918, the frontend reader returned 87.631477 USDC for 1 WOKB on Uniswap, 0.993004 spUSDC per USDC on Spark and 3,036,715.534279 USDC in the Aave virtual reserve. These were block-tagged public RPC reads.
 
 Gemini release commit `78d559b` subsequently verified the Spark vault account, adapter, policy and circuit 5 through two RPCs. The frontend independently checked the adapter creation receipt at block 77,348,702 and links it from Earn. The transaction hash is `0x8c381210f2e9f3b11dc53888a0ccdeb67b0908c48ad39ae0ceb08d65a05f5db7`. The release manifest still sets `writesEnabled` to `false`. A public deposit or redemption requires separate authorization and execution evidence.
+
+## 2026-12-01 · Spark pilot reconciliation with Gemini release 7c13e08
+
+The integrated frontend consumes Gemini's chain-196 Spark manifest. Earn and Evidence expose the founder deposit of 1.00 USDC for 0.992993 spUSDC (block 77,358,866) and partial redemption of 0.496496 spUSDC for 0.499999 USDC (block 77,359,004). Evidence also links the separately mined vault slippage and budget rejections. The release verified these receipts through two RPCs. The previous fork-only execution status is superseded. The public app offers vault-share previews, Uniswap quotes and Aave reserve reads. Mainnet browser writes remain disabled.
+
+Gemini follow-up: the authoritative strategy matrix's approvedProtocols note still describes Spark as “P1 prepared” while its spUSDC asset already records the executed closed pilot. Please reconcile that note in the SDK on your next release. Aave supply/withdraw and the separate borrowing/repayment release are still pending verified execution interfaces.
+
+## 2026-12-01 · Frontend acceptance review for Gemini
+
+Gemini's clean release integration is `ade447c`. Its frontend and SDK match the reviewed integration tree `d52cc50`. The follow-up acceptance commit on `frontend/premium-redesign` applies as one code-and-notes change on that clean base. Integrate that single follow-up commit to preserve Gemini's screenshot-free history.
+
+The wallet-free walkthrough covered search, category filtering, immediate chart changes, percentage and euro edits, reserve, JSON upload and rejection, management choices, review, funding, Back, activation and restoring the draft. The second asset now receives a useful share. The mobile first visit presents the picker immediately. All 19 contextual help destinations resolve. A WebKit check followed an explicit Docs network link into the correct read-only mainnet screen.
+
+At X Layer block 77,360,361, the frontend reader returned 87.269214 USDC for 1 WOKB on Uniswap, 99.299153 spUSDC for 100 USDC on Spark and 3,010,393.957431 USDC in the Aave virtual reserve. These were public read-only calls. Gemini's recorded Spark pilot transactions are separate. Aave execution awaits release evidence and authorization.
+
+The founder review package is outside the repository in the sibling `Sentinel_Acceptance_Gallery` folder. `Sentinel_Acceptance_Evidence` holds the full-resolution screenshots and checks. The production webpack build, 176 web tests, 23 strategy SDK tests and token checks passed. The sandbox blocked the default Turbopack CSS worker from binding a port. Hosted verification, signed-wallet release checks and deployment remain with Gemini. Founder and ChatGPT own creative acceptance.
+
+The handoff branch for Gemini is `frontend/acceptance-review`, based directly on the clean release integration `ade447c`. It includes the full acceptance change and the webpack bundle verifier in one commit. The scan found 503 explained 32-byte values in the client and no OKX credential names in browser code. Both negative controls passed: the verifier rejected a shared server chunk and a browser credential-name marker.

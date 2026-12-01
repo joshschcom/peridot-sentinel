@@ -11,18 +11,23 @@ import { Help } from "@/components/ui/tooltip";
 import { useMarkets } from "@/hooks/use-data";
 import { amountFromUsdE18, formatAmount } from "@/lib/amount";
 import { CAPABILITIES, type AssetView } from "@/lib/portfolio/capabilities";
-import { BPS_TOTAL, budgetPortions, MAX_ALLOCATIONS, allocationProblem, evenBps, parseMoney, parsePercent, percentText, moneyText, splitByWeights, sumBps, unassignedBps } from "@/lib/portfolio/plan";
+import { BPS_TOTAL, addDraftAsset, budgetPortions, MAX_ALLOCATIONS, allocationProblem, evenBps, parseMoney, parsePercent, percentText, moneyText, splitByWeights, sumBps, unassignedBps } from "@/lib/portfolio/plan";
 import { Glyph, INPUT, ROWS, Segments, StatusMark } from "./bits";
 import { shadeOf } from "./donut";
 import { type StepProps, assetOf, docsHref } from "./model";
 
 export function StepAssets({ draft, update, view, env, art }: StepProps & { art?: ReactNode }) {
   const [query, setQuery] = useState("");
+  const [expanded, setExpanded] = useState(false);
   const [category, setCategory] = useState<string>("all");
   const chosen = new Set(draft.allocations.map((entry) => entry.assetId));
   const needle = query.trim().toLowerCase();
   const catalogue = view.assets.filter((asset) => (category === "all" || asset.categories.includes(category)) && (needle === "" || `${asset.symbol} ${asset.label} ${asset.network}`.toLowerCase().includes(needle)));
+  const sorted = [...catalogue].sort((a, b) => Number(b.activatable) - Number(a.activatable));
+  const limited = !expanded && !needle && category === "all";
+  const displayed = limited ? sorted.slice(0, 5) : sorted;
   const left = unassignedBps(draft);
+  const hasRoom = draft.allocations.length < Math.min(MAX_ALLOCATIONS, BPS_TOTAL - draft.reserveBps) && left >= 0;
   const problem = allocationProblem(draft);
   const total = parseMoney(draft.targetAmount);
   const shares = total === null ? null : budgetPortions(total, draft.allocations, draft.reserveBps);
@@ -31,9 +36,7 @@ export function StepAssets({ draft, update, view, env, art }: StepProps & { art?
   const toggle = (asset: AssetView) =>
     update((now) => {
       if (now.allocations.some((entry) => entry.assetId === asset.id)) return { ...now, allocations: now.allocations.filter((entry) => entry.assetId !== asset.id) };
-      if (now.allocations.length >= MAX_ALLOCATIONS) return now;
-      // A new asset takes what is still free, so the first one starts at 100% and nothing ever goes over.
-      return { ...now, allocations: [...now.allocations, { assetId: asset.id, weightBps: Math.max(unassignedBps(now), 0), strategy: { choice: "hold" } }] };
+      return addDraftAsset(now, asset.id);
     });
   const setWeight = (assetId: string, weightBps: number) => update((now) => ({ ...now, allocations: now.allocations.map((entry) => (entry.assetId === assetId ? { ...entry, weightBps } : entry)) }));
   const splitEvenly = () =>
@@ -136,6 +139,7 @@ export function StepAssets({ draft, update, view, env, art }: StepProps & { art?
             Each asset says what this app can do with it today: act on it on testnet, only read it, or only plan it. Mainnet is a closed pilot.
           </Help>
         </h3>
+        <p className="mt-1 text-sm text-muted">{!hasRoom ? "Adjust your allocation or reserve to make room for another asset." : chosen.size === 0 ? "Select an asset to start. Add more to build a mix." : left === 0 ? "Adding an asset shares the invested portion proportionally. Your reserve stays the same." : "The next asset takes the unallocated share."}</p>
         <label className="mt-3 block">
           <span className="sr-only">Search assets</span>
           <input className={INPUT} type="search" placeholder="Search by name or symbol" value={query} onChange={(event) => setQuery(event.target.value)} data-testid="builder-search" />
@@ -153,11 +157,11 @@ export function StepAssets({ draft, update, view, env, art }: StepProps & { art?
           </p>
         ) : (
           <ul className={cx("mt-4", ROWS)}>
-            {catalogue.map((asset) => {
+            {displayed.map((asset) => {
               const selected = chosen.has(asset.id);
               return (
                 <li key={asset.id}>
-                  <button type="button" aria-pressed={selected} onClick={() => toggle(asset)} disabled={!selected && draft.allocations.length >= MAX_ALLOCATIONS} className="group flex w-full items-center gap-3 py-3.5 text-left disabled:opacity-45" data-testid={`builder-asset-${asset.id}`} data-status={asset.status} data-selected={String(selected)}>
+                  <button type="button" aria-pressed={selected} onClick={() => toggle(asset)} aria-label={`${selected ? "Remove" : "Add"} ${asset.symbol}, ${asset.label}, ${asset.statusLabel}`} disabled={!selected && !hasRoom} className="group flex w-full items-center gap-3 py-3.5 text-left disabled:opacity-45" data-testid={`builder-asset-${asset.id}`} data-status={asset.status} data-selected={String(selected)}>
                     <Glyph symbol={asset.symbol} assetClass={asset.assetClass} muted={!asset.activatable} />
                     <span className="min-w-0 flex-1">
                       <span className="flex items-baseline gap-2">
@@ -168,8 +172,8 @@ export function StepAssets({ draft, update, view, env, art }: StepProps & { art?
                     </span>
                     <span className="flex shrink-0 flex-col items-end gap-1.5 sm:flex-row sm:items-center sm:gap-4">
                       <StatusMark item={asset} />
-                      <span className={cx("grid size-6 place-items-center rounded-full border transition-colors", selected ? "border-fg bg-inverse text-on-inverse" : "border-line-strong text-transparent group-hover:border-fg")} aria-hidden="true">
-                        <IconCheck size={13} strokeWidth={2.6} />
+                      <span className={cx("grid size-6 place-items-center rounded-full border transition-colors", selected ? "border-fg bg-inverse text-on-inverse" : "border-line-strong text-muted group-hover:border-fg")} aria-hidden="true">
+                        {selected ? <IconCheck size={13} strokeWidth={2.6} /> : <span className="text-base leading-none">+</span>}
                       </span>
                     </span>
                   </button>
@@ -178,7 +182,12 @@ export function StepAssets({ draft, update, view, env, art }: StepProps & { art?
             })}
           </ul>
         )}
-        <p className="mt-3 text-xs text-faint">{env === "mainnet" ? "Mainnet is read-only here: everything can be planned, nothing can be executed." : "Test tokens have no value. Glyphs are generic monograms, not issuer logos."}</p>
+        {!needle && category === "all" && catalogue.length > 5 && (
+          <Button variant="ghost" size="sm" onClick={() => setExpanded(!expanded)} aria-expanded={expanded} data-testid="builder-expand-assets">
+            {expanded ? "Show fewer assets" : `View all ${catalogue.length} assets`}
+          </Button>
+        )}
+        <p className="mt-3 text-xs text-faint">{env === "mainnet" ? "Mainnet is read-only here: everything can be planned, nothing can be executed." : "Testnet assets use test tokens with no monetary value."}</p>
       </section>
     </div>
   );

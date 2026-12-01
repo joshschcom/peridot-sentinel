@@ -7,13 +7,13 @@ import type { DraftAllocation, DraftStrategy, EnvironmentKey, PlanResult, Portfo
 import { CURATED, type CheckedStrategy } from "@/lib/strategy";
 
 export const BUILDER_STEPS = [
-  { id: "1", key: "assets", label: "Assets", title: "Make it yours.", line: "Choose your assets and how much to invest." },
-  { id: "2", key: "strategy", label: "Strategy", title: "Put your money to work.", line: "Choose how to manage your portfolio." },
+  { id: "1", key: "assets", label: "Assets", title: "Make it yours.", line: "Select an asset to start your plan. You can set a budget without connecting a wallet." },
+  { id: "2", key: "strategy", label: "Strategy", title: "Put your money to work.", line: "Keep an asset as it is, or choose a strategy for it." },
   { id: "3", key: "automation", label: "Automation", title: "Make it work for you.", line: "Choose what happens automatically." },
   { id: "4", key: "management", label: "Management", title: "Who manages your portfolio?", line: "Choose the manager and review its permissions." },
-  { id: "5", key: "review", label: "Review", title: "Your portfolio.", line: "A plan grants nothing. Save it with or without a wallet." },
-  { id: "6", key: "funding", label: "Funding", title: "Fund your portfolio.", line: "Funding happens in the existing flows, where you sign." },
-  { id: "7", key: "activation", label: "Activation", title: "Portfolio activation", line: "Review funding, allocation and permissions." },
+  { id: "5", key: "review", label: "Review", title: "Your portfolio.", line: "Check your choices and save a draft on this device. Your funds stay in place." },
+  { id: "6", key: "funding", label: "Funding", title: "Fund your portfolio.", line: "Choose where the funds would come from. You’ll review any transfer separately." },
+  { id: "7", key: "activation", label: "Activation", title: "Portfolio activation", line: "Check what still needs your approval before funds can move." },
 ] as const;
 export type BuilderStepId = (typeof BUILDER_STEPS)[number]["id"];
 export const isStepId = (value: string | null): value is BuilderStepId => BUILDER_STEPS.some((step) => step.id === value);

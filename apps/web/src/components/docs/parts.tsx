@@ -40,10 +40,12 @@ export function B({ children }: { children: ReactNode }) {
 }
 
 export function A({ href, children }: { href: string; children: ReactNode }) {
+  // An explicit network link needs the destination's environment provider to read the new URL.
+  const Anchor = /[?&]env=(mainnet|testnet)(?:[&#]|$)/.test(href) ? "a" : Link;
   return (
-    <Link href={href} className="font-medium text-fg underline underline-offset-4">
+    <Anchor href={href} className="font-medium text-fg underline underline-offset-4">
       {children}
-    </Link>
+    </Anchor>
   );
 }
 

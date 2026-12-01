@@ -4,6 +4,7 @@
  * matrix, or docs/. Server components.
  */
 import { DISCLOSURES } from "@/components/domain/disclosures";
+import { SPARK_RECEIPTS } from "@/services/chain/venue-preview";
 import { xLayerMainnet, xLayerTestnet } from "@/lib/chains";
 import { mainnetStatusSummary } from "@/lib/environment";
 import { OKX_SWITCHES } from "@/lib/okx-switches";
@@ -46,11 +47,11 @@ export const financialProducts: DocContent = {
 
       <Block id="mainnet-products" title="Mainnet market data">
         <Terms items={[
-          ["Uniswap V3", <><A href="/trade?env=mainnet">Trade</A> shows an indicative WOKB to USDC quote. The closed pilot executed this route with a bounded operator grant.</>],
-          ["Spark Savings", <><A href="/markets?view=earn&amp;env=mainnet">Earn</A> previews how many spUSDC vault shares a USDC deposit would receive. Viewing the preview leaves your funds in place.</>],
-          ["Aave V3", <><A href="/markets?view=borrow&amp;env=mainnet">Borrow</A> reads the native USDC reserve. Visitors can inspect the reserve without connecting a wallet.</>],
+          ["Uniswap V3", <><A href="/trade?env=mainnet">Trade</A> shows an indicative WOKB to USDC quote. A founder-funded account executed this route under a bounded grant.</>],
+          ["Spark Savings", <><A href="/markets?view=earn&amp;env=mainnet">Earn</A> previews how many spUSDC vault shares a USDC deposit would receive. The founder-funded pilot deposited USDC and redeemed part of its spUSDC using separate permissions.</>],
+          ["Aave V3", <><A href="/markets?view=borrow&amp;env=mainnet">Borrow</A> reads the native USDC reserve. You can inspect its liquidity without a wallet. Aave supply, withdrawal, borrowing and repayment are unavailable through Sentinel.</>],
         ]} />
-        <P>These mainnet screens are read-only. Each read depends on the public network returning a valid response.</P>
+        <P>The public app is read-only on mainnet. See the <A href="/docs/technical-evidence#spark-pilot">Spark pilot receipts</A> for the settled transactions and policy checks.</P>
       </Block>
     </>
   ),
@@ -80,7 +81,7 @@ export function multichain(): DocContent {
           <Terms
             items={[
               [`X Layer testnet · ${xLayerTestnet.id}`, "Where everything you can sign runs. Test tokens, mock prices and mock venues."],
-              [`X Layer mainnet · ${xLayerMainnet.id}`, "Read-only for visitors. A closed, founder-funded swap pilot runs there; no deposits are invited."],
+              [`X Layer mainnet · ${xLayerMainnet.id}`, "Visitors have read-only access. The founder-funded pilot executed a Uniswap swap and Spark vault deposit and redemption."],
               ["Other networks", others.length > 0 ? `Wallet balances on ${others.join(" and ")} can be looked up, read-only.` : "No balance lookup on another network is switched on in this build."],
             ]}
           />
@@ -133,6 +134,7 @@ export const securityAndRisks: DocContent = {
         <Terms
           items={[
             ["You, the owner", "Set the policy, sign and revoke grants, and withdraw. Nobody else can do any of these."],
+            ["Approved protocols", "A grant applies to a particular operation and venue. The closed pilot used separate accounts for Uniswap swaps and Spark vault operations."],
             ["An operator", "An address you authorise, for a keeper or an AI. It can do the one granted operation inside its budget until the expiry. It can never withdraw or change permissions."],
             ["A market owner", "Can replace the market's policy with another registered one. Cannot move user funds, change limits or the price feed."],
             ["A strategy author", "Has no access to anything. Publishing or sharing a strategy grants nothing."],
@@ -252,6 +254,12 @@ export const technicalEvidence: DocContent = {
         />
       </Block>
 
+      <Block id="spark-pilot" title="Spark Savings pilot">
+        <P>On X Layer mainnet, a restricted operator deposited 1 USDC and redeemed part of the resulting spUSDC. TapeOut circuit #5 enforced the vault price limit. A separate account check enforced the spending limit.</P>
+        <DocLinks links={SPARK_RECEIPTS} />
+        <P>The receipts establish execution with founder funds. The public Earn screen offers a read-only share preview.</P>
+      </Block>
+
       <Block id="read" title="How to read it">
         <Points
           items={[
@@ -275,7 +283,7 @@ export const technicalEvidence: DocContent = {
       </Block>
     </>
   ),
-  today: ["Deployment checks, account records and receipts on X Layer testnet.", "Read-only circuit evaluation on X Layer mainnet."],
+  today: ["Deployment checks, account records and receipts on X Layer testnet.", "Read-only circuit evaluation and verified founder-funded Uniswap and Spark pilot receipts on X Layer mainnet."],
   planned: [],
   risks: ["Evidence shows what happened once. It is not an audit and not a guarantee about the future."],
 };

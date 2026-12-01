@@ -27,7 +27,7 @@ export function recordedVenuePreview(venue: Venue) {
   return { blockNumber, amount: formatUnits(BigInt(output), mainnet.vaults.sparkUSDC.assetDecimals), symbol: "USDC", label: "Quote for 1 WOKB" };
 }
 
-const RECEIPT_TYPES = [
+const SWAP_RECEIPT_TYPES = [
   ["boundedSwap", "Bounded Uniswap swap", "success"],
   ["policySlippageReject", "Slippage limit enforced", "reverted"],
   ["excessBudgetReject", "Spending limit enforced", "reverted"],
@@ -35,30 +35,67 @@ const RECEIPT_TYPES = [
   ["postRevokeOperatorReject", "Revoked operator rejected", "reverted"],
 ] as const;
 
+const VAULT_RECEIPT_TYPES = [
+  ["boundedDeposit", "Deposit into Spark", "success"],
+  ["boundedRedeem", "Redeem Spark shares", "success"],
+  ["vaultPolicySlippageReject", "Vault slippage limit enforced", "reverted"],
+  ["vaultExcessBudgetReject", "Vault spending limit enforced", "reverted"],
+] as const;
+
+interface PilotReceipt {
+  status?: string;
+  hash?: string;
+  blockNumber?: number;
+  assetsUsdc?: string;
+  sharesSpUsdc?: string;
+  amountInWokb?: string;
+  amountOutUsdc?: string;
+}
+
 interface PilotRecord {
+  status?: string;
   schema?: string;
   chainId?: number;
   liveEvidence?: {
     status?: string;
     dualRpcVerified?: boolean;
-    executionReceipts?: Record<string, { status?: string; hash?: string; blockNumber?: number }>;
+    executionReceipts?: Record<string, PilotReceipt>;
   };
 }
 
-export function pilotReceiptLinks(value: unknown) {
+function receiptAmounts(id: string, record: PilotReceipt) {
+  function decimal(value: unknown): value is string {
+    return typeof value === "string" && /^\d{1,78}(?:\.\d{1,18})?$/.test(value);
+  }
+  if (id === "boundedSwap" && decimal(record.amountInWokb) && decimal(record.amountOutUsdc)) {
+    return `${record.amountInWokb} WOKB → ${record.amountOutUsdc} USDC`;
+  }
+  if (decimal(record.assetsUsdc) && decimal(record.sharesSpUsdc)) {
+    if (id === "boundedDeposit") return `${record.assetsUsdc} USDC → ${record.sharesSpUsdc} spUSDC`;
+    if (id === "boundedRedeem") return `${record.sharesSpUsdc} spUSDC → ${record.assetsUsdc} USDC`;
+  }
+  return null;
+}
+
+export function pilotReceiptLinks(value: unknown, venue: "uniswap" | "spark" = "uniswap") {
   const pilot = value as PilotRecord | null;
   const evidence = pilot?.liveEvidence;
-  if (pilot?.schema !== "peridot-mainnet-pilot-manifest-v1" || pilot.chainId !== 196 ||
+  const schema = venue === "spark" ? "peridot-mainnet-spark-vault-manifest-v1" : "peridot-mainnet-pilot-manifest-v1";
+  if (pilot?.schema !== schema || pilot.status !== "deployed" || pilot.chainId !== 196 ||
       evidence?.status !== "executed-and-verified" || evidence.dualRpcVerified !== true) return [];
-  return RECEIPT_TYPES.flatMap(([id, label, expectedStatus]) => {
+  const types = venue === "spark" ? VAULT_RECEIPT_TYPES : SWAP_RECEIPT_TYPES;
+  return types.flatMap(([id, label, expectedStatus]) => {
     const record = evidence.executionReceipts?.[id];
     if (record?.status !== expectedStatus || typeof record.hash !== "string" ||
         typeof record.blockNumber !== "number" || !Number.isSafeInteger(record.blockNumber) || record.blockNumber <= 0) return [];
     const href = explorerTxUrl(196, record.hash);
-    return href ? [{ id, label, href, blockNumber: record.blockNumber }] : [];
+    return href ? [{ id, label, href, blockNumber: record.blockNumber, amounts: receiptAmounts(id, record) }] : [];
   });
 }
 export const PILOT_RECEIPTS = pilotReceiptLinks(RAW_CONFIG.mainnetPilot.json);
+export const SPARK_RECEIPTS = pilotReceiptLinks(RAW_CONFIG.sparkPilot.json, "spark");
+export const SPARK_PILOT_VERIFIED = SPARK_RECEIPTS.some(({ id }) => id === "boundedDeposit") &&
+  SPARK_RECEIPTS.some(({ id }) => id === "boundedRedeem");
 
 /** Only public RPC reads. Every identity check and returned figure belongs to the displayed block. */
 export async function readVenuePreview(rpc: PublicClient, venue: Venue) {
@@ -79,7 +116,7 @@ export async function readVenuePreview(rpc: PublicClient, venue: Venue) {
     const [asset, decimals, shares] = await Promise.all([
       rpc.readContract({ address, abi: vaultAbi, functionName: "asset", blockNumber }),
       rpc.readContract({ address, abi: vaultAbi, functionName: "decimals", blockNumber }),
-      rpc.readContract({ address, abi: vaultAbi, functionName: "previewDeposit", args: [10n ** BigInt(usdcDecimals)], blockNumber }),
+      rpc.readContract({ address, abi: vaultAbi, functionName: "previewDeposit", args: [100n * 10n ** BigInt(usdcDecimals)], blockNumber }),
     ]);
     if (!isAddressEqual(asset, usdc) || decimals !== mainnet.vaults.sparkUSDC.shareDecimals) throw new Error("The vault identity has changed.");
     return { blockNumber, amount: formatUnits(shares, decimals), symbol: "spUSDC" };
