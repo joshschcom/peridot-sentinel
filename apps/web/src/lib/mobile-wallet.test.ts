@@ -62,3 +62,16 @@ test("unfinished Builder preferences transfer only in an explicit file and resto
   assert.equal(draftBackup("unreadable", "1", []), null);
   assert.equal(parseDraftBackup(file.replace('"step":"6"', '"step":"99"'), [])?.step, "1");
 });
+
+test("the app-session connector appears only on a public mobile browser, alongside distinct installed wallets",() => {
+  const connector={id:"sentinel-okx-connect",name:"OKX Connect"};
+  const generic={id:"injected",name:"Injected"};
+  const meta={id:"io.metamask",name:"MetaMask"};
+  const mobile={navigator:{userAgent:"Android Chrome",maxTouchPoints:1},location:{protocol:"https:"}};
+  assert.deepEqual(availableConnectors([connector,generic],mobile),[connector]);
+  assert.deepEqual(availableConnectors([connector,meta],mobile),[connector,meta]);
+  assert.deepEqual(availableConnectors([connector],{...mobile,location:{protocol:"http:"}}),[]);
+  assert.deepEqual(availableConnectors([connector],{...mobile,navigator:{userAgent:"desktop",maxTouchPoints:0}}),[]);
+  const named={id:"com.okx.wallet",name:"OKX Wallet"};
+  assert.deepEqual(availableConnectors([connector,named],mobile),[named]);
+});

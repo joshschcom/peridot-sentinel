@@ -7,7 +7,7 @@ import { Sheet } from "@/components/ui/sheet";
 import { useWallet, useWalletOptions } from "@/hooks/use-wallet";
 import { WRITE_CHAIN, WRITE_CHAIN_ID, chainName } from "@/lib/chains";
 import { useEnvironment } from "@/hooks/use-environment";
-import { mobileWalletBrowser, okxOpenLink, walletConnectMessage, walletPageUrl } from "@/lib/mobile-wallet";
+import { OKX_CONNECT_NAME, mobileWalletBrowser, okxOpenLink, walletConnectMessage, walletPageUrl } from "@/lib/mobile-wallet";
 import { shortAddress } from "@/lib/format";
 import { services } from "@/services";
 
@@ -107,6 +107,15 @@ export function WalletButton({ prominent = false }: { prominent?: boolean } = {}
               A placeholder used for screenshots and tests. It cannot sign anything.
             </Notice>
           ) : null}
+          {wallet.connectorName === OKX_CONNECT_NAME && <div className="mt-4 space-y-3">
+            <p className="text-sm text-muted">OKX Connect keeps this app open while you review requests in your wallet.</p>
+            {env === "testnet" && wallet.chainId !== 1952 && <Button variant="secondary" onClick={async () => {
+              setError(null);
+              try {await services.wallet.switchToWriteChain();} catch (cause) {setError(walletConnectMessage(cause));}
+            }}>Use X Layer testnet</Button>}
+            {error && <p role="status" className="text-sm text-warning">{error}</p>}
+            {handoffPage && <a className="block text-sm font-medium underline underline-offset-4" href={okxOpenLink(handoffPage)} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">Open this page in the OKX Wallet browser</a>}
+          </div>}
           {open && mobile && services.wallet.source === "chain" && <WalletDraftTransfer />}
           <Button
             variant="secondary"
@@ -147,7 +156,7 @@ export function WalletButton({ prominent = false }: { prominent?: boolean } = {}
                 ) : (
                   <IconWallet size={22} className="text-muted" />
                 )}
-                <span className="flex-1">{connector.name === "Injected" ? "Browser wallet" : connector.name}</span>
+                <span className="flex-1">{connector.name === "Injected" ? "Browser wallet" : connector.name}{connector.name === OKX_CONNECT_NAME && <span className="block text-xs font-normal text-muted">Connect the installed OKX Wallet app</span>}</span>
                 <span className="text-faint">{pending === connector.id ? "Check wallet…" : <IconChevronRight size={18} />}</span>
               </button>
             </li>

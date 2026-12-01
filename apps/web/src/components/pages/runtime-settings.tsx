@@ -2,6 +2,7 @@
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
+import { withReviewedOwnerChallenge } from "@/lib/reviewed-owner-challenge";
 import { signMessage, getAccount } from "wagmi/actions";
 import { Button } from "@/components/ui/core";
 import { Help } from "@/components/ui/tooltip";
@@ -114,7 +115,7 @@ function AccountMonitor({ owner, account, info }: { owner: Address; account: Add
         throw new Error("The control challenge does not match the requested scope.");
       }
       setFeedback("Review the monitoring request in your wallet.");
-      const signature = await signMessage(wagmiConfig, {account:owner,message:challenge.message});
+      const signature = await withReviewedOwnerChallenge(challenge,scope,window.location.origin,() => signMessage(wagmiConfig, {account:owner,message:challenge.message}));
       verifyWallet();
       const answer = await control({action:"confirm",challengeId:challenge.challengeId,signature});
       verifyWallet();
