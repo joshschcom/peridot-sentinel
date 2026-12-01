@@ -58,7 +58,7 @@ function StrategyChoices({initialProduct,...props}: StrategyStepProps & {initial
   const reviewLink = requestedTitle && <a className="inline-flex min-h-11 items-center gap-1 text-right text-sm font-medium underline underline-offset-4" href="#builder-returned-strategy">Review {requestedTitle} <IconChevronDown size={14} className="shrink-0"/></a>;
   return <div className="space-y-6">
     <section data-testid="builder-strategies" aria-label="Strategy for each asset">
-      <div className="mb-2 flex min-w-0 items-center justify-between gap-2 sm:hidden">
+      <div className="mb-2 flex min-w-0 items-center justify-between gap-2 sm:hidden max-sm:[@media(max-height:640px)]:mb-0">
         <label className="min-w-0 text-sm font-medium">
           <span className="sr-only">Choose an allocation</span>
           <select className="h-11 max-w-full rounded-full border border-line bg-surface px-3" value={entry.assetId} onChange={event=>setPicked(event.target.value)}>

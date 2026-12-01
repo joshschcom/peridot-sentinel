@@ -158,7 +158,13 @@ function NetworkBuilder({ env, art = {}, sessionDrafts }: {
       <div className="min-w-0">
         <header className="flex items-start justify-between gap-4">
           <div className="min-w-0">
-            <p className="text-[0.9375rem] font-medium text-muted">Portfolio Builder</p>
+            <p className={cx("text-[0.9375rem] font-medium text-muted",step === "2" && "max-sm:[@media(max-height:640px)]:sr-only")}>Portfolio Builder</p>
+            {step === "2" && <label className="hidden max-sm:[@media(max-height:640px)]:block">
+              <span className="sr-only">Portfolio Builder step</span>
+              <select aria-label="Portfolio Builder step" data-testid="builder-compact-step" className="h-11 max-w-full rounded-control border border-line bg-surface px-2 text-sm font-medium" value={step} onChange={event=>{if(isStepId(event.target.value)) go(event.target.value);}}>
+                {BUILDER_STEPS.map(item=><option key={item.id} value={item.id}>{item.id} of {BUILDER_STEPS.length} · {item.label}</option>)}
+              </select>
+            </label>}
           </div>
           <div className="flex shrink-0 items-center gap-1">
             {confirmReset ? (
@@ -183,7 +189,7 @@ function NetworkBuilder({ env, art = {}, sessionDrafts }: {
           </div>
         </header>
 
-        <nav aria-label="Steps" className={step === "2" ? "mt-2 sm:mt-5" : "mt-5"}>
+        <nav aria-label="Steps" className={step === "2" ? "mt-2 sm:mt-5 max-sm:[@media(max-height:640px)]:hidden" : "mt-5"}>
           <p className="num text-[0.8125rem] text-muted sm:hidden" data-testid="builder-progress-text">
             Step {at + 1} of {BUILDER_STEPS.length} · <span className="font-medium text-fg">{current.label}</span>
           </p>
@@ -205,7 +211,7 @@ function NetworkBuilder({ env, art = {}, sessionDrafts }: {
           <h1 id="builder-step-title" ref={heading} tabIndex={-1} className="title outline-none">
             {current.title}
           </h1>
-          <p className="mt-1 text-sm text-muted">{current.line}</p>
+          <p className={cx("mt-1 text-sm text-muted",step === "2" && "max-sm:[@media(max-height:640px)]:sr-only")}>{current.line}</p>
           {step === "1" && <button className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4" onClick={() => { const url = new URL(location.href); url.searchParams.set("assistant","draft"); history.pushState(null,"",url); }}>Build with Sentinel AI</button>}
 
           {(step === "1" || step === "5") && draft.allocations.length > 0 ? (
@@ -214,7 +220,7 @@ function NetworkBuilder({ env, art = {}, sessionDrafts }: {
             </div>
           ) : step !== "1" && step !== "2" && step !== "5" ? mobilePreview : null}
 
-          <div className={step === "2" ? "mt-2 sm:mt-7" : "mt-7"}>
+          <div className={step === "2" ? "mt-2 sm:mt-7 max-sm:[@media(max-height:640px)]:mt-0" : "mt-7"}>
             {step === "1" ? <StepAssets {...props} /> : null}
             {step === "2" ? <StepStrategy {...props} requestedProfile={params.get("template")} /> : null}
             {step === "3" ? <StepAutomation {...props} /> : null}
