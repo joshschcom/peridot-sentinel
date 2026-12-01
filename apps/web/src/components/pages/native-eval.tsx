@@ -10,6 +10,7 @@
  * Wording: this is a NATIVE EVALUATION, read-only. It is evidence, not enforcement. The word "enforced" is kept for
  * the account and market contract paths.
  */
+import { ProtocolIcon } from "@/components/marks";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { More, ROWS, Reading, StatusDot } from "@/components/domain/log-coverage";
@@ -43,7 +44,7 @@ export function PeridotMainnetCircuits() {
       </div>
       {/* The checks read these three phrases as written: the heading, the label and "Evidence, not enforcement". */}
       <p className="mt-1 max-w-2xl text-sm text-muted" data-testid="native-eval-scope">
-        {NATIVE_EVAL_LABEL} on the public TapeOut processor, X Layer mainnet (chain 196). <span className="font-medium text-fg">Evidence, not enforcement</span>: it moves no funds and binds no account.
+        {NATIVE_EVAL_LABEL} on the public <span className="inline-flex items-center gap-1 align-middle"><ProtocolIcon protocol="tapeout" size={18} label="" />TapeOut processor</span>, X Layer mainnet (chain 196). <span className="font-medium text-fg">Evidence, not enforcement</span>: it moves no funds and binds no account.
       </p>
       <More label="What this means">
         <p>Once a circuit is published, your browser asks the processor to evaluate it for inputs you choose. No wallet, no transaction, no cost.</p>

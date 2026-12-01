@@ -11,6 +11,7 @@
  * The request names no address, so it is made when the card appears; it is not repeated on a timer or on focus.
  * A build pinned to example data never calls the route and shows a labelled example only for `?okx=<scenario>`.
  */
+import { ProtocolIcon } from "@/components/marks";
 import { useQuery } from "@tanstack/react-query";
 import { Badge, ExampleTag, Skeleton, cx } from "@/components/ui/core";
 import { STALE_AFTER_MS, statusWords } from "@/lib/okx-portfolio";
@@ -44,7 +45,7 @@ export function OkxQuote({ variant = "reference" }: { variant?: "reference" | "w
     <section aria-label={OKX_QUOTE_TITLE} className={cx("text-sm", widget ? "rounded-widget border border-line bg-surface p-5 sm:p-6" : "border-t border-line px-1 pt-4")} data-testid="okx-quote" data-variant={variant} data-state={loading ? "loading" : (data?.status ?? "unavailable")} data-reason={data && data.status !== "ok" ? (data.reason ?? "") : ""} data-source={OKX_SOURCE} data-stale={String(stale)}>
       {/* Label, then the price or "unavailable", then that it is information only. Everything else is one tap away. */}
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-        <h2 className="text-[0.8125rem] font-medium text-muted">{OKX_QUOTE_TITLE}</h2>
+        <h2 className="inline-flex items-center gap-2 text-[0.8125rem] font-medium text-muted"><ProtocolIcon protocol="onchainos" size={18} label="" />{OKX_QUOTE_TITLE}</h2>
         {example ? <ExampleTag /> : <span className="text-xs text-faint">Mainnet · information only</span>}
       </div>
       <div className={widget ? "mt-3" : "mt-1"}>

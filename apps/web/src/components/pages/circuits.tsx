@@ -283,7 +283,7 @@ function PublicSample() {
         ))}
       </ul>
       <p className="text-sm text-muted">
-        This is <span className="font-medium text-fg">not a Peridot policy circuit</span>, and no Peridot policy has been fabricated on public mainnet. The TapeOut factory reports <Mono>isSealed = {sample.factory.sealed ?? "unknown"}</Mono>, so its implementation can still be upgraded by its owner: an external trust dependency.
+        This recorded sample belongs to a third party. The <a href="#peridot-circuits" className="font-medium text-fg underline underline-offset-4">Peridot circuits</a> section shows publication records for Peridot’s processor. The TapeOut factory reports <Mono>isSealed = {sample.factory.sealed ?? "unknown"}</Mono>, so its implementation can still be upgraded by its owner: an external trust dependency.
       </p>
       <p className="text-xs text-faint">Source: {sample.file}</p>
     </div>
