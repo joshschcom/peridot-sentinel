@@ -2,6 +2,8 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
+import { NetworkIcon } from "@/components/marks";
+import { ProductAssetMarks, ProductProtocolMarks } from "@/components/domain/product-protocol-marks";
 import { ButtonLink } from "@/components/ui/core";
 import { IconArrowRight } from "@/components/ui/icons";
 import { VenuePreview } from "@/components/domain/venue-preview";
@@ -74,7 +76,16 @@ function ProductView({slug,art,fromBuilder}:DetailProps & {fromBuilder:boolean})
       </div>
     </header>
     <dl className="my-9 grid gap-5 border-y border-line py-6 sm:grid-cols-2 lg:grid-cols-4">
-      {[["Provider",provider],[ "Assets",product.assets ],["Network",network],["Management",product.manager]].map(([label,value])=><div key={label}><dt className="text-sm text-muted">{label}</dt><dd className="mt-1 font-medium">{value}</dd></div>)}
+      <div><dt className="text-sm text-muted">Provider</dt><dd className="mt-1 flex flex-wrap items-center gap-1.5 font-medium"><ProductProtocolMarks product={product}/>{provider}</dd></div>
+      <div><dt className="text-sm text-muted">Assets</dt><dd className="mt-1 flex flex-wrap items-center gap-1.5 font-medium">
+        <ProductAssetMarks product={product} />
+        {product.assets}
+      </dd></div>
+      <div><dt className="text-sm text-muted">Network</dt><dd className="mt-1 flex items-center gap-1.5 font-medium">
+        {product.destination!=="upcoming" && product.network!=="both" && <NetworkIcon chainId={product.network==="mainnet"?196:1952} size={18}/>}
+        {network}
+      </dd></div>
+      <div><dt className="text-sm text-muted">Management</dt><dd className="mt-1 font-medium">{product.manager}</dd></div>
     </dl>
     <div className="grid gap-7 md:grid-cols-2"><section><h2 className="section-title">How it works</h2>{productFlows[slug] && <ol className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-medium">{productFlows[slug].map((step,i)=><li className="inline-flex items-center gap-2" key={step}>{i>0 && <span aria-hidden="true" className="text-muted">→</span>}{step}</li>)}</ol>}<p className="mt-3 leading-relaxed text-muted">{product.mechanics}</p></section>
       <section><h2 className="section-title">What to watch</h2><p className="mt-3 leading-relaxed text-muted">{product.risk}</p></section></div>

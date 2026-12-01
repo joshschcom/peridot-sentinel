@@ -19,6 +19,7 @@ import { Advanced, Button, ButtonLink, Notice } from "@/components/ui/core";
 import { IconAlert, IconArrowRight, IconArrowUpRight, IconChevronDown, IconSpinner } from "@/components/ui/icons";
 import { IS_PRIVATE_FORK, explorerAddressUrl, explorerTxUrl } from "@/lib/chains";
 import { shortHash } from "@/lib/format";
+import { AssetIcon } from "@/components/marks";
 import { CURATED, STRATEGY_AVAILABILITY_LABEL, type Strategy, templateAvailability, templateFacts } from "@/lib/strategy";
 import { REGISTRY_PIN, STRATEGY_CONTEXT } from "@/lib/strategy-context";
 import { type CoverageRange, type RegistryPinFile, blocksIn, publicationHref, rejectionMeaning } from "@/lib/strategy-registry";
@@ -189,7 +190,7 @@ function PublishedCard({ item, art }: { item: PublishedStrategy; art: ReactNode 
     <li className="py-4" data-testid="published-card" data-creator={item.creator} data-series={item.seriesId} data-version={item.version} data-hash={item.hash} data-block={item.publishedBlock.toString()} data-profile={template.profile} data-availability={availability.status} data-can-sign={String(availability.canSign)}>
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between md:gap-8">
         <div className="min-w-0">
-          <h3 className="text-base font-semibold tracking-tight break-words" data-testid="published-name">{template.name}</h3>
+          <h3 className="flex items-center gap-2 text-base font-semibold tracking-tight break-words" data-testid="published-name">{template.allowedAssets.map(asset => <AssetIcon key={asset.address} chainId={template.chainId} address={asset.address} symbol={asset.symbol} size={20} />)}{template.name}</h3>
           <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[0.8125rem] text-muted">
             <span className="num" data-testid="published-version">Version {item.version} · cannot be changed</span>
             <span aria-hidden="true">·</span>

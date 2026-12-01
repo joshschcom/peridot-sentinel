@@ -20,6 +20,7 @@ import Link from "next/link";
 import { type ReactNode, useState } from "react";
 import { Button, EmptyState, Mono, Skeleton, buttonClass, cx } from "@/components/ui/core";
 import { IconAlert, IconArrowDown, IconArrowRight, IconCheck, IconChevronDown } from "@/components/ui/icons";
+import { AssetNetworkBadge, ProtocolIcon } from "@/components/marks";
 import { VenuePreview } from "@/components/domain/venue-preview";
 import { MainnetPilotNotice } from "@/components/domain/mainnet-pilot";
 import { useEnvironment } from "@/hooks/use-environment";
@@ -29,7 +30,7 @@ import { V2_OWNER_TARGET, V2_OWNER_TARGET_REASON } from "@/services/chain/v2-own
 import { V2OwnerFlows } from "./v2-owner";
 import { readIndicativeQuote, OKX_SOURCE } from "@/services/okx";
 import { OKX_SWITCHES } from "@/lib/okx-switches";
-import { STALE_AFTER_MS, statusWords } from "@/lib/okx-portfolio";
+import { INDICATIVE_QUOTE, STALE_AFTER_MS, statusWords } from "@/lib/okx-portfolio";
 import { useNow, useOkxScenario } from "./other-networks";
 import { OKX_QUOTE_ON, OkxQuote } from "./okx-quote";
 import { EXPANSION, type ExpansionManifest, V2_OP_LABEL, V2_SCOPE_LABEL, V2_SWAP_LABEL, type V2Demo } from "@/lib/expansion";
@@ -65,12 +66,10 @@ function TradeHeader({ scope }: { scope: ReactNode }) {
   );
 }
 
-function TokenChip({ symbol }: { symbol: string }) {
+function TokenChip({ symbol, chainId, address }: { symbol: string; chainId: number; address: string }) {
   return (
     <span className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full border border-line bg-bg pr-3.5 pl-1.5 text-[0.9375rem] font-semibold">
-      <span className="grid size-7 place-items-center rounded-full bg-inverse text-[0.6875rem] font-semibold text-on-inverse" aria-hidden="true">
-        {symbol.replace(/^m/, "").slice(0, 1)}
-      </span>
+      <AssetNetworkBadge chainId={chainId} address={address} symbol={symbol} size={28} />
       {symbol}
     </span>
   );
@@ -173,12 +172,12 @@ function MainnetQuoteForm() {
       onSubmit={(event) => { event.preventDefault(); if (enabled && !quote.isFetching) void quote.refetch(); }}>
       <div className="flex items-center justify-between px-3 py-3.5">
         <h2 className="text-lg font-semibold tracking-tight">Swap preview</h2>
-        <span className="text-xs text-muted">OKX Onchain OS{example ? " · example" : ""}</span>
+        <span className="inline-flex items-center gap-1.5 text-xs text-muted"><ProtocolIcon protocol="onchainos" size={18} label="" />OKX Onchain OS{example ? " · example" : ""}</span>
       </div>
       <Panel label="You pay">
         <div className="mt-2 flex items-center gap-3">
           <input inputMode="decimal" aria-label={`Amount of ${from} to quote`} autoComplete="off" maxLength={80} value={text} onChange={(event) => setText(event.target.value)} className="amount-field min-w-0 flex-1 text-[2rem] leading-tight font-semibold tracking-tight sm:text-[2.4rem]" />
-          <TokenChip symbol={from} />
+          <TokenChip symbol={from} chainId={INDICATIVE_QUOTE.chainId} address={from === "WOKB" ? INDICATIVE_QUOTE.tokenIn : INDICATIVE_QUOTE.tokenOut} />
         </div>
       </Panel>
       <div className="relative z-10 -my-3 flex justify-center">
@@ -187,7 +186,7 @@ function MainnetQuoteForm() {
       <Panel label="Estimated receive">
         <div className="mt-2 flex items-center gap-3">
           <output className="num min-w-0 flex-1 break-all text-[1.875rem] leading-tight font-semibold tracking-tight" aria-live="polite">{resultText}</output>
-          <TokenChip symbol={to} />
+          <TokenChip symbol={to} chainId={INDICATIVE_QUOTE.chainId} address={from === "WOKB" ? INDICATIVE_QUOTE.tokenOut : INDICATIVE_QUOTE.tokenIn} />
         </div>
         <p className="mt-2 text-xs text-muted" role="status">{status}</p>
       </Panel>
@@ -368,7 +367,7 @@ function VerifiedSwap({ manifest, verifiedAt, contracts }: { manifest: Expansion
       <Panel label="You pay" aside={account.isPending ? "Reading balance…" : held ? <span data-testid="v2-idle">Reference balance {formatAmount(held.idleWokb, wokb.decimals)} {wokb.symbol}</span> : "Balance unavailable"}>
         <div className="mt-2 flex items-center gap-3">
           <input inputMode="decimal" autoComplete="off" spellCheck={false} aria-label={`Amount of ${wokb.symbol} to swap`} placeholder="0" value={text} onChange={(event) => setText(event.target.value)} className="amount-field h-12 w-full min-w-0 text-[2.25rem] leading-none font-semibold tracking-[-0.04em]" data-testid="v2-quote-amount" />
-          <TokenChip symbol={wokb.symbol} />
+          <TokenChip symbol={wokb.symbol} chainId={manifest.chainId} address={wokb.address} />
         </div>
       </Panel>
       <Direction />
@@ -377,7 +376,7 @@ function VerifiedSwap({ manifest, verifiedAt, contracts }: { manifest: Expansion
           <div className="num h-12 w-full min-w-0 truncate text-[2.25rem] leading-[3rem] font-semibold tracking-[-0.04em]">
             {quoteState === "ok" && data ? <span data-testid="v2-quote-expected">{usd(data.expectedOut)}</span> : quoteState === "loading" ? <Skeleton className="mt-2 h-8 w-40" data-loading /> : <span className="text-faint">—</span>}
           </div>
-          <TokenChip symbol={usdc.symbol} />
+          <TokenChip symbol={usdc.symbol} chainId={manifest.chainId} address={usdc.address} />
         </div>
         <p className="mt-1 text-xs text-faint">Estimate at the mock price · not an OKX quote</p>
         {quoteState === "bad-input" ? <p className="mt-2 text-[0.8125rem] text-warning">Enter a positive amount with at most {wokb.decimals} decimals. Nothing was read.</p> : null}

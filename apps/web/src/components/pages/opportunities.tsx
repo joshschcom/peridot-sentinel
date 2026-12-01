@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { AssetNetworkBadge, NetworkIcon, ProtocolIcon } from "@/components/marks";
 import { useQuery } from "@tanstack/react-query";
 import { Button, ButtonLink } from "@/components/ui/core";
 import type { DiscoveryResponse as Feed } from "@onchainos/discovery.mjs";
@@ -75,13 +76,13 @@ export function Opportunities() {
           <h2 className="section-title">{CATEGORIES[category]}<Help label="Discovery signals" href="/docs/alpha-hunting">A market observation can identify something to research. Execution needs a supported venue, fresh quote and authorization.</Help></h2>
           <Button size="sm" variant="secondary" disabled={result.isFetching} onClick={() => void result.refetch()}>Refresh</Button>
         </div>
-        <p className="my-3 text-sm text-muted">{category === "lending" ? "Lending markets" : category === "vaults" ? "Savings vaults" : category === "allocation" ? "Portfolio targets" : "OKX Onchain OS"} · {CHAINS[chain]} · Research only{["launches", "liquidity", "risk"].includes(category) ? " · Among trending tokens" : ""}</p>
+        <p className="my-3 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-muted"><NetworkIcon chainId={chain} size={16} label="" />{category === "lending" ? "Lending markets" : category === "vaults" ? "Savings vaults" : category === "allocation" ? "Portfolio targets" : "OKX Onchain OS"} · {CHAINS[chain]} · Research only{["launches", "liquidity", "risk"].includes(category) ? " · Among trending tokens" : ""}</p>
         {feed && ["ok", "empty", "stale"].includes(feed.status) && <p className="mb-3 text-xs text-muted">Feed received · {feed.receivedAt}</p>}
         {items.length > 0 ? <ul className="divide-y divide-line border-y border-line">{items.map((item) => {
           const screen = compare && saved?.alpha && feed ? researchScreen(saved.alpha, item, category, feed.receivedAt) : null;
           return (
           <li key={item.id} className="space-y-3 py-5">
-            <div className="flex flex-wrap items-baseline justify-between gap-3"><strong>{item.symbol}</strong><span className="text-xs text-muted">{item.providerAt ? `Provider observation · ${item.providerAt}` : "Provider observation time unavailable"}</span></div>
+            <div className="flex flex-wrap items-baseline justify-between gap-3"><strong className="inline-flex items-center gap-2"><AssetNetworkBadge chainId={item.chain} address={item.address} symbol={item.symbol} size={28} />{item.symbol}</strong><span className="text-xs text-muted">{item.providerAt ? `Provider observation · ${item.providerAt}` : "Provider observation time unavailable"}</span></div>
 
             <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
               {([["Price (USD)",item.priceUsd],["Liquidity (USD)",item.liquidityUsd],["1h volume (USD)",item.volumeUsd],["Holders",item.holders]] as const).map(([label, value]) => <div key={label}><dt className="text-muted">{label}</dt><dd className="num">{value ?? "Unavailable"}</dd></div>)}
@@ -102,7 +103,7 @@ export function Opportunities() {
             {screen && <div className="text-sm"><strong>{screen.status}</strong>{screen.reasons.length > 0 && <p className="text-muted">{screen.reasons.join(" ")}</p>}</div>}
           </li>
         ); })}</ul> : <div className="border-y border-line py-8 text-muted" role="status">{result.isPending ? "Reading provider observations…" : result.isError || !feed ? "The feed could not be read." : feed.status === "ok" ? STATUS.empty : STATUS[feed.status]}</div>}
-        {(category === "lending" || category === "vaults") && chain === "196" && <a className="mt-4 inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4" href="/markets?view=earn&env=mainnet">{category === "lending" ? "View Aave lending terms on Earn" : "View Spark vault terms on Earn"}</a>}
+        {(category === "lending" || category === "vaults") && chain === "196" && <a className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-medium underline underline-offset-4" href="/markets?view=earn&env=mainnet"><ProtocolIcon protocol={category === "lending" ? "aave" : "spark"} size={20} />{category === "lending" ? "View Aave lending terms on Earn" : "View Spark vault terms on Earn"}</a>}
         {category === "allocation" && <Link className="mt-4 inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4" href="/portfolio/create?step=5">Review your portfolio targets</Link>}
       </section>
       <ButtonLink variant="secondary" href="/portfolio/create?step=3">Set Alpha research limits</ButtonLink>

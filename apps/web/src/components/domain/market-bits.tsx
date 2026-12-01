@@ -1,6 +1,7 @@
+import { AssetIcon } from "@/components/marks";
 import { Badge, ExampleTag } from "@/components/ui/core";
 import { formatAmount, formatUsd, usdValueE18 } from "@/lib/amount";
-import { TARGET_KIND } from "@/lib/chains";
+import { TARGET_KIND, WRITE_CHAIN_ID } from "@/lib/chains";
 import { type Maybe, mapMaybe, all2 } from "@/lib/maybe";
 import type { Market, PriceInfo, TokenInfo } from "@/services/types";
 
@@ -45,13 +46,11 @@ export function SourceLine({ source }: { source: "fixture" | "chain" }) {
   return source === "fixture" ? <ExampleTag /> : <span>{sourceText()}</span>;
 }
 
-/** The asset of a transaction widget: a monogram and the symbol, as on Trade. */
+/** The token read from this market on the deployment network. */
 export function TokenChip({ token }: { token: TokenInfo }) {
   return (
     <span className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full border border-line bg-bg pr-3.5 pl-1.5 text-[0.9375rem] font-semibold">
-      <span className="grid size-7 place-items-center rounded-full bg-inverse text-[0.6875rem] font-semibold text-on-inverse" aria-hidden="true">
-        {token.symbol.replace(/^[tm](?=[A-Z])/, "").slice(0, 1).toUpperCase()}
-      </span>
+      <TokenGlyph token={token} size={28} />
       {token.symbol}
     </span>
   );
@@ -66,13 +65,8 @@ export function TokenPair({ market, size = 36 }: { market: Market; size?: number
   );
 }
 
-/** Neutral monogram: no third-party token logos are used. */
 export function TokenGlyph({ token, size = 36, className = "" }: { token: TokenInfo; size?: number; className?: string }) {
-  return (
-    <span className={`grid place-items-center rounded-full border border-line-strong bg-surface text-sm font-semibold ${className}`} style={{ width: size, height: size }}>
-      {token.symbol.replace(/^[tm](?=[A-Z])/, "").slice(0, 1).toUpperCase()}
-    </span>
-  );
+  return <AssetIcon chainId={WRITE_CHAIN_ID} address={token.address.status === "ok" ? token.address.value : null} symbol={token.symbol} size={size} className={className} />;
 }
 
 /** Number in full weight, symbol quieter and allowed to wrap: keeps large figures readable in narrow stat cells. */

@@ -13,6 +13,7 @@ import { Op, type OpId } from "@/lib/policy";
 import { RUNTIME } from "@/services";
 import { mintTestTokensPlan, operationPlan } from "@/services/chain/plans";
 import type { ActingPath, Leg, Market, OperationRequest, Position, SentinelAccount } from "@/services/types";
+import { TokenGlyph } from "./market-bits";
 import { AmountInput } from "./amount-input";
 import { LtvMeter, type LtvMarker } from "./ltv-meter";
 import { CheckList, OtherLayerNote, PreviewEvidence, RejectionCallout, friendlyFromPreview } from "./policy-checks";
@@ -194,6 +195,7 @@ export function ActionPanel({ market, account, direct, initialTab = "supply", pa
               </div>
               <p className="mt-0.5 text-xs text-faint">{data.method}</p>
               <dl className="num mt-2 text-[0.8125rem]">
+                <Row label="Amount"><span className="inline-flex items-center gap-1.5"><TokenGlyph token={token} size={18}/>{formatAmount(data.request.amount, token.decimals)} {token.symbol}</span></Row>
                 <Row label="Approval">{needsApproval ? `Exact amount of ${token.symbol}, first` : path === "sentinel" ? "None: uses account funds" : "Not needed"}</Row>
                 <Row label="Network fee">
                   <span className="text-faint">{RUNTIME.modes.market.source === "fixture" ? "Unavailable in fixture mode" : "Estimated at signing"}</span>

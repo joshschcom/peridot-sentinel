@@ -14,6 +14,7 @@
  */
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
+import { AssetNetworkBadge } from "@/components/marks";
 import { useEffect, useMemo, useState } from "react";
 import { isAddress } from "viem";
 import { StrategyBadge, TemplateFacts, TemplateIdentity, TemplateText } from "@/components/domain/strategy-bits";
@@ -375,7 +376,7 @@ export function GrantEditor({ base, untrusted, source = "imported", step, onStep
         <div className="space-y-6" hidden={step !== "4"}>
           <div data-testid="strategy-summary" data-hash={strategy.hash}>
             <div className="flex items-baseline justify-between gap-4">
-              <h3 className="text-sm font-medium">What this strategy allows</h3>
+              <h3 className="flex flex-wrap items-center gap-2 text-sm font-medium"><AssetNetworkBadge chainId={strategy.template.chainId} address={asset.address} symbol={asset.symbol} size={24}/>What this strategy allows</h3>
               <button type="button" onClick={() => onStep("2")} className="text-[0.8125rem] font-medium underline underline-offset-4" data-testid="strategy-change-limits">
                 Change limits
               </button>
@@ -516,7 +517,7 @@ function Review({ strategy, availability }: { strategy: CheckedStrategy; availab
   return (
     <div className="scroll-mt-28 space-y-5 rounded-card border border-line bg-surface p-5 sm:p-6" id="review" data-testid="strategy-review" data-kind={kind}>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h4 className="text-base font-semibold tracking-tight">Your transactions</h4>
+        <h4 className="flex items-center gap-2 text-base font-semibold tracking-tight"><AssetNetworkBadge chainId={strategy.template.chainId} address={asset.address} symbol={asset.symbol} size={24}/>Your transactions</h4>
         <div role="radiogroup" aria-label="Plan" className="inline-flex rounded-full bg-raised p-0.5 text-sm">
           {(["adopt", "revoke"] as const).map((option) => (
             <button key={option} type="button" role="radio" aria-checked={kind === option} onClick={() => setKind(option)} className={cx("h-8 rounded-full px-3.5 font-medium", kind === option ? "bg-bg text-fg" : "text-muted hover:text-fg")} data-testid={`strategy-kind-${option}`}>

@@ -1,5 +1,6 @@
 "use client";
 import { useState, type ReactNode } from "react";
+import { AssetIcon, ProtocolIcon } from "@/components/marks";
 import { VenuePreview } from "@/components/domain/venue-preview";
 import { Button, cx } from "@/components/ui/core";
 import { IconArrowRight, IconArrowUpRight, IconChevronDown } from "@/components/ui/icons";
@@ -44,8 +45,8 @@ function CatalogueProduct({ venue, art }: { venue: "aave" | "spark"; art: ReactN
     <article className="min-w-0 overflow-hidden rounded-widget border border-line bg-surface">
       <div className="relative flex min-h-36 items-end overflow-hidden bg-subtle px-5 pt-6 pb-5 sm:min-h-44 sm:px-7">
         <div className="relative z-10 max-w-[56%]">
-          <p className="mb-1.5 text-xs font-medium text-muted">USDC · X Layer</p>
-          <h2 className="text-[1.65rem] leading-tight font-semibold tracking-[-0.045em] sm:text-[2rem]">{isSpark ? "Spark Savings" : "Aave V3"}</h2>
+          <p className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-muted"><AssetIcon chainId={observation.chainId} address={isSpark ? spark.asset : aave.asset} symbol="USDC" size={18} />USDC · X Layer</p>
+          <h2 className="flex items-center gap-2 text-[1.65rem] leading-tight font-semibold tracking-[-0.045em] sm:text-[2rem]"><ProtocolIcon protocol={venue} size={25} />{isSpark ? "Spark Savings" : "Aave V3"}</h2>
           <p className="mt-1 text-sm text-muted">{isSpark ? "Savings vault" : "Lending reserve"}</p>
         </div>
         <div className="absolute inset-y-0 right-0 flex w-[43%] items-center justify-end overflow-hidden" aria-hidden="true">{art}</div>
@@ -103,17 +104,17 @@ export function MainnetBorrow() {
     <div className="mx-auto max-w-widget space-y-5" data-testid="mainnet-area-borrow" data-env="mainnet" data-writes-enabled="false">
       <header><h1 className="title">Borrow</h1><p className="mt-2 text-[0.9375rem] text-muted">Estimate a USDC loan against collateral on X Layer.</p></header>
       <section className="rounded-widget border border-line bg-surface p-3 sm:p-4">
-        <div className="flex items-baseline justify-between gap-3 px-2 py-3"><h2 className="text-lg font-semibold">Loan preview</h2><span className="text-xs text-muted">Aave V3 · read-only</span></div>
+        <div className="flex items-baseline justify-between gap-3 px-2 py-3"><h2 className="text-lg font-semibold">Loan preview</h2><span className="inline-flex items-center gap-1.5 text-xs text-muted"><ProtocolIcon protocol="aave" size={18} />Aave V3 · read-only</span></div>
         <div className="space-y-2">
           <div className="rounded-[1.25rem] bg-subtle px-4 py-4">
             <label htmlFor="borrow-pledge" className="text-sm text-muted">Collateral amount</label>
             <div className="mt-2 flex items-center gap-2"><input id="borrow-pledge" inputMode="decimal" maxLength={80} placeholder="0" autoComplete="off" className={inputStyle} value={collateralText} onChange={(e) => setCollateral(e.target.value)} />
-              <select aria-label="Collateral asset" className="h-10 rounded-full border border-line bg-bg px-3 text-sm font-semibold" value={symbol} onChange={(e) => { setSymbol(e.target.value); setCollateral(""); }}>{aave.collaterals.map((asset) => <option key={asset.address} value={asset.symbol}>{asset.symbol}</option>)}</select></div>
+              <AssetIcon chainId={observation.chainId} address={collateral.address} symbol={collateral.symbol} size={24} /><select aria-label="Collateral asset" className="h-10 rounded-full border border-line bg-bg px-3 text-sm font-semibold" value={symbol} onChange={(e) => { setSymbol(e.target.value); setCollateral(""); }}>{aave.collaterals.map((asset) => <option key={asset.address} value={asset.symbol}>{asset.symbol}</option>)}</select></div>
             {collateralText && !parsed.ok && <p className="mt-2 text-xs text-warning">Enter a valid {symbol} amount with up to {collateral.decimals} decimals.</p>}
           </div>
           <div className="rounded-[1.25rem] bg-subtle px-4 py-4">
             <label htmlFor="borrow-debt" className="text-sm text-muted">Desired debt</label>
-            <div className="mt-2 flex items-center gap-2"><input id="borrow-debt" inputMode="decimal" maxLength={80} placeholder="0" autoComplete="off" className={inputStyle} value={debtText} onChange={(e) => setDebt(e.target.value)} /><span className="inline-flex h-10 items-center rounded-full border border-line bg-bg px-4 text-sm font-semibold">USDC</span></div>
+            <div className="mt-2 flex items-center gap-2"><input id="borrow-debt" inputMode="decimal" maxLength={80} placeholder="0" autoComplete="off" className={inputStyle} value={debtText} onChange={(e) => setDebt(e.target.value)} /><span className="inline-flex h-10 items-center gap-2 rounded-full border border-line bg-bg px-3 text-sm font-semibold"><AssetIcon chainId={observation.chainId} address={aave.asset} symbol="USDC" size={24} />USDC</span></div>
             {debtText && !debt.ok && <p className="mt-2 text-xs text-warning">Enter a USDC amount with up to 6 decimals.</p>}
           </div>
         </div>
