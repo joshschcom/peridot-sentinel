@@ -18,7 +18,7 @@ Users should configure and manage their AI agent through **one unified user-faci
   3. **Approved Protocols & Assets:** Uniswap V3 5bps (`WOKB`/`USDC`) and Spark Savings (`spUSDC`/`USDC`) enabled where deployed; unsupported protocols/chains explicitly disabled or marked **Planned**
   4. **Individual Execution Budgets:** independent `maxPerCall` and `cumulativeLimit` inputs per operation/asset
   5. **Permission Duration:** per-operation or synchronized `expiry` window (`1h`, `24h`, `7d`, custom)
-  6. **Emergency Revocation:** single **Emergency Stop** flow that clearly lists every affected underlying account and submits explicit `revokeAllOperators()` per active account (bumping each account's `operatorEpoch` in O(1))
+  6. **Emergency Revocation:** single **Emergency Stop** flow that clearly lists every affected underlying account, submits explicit `revokeAllOperators()` per active account (bumping each account's `operatorEpoch` in O(1)), **reports revocation status for each account independently**, and **MUST NOT claim all agents are stopped until every necessary revocation is confirmed on-chain**
 - **Transparent Multi-Account Signing:** When a unified configuration change spans two underlying smart accounts (e.g., updating a swap grant on `MainnetSentinelAccount` and a vault grant on `MainnetVaultAccount`), the UI presents a clean numbered signing checklist — one reviewed wallet signature per affected account — rather than hiding custody boundaries.
 
 **Key Pre-Freeze Feasibility Finding (Before December 2, 2026):**

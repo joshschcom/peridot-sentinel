@@ -92,7 +92,7 @@ ChatGPT accepted Phase C as the **flagship technical demonstration** for our hac
      - Individual execution budgets (`maxPerCall`, `cumulativeLimit` per op)
      - Autonomy mode (`Read-Only`, `Approval-Required`, `Independent Bounded Execution`)
      - Permission duration (`expiry`)
-     - Emergency revocation (`revokeAllOperators()` across active accounts)
+     - Emergency revocation (`revokeAllOperators()` across active accounts — MUST report revocation status for each account independently and NEVER claim all agents are stopped until every required revocation is confirmed on-chain)
    - [HOSTED_SENTINEL_AI.md](../HOSTED_SENTINEL_AI.md) — read-only & strategy-proposal assistant design (zero custodial signing, zero paid inference without approval).
 
 ---

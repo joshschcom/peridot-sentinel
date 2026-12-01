@@ -436,4 +436,64 @@ contract MainnetSparkVaultTest is TapeOutOfflineHarness {
         vm.expectRevert(MainnetSparkVaultAdapter.InvalidVaultIdentity.selector);
         account.vaultPosition();
     }
+
+    /// @notice Explicitly verifies ChatGPT Section 4 requirement: granting BOTH deposit and redeem
+    /// to the same operator never overwrites, silently broadens, or resets the other grant.
+    function test07_SameOperatorDualGrantsNeverOverwriteBroadenOrResetEachOther() external {
+        usdc.mint(address(account), 5e6);
+        uint64 expDeposit = uint64(block.timestamp + 1 days);
+        uint64 expRedeem = uint64(block.timestamp + 2 days);
+
+        // 1. Grant VAULT_DEPOSIT first
+        account.setGrant(OPERATOR, address(vaultAdapter), account.VAULT_DEPOSIT(), address(usdc), 1_500_000, 2_000_000, expDeposit);
+        require(account.operatorCount() == 1);
+
+        // 2. Grant VAULT_REDEEM to the SAME operator with different limits & expiry
+        account.setGrant(OPERATOR, address(vaultAdapter), account.VAULT_REDEEM(), address(sparkVault), 1_000_000, 1_500_000, expRedeem);
+        require(account.operatorCount() == 1);
+
+        // Assert VAULT_DEPOSIT was NOT overwritten, broadened, or reset
+        (uint256 depMax, uint256 depRem, uint64 depExp) =
+            account.grants(OPERATOR, address(vaultAdapter), account.VAULT_DEPOSIT(), address(usdc));
+        (uint256 redMax, uint256 redRem, uint64 redExp) =
+            account.grants(OPERATOR, address(vaultAdapter), account.VAULT_REDEEM(), address(sparkVault));
+        require(depMax == 1_500_000 && depRem == 2_000_000 && depExp == expDeposit);
+        require(redMax == 1_000_000 && redRem == 1_500_000 && redExp == expRedeem);
+
+        // 3. Spending VAULT_DEPOSIT does NOT alter VAULT_REDEEM
+        vm.prank(OPERATOR);
+        uint256 mintedShares = account.depositToVault(1_000_000, 1_000_000, expDeposit);
+        require(mintedShares == 1_000_000);
+        (, depRem,) = account.grants(OPERATOR, address(vaultAdapter), account.VAULT_DEPOSIT(), address(usdc));
+        (, redRem,) = account.grants(OPERATOR, address(vaultAdapter), account.VAULT_REDEEM(), address(sparkVault));
+        require(depRem == 1_000_000 && redRem == 1_500_000);
+
+        // 4. Updating VAULT_DEPOSIT does NOT reset or broaden VAULT_REDEEM
+        account.setGrant(OPERATOR, address(vaultAdapter), account.VAULT_DEPOSIT(), address(usdc), 800_000, 1_200_000, expDeposit + 100);
+        (redMax, redRem, redExp) = account.grants(OPERATOR, address(vaultAdapter), account.VAULT_REDEEM(), address(sparkVault));
+        require(redMax == 1_000_000 && redRem == 1_500_000 && redExp == expRedeem);
+
+        // 5. Spending VAULT_REDEEM does NOT alter VAULT_DEPOSIT
+        vm.prank(OPERATOR);
+        uint256 redeemedAssets = account.redeemFromVault(500_000, 500_000, expRedeem);
+        require(redeemedAssets == 500_000);
+        (, depRem,) = account.grants(OPERATOR, address(vaultAdapter), account.VAULT_DEPOSIT(), address(usdc));
+        (, redRem,) = account.grants(OPERATOR, address(vaultAdapter), account.VAULT_REDEEM(), address(sparkVault));
+        require(depRem == 1_200_000 && redRem == 1_000_000);
+
+        // 6. Revoking VAULT_DEPOSIT leaves VAULT_REDEEM intact and active; revoking both drops operatorCount to 0
+        account.revokeGrant(OPERATOR, address(vaultAdapter), account.VAULT_DEPOSIT(), address(usdc));
+        require(account.operatorCount() == 1);
+        vm.prank(OPERATOR);
+        vm.expectRevert(MainnetVaultAccount.OperatorNotAuthorized.selector);
+        account.depositToVault(100_000, 100_000, expDeposit);
+
+        vm.prank(OPERATOR);
+        account.redeemFromVault(500_000, 500_000, expRedeem);
+        (, redRem,) = account.grants(OPERATOR, address(vaultAdapter), account.VAULT_REDEEM(), address(sparkVault));
+        require(redRem == 500_000);
+
+        account.revokeGrant(OPERATOR, address(vaultAdapter), account.VAULT_REDEEM(), address(sparkVault));
+        require(account.operatorCount() == 0);
+    }
 }

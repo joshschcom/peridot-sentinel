@@ -11,7 +11,9 @@ import { parseArgs } from 'node:util';
 import {
   createPublicClient,
   createWalletClient,
+  decodeEventLog,
   defineChain,
+  encodeAbiParameters,
   formatEther,
   getAddress,
   getContractAddress,
@@ -30,6 +32,7 @@ const { values } = parseArgs({
     packet: { type: 'string', default: 'evidence/release-20261130/contracts/mainnet-spark-p1-packet.json' },
     manifest: { type: 'string', default: 'packages/chain-config/expansion/deployments/mainnet-spark-vault-196.json' },
     out: { type: 'string', default: 'evidence/release-20261130/contracts/mainnet-spark-p1-deployment-196.json' },
+    'p1a-tx': { type: 'string' },
     broadcast: { type: 'boolean', default: false },
     'require-ready': { type: 'boolean', default: false },
   },
@@ -76,10 +79,66 @@ assert.equal(predicted.MainnetSparkVaultAdapter, getAddress(packet.proposalP1B_C
 assert.equal(predicted.MainnetVaultAccount, getAddress(packet.proposalP1B_ContractDeployment.predictedAddresses.MainnetVaultAccount));
 
 const cpuAbi = parseAbi([
+  'event TapedOut(uint256 indexed id, address indexed creator, uint32 nIn, uint32 nOut, uint32 nState, uint32 nGates)',
   'function nextId() view returns (uint256)',
   'function circuitInfo(uint256 id) view returns (uint32, uint32, uint32, uint32)',
   'function netlist(uint256 id) view returns (bytes)',
+  'function eval(uint256 id, bytes inputs) view returns (bytes)',
 ]);
+
+const BOUNDARY_PARITY_VECTORS = [
+  { label: 'DEPOSIT 0 bps', inputs: '0xf60000', expected: '0x01' },
+  { label: 'DEPOSIT 100 bps', inputs: '0xf66400', expected: '0x01' },
+  { label: 'DEPOSIT 101 bps deny', inputs: '0xf66500', expected: '0x00' },
+  { label: 'REDEEM 100 bps', inputs: '0xf76400', expected: '0x01' },
+  { label: 'REDEEM 101 bps deny', inputs: '0xf76500', expected: '0x00' },
+  { label: 'WITHDRAW 100 bps', inputs: '0xf86400', expected: '0x01' },
+  { label: 'WITHDRAW 101 bps deny', inputs: '0xf86500', expected: '0x00' },
+  { label: 'SWAP op=5 deny (isolation)', inputs: '0xf50000', expected: '0x00' },
+  { label: 'DEPOSIT missing check bit deny', inputs: '0xe60000', expected: '0x00' },
+  { label: 'DEPOSIT reserved bit 18 deny', inputs: '0xf60004', expected: '0x00' },
+];
+
+async function resolveConfirmedCircuitFromReceipt(hash) {
+  const [r1, r2] = await Promise.all([
+    primaryClient.getTransactionReceipt({ hash }),
+    secondaryClient.getTransactionReceipt({ hash }),
+  ]);
+  assert.equal(r1.status, 'success', `P1-A fabrication tx reverted (${hash})`);
+  assert.equal(r1.blockNumber, r2.blockNumber, 'Dual-RPC blockNumber mismatch on P1-A receipt');
+  assert.equal(r1.blockHash, r2.blockHash, 'Dual-RPC blockHash mismatch on P1-A receipt');
+
+  let confirmedId = null;
+  for (const log of r1.logs) {
+    if (getAddress(log.address) !== CPU_ADDR) continue;
+    try {
+      const ev = decodeEventLog({ abi: cpuAbi, data: log.data, topics: log.topics });
+      if (ev.eventName === 'TapedOut') {
+        assert.equal(ev.args.nIn, 20);
+        assert.equal(ev.args.nOut, 1);
+        assert.equal(ev.args.nState, 0);
+        assert.equal(ev.args.nGates, EXPECTED_GATES);
+        confirmedId = BigInt(ev.args.id);
+      }
+    } catch {}
+  }
+  assert(confirmedId !== null, `No CPU #410 TapedOut event found in P1-A receipt ${hash}`);
+
+  // Verify netlist + live native CPU #410 output parity across boundary vectors on both RPCs
+  for (const [label, client] of [[PRIMARY_RPC, primaryClient], [SECONDARY_RPC, secondaryClient]]) {
+    const [dims, nl] = await Promise.all([
+      client.readContract({ address: CPU_ADDR, abi: cpuAbi, functionName: 'circuitInfo', args: [confirmedId] }),
+      client.readContract({ address: CPU_ADDR, abi: cpuAbi, functionName: 'netlist', args: [confirmedId] }),
+    ]);
+    assert.deepEqual(dims, [20, 1, 0, EXPECTED_GATES], `${label}: circuitInfo mismatch for #${confirmedId}`);
+    assert.equal(keccak256(nl).toLowerCase(), EXPECTED_VAULT_NETLIST_HASH, `${label}: netlistHash mismatch for #${confirmedId}`);
+    for (const v of BOUNDARY_PARITY_VECTORS) {
+      const out = await client.readContract({ address: CPU_ADDR, abi: cpuAbi, functionName: 'eval', args: [confirmedId, v.inputs] });
+      assert.equal(out.toLowerCase(), v.expected, `${label}: parity failure on ${v.label} (got ${out}, expected ${v.expected})`);
+    }
+  }
+  return { confirmedId, receiptBlock: r1.blockNumber.toString(), receiptBlockHash: r1.blockHash };
+}
 const vaultPolicyAbi = parseAbi([
   'function circuitId() view returns (uint256)',
   'function NETLIST_HASH() view returns (bytes32)',
@@ -166,7 +225,7 @@ async function preflightCheck(client) {
   };
 }
 
-async function verifyDeploymentOnRpc(label, client, addrs) {
+async function verifyDeploymentOnRpc(label, client, addrs, confirmedCircuitId) {
   assert.equal(await client.getChainId(), 196, `${label}: wrong chainId`);
   const runtimeHashes = {};
   for (const [name, addr] of Object.entries(addrs)) {
@@ -193,7 +252,7 @@ async function verifyDeploymentOnRpc(label, client, addrs) {
   await client.readContract({ address: addrs.NativeVaultPolicy, abi: vaultPolicyAbi, functionName: 'enforceVault', args: [6, 15, 0] });
   await client.readContract({ address: addrs.MainnetSparkVaultAdapter, abi: vaultAdapterAbi, functionName: 'checkIdentity' });
 
-  assert.equal(BigInt(cid), EXPECTED_CIRCUIT_ID, `${label}: circuitId mismatch`);
+  assert.equal(BigInt(cid), confirmedCircuitId, `${label}: circuitId mismatch`);
   assert.equal(nlHash.toLowerCase(), EXPECTED_VAULT_NETLIST_HASH, `${label}: netlistHash mismatch`);
   assert.equal(getAddress(vAddr), SP_USDC, `${label}: spark vault mismatch`);
   assert.equal(getAddress(vAsset), USDC, `${label}: usdc mismatch`);
@@ -219,12 +278,22 @@ async function main() {
     return;
   }
 
-  // Strict broadcast guards
+  // Strict broadcast guards: NEVER deploy against an assumed circuit ID — derive strictly from finalized P1-A receipt!
   assert.equal(process.env.CONFIRM_SPARK_P1_DEPLOY, '1', 'Refusing mainnet broadcast without CONFIRM_SPARK_P1_DEPLOY=1');
-  assert(pre.circuit5Published, 'Refusing broadcast: CPU #410 circuit #5 (VAULT_POLICY_V1, 66 gates) is not fabricated on 196');
+  assert(values['p1a-tx'], 'Refusing broadcast without --p1a-tx <finalizedFabricationTxHash> to derive confirmed circuit ID');
+  const { confirmedId, receiptBlock, receiptBlockHash } = await resolveConfirmedCircuitFromReceipt(values['p1a-tx']);
   assert(pre.deployerCodeFree, 'Refusing broadcast: deployer is not code-free');
   assert(pre.nonceMatches, `Refusing broadcast: deployer nonce ${pre.deployerNonce} != ${EXPECTED_NONCE}`);
   assert(pre.balanceCoversCeiling, `Refusing broadcast: deployer balance ${pre.deployerBalanceOKB} OKB < ceiling ${pre.ceilingOKB} OKB`);
+
+  // Prepare deployment transactions binding to the ACTUAL receipt-derived circuit ID
+  const txList = p1bTxs.map((tx) => {
+    if (tx.id !== 'P1B_TX1_DEPLOY_NATIVE_VAULT_POLICY' || confirmedId === EXPECTED_CIRCUIT_ID) return tx;
+    const expectedTail = encodeAbiParameters([{ type: 'uint256' }], [EXPECTED_CIRCUIT_ID]).slice(2);
+    assert(tx.data.toLowerCase().endsWith(expectedTail), 'Unexpected NativeVaultPolicy constructor tail');
+    const actualTail = encodeAbiParameters([{ type: 'uint256' }], [confirmedId]).slice(2);
+    return { ...tx, data: tx.data.slice(0, -64) + actualTail };
+  });
 
   const keyFile = process.env.DEPLOYER_KEY_FILE || process.env.MAINNET_DEPLOYER_KEY_FILE;
   assert(keyFile, 'Set DEPLOYER_KEY_FILE (or MAINNET_DEPLOYER_KEY_FILE) to chmod-600 key file outside repo');
@@ -240,7 +309,7 @@ async function main() {
 
   const receipts = [];
   const deployed = {};
-  for (const tx of p1bTxs) {
+  for (const tx of txList) {
     const hash = await wallet.sendTransaction({
       data: tx.data,
       value: 0n,
@@ -273,8 +342,8 @@ async function main() {
 
   // Dual-RPC independent verification
   const [vPrimary, vSecondary] = await Promise.all([
-    verifyDeploymentOnRpc(PRIMARY_RPC, primaryClient, addrs),
-    verifyDeploymentOnRpc(SECONDARY_RPC, secondaryClient, addrs),
+    verifyDeploymentOnRpc(PRIMARY_RPC, primaryClient, addrs, confirmedId),
+    verifyDeploymentOnRpc(SECONDARY_RPC, secondaryClient, addrs, confirmedId),
   ]);
   assert.deepEqual(vPrimary.runtimeHashes, vSecondary.runtimeHashes, 'Dual-RPC runtime codehash mismatch!');
 
@@ -289,7 +358,9 @@ async function main() {
         deployedAtUtc: new Date().toISOString(),
         deployer: EXPECTED_DEPLOYER,
         owner: EXPECTED_OWNER,
-        vaultCircuitId: EXPECTED_CIRCUIT_ID.toString(),
+        p1aFabricationReceipt: { hash: values['p1a-tx'], block: receiptBlock, blockHash: receiptBlockHash },
+        vaultCircuitId: confirmedId.toString(),
+        nativeParityVectorsVerified: BOUNDARY_PARITY_VECTORS.length,
         contracts: addrs,
         dualRpcVerification: { primary: vPrimary, secondary: vSecondary },
         receipts,
@@ -299,11 +370,12 @@ async function main() {
     ) + '\n',
   );
 
-  // Update chain-config manifest to deployed
+  // Update chain-config manifest to deployed (keep public web writesEnabled=false for closed founder pilot!)
   const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
   manifest.status = 'deployed';
-  manifest.writesEnabled = true;
-  manifest.pinnedDependencies.tapeout.vaultCircuitId = EXPECTED_CIRCUIT_ID.toString();
+  manifest.writesEnabled = false;
+  manifest.pinnedDependencies.tapeout.vaultCircuitId = confirmedId.toString();
+  manifest.pinnedDependencies.tapeout.vaultPublicReceipt = values['p1a-tx'];
   manifest.contracts = addrs;
   manifest.deploymentEvidence = values.out;
   writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
