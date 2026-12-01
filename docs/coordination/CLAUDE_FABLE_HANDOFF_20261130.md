@@ -131,3 +131,19 @@ P1 Spark ERC-4626 execution is **LIVE AND DUAL-RPC VERIFIED ON X LAYER MAINNET (
   - **Mined Per-Call Grant Rejection (`BudgetExceeded`):** `0x4de0f0b622a7bf9f0f1eaa1275980bb420bab99f279f7e9e2815906223ce477e` (block `77,359,158`)
   - **Note for copy/disclosures:** Clearly distinguish model-selected deposit/redeem from deliberate adversarial rejection checks, and never claim sustainable yield or strategy profitability from a short deposit/redeem proof. Keep raw hashes/transcripts in Evidence and expandable views.
 - **Updated Capability Matrix:** `xlayer-196:spusdc` and `vault-allocation` are now promoted to `executable-mainnet-closed-pilot` in `@peridot/strategy-sdk/capabilities` (`packages/strategy-sdk/portfolio-capabilities.json`).
+
+---
+
+## 8. Sentinel Alpha & Continuous Automation UX Contract (Dec 1 Update)
+
+Gemini has extended `@peridot/strategy-sdk/portfolio` (`peridot.portfolio/v1`) and `@peridot/strategy-sdk/capabilities` with backward-compatible support for **Alpha Hunting** and **Continuous Automation**:
+
+- **New Schema & Capability Fields (`@peridot/strategy-sdk/portfolio` & `/capabilities`):**
+  - Optional `alphaAllocation` config inside `PortfolioConfig` (`maxCapitalDisplay`, `maxPositionSizeBps`, `allowedAssetIds`, `allowedChainIds`, all 8 `opportunityCategories`, `minTokenAgeHours`, `minExecutableLiquidityUsd`, `maxTopHolderConcentrationBps`, `maxExecutionLossBps`, `maxTurnoverBps`, `stopLossBps`, `takeProfitBps`, `executionMode`, mandatory `isolatedAccountRequired: true`).
+  - Extended `management.autonomyMode` (`manual | read-only | advisory-monitoring | approval-required | bounded-independent`) and separate `management.runtimeChoice` (`none | deterministic-runner | hosted-sentinel-ai | external-user-runtime | sentinel-hosted-byo-model`).
+  - Full architecture & 8 documentation topics: [ALPHA_HUNTING_AND_CONTINUOUS_AUTOMATION.md](../ALPHA_HUNTING_AND_CONTINUOUS_AUTOMATION.md).
+- **UI & Honesty Rules for Astra / Fable:**
+  1. **Zero Fabricated Market Data or Activity:** Never display placeholder trending tokens, fake smart-money alerts, or synthetic runner decisions. Show live verified Aave V3 (`2.74%` supply APY) & Spark `spUSDC` opportunities where RPC reads exist, and label unverified OKX Market API categories / Hosted AI runtime explicitly as **Planned** or **Unavailable**.
+  2. **Separate Permission Mode vs Runtime Status:** Clearly display both (a) on-chain permission status per account and (b) runner status (`next scheduled evaluation`, `executed / proposed / skipped / rejected` decision history). Never imply that connecting an MCP client starts continuous monitoring.
+  3. **Off-Chain Pause ≠ On-Chain Revocation:** Always show off-chain runner pause separately from confirmed per-account on-chain `revokeAllOperators()` status; never claim all agents are stopped until every affected account's revocation tx is confirmed.
+  4. **Risk & Stop-Loss Honesty:** Clearly state via concise `?` tooltips that risk scores are signals (not guarantees) and stop-loss rules are trigger signals (not guaranteed exits).

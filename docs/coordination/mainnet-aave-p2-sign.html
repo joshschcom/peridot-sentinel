@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peridot P2 Aave V3 USDC — Founder Signing (X Layer 196)</title>
+<style>
+  :root { --bg:#fff; --fg:#111; --muted:#666; --line:#ddd; --ok:#0a7a3b; --bad:#b00020; --warn:#8a5a00; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#111; --fg:#eee; --muted:#999; --line:#333; --ok:#4cc38a; --bad:#ff6b7f; --warn:#e0b050; } }
+  body { background:var(--bg); color:var(--fg); font:15px/1.5 system-ui, sans-serif; max-width:920px; margin:0 auto; padding:16px; }
+  h1 { font-size:20px; } code, .mono { font-family:ui-monospace, Menlo, monospace; font-size:13px; word-break:break-all; }
+  pre.err { white-space:pre-wrap; word-break:break-all; font:12px/1.4 ui-monospace, Menlo, monospace; padding:10px; border:1px solid var(--bad); border-radius:6px; margin:8px 0; }
+  .card { border:1px solid var(--line); border-radius:8px; padding:12px 14px; margin:12px 0; }
+  .muted { color:var(--muted); } .ok { color:var(--ok); } .bad { color:var(--bad); } .warn { color:var(--warn); }
+  button { font:inherit; padding:8px 14px; border-radius:6px; border:1px solid var(--fg); background:var(--fg); color:var(--bg); cursor:pointer; margin-right:6px; margin-top:4px; }
+  button:disabled { opacity:.35; cursor:not-allowed; }
+  dl { display:grid; grid-template-columns:max-content 1fr; gap:2px 12px; margin:8px 0; } dt { color:var(--muted); }
+  textarea { width:100%; min-height:130px; font-family:ui-monospace, Menlo, monospace; font-size:12px; background:var(--bg); color:var(--fg); border:1px solid var(--line); }
+</style>
+</head>
+<body>
+<h1>Peridot Sentinel P2 Aave V3 USDC: Founder Signing (X Layer 196)</h1>
+<p class="muted">Battle-tested OKX Wallet EIP-7702 + ERC-4337 EntryPoint v0.7 signing page for P2-A (fabricate 58-NAND <code>AAVE_LENDING_POLICY_V1</code> circuit #6 on CPU #410 using existing 143 unused NAND — 0 OKB NAND mint) and P2-B Founder Setup (fund 2.00 USDC, set <code>maxSupplyAssets</code> cap, grant restricted operator independent <code>AAVE_SUPPLY</code> + <code>AAVE_WITHDRAW</code> budgets). Every submitted hash is persisted to <code>localStorage</code> immediately before receipt polling.</p>
+
+<div class="card">
+  <b>1. Reviewed P2-A + P2-B Packet Integrity Check</b>
+  <div id="checkOut" class="muted">Loading reviewed JSON packets…</div>
+</div>
+
+<div class="card">
+  <b>2. Connect Founder Owner Wallet on X Layer Mainnet (196)</b>
+  <p><button id="connect" disabled>Connect OKX / EIP-1193 Wallet</button></p>
+  <div id="acct" class="muted"></div>
+</div>
+
+<div class="card">
+  <b>3. Proposal P2-A — Fabricate Dedicated 58-NAND AAVE_LENDING_POLICY_V1 Circuit (#6) on CPU #410</b>
+  <p class="muted">Burns 58 of your 143 unused NAND (85 remaining, <b>0 OKB</b> NAND mint). Pays <code>0.0013 OKB</code> TapeOut fee. Verifies <code>TapedOut</code> event and CPU #410 <code>nextId</code>.</p>
+  <div id="p2a"></div>
+</div>
+
+<div class="card">
+  <b>4. On-Chain P2-B Deployment Verification Gate</b>
+  <p class="muted">After P2-A succeeds, the orchestrator runs <code>deploy-aave-p2.mjs --broadcast --p2a-tx &lt;hash&gt;</code> from dedicated deployer <code>0x3666…3914</code> (existing 0.000835 OKB, <b>0 extra deployer funding</b>). Click Verify below to confirm all 3 contracts and <code>owner() == your wallet</code> before funding unlocks.</p>
+  <p><button id="verifyDeploy" disabled>Verify P2-B Contracts On-Chain</button></p>
+  <div id="deployGate" class="muted">Waiting for P2-B deployment verification…</div>
+</div>
+
+<div class="card">
+  <b>5. Proposal P2-B Founder Setup — Fund 2.00 USDC, Set Supply Limit &amp; Scoped Operator Grants</b>
+  <p class="muted">Unlocks <b>only after</b> all 3 P2-B contracts are verified on-chain with your wallet as immutable <code>owner</code>.</p>
+  <div id="p2b"></div>
+</div>
+
+<div class="card">
+  <b>6. P2 Closeout &amp; Emergency Controls (Always Available Once Deployed)</b>
+  <p class="muted">O(1) emergency revocation and full owner recovery (both <code>exitATokens(all)</code> and <code>withdraw(USDC, all)</code> work even during a TapeOut CPU #410 or adapter outage).</p>
+  <div id="recovery" class="muted">Connect owner wallet and verify deployment to enable controls.</div>
+</div>
+
+<div class="card">
+  <b>7. Public Receipts (Copy to Orchestrator)</b>
+  <textarea id="hashes" readonly></textarea>
+</div>
+
+<script>
+const P2A_URL = "../../evidence/release-20261130/contracts/tapeout-aave-circuit-proposal-196.json";
+const P2_PACKET_URL = "../../evidence/release-20261130/contracts/mainnet-aave-packet.json";
+const ENTRYPOINT_V07 = "0x0000000071727de22e5e9d8baf0edac6f37da032";
+const USER_OP_EVENT = "0x49628fd1471006c1482da88028e9ce4dbb080b815c9b0344d39e5a8e6ec1419f";
+const CPU_410 = "0x423446eefaa885b804c7bd9b0bdd130ce2ee00b5";
+const EXPLORER_TX = "https://www.okx.com/web3/explorer/xlayer/tx/";
+const EXPLORER_ADDR = "https://www.okx.com/web3/explorer/xlayer/address/";
+
+const KNOWN_SELECTORS = {
+  "0x08c379a0": "Error(string)",
+  "0x4e487b71": "Panic(uint256)",
+  "0x596dcdb8": "OwnerOnly()",
+  "0xc52a9bd3": "InvalidConfiguration()",
+  "0xc3a55c98": "UnsupportedChain(uint256)",
+  "0xb2f0dc1f": "IdentityMismatch()",
+  "0x4812982a": "InvalidCircuit()",
+  "0x271a26f1": "InvalidContext()",
+  "0x5366d2ef": "AavePolicyDenied()",
+  "0x8e0621b4": "AaveEvaluationFailed()",
+  "0x34dba942": "InvalidAaveIdentity()",
+  "0xf8e6c23a": "ReserveUnavailable()",
+  "0x4fe69b4e": "SupplyLimitExceeded()",
+  "0xa4ab47a8": "AaveBounds()",
+  "0x50b2c4e1": "BudgetExceeded()",
+  "0x2e430953": "OperatorNotAuthorized()",
+  "0xb2861d8f": "OperatorExpired()",
+  "0x1ab7da6b": "DeadlineExpired()",
+  "0xf8b3bb61": "InsufficientInput()",
+  "0x16d8955a": "UnexpectedSettlement()",
+  "0x8199f5f3": "SlippageExceeded()",
+  "0x919d5c6e": "AdapterChanged()",
+  "0x63ee02d4": "TokenOperationFailed()",
+  "0x6893f052": "InvalidGrant()",
+  "0x2c5211c6": "InvalidAmount()",
+  "0xc891add2": "InvalidAsset()",
+  "0xe1bcc005": "ReentrantOperation()",
+};
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
+const bytesOf = (h) => (!h || h === "0x") ? new Uint8Array() : new Uint8Array(h.slice(2).match(/../g).map((x) => parseInt(x, 16)));
+const okb = (wei) => (Number(BigInt(wei)) / 1e18).toFixed(6);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const padTopicAddr = (addr) => "0x000000000000000000000000" + addr.toLowerCase().replace(/^0x/, "");
+const padUint256 = (v) => BigInt(v).toString(16).padStart(64, "0");
+
+const store = {
+  getObj(k) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch { return null; } },
+  setObj(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
+
+function formatWalletError(err) {
+  const details = {
+    code: err?.code ?? err?.error?.code ?? err?.cause?.code ?? null,
+    message: err?.message ?? err?.shortMessage ?? err?.error?.message ?? null,
+    reason: err?.reason ?? null,
+    data: err?.data ?? err?.error?.data ?? err?.cause?.data ?? null,
+  };
+  let decoded = null;
+  const hexData = typeof details.data === "string"
+    ? details.data
+    : (typeof details.data?.data === "string"
+        ? details.data.data
+        : (typeof details.data?.originalError?.data === "string" ? details.data.originalError.data : null));
+  if (hexData && /^0x[0-9a-f]{8,}/i.test(hexData)) {
+    const sel = hexData.slice(0, 10).toLowerCase();
+    decoded = KNOWN_SELECTORS[sel] ? `${KNOWN_SELECTORS[sel]} (${sel})` : `Unknown selector ${sel}`;
+  }
+  let rawJson = "";
+  try { rawJson = JSON.stringify(err, Object.getOwnPropertyNames(err || {}), 2); } catch { rawJson = String(err); }
+  const summary = [details.code != null ? `code=${details.code}` : null, details.message, decoded ? `decoded=${decoded}` : null].filter(Boolean).join(" | ") || "Unknown wallet error";
+  return { summary, rawJson };
+}
+
+let p2aProposal = null, packet = null, account = null, provider = null, contractsVerified = false;
+const txKey = (id) => `aavep2:v1:${packet.provenance.gitCommit.slice(0, 10)}:${id}`;
+
+async function loadAndVerify() {
+  try {
+    const [r1, r2] = await Promise.all([fetch(P2A_URL, { cache: "no-store" }), fetch(P2_PACKET_URL, { cache: "no-store" })]);
+    if (!r1.ok) throw Error(`HTTP ${r1.status} loading P2-A proposal`);
+    if (!r2.ok) throw Error(`HTTP ${r2.status} loading P2 packet`);
+    const prop = await r1.json();
+    const pkt = await r2.json();
+    if (prop.schema !== "peridot-tapeout-aave-circuit-proposal-v1") throw Error("Unexpected P2-A schema");
+    if (pkt.schema !== "peridot-mainnet-aave-p2-packet-v1") throw Error("Unexpected P2 packet schema");
+    if (prop.chainId !== 196 || pkt.chainId !== 196) throw Error("Expected chainId 196");
+    if (prop.circuit.netlistHash !== pkt.proposalP2A_TapeOutCircuitFabrication.netlistHash) throw Error("AAVE_LENDING_POLICY_V1 netlistHash mismatch between P2-A and packet");
+
+    const allEnvelopes = [
+      pkt.proposalP2A_TapeOutCircuitFabrication.transaction,
+      ...pkt.proposalP2B_ContractDeployment.transactions,
+      ...pkt.proposalP2C_FounderFundingAndGrants.transactions,
+    ];
+    for (const tx of allEnvelopes) {
+      const digest = hex(await crypto.subtle.digest("SHA-256", bytesOf(tx.data)));
+      if (digest !== tx.dataSha256) throw Error(`SHA-256 mismatch on ${tx.id}`);
+      if (tx.chainId !== "0xc4" || tx.type !== "0x2") throw Error(`Invalid envelope header on ${tx.id}`);
+    }
+    p2aProposal = prop;
+    packet = pkt;
+    const p = pkt.proposalP2B_ContractDeployment.predictedAddresses;
+    const a = pkt.aaveV3LiveInspection;
+    $("checkOut").innerHTML =
+      `<span class="ok">Both packets verified (${allEnvelopes.length} envelopes, SHA-256 matched, 58-NAND AAVE_LENDING_POLICY_V1 netlist matched).</span>` +
+      `<dl><dt>Git Commit</dt><dd class="mono">${pkt.provenance.gitCommit}</dd>` +
+      `<dt>Founder Owner</dt><dd class="mono">${pkt.actors.founder.address} (143 unused NAND -> 85 after P2-A)</dd>` +
+      `<dt>Dedicated Deployer</dt><dd class="mono">${pkt.actors.deployer.address} (existing ${pkt.actors.deployer.liveOkb} OKB — 0 top-up needed)</dd>` +
+      `<dt>Restricted Operator</dt><dd class="mono">${pkt.actors.restrictedOperator.address}</dd>` +
+      `<dt>Predicted AavePolicy (#6)</dt><dd class="mono">${p.NativeAavePolicy}</dd>` +
+      `<dt>Predicted AaveV3Adapter</dt><dd class="mono">${p.MainnetAaveV3Adapter}</dd>` +
+      `<dt>Predicted AaveAccount</dt><dd class="mono">${p.MainnetAaveAccount}</dd>` +
+      `<dt>Aave V3 USDC Pool</dt><dd class="mono">${a.pool} (aToken ${a.aTokenSymbol}: ${a.aToken}, supply APY ${a.supplyApyPct}%, zero borrowing)</dd></dl>`;
+    $("connect").disabled = false;
+    render();
+  } catch (e) {
+    $("checkOut").innerHTML = `<span class="bad">Refusing packet: ${esc(e.message || e)}</span>`;
+  }
+}
+
+async function connect() {
+  provider = window.okxwallet || window.ethereum;
+  if (!provider) { $("acct").innerHTML = `<span class="bad">No EIP-1193 browser wallet found.</span>`; return; }
+  try {
+    [account] = await provider.request({ method: "eth_requestAccounts" });
+    try { await provider.request({ method: "wallet_switchEthereumChain", params: [{ chainId: "0xc4" }] }); }
+    catch (e) {
+      if (e && e.code === 4902) {
+        await provider.request({ method: "wallet_addEthereumChain", params: [{ chainId: "0xc4", chainName: "X Layer Mainnet", nativeCurrency: { name: "OKB", symbol: "OKB", decimals: 18 }, rpcUrls: ["https://rpc.xlayer.tech"], blockExplorerUrls: ["https://www.okx.com/web3/explorer/xlayer"] }] });
+      } else throw e;
+    }
+    const chain = await provider.request({ method: "eth_chainId" });
+    if (chain !== "0xc4") throw Error(`Wrong chain ${chain}; expected 0xc4 (196)`);
+    if (account.toLowerCase() !== packet.actors.founder.address.toLowerCase()) {
+      throw Error(`Connected ${account} != expected founder ${packet.actors.founder.address}`);
+    }
+    const bal = BigInt(await provider.request({ method: "eth_getBalance", params: [account, "latest"] }));
+    const usdcBalHex = await provider.request({
+      method: "eth_call",
+      params: [{ to: packet.aaveV3LiveInspection.usdc, data: "0x70a08231" + account.toLowerCase().slice(2).padStart(64, "0") }, "latest"],
+    });
+    const usdcBal = Number(BigInt(usdcBalHex || "0x0")) / 1e6;
+    $("acct").innerHTML =
+      `Founder <span class="mono">${account}</span> on X Layer 196 | OKB: <b>${okb(bal)} OKB</b> | USDC: <b>${usdcBal.toFixed(6)} USDC</b>` +
+      (usdcBal >= 2 ? ` <span class="ok">(covers 2.00 USDC P2-B funding)</span>` : ` <span class="warn">(need >= 2.00 USDC before Step B1)</span>`);
+    $("verifyDeploy").disabled = false;
+    await verifyDeployedContracts();
+  } catch (e) {
+    const f = formatWalletError(e);
+    $("acct").innerHTML = `<span class="bad">${esc(f.summary)}</span><pre class="err">${esc(f.rawJson)}</pre>`;
+  }
+}
+
+async function verifyDeployedContracts() {
+  if (!provider || !packet) return;
+  const gate = $("deployGate");
+  gate.innerHTML = "Checking CPU #410 circuit and predicted P2-B Aave contracts on X Layer 196…";
+  try {
+    const p = packet.proposalP2B_ContractDeployment.predictedAddresses;
+    for (const [name, addr] of Object.entries(p)) {
+      const code = await provider.request({ method: "eth_getCode", params: [addr, "latest"] });
+      if (!code || code === "0x") {
+        contractsVerified = false;
+        gate.innerHTML = `<span class="warn">Not yet deployed:</span> ${name} has no runtime code at <span class="mono">${addr}</span>. Complete P2-A, let the orchestrator run <code>deploy-aave-p2.mjs --broadcast --p2a-tx &lt;hash&gt;</code>, then click Verify.`;
+        render();
+        return;
+      }
+    }
+    const callAddr = async (to, sel) => {
+      const res = await provider.request({ method: "eth_call", params: [{ to, data: sel }, "latest"] });
+      return "0x" + res.slice(-40).toLowerCase();
+    };
+    const acctAddr = p.MainnetAaveAccount;
+    const liveOwner = await callAddr(acctAddr, "0x8da5cb5b"); // owner()
+    if (liveOwner !== packet.actors.founder.address.toLowerCase()) {
+      contractsVerified = false;
+      gate.innerHTML = `<span class="bad">REFUSING TO UNLOCK FUNDING:</span> owner() is ${liveOwner}, expected ${packet.actors.founder.address}`;
+      render();
+      return;
+    }
+    contractsVerified = true;
+    gate.innerHTML = `<span class="ok">ALL 3 P2-B CONTRACTS VERIFIED ON X LAYER 196</span> — <code>owner() == ${packet.actors.founder.address}</code> on <a class="mono" href="${EXPLORER_ADDR}${acctAddr}" target="_blank" rel="noopener">${acctAddr}</a>. Founder Setup unlocked.`;
+    render();
+  } catch (e) {
+    contractsVerified = false;
+    const f = formatWalletError(e);
+    gate.innerHTML = `<span class="bad">${esc(f.summary)}</span><pre class="err">${esc(f.rawJson)}</pre>`;
+    render();
+  }
+}
+
+async function verifyReceipt(tx, r, acct) {
+  if (r.status !== "0x1") return { ok: false, reason: `Transaction reverted (status ${r.status})` };
+  const acctLower = acct.toLowerCase();
+  const direct = (r.from || "").toLowerCase() === acctLower;
+  const viaEntryPoint = (r.to || "").toLowerCase() === ENTRYPOINT_V07;
+  if (!direct && !viaEntryPoint) return { ok: false, reason: `Unexpected outer sender ${r.from} / target ${r.to}` };
+
+  let note = direct ? "Verified direct EOA transaction" : "";
+  if (viaEntryPoint) {
+    const acctTopic = padTopicAddr(acctLower);
+    const uo = (r.logs || []).find((l) =>
+      (l.address || "").toLowerCase() === ENTRYPOINT_V07 &&
+      Array.isArray(l.topics) && l.topics[0] === USER_OP_EVENT &&
+      (l.topics[2] || "").toLowerCase() === acctTopic
+    );
+    if (!uo) return { ok: false, reason: "EntryPoint v0.7 receipt missing UserOperationEvent for founder" };
+    const successWord = (uo.data || "").slice(2 + 64, 2 + 128);
+    if (BigInt("0x" + (successWord || "0")) !== 1n) return { ok: false, reason: "ERC-4337 inner UserOperation failed (success=false)" };
+    note = "Verified via ERC-4337 EntryPoint v0.7 (UserOperationEvent success=true)";
+  }
+  if (tx.id === "P2A_FABRICATE_AAVE_LENDING_POLICY_V1") {
+    const cpuLog = (r.logs || []).find((l) => (l.address || "").toLowerCase() === CPU_410);
+    if (!cpuLog) return { ok: false, reason: "Missing TapeOut CPU #410 log (TapedOut) in receipt" };
+    const nextIdHex = await provider.request({ method: "eth_call", params: [{ to: CPU_410, data: "0x61b8ce8c" }, "latest"] });
+    note += ` | CPU #410 nextId=${BigInt(nextIdHex || "0x0").toString()}`;
+  }
+  return { ok: true, note };
+}
+
+function renderCard(tx, prefix, enabled) {
+  const rec = store.getObj(txKey(tx.id));
+  const div = document.createElement("div");
+  div.className = "card";
+  let statusHtml = "";
+  if (rec) {
+    const link = `<a class="mono" href="${EXPLORER_TX}${rec.hash}" target="_blank" rel="noopener">${rec.hash}</a>`;
+    if (rec.state === "confirmed") statusHtml = `<span class="ok">Confirmed:</span> ${link}<br><span class="muted">${esc(rec.note || "")}</span>`;
+    else if (rec.state === "pending") statusHtml = `<span class="warn">Submitted (awaiting receipt — DO NOT RESEND):</span> ${link}`;
+    else statusHtml = `<span class="bad">Submitted &amp; locked (DO NOT RESEND):</span> ${link}<br><span class="bad">${esc(rec.note || "")}</span>`;
+  }
+  div.innerHTML =
+    `<b>${prefix}: ${esc(tx.label)}</b>` +
+    `<dl><dt>To</dt><dd class="mono">${tx.to}</dd>` +
+    `<dt>Value</dt><dd>${okb(tx.value)} OKB</dd>` +
+    `<dt>Gas Limit</dt><dd>${BigInt(tx.gas).toString()} | maxFee ${Number(BigInt(tx.maxFeePerGas))/1e9} gwei</dd>` +
+    `<dt>Data SHA-256</dt><dd class="mono">${tx.dataSha256}</dd></dl>` +
+    `<div id="st_${tx.id}">${statusHtml}</div>`;
+  if (!rec) {
+    const btn = document.createElement("button");
+    btn.textContent = `Sign & Send ${prefix}`;
+    btn.disabled = !enabled;
+    btn.onclick = () => sendTx(tx, btn);
+    div.appendChild(btn);
+  } else if (rec.state === "pending" && account) {
+    const btn = document.createElement("button");
+    btn.textContent = `Re-check receipt for ${prefix}`;
+    btn.onclick = () => pollAndVerify(tx, rec.hash, btn);
+    div.appendChild(btn);
+  }
+  return div;
+}
+
+function render() {
+  if (!packet) return;
+  const lines = [];
+  const p2a = $("p2a"), p2b = $("p2b");
+  p2a.innerHTML = "";
+  p2b.innerHTML = "";
+
+  const txA = packet.proposalP2A_TapeOutCircuitFabrication.transaction;
+  const recA = store.getObj(txKey(txA.id));
+  if (recA && recA.hash) lines.push(`${txA.id}=${recA.hash}${recA.state !== "confirmed" ? ` # ${recA.state}` : ""}`);
+  p2a.appendChild(renderCard(txA, "P2-A", Boolean(account)));
+
+  const setupTxs = packet.proposalP2C_FounderFundingAndGrants.transactions;
+  setupTxs.forEach((tx, idx) => {
+    const rec = store.getObj(txKey(tx.id));
+    if (rec && rec.hash) lines.push(`${tx.id}=${rec.hash}${rec.state !== "confirmed" ? ` # ${rec.state}` : ""}`);
+    const prevDone = idx === 0 ? true : (store.getObj(txKey(setupTxs[idx - 1].id))?.state === "confirmed");
+    p2b.appendChild(renderCard(tx, `Step B${idx + 1}`, Boolean(account && contractsVerified && prevDone)));
+  });
+
+  $("hashes").value = lines.join("\n");
+
+  const acctAddr = packet.proposalP2B_ContractDeployment.predictedAddresses.MainnetAaveAccount;
+  $("recovery").innerHTML =
+    `<dl><dt>MainnetAaveAccount</dt><dd class="mono">${acctAddr}</dd></dl>` +
+    `<button id="btnRevoke" ${account && contractsVerified ? "" : "disabled"}>Emergency revokeAllOperators()</button>` +
+    `<button id="btnExitATokens" ${account && contractsVerified ? "" : "disabled"}>Owner exitATokens(all)</button>` +
+    `<button id="btnWithdrawUsdc" ${account && contractsVerified ? "" : "disabled"}>Owner withdraw(USDC, all)</button>` +
+    `<div id="recSt" style="margin-top:8px"></div>`;
+  $("btnRevoke").onclick = sendEmergencyRevoke;
+  $("btnExitATokens").onclick = sendExitAllATokens;
+  $("btnWithdrawUsdc").onclick = sendWithdrawAllUsdc;
+}
+
+async function pollAndVerify(tx, hash, btn) {
+  if (btn) btn.disabled = true;
+  try {
+    let r = null;
+    for (let t = 0; t < 120 && !r; t++) {
+      r = await provider.request({ method: "eth_getTransactionReceipt", params: [hash] });
+      if (!r) await sleep(2000);
+    }
+    if (!r) { store.setObj(txKey(tx.id), { hash, state: "pending", note: "Pending; click Re-check (do not resend)" }); render(); return; }
+    const v = await verifyReceipt(tx, r, account);
+    if (!v.ok) { store.setObj(txKey(tx.id), { hash, state: "needs-review", note: `${v.reason}. Hash preserved.` }); render(); return; }
+    store.setObj(txKey(tx.id), { hash, state: "confirmed", note: v.note });
+    render();
+  } catch (e) {
+    const f = formatWalletError(e);
+    store.setObj(txKey(tx.id), { hash, state: "needs-review", note: `Receipt error: ${f.summary}` });
+    render();
+  }
+}
+
+async function sendTx(tx, btn) {
+  btn.disabled = true;
+  const st = $("st_" + tx.id);
+  try {
+    if (store.getObj(txKey(tx.id))) { render(); return; }
+    const chain = await provider.request({ method: "eth_chainId" });
+    if (chain !== "0xc4") throw Error("Wallet left X Layer 196");
+    st.textContent = "Waiting for wallet confirmation…";
+    const params = { from: account, to: tx.to, value: tx.value, gas: tx.gas, maxFeePerGas: tx.maxFeePerGas, maxPriorityFeePerGas: tx.maxPriorityFeePerGas, type: "0x2" };
+    if (tx.data && tx.data !== "0x") params.data = tx.data;
+    const hash = await provider.request({ method: "eth_sendTransaction", params: [params] });
+    // Persist hash IMMEDIATELY before receipt polling.
+    store.setObj(txKey(tx.id), { hash, state: "pending", note: "Submitted; waiting for on-chain receipt…" });
+    render();
+    await pollAndVerify(tx, hash, null);
+  } catch (e) {
+    if (!store.getObj(txKey(tx.id))) {
+      const f = formatWalletError(e);
+      st.innerHTML = `<span class="bad">${esc(f.summary)}</span><pre class="err">${esc(f.rawJson)}</pre>`;
+      btn.disabled = false;
+    } else render();
+  }
+}
+
+async function sendEmergencyRevoke() {
+  const st = $("recSt");
+  try {
+    const r = packet.emergencyAndRecovery.revokeAllOperators;
+    const hash = await provider.request({ method: "eth_sendTransaction", params: [{ from: account, to: r.to, value: "0x0", data: r.data, gas: r.gas, maxFeePerGas: "0x2faf080", maxPriorityFeePerGas: "0x1", type: "0x2" }] });
+    st.innerHTML = `<span class="ok">revokeAllOperators sent:</span> <a class="mono" href="${EXPLORER_TX}${hash}" target="_blank" rel="noopener">${hash}</a>`;
+  } catch (e) { const f = formatWalletError(e); st.innerHTML = `<span class="bad">${esc(f.summary)}</span><pre class="err">${esc(f.rawJson)}</pre>`; }
+}
+
+async function sendExitAllATokens() {
+  const st = $("recSt");
+  try {
+    const acctAddr = packet.proposalP2B_ContractDeployment.predictedAddresses.MainnetAaveAccount;
+    const aToken = packet.aaveV3LiveInspection.aToken;
+    const balHex = await provider.request({ method: "eth_call", params: [{ to: aToken, data: "0x70a08231" + acctAddr.toLowerCase().slice(2).padStart(64, "0") }, "latest"] });
+    const bal = BigInt(balHex || "0x0");
+    if (bal === 0n) { st.innerHTML = `<span class="warn">Account holds 0 aXlrUSDC — nothing to exit.</span>`; return; }
+    const data = packet.emergencyAndRecovery.exitATokensSelector + padUint256(bal);
+    const hash = await provider.request({ method: "eth_sendTransaction", params: [{ from: account, to: acctAddr, value: "0x0", data, gas: "0x35b60", maxFeePerGas: "0x2faf080", maxPriorityFeePerGas: "0x1", type: "0x2" }] });
+    st.innerHTML = `<span class="ok">exitATokens(${bal}) sent:</span> <a class="mono" href="${EXPLORER_TX}${hash}" target="_blank" rel="noopener">${hash}</a>`;
+  } catch (e) { const f = formatWalletError(e); st.innerHTML = `<span class="bad">${esc(f.summary)}</span><pre class="err">${esc(f.rawJson)}</pre>`; }
+}
+
+async function sendWithdrawAllUsdc() {
+  const st = $("recSt");
+  try {
+    const acctAddr = packet.proposalP2B_ContractDeployment.predictedAddresses.MainnetAaveAccount;
+    const usdc = packet.aaveV3LiveInspection.usdc;
+    const balHex = await provider.request({ method: "eth_call", params: [{ to: usdc, data: "0x70a08231" + acctAddr.toLowerCase().slice(2).padStart(64, "0") }, "latest"] });
+    const bal = BigInt(balHex || "0x0");
+    if (bal === 0n) { st.innerHTML = `<span class="warn">Account holds 0 USDC — nothing to withdraw.</span>`; return; }
+    const data = packet.emergencyAndRecovery.withdrawSelector + usdc.toLowerCase().slice(2).padStart(64, "0") + padUint256(bal);
+    const hash = await provider.request({ method: "eth_sendTransaction", params: [{ from: account, to: acctAddr, value: "0x0", data, gas: "0x1adb0", maxFeePerGas: "0x2faf080", maxPriorityFeePerGas: "0x1", type: "0x2" }] });
+    st.innerHTML = `<span class="ok">withdraw(USDC, ${bal}) sent:</span> <a class="mono" href="${EXPLORER_TX}${hash}" target="_blank" rel="noopener">${hash}</a>`;
+  } catch (e) { const f = formatWalletError(e); st.innerHTML = `<span class="bad">${esc(f.summary)}</span><pre class="err">${esc(f.rawJson)}</pre>`; }
+}
+
+$("connect").onclick = connect;
+$("verifyDeploy").onclick = verifyDeployedContracts;
+loadAndVerify();
+</script>
+</body>
+</html>

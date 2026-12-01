@@ -143,4 +143,38 @@ test('authoritative capability matrix covers all 8 asset categories, 9 activatio
   assert.equal(byoAi?.embedsMcpOnboarding, true)
   assert.equal(hostedAi?.embedsMcpOnboarding, false)
   assert.equal(hostedAi?.status, 'planned')
+  assert.equal(PORTFOLIO_CAPABILITIES.runtimeChoices.length, 5)
+  assert.equal(PORTFOLIO_CAPABILITIES.alphaOpportunityCategories.length, 8)
+})
+
+test('validates optional Alpha allocation, enforces isolatedAccountRequired, and blocks autonomous unknown-token execution', () => {
+  const withAlpha = structuredClone(VALID_MAINNET_DRAFT)
+  withAlpha.management.runtimeChoice = 'external-user-runtime'
+  withAlpha.alphaAllocation = {
+    enabled: true,
+    maxCapitalDisplay: '25.00',
+    maxPositionSizeBps: 2500,
+    allowedAssetIds: ['xlayer-196:usdc', 'xlayer-196:wokb'],
+    allowedChainIds: [196],
+    opportunityCategories: ['trending-tokens', 'lending-opportunities'],
+    minTokenAgeHours: 72,
+    minExecutableLiquidityUsd: 100000,
+    maxTopHolderConcentrationBps: 1500,
+    maxExecutionLossBps: 100,
+    maxTurnoverBps: 2000,
+    stopLossBps: 500,
+    takeProfitBps: 1500,
+    executionMode: 'bounded-independent',
+    isolatedAccountRequired: true,
+  }
+  const validated = validatePortfolioConfig(withAlpha)
+  const report = evaluatePortfolioFeasibility(validated, 'mainnet')
+  assert.equal(report.canExecuteNow, false)
+  assert.ok(report.plannedComponents.some((c) => c.includes('newly discovered/unverified tokens')))
+  assert.ok(report.disclosures.some((d) => d.includes('not guaranteed execution prices')))
+  assert.ok(report.disclosures.some((d) => d.includes('does not automatically establish continuous monitoring')))
+
+  const nonIsolated = structuredClone(withAlpha)
+  nonIsolated.alphaAllocation.isolatedAccountRequired = false
+  assert.throws(() => validatePortfolioConfig(nonIsolated), /isolatedAccountRequired must be true/)
 })

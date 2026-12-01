@@ -123,7 +123,8 @@
       "required": ["method", "autonomyMode", "permissionDurationHours", "operationIntents"],
       "properties": {
         "method": { "type": "string", "enum": ["hosted-ai", "byo-ai", "rule-based", "manual"] },
-        "autonomyMode": { "type": "string", "enum": ["read-only", "approval-required", "bounded-independent"] },
+        "autonomyMode": { "type": "string", "enum": ["manual", "read-only", "advisory-monitoring", "approval-required", "bounded-independent"] },
+        "runtimeChoice": { "type": "string", "enum": ["none", "deterministic-runner", "hosted-sentinel-ai", "external-user-runtime", "sentinel-hosted-byo-model"] },
         "permissionDurationHours": { "type": "integer", "minimum": 0, "maximum": 720 },
         "operationIntents": {
           "type": "array",
@@ -173,6 +174,58 @@
             "expiryUnix": { "type": "integer", "minimum": 1700000000 }
           }
         }
+      }
+    },
+    "alphaAllocation": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": [
+        "enabled",
+        "maxCapitalDisplay",
+        "maxPositionSizeBps",
+        "allowedAssetIds",
+        "allowedChainIds",
+        "opportunityCategories",
+        "minTokenAgeHours",
+        "minExecutableLiquidityUsd",
+        "maxTopHolderConcentrationBps",
+        "maxExecutionLossBps",
+        "maxTurnoverBps",
+        "executionMode",
+        "isolatedAccountRequired"
+      ],
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "maxCapitalDisplay": { "type": "string", "pattern": "^[0-9]+(\\.[0-9]{1,2})?$" },
+        "maxPositionSizeBps": { "type": "integer", "minimum": 50, "maximum": 10000 },
+        "allowedAssetIds": { "type": "array", "maxLength": 20, "items": { "type": "string", "minLength": 3, "maxLength": 64 } },
+        "allowedChainIds": { "type": "array", "maxLength": 6, "items": { "type": "integer", "enum": [196, 1952, 1, 501] } },
+        "opportunityCategories": {
+          "type": "array",
+          "maxLength": 8,
+          "items": {
+            "type": "string",
+            "enum": [
+              "trending-tokens",
+              "new-tokens",
+              "volume-liquidity-changes",
+              "smart-money-activity",
+              "lending-opportunities",
+              "yield-vault-opportunities",
+              "portfolio-allocation-opportunities",
+              "financial-risk-events"
+            ]
+          }
+        },
+        "minTokenAgeHours": { "type": "integer", "minimum": 0, "maximum": 87600 },
+        "minExecutableLiquidityUsd": { "type": "integer", "minimum": 0, "maximum": 1000000000 },
+        "maxTopHolderConcentrationBps": { "type": "integer", "minimum": 100, "maximum": 10000 },
+        "maxExecutionLossBps": { "type": "integer", "minimum": 1, "maximum": 500 },
+        "maxTurnoverBps": { "type": "integer", "minimum": 0, "maximum": 10000 },
+        "stopLossBps": { "type": ["integer", "null"], "minimum": 50, "maximum": 9500 },
+        "takeProfitBps": { "type": ["integer", "null"], "minimum": 50, "maximum": 100000 },
+        "executionMode": { "type": "string", "enum": ["read-only", "approval-required", "bounded-independent"] },
+        "isolatedAccountRequired": { "const": true }
       }
     },
     "activationState": {

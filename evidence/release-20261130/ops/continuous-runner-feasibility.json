@@ -1,0 +1,125 @@
+{
+  "schema": "peridot.continuous-runner-feasibility/v1",
+  "label": "ARCHITECTURE-AND-FEASIBILITY-AUDIT",
+  "auditedAtUtc": "2026-12-01T13:19:00.000Z",
+  "safetyCompliance": {
+    "mainnetTransactionsSent": 0,
+    "testnetTransactionsSent": 0,
+    "secretsPrintedOrLogged": false
+  },
+  "existingContinuousInfrastructure": {
+    "keeperService": {
+      "directory": "services/keeper/",
+      "files": ["src/config.ts", "src/worker.ts", "src/service.ts", "src/activity.ts", "src/once.ts"],
+      "provenOnTestnet1952": {
+        "evidenceFile": "evidence/testnet/keeper-auto-repay-1952.json",
+        "txHash": "0x38cb05f18271aae2cc7cb6e40e783f039ff267d72478a64cc92d792de76f5a77",
+        "block": 47161960,
+        "account": "0xAD7c0077CbdDe5CbBcDD207F612B124f0c3776A0",
+        "operator": "0x2c7E78e47deBC84eFac28D336f98d54b4c1FCE88",
+        "outcome": "Repaid 20 mUSD, reduced LTV from 5001 bps to 3751 bps, consumed repay-only grant remaining to 0."
+      },
+      "alreadyImplementedCapabilities": {
+        "continuousLoop": "while(!stop.signal.aborted) polling at KEEPER_INTERVAL_MS (default 30,000 ms, bounded 1,000..3,600,000 ms) with SIGINT/SIGTERM graceful shutdown.",
+        "durableNonceAndPendingLock": "Node built-in SQLite (services/keeper/.state/<chain>/<factory>/<operator>/operator.sqlite) with BEGIN IMMEDIATE and single-slot pending(slot=1, hash, nonce, account) reserved BEFORE sendRawTransaction and shared safely with services/mcp & services/mcp-v2.",
+        "preSignChecks": "Verifies chainId (1952 or 31337), factory.accountOf(owner, controller) === account, operator !== owner, autoRepayTriggerBps > 0, eth_call simulateContract(autoRepay), estimateContractGas + 25% + 30k headroom, fee <= KEEPER_MAX_FEE_WEI (default 0.001 OKB), fee <= operator balance.",
+        "retriesAndBackoff": "KEEPER_MAX_RETRIES (0..3, default 2) with exponential backoff min(1000 * 2^attempt, intervalMs).",
+        "revertPause": "Transitions to phase='paused-after-revert' on mined revert until operator review.",
+        "auditLog": "Append-only JSONL (activity.jsonl, mode 0600, sanitized reason whitelist) with 256 KB tail reader.",
+        "readOnlyHttpApi": "Loopback HTTP (127.0.0.1:8787) GET /v1/status and GET /v1/activity?limit=1..100, cache-control: no-store.",
+        "webProxyVerification": "apps/web/src/app/api/keeper/route.ts reads server-only KEEPER_API_URL, validates schemaVersion=1, verifies scope match between status & activity, and performs a live on-chain round-trip confirming factory.accountOf(owner, controller) === scope.account before returning data to UI.",
+        "operatorKeyIsolation": "Separate revocable testnet operator key via KEEPER_TESTNET_OPERATOR_KEY; explicitly rejects deployer/owner address."
+      },
+      "currentLimitations": [
+        "Monitors only ONE hardcoded v1 SentinelAccount (autoRepay) per process — no multi-job/multi-strategy registry.",
+        "Does not support v2 SentinelAccountV2 bounded swaps (swapExactIn) or drift/opportunity triggers.",
+        "No persistent job/schedule config table in SQLite (config lives only in process env).",
+        "No per-decision idempotency key across polling cycles.",
+        "Does not automatically classify revoked/expired grants into a terminal 'revoked'/'expired' job state (keeps polling and logging simulation-failed every cycle).",
+        "Not yet packaged with a DigitalOcean systemd service unit (only ops/price-refresher currently has systemd service + timer docs)."
+      ]
+    },
+    "digitalOceanSystemdPattern": {
+      "directory": "ops/price-refresher/",
+      "provenPattern": [
+        "Dedicated system user (peridot, nologin shell), /opt/<service> code root, /etc/peridot/ (mode 700) for mode 600 key files.",
+        "Systemd hardening: NoNewPrivileges=true, ProtectSystem=strict (use ReadWritePaths=/var/lib/peridot-runner for SQLite state), ProtectHome=true, PrivateTmp=true.",
+        "Journald structured logging (transaction hashes & status lines only, never keys), Node 22 via NodeSource on Ubuntu 24.04."
+      ]
+    }
+  },
+  "section6ReliabilityAndSecurityGapMatrix": [
+    {
+      "requirement": "1. Persistent schedule / job state",
+      "existingKeeper": "Env-only single account; no persisted schedule/job table",
+      "automationRunnerDelta": "SQLite tables (jobs, schedules, decisions, pending_txs) in /var/lib/peridot-runner/runner.sqlite (mode 0700/0600) storing jobId, chainId=1952, kind ('v1-auto-repay' | 'v2-bounded-swap'), account, operator, triggerParams, intervalSec, state ('active'|'paused'|'revoked'|'expired'), nextRunAt."
+    },
+    {
+      "requirement": "2. Per-account & per-strategy locks",
+      "existingKeeper": "Single global pending slot per operator",
+      "automationRunnerDelta": "Per-(account, jobId) SQLite lease lock with leaseOwner + leaseExpiresAt TTL, PLUS shared per-operator nonce lock referencing the same D9 operator.sqlite lane so concurrent jobs or MCP never collide on nonces."
+    },
+    {
+      "requirement": "3. Idempotency",
+      "existingKeeper": "Pending-slot only (no decision idempotency key)",
+      "automationRunnerDelta": "Deterministic decisionId = keccak256(jobId, epochWindow, actionKind, calldata) with UNIQUE index in SQLite; prevents duplicate submissions across restarts or overlapping triggers."
+    },
+    {
+      "requirement": "4. Nonce coordination & immediate tx hash persistence",
+      "existingKeeper": "ALREADY PROVEN: sign -> keccak256(raw) -> SQLite reserve BEFORE broadcast -> reconcile",
+      "automationRunnerDelta": "Reuse exact pattern verbatim; additionally verify pendingNonce === latestNonce across BOTH 1952 RPC witnesses (testrpc.xlayer.tech & xlayertestrpc.okx.com) before reserving."
+    },
+    {
+      "requirement": "5. Bounded retries & backoff",
+      "existingKeeper": "Max 2 retries with exponential backoff; pauses on revert",
+      "automationRunnerDelta": "Separate transient RPC retry budget (max 3 attempts, 1s/2s/4s + jitter) from terminal contract denials (OperatorNotAuthorized, OperatorExpired, BudgetExceeded, ExecutionPolicyDenied), which never retry-loop."
+    },
+    {
+      "requirement": "6. Fresh quote & policy revalidation before execution",
+      "existingKeeper": "simulateContract + gas estimate + fee ceiling (v1 only)",
+      "automationRunnerDelta": "Add v2 pre-sign pipeline: read SinglePoolSwapAdapter.executionQuote(), verify oracle age < 86400s, verify slippageBps <= 100 bps policy limit, verify active on-chain grant bounds, run eth_call swapExactIn, check gasPrice <= 1 gwei and fee <= 0.001 OKB."
+    },
+    {
+      "requirement": "7. Heartbeat & health reporting",
+      "existingKeeper": "GET /v1/status & /v1/activity on 127.0.0.1:8787 + Next.js /api/keeper proxy",
+      "automationRunnerDelta": "Extend read-only API with GET /v1/health (heartbeatAt, uptimeSec, activeJobs, pausedJobs, revokedJobs, rpcHeadBlock), GET /v1/jobs, GET /v1/decisions?jobId=...&limit=...; backwards-compatible with /v1/status & /v1/activity."
+    },
+    {
+      "requirement": "8. Graceful expired / revoked handling (NEVER extends grants)",
+      "existingKeeper": "Logs simulation-failed every cycle; cannot extend grants (onlyOwner on-chain)",
+      "automationRunnerDelta": "On observing grant.expiry === 0, grant.expiry <= now, grant.remaining === 0, or OperatorNotAuthorized()/OperatorExpired(), immediately transition job.state to 'revoked' or 'expired', write structured decision record with decoded error & tx/simulation proof, and stop scheduling executions."
+    },
+    {
+      "requirement": "9. Structured audit history",
+      "existingKeeper": "Append-only JSONL (activity.jsonl)",
+      "automationRunnerDelta": "SQLite decisions table + append-only NDJSON export recording every evaluation tick (observed LTV / quote / drift, policy verdict, simulation result, txHash, receipt status, before/after balances & remaining grant, revocation block)."
+    },
+    {
+      "requirement": "10. Zero keys in LLM process",
+      "existingKeeper": "Pure deterministic TypeScript (no LLM in loop)",
+      "automationRunnerDelta": "Keep execution loop 100% deterministic TypeScript. If optional Sentinel AI/Alpha advisory scoring is attached, isolate it in a read-only process with ZERO operator keys; runner validates any advisory signal strictly against owner-configured bounds & on-chain policy circuits."
+    }
+  ],
+  "narrowTestnet1952DemoDesign": {
+    "targetDirectory": "services/automation-runner/",
+    "targetChain": "X Layer Testnet 1952 (chainId 1952 ONLY — refuses mainnet 196 at startup)",
+    "estimatedBuildEffort": "1 focused session (~400-500 LOC TypeScript/ESM reusing viem, node:sqlite, @peridot/chain-config, and existing keeper SQLite/signing primitives)",
+    "nineStepHackathonWalkthrough": [
+      { "step": 1, "action": "Portfolio & Strategy Config", "detail": "Owner configures a testnet strategy job (v1 debt-protection autoRepay trigger OR v2 bounded swap drift/threshold rule) bound to their Sentinel account and revocable D9 operator." },
+      { "step": 2, "action": "Enable Continuous Monitoring", "detail": "Register persistent job in services/automation-runner SQLite store (state='active', intervalSec=30); start systemd/local daemon independent of browser." },
+      { "step": 3, "action": "Browser-Independent Scheduled Evaluations", "detail": "Close browser; runner executes scheduled ticks on timer, updating /v1/health heartbeat and logging 'no-op/below-threshold' decisions with live block numbers." },
+      { "step": 4, "action": "Detect Trigger / Drift / Opportunity", "detail": "Runner observes LTV >= autoRepayTriggerBps (v1) or price/drift condition within bounded swap budget (v2) at confirmed block." },
+      { "step": 5, "action": "Prepare & Execute Authorized Bounded Op", "detail": "Re-validates oracle freshness, grant remaining/expiry, slippage <= 100 bps, eth_call simulation, reserves nonce + txHash in SQLite, signs with restricted operator key only, broadcasts." },
+      { "step": 6, "action": "On-Chain Policy Check", "detail": "Contract enforces owner grant + policy circuit (DevelopmentReferenceProcessor on testnet 1952; native TapeOut CPU #410 already proven on mainnet 196)." },
+      { "step": 7, "action": "Decision & Tx History Log", "detail": "Runner reconciles receipt, records SwapSettled / AutoRepayExecuted event, before/after balances, remaining grant, and surfaces it via read-only /v1/decisions & /api/keeper." },
+      { "step": 8, "action": "Owner Revokes Authority", "detail": "Owner signs revokeOperator / revokeGrant / revokeAllOperators from their wallet (zero runner involvement)." },
+      { "step": 9, "action": "Runner Blocked On-Chain & Halts Gracefully", "detail": "Next scheduled tick verifies on-chain revocation (and optionally executes 1 bounded post-revoke check proving OperatorNotAuthorized()), records decision='blocked-revoked' with unchanged state, transitions job to state='revoked', and never extends or retries grants." }
+    ],
+    "digitalOceanDeploymentDelta": "Deploy alongside ops/price-refresher on the same minimal Ubuntu 24.04 droplet as systemd unit peridot-runner.service (User=peridot, ReadWritePaths=/var/lib/peridot-runner, Environment=RUNNER_OPERATOR_KEY_FILE=/etc/peridot/d9-operator.key [mode 600], bound to 127.0.0.1:8788 or read-only reverse proxy with bearer token if surfaced to Vercel)."
+  },
+  "verdict": {
+    "feasibility": "HIGH_FEASIBILITY_ON_TESTNET_1952",
+    "reuseRatio": "~70% of execution, SQLite pending-nonce reservation, gas/fee guards, activity logging, and Next.js /api/keeper verification already exist and are proven on X Layer Testnet 1952.",
+    "mainnetGuardrail": "Keep services/automation-runner strictly gated to chainId 1952 (refuse 196) during hackathon; mainnet continuous execution requires separate KMS isolation, billing controls, and external security audit per docs/HOSTED_SENTINEL_AI.md."
+  }
+}
