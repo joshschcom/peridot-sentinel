@@ -1,4 +1,5 @@
 import { boundedText, runnerEndpoint } from "@/lib/runner-upstream";
+import { readJobHistory } from "@/lib/intelligence/job-history";
 import { readSnapshot } from "@/lib/runner-status";
 
 export const runtime = "nodejs";
@@ -42,7 +43,10 @@ export async function POST(request: Request) {
       }
     } else {
       const snapshot = readSnapshot(value.snapshot);
-      if (snapshot) return Response.json({ snapshot }, { headers });
+      if (snapshot) {
+        const jobHistory = readJobHistory(value.jobHistory,snapshot);
+        return Response.json({ snapshot, ...(jobHistory ? {jobHistory} : {}) }, { headers });
+      }
     }
   } catch { /* Network and malformed responses both leave account state unconfirmed. */ }
   return fail(502, "The runner response could not be verified. Read its status before retrying.");

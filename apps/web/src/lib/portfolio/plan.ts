@@ -101,7 +101,10 @@ export interface DraftAutomation {
   loopsAck: boolean;
 }
 
+export type OperationPreference = PortfolioConfig["management"]["operationIntents"][number];
+
 export interface PortfolioDraft {
+  operationPreferences?: OperationPreference[];
   alpha?: ResearchDraft;
   monitoring?: Monitoring;
   version: 1;
@@ -232,8 +235,7 @@ export function candidateConfig(draft: PortfolioDraft): unknown {
       leverageOptIn: a.leverageOptIn,
       leverageRiskAcknowledged: (!categories.includes("lending-loops") || a.loopsOptIn) && (!categories.includes("leveraged-trading") || a.leverageOptIn) && (a.leverageOptIn || a.loopsOptIn) && (!a.leverageOptIn || a.leverageAck) && (!a.loopsOptIn || a.loopsAck),
     },
-    // No operation intent and no permission duration are drafted here: the exact operation, budget and expiry are
-    // set and reviewed in the strategy wizard, where they are signed.
+    // Preferences are unsigned. The separate grant flow reviews its own scope, budget and expiry.
     management: {
       method: draft.management.method,
       autonomyMode: draft.management.autonomyMode,
@@ -241,7 +243,7 @@ export function candidateConfig(draft: PortfolioDraft): unknown {
         runtimeChoice: wireRuntimes[draft.monitoring.runtime],
         monitoringSchedule: { mode: draft.monitoring.mode, intervalMinutes: draft.monitoring.intervalMinutes },
       } : {}),
-      permissionDurationHours: 0, operationIntents: [],
+      permissionDurationHours: 0, operationIntents: (draft.operationPreferences ?? []).filter(op => draft.allocations.some(a => a.assetId === op.assetId)),
     },
     funding: draft.funding ? { method: draft.funding, targetAmountDisplay: cents === null ? "0" : moneyText(cents), boundPlan: null } : null,
     activationState: "pending-funding" satisfies ActivationState,
@@ -307,12 +309,27 @@ function storedName(name: unknown): string {
   }
 }
 
+function storedPreferences(value: unknown, assetIds: readonly string[]): OperationPreference[] {
+  if (!Array.isArray(value) || value.length > 10) return [];
+  return value.flatMap((raw): OperationPreference[] => {
+    const row = rec(raw);
+    if (!row || !["SWAP", "VAULT_DEPOSIT", "VAULT_REDEEM", "AUTO_REPAY"].includes(String(row.operation)) ||
+        typeof row.assetId !== "string" || !assetIds.includes(row.assetId) ||
+        typeof row.maxPerCallDisplay !== "string" || typeof row.cumulativeLimitDisplay !== "string") return [];
+    const amount = parseMoney(row.maxPerCallDisplay), total = parseMoney(row.cumulativeLimitDisplay);
+    if (!amount || !total || amount > total) return [];
+    return [{operation:row.operation as OperationPreference["operation"], assetId:row.assetId,
+      maxPerCallDisplay:row.maxPerCallDisplay, cumulativeLimitDisplay:row.cumulativeLimitDisplay}];
+  });
+}
+
 /** Text for the device's storage. Written from the draft's own fields; nothing else an object carries is written. */
 export function serialiseDraft(draft: PortfolioDraft): string {
   const a = draft.automation;
   const clean: PortfolioDraft = {
     version: 1,
     id: draft.id,
+    ...(draft.operationPreferences?.length ? { operationPreferences: storedPreferences(draft.operationPreferences,draft.allocations.map(a=>a.assetId)) } : {}),
     name: storedName(draft.name),
     ...(draft.alpha ? { alpha: restoreAlpha(draft.alpha) } : {}),
     ...(draft.monitoring ? { monitoring: restoreMonitoring(draft.monitoring) } : {}),
@@ -360,6 +377,7 @@ export function readDraft(text: string, knownAssetIds: ReadonlyArray<string>): P
     version: 1,
     id: typeof root.id === "string" && /^[a-z0-9][a-z0-9-]{2,63}$/.test(root.id) ? root.id : base.id,
     name: storedName(root.name),
+    ...(root.operationPreferences ? {operationPreferences: storedPreferences(root.operationPreferences,allocations.map(a=>a.assetId))} : {}),
     ...(root.alpha ? { alpha: restoreAlpha(root.alpha) } : {}),
     ...(root.monitoring ? { monitoring: restoreMonitoring(root.monitoring) } : {}),
     displayCurrency: root.displayCurrency === "EUR" ? "EUR" : "USD",

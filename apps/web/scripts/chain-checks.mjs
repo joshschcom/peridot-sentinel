@@ -1006,7 +1006,7 @@ if (mode === "wrong-network") {
         if (path === "/studio") {
           const workspace = (await page.locator('[data-testid="studio-workspace"]').innerText()).replace(/\s+/g, " ");
           // D23: Studio is the creator workspace; managed vaults stay roadmap (and are not the ERC-4626 adapter).
-          expect((await page.locator('[data-testid="studio-create-strategy"]').getAttribute("href")) === "/strategies#create" && (await page.locator('[data-testid="studio-create-market"]').getAttribute("href")) === "/studio/create", `${tag}: the Studio workspace does not link to strategy and market creation`);
+          expect((await page.locator('[data-testid="studio-create-strategy"]').getAttribute("href")) === "/studio/strategies" && (await page.locator('[data-testid="studio-create-market"]').getAttribute("href")) === "/studio/create", `${tag}: the Studio workspace does not link to strategy and market creation`);
           expect(/Managed vaults/i.test(workspace) && /Roadmap/i.test(workspace) && /not the ERC-4626 adapter/.test(workspace), `${tag}: managed vaults are not shown as roadmap, apart from the ERC-4626 adapter: ${workspace.slice(0, 300)}`);
           await shot(page, `testnet-${who.name}-studio-${width}`);
         }

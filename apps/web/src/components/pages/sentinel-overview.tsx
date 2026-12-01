@@ -29,6 +29,8 @@ import { positionLtv } from "./market-detail";
 import { OkxQuote } from "./okx-quote";
 import { OtherNetworks } from "./other-networks";
 import { Portfolio } from "./portfolio";
+import { PortfolioAnalytics } from "./portfolio-analytics";
+import { accountSnapshot, walletSnapshot } from "@/lib/portfolio/analytics";
 import { EmergencyStop } from "./strategies";
 import { ActiveStrategies } from "./strategy-active";
 import { V2EmergencyStop } from "./v2-stop";
@@ -70,7 +72,7 @@ function MainnetPortfolio({ introduction }: { introduction: React.ReactNode }) {
           </Button>
         </div>
       </header>}
-      <OtherNetworks mode="mainnet" />
+      <OtherNetworks mode="mainnet" renderSnapshot={(view,now) => <PortfolioAnalytics snapshot={walletSnapshot(view,now)} message="Look up a fully priced X Layer wallet to inspect its allocation." />} />
       <div className="grid gap-4 lg:grid-cols-2">
         <OkxQuote />
         <MainnetPilotNotice />
@@ -80,6 +82,7 @@ function MainnetPortfolio({ introduction }: { introduction: React.ReactNode }) {
 }
 
 function TestnetPortfolio({ introduction }: { introduction: React.ReactNode }) {
+  const markets = useMarkets();
   const accounts = useAccounts();
   const wallet = useWallet();
   const list = accounts.data?.status === "ok" ? accounts.data.value : null;
@@ -108,6 +111,7 @@ function TestnetPortfolio({ introduction }: { introduction: React.ReactNode }) {
           {list.length === 0 || (!active.loading && active.strategies.length === 0) ? <Onboarding connected={connected || !chain} accounts={list.length} strategies={active.loading ? null : active.strategies.length} supplied={list.some((account) => account.position.collateralSupplied > 0n || account.position.debt > 0n)} /> : null}
           <ActiveStrategies compact />
           <Portfolio accounts={list} />
+          <PortfolioAnalytics snapshot={chain && connected && wallet.chainId === 1952 && markets.data?.status === "ok" ? accountSnapshot(list,markets.data.value) : null} message="Connect a testnet account with observed balances to inspect its allocation." />
           <RecentOperations />
           <section id="stop" className="scroll-mt-28" data-testid="portfolio-stop">
             <h2 className="section-title">Emergency stop</h2>

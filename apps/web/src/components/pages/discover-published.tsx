@@ -231,6 +231,7 @@ function PublishedCard({ item, art }: { item: PublishedStrategy; art: ReactNode 
             <div className="min-w-0 space-y-5">
               <TemplateText label="Description" text={template.description} untrusted source="published" />
               <StrategyBrief template={template} source="published" />
+              <ButtonLink variant="secondary" href={`/studio/strategies?published=${key.creator}:${key.seriesId}:${key.version}&at=${key.block}`}>Fork in Studio</ButtonLink>
             </div>
           </div>
           <div className="space-y-1 text-sm">

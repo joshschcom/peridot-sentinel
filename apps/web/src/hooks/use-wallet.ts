@@ -1,10 +1,10 @@
 "use client";
 import { useQuery } from "@tanstack/react-query";
-import { useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { WRITE_CHAIN, WRITE_CHAIN_ID } from "@/lib/chains";
 import { RUNTIME, services } from "@/services";
 import { verifyDeployment } from "@/services/chain/client";
-import type { ServiceName, WalletState } from "@/services/types";
+import type { ServiceName, WalletConnectorInfo, WalletState } from "@/services/types";
 import { useEnvironment } from "./use-environment";
 
 const DISCONNECTED: WalletState = { status: "disconnected" };
@@ -45,4 +45,26 @@ export function useWriteGate(service: Exclude<ServiceName, "wallet">): WriteGate
   if (check.isPending) return { allowed: false, reason: "unverified", message: "Verifying the deployment…" };
   if (!check.data?.ok) return { allowed: false, reason: "unverified", message: `Writes are blocked: ${check.data && !check.data.ok ? check.data.reason : "the deployment could not be verified"}.` };
   return { allowed: true };
+}
+
+/** Announcements can arrive after the wallet sheet opens, even while the account state is unchanged. */
+export function useWalletOptions(open: boolean) {
+  const [connectors, setConnectors] = useState<WalletConnectorInfo[]>([]);
+  useEffect(() => {
+    if (!open) return;
+    const update = () => setConnectors(services.wallet.listConnectors());
+    const unsubscribe = services.wallet.subscribe(update);
+    const events = ["pageshow", "focus", "ethereum#initialized", "eip6963:announceProvider"];
+    for (const event of events) window.addEventListener(event, update);
+    window.dispatchEvent(new Event("eip6963:requestProvider"));
+    update();
+    // Legacy mobile providers can inject silently after hydration.
+    const timers = [350, 1_000, 2_500].map((delay) => window.setTimeout(update, delay));
+    return () => {
+      unsubscribe();
+      timers.forEach(window.clearTimeout);
+      for (const event of events) window.removeEventListener(event, update);
+    };
+  }, [open]);
+  return connectors;
 }

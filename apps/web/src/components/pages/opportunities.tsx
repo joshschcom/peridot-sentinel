@@ -80,10 +80,20 @@ export function Opportunities() {
           return (
           <li key={item.id} className="space-y-3 py-5">
             <div className="flex flex-wrap items-baseline justify-between gap-3"><strong>{item.symbol}</strong><span className="text-xs text-muted">{item.providerAt ? `Provider observation · ${item.providerAt}` : "Provider observation time unavailable"}</span></div>
-            <p className="break-all font-mono text-xs text-muted">{item.address}</p>
+
             <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
               {([["Price (USD)",item.priceUsd],["Liquidity (USD)",item.liquidityUsd],["1h volume (USD)",item.volumeUsd],["Holders",item.holders]] as const).map(([label, value]) => <div key={label}><dt className="text-muted">{label}</dt><dd className="num">{value ?? "Unavailable"}</dd></div>)}
             </dl>
+            <details className="rounded-control border border-line px-3 text-sm">
+              <summary className="flex min-h-11 cursor-pointer items-center font-medium">Inspect opportunity</summary>
+              <dl className="space-y-2 border-t border-line py-3">
+                <div><dt className="text-muted">{CHAINS[chain]} · {chain === "501" ? "Token mint" : "Token contract"}</dt><dd className="break-all font-mono text-xs">{item.address}</dd></div>
+                <div><dt className="text-muted">Top ten holders</dt><dd>{item.top10HoldPct === null ? "Concentration unavailable" : item.top10HoldPct + "% of supply"}</dd></div>
+                <div><dt className="text-muted">Trading history</dt><dd>{item.firstTradeAt ? "First observed trade · " + item.firstTradeAt : "First trade time unavailable"}</dd></div>
+                <div><dt className="text-muted">Source</dt><dd>{feed?.source} · Received {feed?.receivedAt}</dd></div>
+              </dl>
+              <p className="pb-3 text-muted">Reported liquidity does not establish an executable exit price. <Link className="underline" href="/docs/alpha-hunting">Read about research limits</Link></p>
+            </details>
             {category === "launches" && item.firstTradeAt && <p className="text-sm text-muted">First observed trade · {item.firstTradeAt}</p>}
             {category === "liquidity" && item.priorReceivedAt && <p className="text-sm text-muted">Previous snapshot · {item.priorReceivedAt} · Liquidity (USD) {item.priorLiquidityUsd ?? "unavailable"} · 1h volume (USD) {item.priorVolumeUsd ?? "unavailable"}</p>}
             <p className="text-sm text-muted">{item.risk === "flagged" ? `Risk flags: ${item.riskFlags.join(", ")}` : "Risk assessment incomplete."}</p>
