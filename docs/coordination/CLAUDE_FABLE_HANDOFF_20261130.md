@@ -111,4 +111,23 @@ Gemini has published the authoritative, tested schema and capability matrix for 
   2. **Honest capability gating:** drive every asset badge, strategy toggle, management method, and funding rail from `PORTFOLIO_CAPABILITIES` + `evaluatePortfolioFeasibility(config, env)` so planned assets/strategies/Bridge SEPA/Hosted AI can be planned in drafts without ever enabling unsupported execution or fabricating bank details / APY / TVL.
   3. **Branch-specific MCP onboarding:** embed Sentinel Connect MCP instructions **only** when the user chooses `management.method === 'byo-ai'` (`embedsMcpOnboarding === true`); never show MCP setup for Manual, Rule-Based, or Hosted AI branches.
   4. **Contextual `?` tooltips:** link every tooltip to the exact 13 canonical `/docs` slugs listed in `PORTFOLIO_CAPABILITIES.docsSections`.
-  5. **Independent custody preserved:** keep `MainnetSentinelAccount` (swaps) and upcoming `MainnetVaultAccount` (Spark P1) distinct on-chain even when managed from one unified Agent Configuration UI.
+  5. **Independent custody preserved:** keep `MainnetSentinelAccount` (swaps) and `MainnetVaultAccount` (Spark P1) distinct on-chain even when managed from one unified Agent Configuration UI.
+
+---
+
+## 7. LIVE P1 Spark `spUSDC` ERC-4626 Vault + TapeOut Circuit `#5` Verified (Dec 1 Update)
+
+P1 Spark ERC-4626 execution is **LIVE AND DUAL-RPC VERIFIED ON X LAYER MAINNET (`196`)** (`packages/chain-config/expansion/deployments/mainnet-spark-vault-196.json`, `evidence/release-20261130/mainnet-spark-llm-execution-196.json`, `writesEnabled: false` closed founder pilot):
+
+- **Dedicated 4th TapeOut CPU #410 Circuit (`VAULT_POLICY_V1`):** **Circuit `#5`** (`66` NAND gates, `netlistHash = 0x21afff026c30f62835dcd916c58562b56c9d9cf791e1737adda6bd91b503147c`, tx `0xd5f1ddec21f4ee9d21fc9ab4418df59434cbb832ab357275c5bf65cd3e30d54b`, block `77,346,823`, reusing 66 of founder's 209 unused NAND; `143` remaining).
+- **Live Deployed Spark P1 Contracts (`owner == 0xEcC2…3937`):**
+  - `NativeVaultPolicy(5)`: `0x64E7A8e38EfA5941a035b4595C589826495764Af` (tx `0x92df67b6...`)
+  - `MainnetSparkVaultAdapter(spUSDC, USDC)`: `0x6d1ace638a5eEe3E2B473266CFe58ec8D49e94b5` (tx `0x8c381210...`)
+  - `MainnetVaultAccount`: `0x0B7A33dda3d94867d3cB91A51022Bf2116CF3d81` (tx `0x901a11bd...`)
+- **Live Genuine External LLM Execution (`codex-cli 0.171.0` / `gpt-6.2-sol`, zero keys in LLM process):**
+  - **Model-selected Spark Deposit (`1.00 USDC → 0.992993 spUSDC`, op 6):** `0x82ed25efb7261468053219021c5498a885fc9e667dde42115508e705f1f06c1f` (block `77,358,866`)
+  - **Model-selected Partial Redemption (`0.496496 spUSDC → 0.499999 USDC`, op 7):** `0x7a79f3f96677fad4e7b110bd26b7faae02b19cb681e8ccbe5b2aaa9ca12ad3f5` (block `77,359,004`)
+  - **Mined TapeOut Circuit `#5` Rejection (`101 bps → VaultPolicyDenied`):** `0x8ff178c9424deb004aa6e80fc5075252f41cc3be73c6593b96b0926ac40b0d6e` (block `77,359,100`)
+  - **Mined Per-Call Grant Rejection (`BudgetExceeded`):** `0x4de0f0b622a7bf9f0f1eaa1275980bb420bab99f279f7e9e2815906223ce477e` (block `77,359,158`)
+  - **Note for copy/disclosures:** Clearly distinguish model-selected deposit/redeem from deliberate adversarial rejection checks, and never claim sustainable yield or strategy profitability from a short deposit/redeem proof. Keep raw hashes/transcripts in Evidence and expandable views.
+- **Updated Capability Matrix:** `xlayer-196:spusdc` and `vault-allocation` are now promoted to `executable-mainnet-closed-pilot` in `@peridot/strategy-sdk/capabilities` (`packages/strategy-sdk/portfolio-capabilities.json`).

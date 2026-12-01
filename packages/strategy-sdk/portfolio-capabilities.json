@@ -87,10 +87,9 @@
       "network": "X Layer Mainnet",
       "address": "0xf90E63079D97a0A1f479b2b168457F420CAFf6ba",
       "decimals": 6,
-      "status": "planned",
-      "p1ProposalReady": true,
+      "status": "executable-mainnet-closed-pilot",
       "underlyingAccount": "MainnetVaultAccount",
-      "disclosure": "Spark Savings ERC-4626 share token on X Layer Mainnet. P1 deployment packet and dedicated TapeOut VAULT_POLICY_V1 circuit (#5) fork-verified; awaiting founder execution approval.",
+      "disclosure": "Spark Savings ERC-4626 share token on X Layer Mainnet. Live deposit, partial redemption, and 101 bps VaultPolicyDenied rejection verified under dedicated 66-NAND TapeOut CPU #410 circuit #5 (founder closed pilot).",
       "docsAnchor": "financial-products"
     },
     {
@@ -270,8 +269,7 @@
     {
       "id": "vault-allocation",
       "label": "ERC-4626 Vault Allocation (Spark spUSDC)",
-      "status": "planned",
-      "p1ProposalReady": true,
+      "status": "executable-mainnet-closed-pilot",
       "testnetStatus": "executable-testnet-demo",
       "requiresExplicitOptIn": false,
       "sdkTemplate": null,

@@ -68,5 +68,50 @@
   "restrictedOperator": "0x88D1EAD62979F500A7164e414C23463e825c3bb2",
   "forkRehearsalEvidence": "evidence/release-20261130/contracts/mainnet-spark-p1-fork.json",
   "packetEvidence": "evidence/release-20261130/contracts/mainnet-spark-p1-packet.json",
-  "deploymentEvidence": "evidence/release-20261130/contracts/mainnet-spark-p1-deployment-196.json"
+  "deploymentEvidence": "evidence/release-20261130/contracts/mainnet-spark-p1-deployment-196.json",
+  "liveEvidence": {
+    "status": "executed-and-verified",
+    "dualRpcVerified": true,
+    "evidencePath": "evidence/release-20261130/mainnet-spark-llm-execution-196.json",
+    "transcriptPath": "evidence/release-20261130/ops/mainnet-vault-codex-transcript-94027583880b6213.jsonl",
+    "summaryPath": "evidence/release-20261130/ops/mainnet-vault-codex-summary-94027583880b6213.md",
+    "llmClient": "codex-cli 0.171.0 (gpt-6.2-sol)",
+    "fundingReceipts": {
+      "fund2Usdc": "0xdad68915ececda668bd2bfeee95b1a7aa0b4ef610a6b9552e194dbf65f3936c2",
+      "setVaultLimits": "0x7e5f2c20527f61c6b75c98e3133811e87e401244c56fc2d54ad3d3f407b567a0",
+      "grantVaultDeposit": "0x1c77a01ab1dc1ac8c73e55c8d69b44e8da9f0f754c7c9af1a9d1c69c96638f8a",
+      "grantVaultRedeem": "0xdd8b28f53d717a27ee617eaf22ebf848484a36b55b3680be168b8e96fa605401"
+    },
+    "executionReceipts": {
+      "boundedDeposit": {
+        "hash": "0x82ed25efb7261468053219021c5498a885fc9e667dde42115508e705f1f06c1f",
+        "blockNumber": 77358866,
+        "status": "success",
+        "assetsUsdc": "1.00",
+        "sharesSpUsdc": "0.992993",
+        "tapeoutCircuitId": 5
+      },
+      "boundedRedeem": {
+        "hash": "0x7a79f3f96677fad4e7b110bd26b7faae02b19cb681e8ccbe5b2aaa9ca12ad3f5",
+        "blockNumber": 77359004,
+        "status": "success",
+        "sharesSpUsdc": "0.496496",
+        "assetsUsdc": "0.499999",
+        "tapeoutCircuitId": 5
+      },
+      "vaultPolicySlippageReject": {
+        "hash": "0x8ff178c9424deb004aa6e80fc5075252f41cc3be73c6593b96b0926ac40b0d6e",
+        "blockNumber": 77359100,
+        "status": "reverted",
+        "decodedError": "VaultPolicyDenied",
+        "attemptedSlippageBps": 101
+      },
+      "vaultExcessBudgetReject": {
+        "hash": "0x4de0f0b622a7bf9f0f1eaa1275980bb420bab99f279f7e9e2815906223ce477e",
+        "blockNumber": 77359158,
+        "status": "reverted",
+        "decodedError": "BudgetExceeded"
+      }
+    }
+  }
 }

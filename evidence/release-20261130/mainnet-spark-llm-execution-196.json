@@ -1,0 +1,269 @@
+{
+  "evidenceType": "PUBLIC-MAINNET",
+  "chainId": 196,
+  "verifiedAtUtc": "2026-12-01T12:33:14.297Z",
+  "verifiedAtBlock": 77359349,
+  "rpcs": [
+    "https://rpc.xlayer.tech",
+    "https://xlayerrpc.okx.com"
+  ],
+  "dualRpcVerified": true,
+  "disclaimer": "A short deposit/redemption demonstration proves bounded non-custodial execution and policy enforcement; it does NOT establish sustainable yield or strategy profitability.",
+  "llmClient": {
+    "cli": "codex-cli 0.171.0",
+    "model": "gpt-6.2-sol",
+    "mcpServer": "services/mcp-mainnet-vault/server.mjs",
+    "processIsolated": true,
+    "keysInLlmProcess": false,
+    "transcriptPath": "evidence/release-20261130/ops/mainnet-vault-codex-transcript-94027583880b6213.jsonl",
+    "transcriptSha256": "2aa8b3f03c02901248f75ced1c8d143c1e70df46957eae84771bd62079e82841",
+    "summaryPath": "evidence/release-20261130/ops/mainnet-vault-codex-summary-94027583880b6213.md"
+  },
+  "contracts": {
+    "MainnetVaultAccount": "0x0B7A33dda3d94867d3cB91A51022Bf2116CF3d81",
+    "MainnetSparkVaultAdapter": "0x6d1ace638a5eEe3E2B473266CFe58ec8D49e94b5",
+    "NativeVaultPolicy": "0x64E7A8e38EfA5941a035b4595C589826495764Af",
+    "SparkVaultSpUSDC": "0xf90E63079D97a0A1f479b2b168457F420CAFf6ba",
+    "USDC": "0xB6CEceAB302E2E4948951eE7843FC24E92933061",
+    "TapeOutCPU410": "0x423446EEFAa885B804C7bD9B0bdD130cE2Ee00B5",
+    "VaultCircuitId": 5,
+    "VaultNetlistHash": "0x21afff026c30f62835dcd916c58562b56c9d9cf791e1737adda6bd91b503147c"
+  },
+  "actors": {
+    "owner": "0xEcC234FCe91fF2bb112f8f4a4aB4F235A5cE3937",
+    "restrictedOperator": "0x88D1EAD62979F500A7164e414C23463e825c3bb2",
+    "dedicatedDeployer": "0x36664cC6D129181572C7EF1b9572828A048B3914"
+  },
+  "modelSelectedActions": [
+    "llmBoundedSparkDeposit",
+    "llmBoundedSparkRedeem"
+  ],
+  "deliberateAdversarialTests": [
+    "llmVaultPolicySlippageReject (mined: VaultPolicyDenied at 101 bps on CPU #410 circuit #5)",
+    "llmVaultExcessBudgetReject (mined: BudgetExceeded above 1.50 USDC per-call grant)",
+    "cross-op-swap (simulated: OperatorNotAuthorized)",
+    "owner-withdraw (simulated: OwnerOnly)"
+  ],
+  "receipts": {
+    "p1aFabricateVaultPolicyV1": {
+      "hash": "0xd5f1ddec21f4ee9d21fc9ab4418df59434cbb832ab357275c5bf65cd3e30d54b",
+      "blockNumber": 77346823,
+      "blockHash": "0x8df06a63f57a8ae4330d2c6e198bbca8161972a651f81031dadbc572d2973706",
+      "from": "0xf2c17ca24d9b6e130484a65522d60c820221d92b",
+      "to": "0x0000000071727de22e5e9d8baf0edac6f37da032",
+      "status": "success",
+      "gasUsed": "474238",
+      "effectiveGasPriceWei": "0",
+      "feeWei": "0",
+      "feeOKB": "0",
+      "dualRpcMatch": true
+    },
+    "p1bDeployNativeVaultPolicy": {
+      "hash": "0x92df67b6cfe1d82a8fa8e495d62393bdac4d86c4097cb27838d15a72938f0151",
+      "blockNumber": 77348695,
+      "blockHash": "0xecd24fa9549661bb63def80d099a608a283318df99bb27b484e9bcefc8c87bdc",
+      "from": "0x36664cc6d129181572c7ef1b9572828a048b3914",
+      "to": null,
+      "status": "success",
+      "gasUsed": "541731",
+      "effectiveGasPriceWei": "20000001",
+      "feeWei": "10834620541731",
+      "feeOKB": "0.000010834620541731",
+      "dualRpcMatch": true
+    },
+    "p1bDeploySparkVaultAdapter": {
+      "hash": "0x8c381210f2e9f3b11dc53888a0ccdeb67b0908c48ad39ae0ceb08d65a05f5db7",
+      "blockNumber": 77348702,
+      "blockHash": "0x9ea4865e6fc66f0adec1ba8428b9f8008e22e9e7f8c8ed6d5f3b0479a03bd620",
+      "from": "0x36664cc6d129181572c7ef1b9572828a048b3914",
+      "to": null,
+      "status": "success",
+      "gasUsed": "720258",
+      "effectiveGasPriceWei": "20000001",
+      "feeWei": "14405160720258",
+      "feeOKB": "0.000014405160720258",
+      "dualRpcMatch": true
+    },
+    "p1bDeployMainnetVaultAccount": {
+      "hash": "0x901a11bd3d255a8508f006440c78ff16f4b201f6cfe0c16b95d9852ac04b8dd0",
+      "blockNumber": 77348709,
+      "blockHash": "0x52f6fbc8d68256f086e2b8b8549a707368fed4304f704690ca98c8e184794d36",
+      "from": "0x36664cc6d129181572c7ef1b9572828a048b3914",
+      "to": null,
+      "status": "success",
+      "gasUsed": "3082168",
+      "effectiveGasPriceWei": "20000001",
+      "feeWei": "61643363082168",
+      "feeOKB": "0.000061643363082168",
+      "dualRpcMatch": true
+    },
+    "founderFund2Usdc": {
+      "hash": "0xdad68915ececda668bd2bfeee95b1a7aa0b4ef610a6b9552e194dbf65f3936c2",
+      "blockNumber": 77358486,
+      "blockHash": "0x1b90094c648f4cec6e9bd9d1915832665d85ac7f12dccbfae969c3efaf99af5d",
+      "from": "0xecc234fce91ff2bb112f8f4a4ab4f235a5ce3937",
+      "to": "0xb6ceceab302e2e4948951ee7843fc24e92933061",
+      "status": "success",
+      "gasUsed": "62159",
+      "effectiveGasPriceWei": "0",
+      "feeWei": "0",
+      "feeOKB": "0",
+      "dualRpcMatch": true
+    },
+    "founderSetVaultLimits": {
+      "hash": "0x7e5f2c20527f61c6b75c98e3133811e87e401244c56fc2d54ad3d3f407b567a0",
+      "blockNumber": 77358499,
+      "blockHash": "0x5f5d4de3b5a1fa7801851082a480b0f6123f0268cd7663c84c7349bda755253b",
+      "from": "0xaf3d82c239e211956fd38465692739ad61ebe052",
+      "to": "0x0000000071727de22e5e9d8baf0edac6f37da032",
+      "status": "success",
+      "gasUsed": "142456",
+      "effectiveGasPriceWei": "0",
+      "feeWei": "0",
+      "feeOKB": "0",
+      "dualRpcMatch": true
+    },
+    "founderGrantVaultDeposit": {
+      "hash": "0x1c77a01ab1dc1ac8c73e55c8d69b44e8da9f0f754c7c9af1a9d1c69c96638f8a",
+      "blockNumber": 77358507,
+      "blockHash": "0xac50256f041a3657e8687553f164187fbabfe51167e80a470bff6ce020b8e1bf",
+      "from": "0xe3fddce28f0a770e126b865a44a1a3e39583d6f5",
+      "to": "0x0000000071727de22e5e9d8baf0edac6f37da032",
+      "status": "success",
+      "gasUsed": "240880",
+      "effectiveGasPriceWei": "0",
+      "feeWei": "0",
+      "feeOKB": "0",
+      "dualRpcMatch": true
+    },
+    "founderGrantVaultRedeem": {
+      "hash": "0xdd8b28f53d717a27ee617eaf22ebf848484a36b55b3680be168b8e96fa605401",
+      "blockNumber": 77358519,
+      "blockHash": "0xf0de5b07ab4548425080eaff322a883a1548bf86d9bc6442f1366c3863ea22a8",
+      "from": "0xe5beee7677ab4bf891f13717292a7432073e38dc",
+      "to": "0x0000000071727de22e5e9d8baf0edac6f37da032",
+      "status": "success",
+      "gasUsed": "177056",
+      "effectiveGasPriceWei": "0",
+      "feeWei": "0",
+      "feeOKB": "0",
+      "dualRpcMatch": true
+    },
+    "llmBoundedSparkDeposit": {
+      "hash": "0x82ed25efb7261468053219021c5498a885fc9e667dde42115508e705f1f06c1f",
+      "blockNumber": 77358866,
+      "blockHash": "0x2052bfe79f67c8de2f36bac5f69e3dfde11b23df7757731f50af2d9c0d0511df",
+      "from": "0x88d1ead62979f500a7164e414c23463e825c3bb2",
+      "to": "0x0b7a33dda3d94867d3cb91a51022bf2116cf3d81",
+      "status": "success",
+      "gasUsed": "373864",
+      "effectiveGasPriceWei": "20000001",
+      "feeWei": "7477280373864",
+      "feeOKB": "0.000007477280373864",
+      "dualRpcMatch": true,
+      "vaultSettled": {
+        "operator": "0x88D1EAD62979F500A7164e414C23463e825c3bb2",
+        "vault": "0xf90E63079D97a0A1f479b2b168457F420CAFf6ba",
+        "operation": 6,
+        "assetsRaw": "1000000",
+        "sharesRaw": "992993"
+      }
+    },
+    "llmBoundedSparkRedeem": {
+      "hash": "0x7a79f3f96677fad4e7b110bd26b7faae02b19cb681e8ccbe5b2aaa9ca12ad3f5",
+      "blockNumber": 77359004,
+      "blockHash": "0x670cddc8940c70f59cd6fcf51ac73e0f9f870b742b566532461438dd80ec403f",
+      "from": "0x88d1ead62979f500a7164e414c23463e825c3bb2",
+      "to": "0x0b7a33dda3d94867d3cb91a51022bf2116cf3d81",
+      "status": "success",
+      "gasUsed": "327534",
+      "effectiveGasPriceWei": "20000001",
+      "feeWei": "6550680327534",
+      "feeOKB": "0.000006550680327534",
+      "dualRpcMatch": true,
+      "vaultSettled": {
+        "operator": "0x88D1EAD62979F500A7164e414C23463e825c3bb2",
+        "vault": "0xf90E63079D97a0A1f479b2b168457F420CAFf6ba",
+        "operation": 7,
+        "assetsRaw": "499999",
+        "sharesRaw": "496496"
+      }
+    },
+    "llmVaultPolicySlippageReject": {
+      "hash": "0x8ff178c9424deb004aa6e80fc5075252f41cc3be73c6593b96b0926ac40b0d6e",
+      "blockNumber": 77359100,
+      "blockHash": "0xe8bcad3b1b26a79bd65c67a902193575cbf5700f89b744387844b84d50fad819",
+      "from": "0x88d1ead62979f500a7164e414c23463e825c3bb2",
+      "to": "0x0b7a33dda3d94867d3cb91a51022bf2116cf3d81",
+      "status": "reverted",
+      "gasUsed": "308495",
+      "effectiveGasPriceWei": "20000001",
+      "feeWei": "6169900308495",
+      "feeOKB": "0.000006169900308495",
+      "dualRpcMatch": true
+    },
+    "llmVaultExcessBudgetReject": {
+      "hash": "0x4de0f0b622a7bf9f0f1eaa1275980bb420bab99f279f7e9e2815906223ce477e",
+      "blockNumber": 77359158,
+      "blockHash": "0xdabe9fb569373c1560917b3e1cf7817183d2945ac4c92a75c0a055c438156293",
+      "from": "0x88d1ead62979f500a7164e414c23463e825c3bb2",
+      "to": "0x0b7a33dda3d94867d3cb91a51022bf2116cf3d81",
+      "status": "reverted",
+      "gasUsed": "56814",
+      "effectiveGasPriceWei": "20000001",
+      "feeWei": "1136280056814",
+      "feeOKB": "0.000001136280056814",
+      "dualRpcMatch": true
+    }
+  },
+  "postExecutionState": {
+    "ownerOnChain": "0xEcC234FCe91fF2bb112f8f4a4aB4F235A5cE3937",
+    "operatorEpoch": 0,
+    "operatorCount": 1,
+    "accountBalances": {
+      "USDC": {
+        "raw": "1499999",
+        "formatted": "1.499999"
+      },
+      "spUSDC": {
+        "raw": "496497",
+        "formatted": "0.496497"
+      },
+      "WOKB": {
+        "raw": "0",
+        "formatted": "0"
+      }
+    },
+    "operatorTokenBalances": {
+      "USDC": "0",
+      "spUSDC": "0",
+      "zeroCustodyVerified": true
+    },
+    "allowances": {
+      "accountToSparkVaultUsdc": "0",
+      "allZeroVerified": true
+    },
+    "remainingGrants": {
+      "VAULT_DEPOSIT": {
+        "maxPerCallRaw": "1500000",
+        "remainingRaw": "1000000",
+        "expiry": 1796151764
+      },
+      "VAULT_REDEEM": {
+        "maxPerCallRaw": "2050000",
+        "remainingRaw": "1553504",
+        "expiry": 1796151764
+      }
+    },
+    "gasAccounting": {
+      "p1aTapeoutProtocolFeeOKB": "0.0013",
+      "p1bDeployGasTotalOKB": "0.000086883144344157",
+      "p1bOperatorSessionGasTotalOKB": "0.000021334141066707",
+      "liveBalancesOKB": {
+        "founder": "0.03518695",
+        "deployer": "0.000834760931738047",
+        "operator": "0.004961225138061257"
+      }
+    }
+  }
+}
