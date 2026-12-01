@@ -901,6 +901,7 @@ if (mode === "wrong-network") {
           await shot(page, `testnet-${who.name}-connect-${width}`);
         }
         if (path === "/discover") {
+          await page.getByText("Testnet templates and permissions", {exact:true}).click();
           // D23: a curated set of genuine templates, each labelled available / demonstration / planned, with no
           // invented performance, TVL, APY or users.
           const cards = await page.locator('[data-testid="discover-card"]').evaluateAll((nodes) => nodes.map((node) => ({ profile: node.dataset.profile, availability: node.dataset.availability, canSign: node.dataset.canSign, adopt: node.querySelector('[data-testid="discover-adopt"]')?.getAttribute("href") ?? null, adoptText: node.querySelector('[data-testid="discover-adopt"]')?.innerText.trim() ?? null, text: node.innerText.replace(/\s+/g, " ").slice(0, 200) })));
