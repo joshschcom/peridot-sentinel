@@ -34,12 +34,15 @@ export function proposePortfolio(text: string, environment: EnvironmentKey, seed
   const seen = new Set<string>();
   const once = (key: string) => { if (seen.has(key)) throw Error("Specify a single " + key + "."); seen.add(key); };
   // Only remove commas inside valid thousand-grouped amounts. Never repair malformed decimals or weights.
-  const normalized = text.trim().replace(/\b\d{1,3}(?:,\d{3})+(?=\b)/g, digits => digits.replaceAll(",", ""));
+  let normalized = text.trim().replace(/\b\d{1,3}(?:,\d{3})+(?=\b)/g, digits => digits.replaceAll(",", ""));
+  // Equal shares are explicit in this phrasing. Never guess a risk profile or an unstated asset.
+  normalized = normalized.replace(/(?:split|divide) ([$€]\s*\d+(?:\.\d{1,2})?) (?:equally|evenly|50\/50) between (\w+) and (\w+)(?=[.;!?]|$)/gi,
+    (_all,amount:string,first:string,second:string) => "invest " + amount + ". Hold 50% " + first + " and 50% " + second);
   const clauses = normalized.split(/(?:[.!?](?=\s|$)|[;\n]+|,\s+|\s+and\s+(?=(?:hold|lend|vault|invest|rebalance|manage|consider|limit|\d+(?:\.\d+)?%)))/i).map(s => s.trim()).filter(Boolean);
   try {
     for (let clause of clauses) {
       clause = clause.replace(/^(?:please\s+|(?:i (?:want|would like)|i['’]d like) to\s+|i'll\s+)/i, "");
-      const budget = /^(?:invest|budget|plan(?: for)?|start with|allocate)\s+([$€])\s*(\d+(?:\.\d{1,2})?)(?:\s+(?:with|in)\s+(.+))?$/i.exec(clause);
+      const budget = /^(?:invest|put|budget|plan(?: for)?|start with|allocate)\s+([$€])\s*(\d+(?:\.\d{1,2})?)(?:\s+(?:with|in|into)\s+(.+))?$/i.exec(clause);
       if (budget) {
         once("budget");
         draft.targetAmount = budget[2]!;
@@ -49,6 +52,7 @@ export function proposePortfolio(text: string, environment: EnvironmentKey, seed
         draft.funding = "wallet";
         if (!budget[3]) continue;
         clause = budget[3];
+        if (/^\w+$/.test(clause) && assetBySymbol(clause)) clause = "hold 100% " + clause;
       }
       const allocation = /^(?:(hold|lend|vault|keep|allocate)\s+)?(\d{1,3}(?:\.\d{1,2})?)\s*%\s+(?:in\s+|as\s+)?([a-z0-9]+)(?:\s+(?:in|with)\s+(aave|spark))?$/i.exec(clause);
       if (allocation) {
@@ -76,6 +80,12 @@ export function proposePortfolio(text: string, environment: EnvironmentKey, seed
       }
       const cost = /^(?:limit|cap) (?:transaction |execution )?costs? (?:at|to) (\d+(?:\.\d{1,2})?)%$/i.exec(clause);
       if (cost) { once("cost limit"); draft.automation.maxTransactionCostBps = parsePercent(cost[1]!) ?? -1; continue; }
+      const reserve = /^(?:keep|maintain) (?:at least )?(\d+(?:\.\d{1,2})?)% (?:liquid|in liquid reserve)$/i.exec(clause);
+      if (reserve) {
+        once("minimum liquid reserve");
+        draft.automation.minLiquidReserveBps = parsePercent(reserve[1]!) ?? -1;
+        continue;
+      }
       const management = /^(?:manage (?:it )?(?:with )?|use )(manual(?:ly)?|rules|rule-based management|my own ai|sentinel ai)$/i.exec(clause);
       if (management) {
         once("manager");
@@ -101,6 +111,7 @@ export function proposePortfolio(text: string, environment: EnvironmentKey, seed
         (draft.operationPreferences ??= []).push({operation:operations[kind],assetId:asset.id,maxPerCallDisplay:op[3]!,cumulativeLimitDisplay:op[4]!});
         continue;
       }
+      if (/^(?:build|create|save|grow|earn|preserve|protect|invest|retire|i want|a conservative)\b/i.test(clause)) return failure("What amount, asset symbols and percentages would fit that goal? You can start with the example and change its choices.");
       return failure("I couldn’t translate “" + clause.slice(0,100) + "”. Try one of the examples, or edit the plan in the manual Builder.");
     }
     if (!draft.allocations.length) return failure("Which assets and percentages do you want? Include an allocation totalling 100% with any reserve.");

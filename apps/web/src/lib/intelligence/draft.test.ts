@@ -32,3 +32,11 @@ for (const text of [
   "Hold 100% mWOKB. Consider swaps of mWOKB up to 3 per call and 1 total.",
   "Lend 100% mWOKB with Aave.","Enable unlimited execution.",
 ]) test("requires correction for "+text,()=>assert.equal(proposePortfolio(text,"testnet","demo").ok,false));
+test("understands explicit plain-language targets and asks about underspecified goals",()=>{
+  const result=proposePortfolio("I want to split $500 equally between mUSDC and mWOKB. Keep at least 10% liquid.","testnet","draft");
+  assert.ok(result.ok);
+  assert.deepEqual(result.draft.allocations.map(r=>r.weightBps),[5000,5000]);
+  assert.equal(result.config.automation.minLiquidReserveBps,1000);
+  assert.ok(proposePortfolio("Put €100 into USDC.","mainnet","draft").ok);
+  assert.equal(proposePortfolio("Build a conservative portfolio for retirement.","mainnet","draft").ok,false);
+});
