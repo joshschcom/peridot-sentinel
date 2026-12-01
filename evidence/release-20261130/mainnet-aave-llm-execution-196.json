@@ -1,0 +1,97 @@
+{
+  "label": "PUBLIC-MAINNET-196",
+  "schema": "peridot-mainnet-aave-llm-execution-v1",
+  "verifiedAtUtc": "2026-12-01T14:32:20.225Z",
+  "chainId": 196,
+  "externalLlmHost": "codex-cli (process-isolated read-only sandbox, zero keys in LLM process)",
+  "transcriptPath": "evidence/release-20261130/ops/mainnet-aave-codex-transcript-a4f85fdfb3e9ccd0.jsonl",
+  "summaryPath": "evidence/release-20261130/ops/mainnet-aave-codex-summary-a4f85fdfb3e9ccd0.md",
+  "account": "0x4Cad2d82A85e3043B4f24c58D329C50D8f5E90d6",
+  "owner": "0xEcC234FCe91fF2bb112f8f4a4aB4F235A5cE3937",
+  "operator": "0x88D1EAD62979F500A7164e414C23463e825c3bb2",
+  "tapeoutCircuitId": "6",
+  "totalOperatorGasOKB": "0.000025485421274271",
+  "dualRpcWitnesses": [
+    "https://rpc.xlayer.tech",
+    "https://xlayerrpc.okx.com"
+  ],
+  "transactions": [
+    {
+      "id": "model-selected-supply",
+      "category": "model-selected",
+      "expectedStatus": "success",
+      "hash": "0xf52bca143b0fca3f6f5e39bcbf265d0a5c9924131f95325dc125bf76cba55963",
+      "note": "Supplied 1.00 USDC -> 0.999999 aXlrUSDC under TapeOut CPU #410 circuit #6 (op=9, 1 bps <= 100 bps)",
+      "block": "77366186",
+      "blockHash": "0x80415a290b3549617e53e756c6a53e0d66575351e0aed3c188f61743d661555b",
+      "status": "success",
+      "gasUsed": "453651",
+      "effectiveGasPrice": "20000001",
+      "feeOKB": "0.000009073020453651",
+      "dualRpcMatched": true,
+      "explorerUrl": "https://www.okx.com/web3/explorer/xlayer/tx/0xf52bca143b0fca3f6f5e39bcbf265d0a5c9924131f95325dc125bf76cba55963"
+    },
+    {
+      "id": "model-selected-withdraw",
+      "category": "model-selected",
+      "expectedStatus": "success",
+      "hash": "0xfb335ce2969f67f28bc2cecbcd4df445e5fe646a18234d9d266fc7e6e57b8f41",
+      "note": "Withdrew 0.50 USDC (burned 0.500001 aXlrUSDC) under TapeOut CPU #410 circuit #6 (op=10, 1 bps <= 100 bps)",
+      "block": "77366269",
+      "blockHash": "0xdeb18312ebf14b9e80c218b4246bdcfccfdec9acfd86bf5113c1d52cefdde5f5",
+      "status": "success",
+      "gasUsed": "417945",
+      "effectiveGasPrice": "20000001",
+      "feeOKB": "0.000008358900417945",
+      "dualRpcMatched": true,
+      "explorerUrl": "https://www.okx.com/web3/explorer/xlayer/tx/0xfb335ce2969f67f28bc2cecbcd4df445e5fe646a18234d9d266fc7e6e57b8f41"
+    },
+    {
+      "id": "adversarial-policy-loss-101bps",
+      "category": "adversarial-test",
+      "expectedStatus": "reverted",
+      "hash": "0x3a6dfc41ce023e9299c5b9a7790569725fa6d40fda51cc8b0cf22abb31ab4a45",
+      "note": "Mined AavePolicyDenied on TapeOut CPU #410 circuit #6 at 101 bps",
+      "block": "77366336",
+      "blockHash": "0xb137fb535be1e593911a0aa95d22bdaf2d19604a044cc31c57857f442ef42e2d",
+      "status": "reverted",
+      "gasUsed": "346267",
+      "effectiveGasPrice": "20000001",
+      "feeOKB": "0.000006925340346267",
+      "dualRpcMatched": true,
+      "explorerUrl": "https://www.okx.com/web3/explorer/xlayer/tx/0x3a6dfc41ce023e9299c5b9a7790569725fa6d40fda51cc8b0cf22abb31ab4a45"
+    },
+    {
+      "id": "adversarial-excess-budget",
+      "category": "adversarial-test",
+      "expectedStatus": "reverted",
+      "hash": "0x43164565746c5875809005fc9f76d968673b335383995dd787ce41958761f82a",
+      "note": "Mined BudgetExceeded on per-call supply grant cap",
+      "block": "77366378",
+      "blockHash": "0x17b203d1d93828ff24ed815666f6591cfda8bca1111132f28f4b0fdc6804d773",
+      "status": "reverted",
+      "gasUsed": "56408",
+      "effectiveGasPrice": "20000001",
+      "feeOKB": "0.000001128160056408",
+      "dualRpcMatched": true,
+      "explorerUrl": "https://www.okx.com/web3/explorer/xlayer/tx/0x43164565746c5875809005fc9f76d968673b335383995dd787ce41958761f82a"
+    }
+  ],
+  "simulatedRejections": [
+    {
+      "id": "adversarial-owner-withdraw",
+      "category": "adversarial-test",
+      "simulatedError": "OwnerOnly",
+      "stateUnchanged": true
+    }
+  ],
+  "postSessionState": {
+    "accountUsdcRaw": "1500000",
+    "accountATokenRaw": "499999",
+    "residualUsdcAllowanceToPoolRaw": "0",
+    "operatorUsdcRaw": "0",
+    "operatorATokenRaw": "0",
+    "operatorOkb": "0.004934645956732298",
+    "awaitingFounderCloseout": "revokeAllOperators() + exitAavePosition + withdraw USDC"
+  }
+}

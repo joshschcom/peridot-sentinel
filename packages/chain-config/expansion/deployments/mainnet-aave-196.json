@@ -54,5 +54,40 @@
   "restrictedOperator": "0x88D1EAD62979F500A7164e414C23463e825c3bb2",
   "forkRehearsalEvidence": "evidence/release-20261130/contracts/mainnet-aave-fork.json",
   "packetEvidence": "evidence/release-20261130/contracts/mainnet-aave-packet.json",
-  "deploymentEvidence": "evidence/release-20261130/contracts/mainnet-aave-deployment-196.json"
+  "deploymentEvidence": "evidence/release-20261130/contracts/mainnet-aave-deployment-196.json",
+  "llmSession": {
+    "status": "executed-and-verified",
+    "evidenceFile": "evidence/release-20261130/mainnet-aave-llm-execution-196.json",
+    "transcriptFile": "evidence/release-20261130/ops/mainnet-aave-codex-transcript-a4f85fdfb3e9ccd0.jsonl",
+    "transactions": [
+      {
+        "id": "model-selected-supply",
+        "category": "model-selected",
+        "hash": "0xf52bca143b0fca3f6f5e39bcbf265d0a5c9924131f95325dc125bf76cba55963",
+        "block": "77366186",
+        "status": "success"
+      },
+      {
+        "id": "model-selected-withdraw",
+        "category": "model-selected",
+        "hash": "0xfb335ce2969f67f28bc2cecbcd4df445e5fe646a18234d9d266fc7e6e57b8f41",
+        "block": "77366269",
+        "status": "success"
+      },
+      {
+        "id": "adversarial-policy-loss-101bps",
+        "category": "adversarial-test",
+        "hash": "0x3a6dfc41ce023e9299c5b9a7790569725fa6d40fda51cc8b0cf22abb31ab4a45",
+        "block": "77366336",
+        "status": "reverted"
+      },
+      {
+        "id": "adversarial-excess-budget",
+        "category": "adversarial-test",
+        "hash": "0x43164565746c5875809005fc9f76d968673b335383995dd787ce41958761f82a",
+        "block": "77366378",
+        "status": "reverted"
+      }
+    ]
+  }
 }
