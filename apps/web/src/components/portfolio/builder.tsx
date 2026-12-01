@@ -146,6 +146,13 @@ function NetworkBuilder({ env, art = {}, sessionDrafts }: {
 
   if (params.get("assistant") === "draft") return <DraftPlanner key={env} environment={env} restoring={storage === "loading"} existing={storage === "restored" || storage === "saved" || dirty.current} onClose={() => go(step)} onApply={(next) => { update(() => next); go("5"); }} />;
 
+  const mobilePreview = step !== "1" && step !== "5" ? (
+    <details key={step} className="mt-4 rounded-control border border-line bg-surface text-sm lg:hidden">
+      <summary className="cursor-pointer px-3 py-2.5 font-medium">View {current.label.toLowerCase()} preview</summary>
+      <StepPreview {...props} step={step} />
+    </details>
+  ) : null;
+
   return (
     <div className="grid items-start gap-x-10 gap-y-6 pb-32 lg:grid-cols-[minmax(0,1.65fr)_minmax(17rem,.9fr)] lg:pb-6 xl:gap-x-16" data-testid="portfolio-builder" data-step={step} data-step-key={current.key} data-env={env} data-storage={storage} data-plan={plan.ok ? "valid" : "incomplete"} data-plan-hash={plan.ok ? plan.hash : ""}>
       <div className="min-w-0">
@@ -205,14 +212,9 @@ function NetworkBuilder({ env, art = {}, sessionDrafts }: {
             <div className="mt-5 rounded-card border border-line bg-surface p-3 lg:hidden">
               <PlanSummary draft={draft} view={view} env={env} compact />
             </div>
-          ) : step !== "1" && step !== "5" ? (
-            <details key={step} className="mt-4 rounded-control border border-line bg-surface text-sm lg:hidden">
-              <summary className="cursor-pointer px-3 py-2.5 font-medium">View {current.label.toLowerCase()} preview</summary>
-              <StepPreview {...props} step={step} />
-            </details>
-          ) : null}
+          ) : step !== "1" && step !== "2" && step !== "5" ? mobilePreview : null}
 
-          <div className="mt-7">
+          <div className={step === "2" ? "mt-2 sm:mt-7" : "mt-7"}>
             {step === "1" ? <StepAssets {...props} /> : null}
             {step === "2" ? <StepStrategy {...props} requestedProfile={params.get("template")} /> : null}
             {step === "3" ? <StepAutomation {...props} /> : null}
@@ -221,6 +223,7 @@ function NetworkBuilder({ env, art = {}, sessionDrafts }: {
             {step === "6" ? <StepFunding {...props} /> : null}
             {step === "7" ? <StepActivation {...props} /> : null}
           </div>
+          {step === "2" && mobilePreview}
         </section>
 
         <footer className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface pl-[max(1.25rem,env(safe-area-inset-left))] pr-[max(1.25rem,env(safe-area-inset-right))] pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:sticky lg:inset-x-auto lg:bottom-0 lg:mt-7 lg:rounded-t-card lg:border lg:px-4">

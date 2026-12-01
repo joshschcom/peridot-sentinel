@@ -1,13 +1,12 @@
 "use client";
-import {useState} from "react";
+import {useRef} from "react";
 import Link from "next/link";
-import {CONSUMER_STRATEGIES, consumerStrategy, type ConsumerStrategy} from "@/lib/consumer-strategies";
+import {CONSUMER_STRATEGIES, type ConsumerStrategy} from "@/lib/consumer-strategies";
 import {Button} from "@/components/ui/core";
 import {assetOf, strategyKey, strategyOptions, type StepProps} from "./model";
 
-export function CatalogueChoices({draft,update,view,env,imported,go,requested}:{requested:string|null} & StepProps) {
-  const product = consumerStrategy(requested);
-  const [picked,setPicked] = useState<ConsumerStrategy|null>(product?.destination==="builder" ? product : null);
+export function CatalogueChoices({draft,update,view,env,imported,go,picked,onPick}:StepProps & {picked:ConsumerStrategy|null;onPick:(product:ConsumerStrategy)=>void}) {
+  const picker = useRef<HTMLDetailsElement>(null);
   const available = CONSUMER_STRATEGIES.filter(p=>p.destination==="builder" && (p.network==="both" || p.network===env));
   const matches = picked && (picked.network === "both" || picked.network === env) ? draft.allocations.flatMap(row=>{
     const asset=assetOf(view,row.assetId);
@@ -17,10 +16,7 @@ export function CatalogueChoices({draft,update,view,env,imported,go,requested}:{
     return match ? [{asset,match,selected:strategyKey(row.strategy)===key}] : [];
   }) : [];
   return <section className="space-y-3 rounded-card border border-line p-4" aria-label="Portfolio strategy catalogue">
-    <details open={picked ? true : undefined}><summary className="min-h-11 cursor-pointer py-2 font-semibold">Discover strategies for this plan</summary>
-      <div className="flex flex-wrap gap-2 pb-2">{available.map(p=><button type="button" key={p.slug} aria-pressed={p.slug===picked?.slug} className="min-h-11 rounded-full border border-line px-3 text-sm aria-pressed:border-fg aria-pressed:bg-subtle" onClick={()=>setPicked(p)}>{p.name}</button>)}</div>
-    </details>
-    {picked && <div className="space-y-3 border-t border-line pt-3" data-testid="builder-catalogue-selection">
+    {picked && <div className="space-y-2" data-testid="builder-catalogue-selection">
       <h3 className="text-lg font-semibold">{picked.name}</h3>
       <p className="text-sm text-muted">{picked.description}</p>
       {picked.network!=="both" && picked.network!==env ? <p className="text-sm">Available to plan on X Layer {picked.network}. Your current plan uses {env}.</p>
@@ -34,5 +30,9 @@ export function CatalogueChoices({draft,update,view,env,imported,go,requested}:{
       </> : <div className="space-y-2"><p className="text-sm">This plan needs a compatible allocation. {picked.assets}.</p><Button size="sm" variant="secondary" onClick={()=>go("1")}>Choose assets</Button></div>}
       <Link className="inline-flex min-h-11 items-center text-sm underline underline-offset-4" href={"/discover/"+picked.slug+"?from=builder&env="+env}>View product, fees and risks</Link>
     </div>}
+    <details ref={picker} className={picked ? "border-t border-line pt-1" : undefined}>
+      <summary className="min-h-11 cursor-pointer py-2.5 text-sm font-medium">{picked ? "Choose another catalogue strategy" : "Choose from the strategy catalogue"}</summary>
+      <div className="flex flex-wrap gap-2 pb-2">{available.map(p=><button type="button" key={p.slug} aria-pressed={p.slug===picked?.slug} className="min-h-11 rounded-full border border-line px-3 text-sm aria-pressed:border-fg aria-pressed:bg-subtle" onClick={()=>{onPick(p);if(picker.current) {picker.current.open=false;picker.current.querySelector("summary")?.focus();}}}>{p.name}</button>)}</div>
+    </details>
   </section>;
 }
