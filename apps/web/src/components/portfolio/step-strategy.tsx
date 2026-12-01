@@ -8,6 +8,8 @@
  * Nothing chosen here grants anything. The plan keeps a category and a content hash; the strategy wizard is where
  * the exact operation, budget and expiry are reviewed and signed.
  */
+import { useSearchParams } from "next/navigation";
+import { CatalogueChoices } from "./catalogue-choices";
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { Button, cx } from "@/components/ui/core";
@@ -18,11 +20,14 @@ import { CURATED, type CheckedStrategy, IMPORT_LIMIT, parseStrategy, refusalHint
 import { Glyph, INPUT, StatusMark, TEXT_LINK } from "./bits";
 import { type StepProps, assetOf, itemOf, strategyKey, strategyLabel, strategyOptions } from "./model";
 
-export function StepStrategy({ draft, update, view, imported, go, art, requestedProfile }: StepProps & {requestedProfile?: string | null}) {
+export function StepStrategy(props: StepProps & {requestedProfile?: string | null}) {
+  const {draft,update,view,imported,go,art,requestedProfile}=props;
+  const product=useSearchParams().get("product");
+  const catalogue=<CatalogueChoices key={props.env+"-"+product} {...props} requested={product}/>;
   const [picked, setPicked] = useState("");
   const entry = draft.allocations.find((row) => row.assetId === picked) ?? draft.allocations[0];
   const recommendation = CURATED.find((candidate) => candidate.template.profile === requestedProfile);
-  if (!entry) return <div className="space-y-4 rounded-card border border-line bg-surface p-5" data-testid="builder-strategy-empty"><p>Choose your assets first.</p><Button variant="secondary" onClick={() => go("1")}>Go to assets</Button></div>;
+  if (!entry) return <><div className="space-y-4 rounded-card border border-line bg-surface p-5" data-testid="builder-strategy-empty"><p>Choose your assets first.</p><Button variant="secondary" onClick={() => go("1")}>Go to assets</Button></div>{catalogue}</>;
   const asset = assetOf(view,entry.assetId);
   if (!asset) return null;
   const options = strategyOptions(asset,view,imported);
@@ -37,12 +42,13 @@ export function StepStrategy({ draft, update, view, imported, go, art, requested
   const spark = mainUsdc || asset.id === "xlayer-196:spusdc";
   const cards = [
     {label:"Hold", image:"liquidity", key:"hold", body:"Keep this asset in your portfolio."},
-    {label:mainUsdc ? "Aave lending" : "Earn", image:"strategies", key:"planned:lending", body:mainUsdc ? "Plan USDC supply to Aave V3 on X Layer mainnet." : "Plan to supply this asset to a lending market."},
-    {label:spark ? "Spark savings vault" : "Use a vault", image:"vaults", key:"planned:vault-allocation", body:spark ? "Plan an spUSDC vault position on X Layer mainnet." : "Plan an allocation to a managed vault."},
+    {label:mainUsdc ? "Passive Income · Aave" : "Earn", image:"strategies", key:"planned:lending", body:mainUsdc ? "Plan USDC supply to Aave V3 on X Layer mainnet." : "Plan to supply this asset to a lending market."},
+    {label:spark ? "Everyday Savings · Spark" : "Use a vault", image:"vaults", key:"planned:vault-allocation", body:spark ? "Plan an spUSDC vault position on X Layer mainnet." : "Plan an allocation to a managed vault."},
     {label:"Custom strategy", image:"studio", key:custom?.key, body:"Choose a template and review its limits."},
   ] as const;
   const importedMode = itemOf(view.strategyModes,"import");
   return <div className="space-y-6">
+    {product && catalogue}
     {recommendation && <section className="rounded-card border border-line-strong bg-subtle p-4" aria-label="Strategy from Discover"><p className="font-semibold">{recommendation.template.name}</p><p className="mt-1 text-sm text-muted">Choose the allocation that should use this strategy.</p>
       <div className="mt-3 flex flex-wrap gap-2">{draft.allocations.map((row) => {
         const target = assetOf(view,row.assetId);
@@ -66,6 +72,7 @@ export function StepStrategy({ draft, update, view, imported, go, art, requested
         <p className="mt-2 text-sm text-muted" role="status">{asset.symbol} · {strategyLabel(view,entry.strategy)}</p>
       </div>
     </section>
+    {!product && catalogue}
     <div data-testid="builder-strategy-ways" className="divide-y divide-line rounded-card border border-line bg-surface">
       <Link href="/discover?from=builder" className="flex items-center gap-3 p-4 hover:bg-subtle" data-testid="builder-handoff-discover"><IconDiscover size={22}/><span className="flex-1"><span className="block font-medium">Explore Discover</span><span className="text-sm text-muted">Bring a compatible strategy back to this draft.</span></span><span aria-hidden="true">→</span></Link>
       <div className="p-4"><ImportFile status={importedMode ? <StatusMark item={importedMode}/> : null} imported={imported} onLoaded={(canonical) => update((now) => now.imports.includes(canonical) ? now : {...now,imports:[...now.imports,canonical]})} assignments={(strategy) => draft.allocations.flatMap((row) => {
