@@ -183,7 +183,7 @@ function NetworkBuilder({ env, art = {}, sessionDrafts }: {
           </div>
         </header>
 
-        <nav aria-label="Steps" className="mt-5">
+        <nav aria-label="Steps" className={step === "2" ? "mt-2 sm:mt-5" : "mt-5"}>
           <p className="num text-[0.8125rem] text-muted sm:hidden" data-testid="builder-progress-text">
             Step {at + 1} of {BUILDER_STEPS.length} · <span className="font-medium text-fg">{current.label}</span>
           </p>
@@ -201,7 +201,7 @@ function NetworkBuilder({ env, art = {}, sessionDrafts }: {
           </ol>
         </nav>
 
-        <section className="mt-5" aria-labelledby="builder-step-title" data-testid={`builder-step-root-${current.key}`}>
+        <section className={step === "2" ? "mt-1.5 sm:mt-5" : "mt-5"} aria-labelledby="builder-step-title" data-testid={`builder-step-root-${current.key}`}>
           <h1 id="builder-step-title" ref={heading} tabIndex={-1} className="title outline-none">
             {current.title}
           </h1>
