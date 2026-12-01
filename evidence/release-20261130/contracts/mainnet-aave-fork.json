@@ -1,0 +1,248 @@
+{
+  "schema": "peridot-mainnet-aave-p2-fork-v1",
+  "mode": "Anvil 31337 local fork of X Layer 196; zero mainnet transactions submitted",
+  "upstream": {
+    "blockNumber": "77360496",
+    "blockHash": "0x28fbbe39b53e93d1405ab67f18aa10feca50925caa9ddae8530f49cecc593120",
+    "timestamp": "1796129532",
+    "baseFeeWei": "20000000"
+  },
+  "p2aFabrication": {
+    "circuitId": "6",
+    "gateCount": 58,
+    "netlistHash": "0x11a585c00a327f5ebf786c68e36b6fec92e972051f7537f5b5c1c5f1c0275b9f",
+    "unusedNandBefore": 143,
+    "unusedNandAfter": "85",
+    "fabricationGas": "370839",
+    "liveVectorsVerifiedAcrossCircuits456": 39
+  },
+  "p2bDeployment": {
+    "deployer": "0x36664cC6D129181572C7EF1b9572828A048B3914",
+    "deployerBalanceBeforeWei": "834760931738047",
+    "deployerBalanceAfterWei": "787395806785030",
+    "deployerSpentOKB": "0.000047365124953017",
+    "extraDeployerFundingNeededOKB": "0",
+    "totalDeployGas": "3713506",
+    "predictedAddresses": {
+      "NativeAavePolicy": "0x9706B667D05FCde7F92157e6A2957F8593013FD1",
+      "MainnetAaveV3Adapter": "0x756Ee54795Ac1A7D03c73a7B7Bf1AAdE2BAB3eaB",
+      "MainnetAaveAccount": "0x4Cad2d82A85e3043B4f24c58D329C50D8f5E90d6"
+    },
+    "gasByContract": {
+      "NativeAavePolicy": "540917",
+      "MainnetAaveV3Adapter": "959066",
+      "MainnetAaveAccount": "2213523"
+    }
+  },
+  "lifecycleVerification": {
+    "excessPerCall160UsdcRejected": true,
+    "supply101BpsDeniedByCircuit6": true,
+    "supply101BpsCpu6EvalGas": "154049",
+    "operatorOwnerWithdrawRejected": true,
+    "suppliedUsdc": "1.50",
+    "aTokenBalanceAfterSupply": "1.499999",
+    "supplyCpu6EvalGas": "153877",
+    "usdcAllowanceAfterSupply": "0",
+    "withdrawnUsdcFromAave": "1.00",
+    "withdrawCpu6EvalGas": "153877",
+    "emergencyRevokeAllGas": "47168",
+    "postRevokeOperatorBlocked": true,
+    "ownerExitATokensDuringCpuOutage": "0.499998",
+    "ownerWithdrawIdleUsdcDuringCpuOutage": "1.5",
+    "finalAccountBalances": {
+      "usdc": "0",
+      "aToken": "0"
+    }
+  },
+  "receipts": [
+    {
+      "label": "P2-A: Founder fabricates AAVE_LENDING_POLICY_V1 (58 of 143 NAND)",
+      "actor": "0xEcC234FCe91fF2bb112f8f4a4aB4F235A5cE3937",
+      "hash": "0x3d37ea32fdaf1b90a3798e275d181f9a2954e9d8fc587bc452a4cf2d769cefaa",
+      "to": "0x423446eefaa885b804c7bd9b0bdd130ce2ee00b5",
+      "created": null,
+      "status": "success",
+      "gasUsed": "370839"
+    },
+    {
+      "label": "P2-B Tx1 (nonce 8): Deploy NativeAavePolicy(6)",
+      "actor": "0x36664cC6D129181572C7EF1b9572828A048B3914",
+      "hash": "0x529c962ddb3fb8e79488b36704f14e72f6697dc6767ebd6bb60d4fc9431d8242",
+      "to": null,
+      "created": "0x9706b667d05fcde7f92157e6a2957f8593013fd1",
+      "status": "success",
+      "gasUsed": "540917"
+    },
+    {
+      "label": "P2-B Tx2 (nonce 9): Deploy MainnetAaveV3Adapter",
+      "actor": "0x36664cC6D129181572C7EF1b9572828A048B3914",
+      "hash": "0x929d067e214cf6af480951dd478e2795a089d256620d2f465e1fd473bd1894d6",
+      "to": null,
+      "created": "0x756ee54795ac1a7d03c73a7b7bf1aade2bab3eab",
+      "status": "success",
+      "gasUsed": "959066"
+    },
+    {
+      "label": "P2-B Tx3 (nonce 10): Deploy MainnetAaveAccount",
+      "actor": "0x36664cC6D129181572C7EF1b9572828A048B3914",
+      "hash": "0x0a8bed648c7649654e4ea798390a25cbb8a21e5cdc70b13e57285e40b38342b3",
+      "to": null,
+      "created": "0x4cad2d82a85e3043b4f24c58d329c50d8f5e90d6",
+      "status": "success",
+      "gasUsed": "2213523"
+    },
+    {
+      "label": "Fork helper: wrap 0.04 OKB",
+      "actor": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+      "hash": "0x76c27f103062fb20f8a762ba7b04d3cd727187d2726c1ce0cf4f28dc273aed52",
+      "to": "0xe538905cf8410324e03a5a23c1c177a474d59b2b",
+      "created": null,
+      "status": "success",
+      "gasUsed": "49054"
+    },
+    {
+      "label": "Fork helper: approve router",
+      "actor": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+      "hash": "0xedd9727a372a3ee51734bccb871e18dd1d120aa11dedc1f01b82f62809d4d7b1",
+      "to": "0xe538905cf8410324e03a5a23c1c177a474d59b2b",
+      "created": null,
+      "status": "success",
+      "gasUsed": "46073"
+    },
+    {
+      "label": "Fork helper: swap WOKB -> USDC",
+      "actor": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+      "hash": "0x934b5bfc7451f525c6ea0aadf15f3c90df55631a72b52e46e8c5faffc38bb94a",
+      "to": "0x4f0c28f5926afda16bf2506d5d9e57ea190f9bca",
+      "created": null,
+      "status": "success",
+      "gasUsed": "127368"
+    },
+    {
+      "label": "Fork helper: send 2.00 USDC to founder",
+      "actor": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+      "hash": "0x84482f08ea9383613a5f744202c792cd909490ccbad84a8c99997e66791ee6a4",
+      "to": "0xb6ceceab302e2e4948951ee7843fc24e92933061",
+      "created": null,
+      "status": "success",
+      "gasUsed": "45059"
+    },
+    {
+      "label": "Founder funds MainnetAaveAccount with 2.00 USDC",
+      "actor": "0xEcC234FCe91fF2bb112f8f4a4aB4F235A5cE3937",
+      "hash": "0x22c22750d4769cc8fc96bd705024b87fb7798234100cf43e64e27f26abddc149",
+      "to": "0xb6ceceab302e2e4948951ee7843fc24e92933061",
+      "created": null,
+      "status": "success",
+      "gasUsed": "62159"
+    },
+    {
+      "label": "Founder sets supply limit (2.50 USDC)",
+      "actor": "0xEcC234FCe91fF2bb112f8f4a4aB4F235A5cE3937",
+      "hash": "0x93b514d23d1bd27c1e77365529b8418d44f74af0c81149986802a27f1bfc9845",
+      "to": "0x4cad2d82a85e3043b4f24c58d329c50d8f5e90d6",
+      "created": null,
+      "status": "success",
+      "gasUsed": "46874"
+    },
+    {
+      "label": "Founder grants AAVE_SUPPLY (1.50/call, 2.00 cum, 24h)",
+      "actor": "0xEcC234FCe91fF2bb112f8f4a4aB4F235A5cE3937",
+      "hash": "0x40a5fa21a772fb169ef241a88479371b2f89eb29d677e13bc17df1d4d682a3c2",
+      "to": "0x4cad2d82a85e3043b4f24c58d329c50d8f5e90d6",
+      "created": null,
+      "status": "success",
+      "gasUsed": "167834"
+    },
+    {
+      "label": "Founder grants AAVE_WITHDRAW (1.50/call, 2.00 cum, 24h)",
+      "actor": "0xEcC234FCe91fF2bb112f8f4a4aB4F235A5cE3937",
+      "hash": "0x28a43ecc7e57997fb10d4bff7ebd91a62618de47ced7f36be64d218aaecf9954",
+      "to": "0x4cad2d82a85e3043b4f24c58d329c50d8f5e90d6",
+      "created": null,
+      "status": "success",
+      "gasUsed": "103953"
+    },
+    {
+      "label": "Budget check: 1.60 USDC supply (>1.50 per-call) rejected",
+      "actor": "0x88D1EAD62979F500A7164e414C23463e825c3bb2",
+      "hash": "0x40db5ffbc0514892c8ce8946ad5d30d11823335fd53413c7735dd54500d9899c",
+      "to": "0x4cad2d82a85e3043b4f24c58d329c50d8f5e90d6",
+      "created": null,
+      "status": "reverted",
+      "gasUsed": "56420"
+    },
+    {
+      "label": "Native TapeOut circuit #6 denies 101 bps Aave supply loss",
+      "actor": "0x88D1EAD62979F500A7164e414C23463e825c3bb2",
+      "hash": "0xc01eccf4c88f19cccd7bdd9434732cb410924b4282f318399a54168215afdb3b",
+      "to": "0x4cad2d82a85e3043b4f24c58d329c50d8f5e90d6",
+      "created": null,
+      "status": "reverted",
+      "gasUsed": "346267"
+    },
+    {
+      "label": "Operator rejected on owner-only withdraw()",
+      "actor": "0x88D1EAD62979F500A7164e414C23463e825c3bb2",
+      "hash": "0x04ffc5c7f8b04ad5ff7837bc2e77dd78fc75a9f92717b236001279ba3c1dd064",
+      "to": "0x4cad2d82a85e3043b4f24c58d329c50d8f5e90d6",
+      "created": null,
+      "status": "reverted",
+      "gasUsed": "22430"
+    },
+    {
+      "label": "Operator supplies 1.50 USDC to real Aave V3 Pool (circuit #6)",
+      "actor": "0x88D1EAD62979F500A7164e414C23463e825c3bb2",
+      "hash": "0x715707510b5e403be919f03ca09adfc3be0cc3cf3c7a6a4e12c6b99605a95074",
+      "to": "0x4cad2d82a85e3043b4f24c58d329c50d8f5e90d6",
+      "created": null,
+      "status": "success",
+      "gasUsed": "453651"
+    },
+    {
+      "label": "Operator withdraws 1.00 USDC from real Aave V3 Pool (circuit #6)",
+      "actor": "0x88D1EAD62979F500A7164e414C23463e825c3bb2",
+      "hash": "0x0f133989b02a9d01f48e6cee664ca97017b07b7dcb505c2d695f117f5a56ffee",
+      "to": "0x4cad2d82a85e3043b4f24c58d329c50d8f5e90d6",
+      "created": null,
+      "status": "success",
+      "gasUsed": "417945"
+    },
+    {
+      "label": "Founder calls emergency revokeAllOperators()",
+      "actor": "0xEcC234FCe91fF2bb112f8f4a4aB4F235A5cE3937",
+      "hash": "0x5e39fa06fadc84b70a533ba81b1bdff1a51dc46d6830dfec57db1014a4d46c3d",
+      "to": "0x4cad2d82a85e3043b4f24c58d329c50d8f5e90d6",
+      "created": null,
+      "status": "success",
+      "gasUsed": "47168"
+    },
+    {
+      "label": "Operator rejected after emergency revokeAllOperators()",
+      "actor": "0x88D1EAD62979F500A7164e414C23463e825c3bb2",
+      "hash": "0xfd305378526a22c47aee369c2101751c9ae7815986795d56059496ee348b911b",
+      "to": "0x4cad2d82a85e3043b4f24c58d329c50d8f5e90d6",
+      "created": null,
+      "status": "reverted",
+      "gasUsed": "54448"
+    },
+    {
+      "label": "Owner exits remaining aXlrUSDC in-kind DURING CPU outage",
+      "actor": "0xEcC234FCe91fF2bb112f8f4a4aB4F235A5cE3937",
+      "hash": "0xd5a6af49872793ba2b566d259fa74d4f09589fc8db78089c78444bff20e34787",
+      "to": "0x4cad2d82a85e3043b4f24c58d329c50d8f5e90d6",
+      "created": null,
+      "status": "success",
+      "gasUsed": "138900"
+    },
+    {
+      "label": "Owner withdraws all idle USDC DURING CPU outage",
+      "actor": "0xEcC234FCe91fF2bb112f8f4a4aB4F235A5cE3937",
+      "hash": "0xf956dbc8599249cdbbeb135120c01d2f8a4cc48a32d77a577693f45c98cf0f59",
+      "to": "0x4cad2d82a85e3043b4f24c58d329c50d8f5e90d6",
+      "created": null,
+      "status": "success",
+      "gasUsed": "61214"
+    }
+  ]
+}

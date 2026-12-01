@@ -52,9 +52,18 @@ Sentinel already has every deterministic backend primitive required for a safe h
 2. **Zero-Cost Deterministic Mode (Available Immediately With Zero Paid LLM API):**
    - Before enabling any paid inference backend, the UI can offer a **Guided Sentinel Assistant** backed by deterministic intent templates (`"Check my portfolio & policy status"`, `"Quote a bounded WOKB→USDC swap"`, `"Preview a Spark spUSDC deposit"`, `"Draft a 24h operator grant"`), producing identical verified read/simulation outputs and unsigned wallet proposals at **\$0 inference cost**.
 
-3. **Hosted Inference Path (Gated Behind Founder Approval):**
-   - When the founder approves a bounded inference budget (e.g., via Vercel AI Gateway with hard daily spend cap + per-IP rate limiting + strict system prompt + read-only tool schema), `/api/sentinel-ai` routes natural-language questions to the model using the exact same read-only tool catalog as `services/mcp-mainnet` (with `MAINNET_MCP_EXECUTE=0`).
-   - Cost estimate for hackathon judge traffic (~500 judge sessions × ~3k tokens/session): `~\$1–\$5` total with a hard gateway budget cap (`\$10/month`) and automatic fallback to Guided Deterministic Mode if the cap is reached.
+3. **Hosted Inference Provider & Cost Options (Gated Behind Separate Founder Cost Proposal):**
+   - **No paid inference service is enabled or authorized today.** Before activating natural-language hosted inference, founder approval is required on a specific provider, model tier, and hard monthly spend cap.
+   - All options below reuse the exact same server-side `/api/sentinel-ai` read-only tool router (backed by existing OKX Onchain OS routes, RPC reads, and `@peridot/strategy-sdk` validators) with **zero custodial keys**:
+
+| Option | Provider / Routing | Est. Cost per 1,000 Judge/User Sessions (~3k in / 600 out tokens) | Hard Spend Cap Control | Recommended Stage |
+|---|---|---:|---|---|
+| **Option 0 (Active Default)** | **Guided Deterministic Assistant** (no LLM API) | **\$0.00** | Zero billing risk | **Now (Pre-Freeze / Hackathon Default)** |
+| **Option 1 (Lowest-Cost Hosted)** | **Vercel AI Gateway → Gemini 2.5 Flash / GPT-4.1-mini** | **~\$0.60 – \$2.50** | Native Vercel AI Gateway hard budget (`\$10/mo` cap) + per-IP rate limit + auto-fallback to Option 0 | **First Paid Pilot (if approved)** |
+| **Option 2 (Higher-Reasoning Hosted)** | **Vercel AI Gateway → Claude Sonnet / GPT-5 class** | **~\$12.00 – \$25.00** | Native Vercel AI Gateway hard budget (`\$25/mo` cap) + strict per-session turn limit | **Post-Hackathon Pro Tier** |
+| **Option 3 (User-Funded BYOK)** | **Bring Your Own API Key / Local MCP (`Sentinel Connect`)** | **\$0.00 to Peridot** | User's own CLI/key (already live via `services/mcp-mainnet` & `services/mcp-mainnet-vault`) | **Live Today (Mainnet Closed Pilot & Testnet)** |
+
+   - **Recommended Implementation Path (Post-Spark & Aave):** Ship **Option 0** inside the web app first at **\$0 cost**, reusing existing portfolio reads, typed MCP read schemas, and `@peridot/strategy-sdk` proposal builders; only enable **Option 1** after founder approves a separate `\$10/month` hard-capped Vercel AI Gateway budget.
 
 ---
 

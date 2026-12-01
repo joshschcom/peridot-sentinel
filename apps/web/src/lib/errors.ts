@@ -382,6 +382,36 @@ const TABLE: Record<string, Entry> = {
     title: "Vault policy check did not complete",
     message: "The on-chain TapeOut CPU #410 vault policy circuit did not return a valid decision, so the vault operation failed closed. Owner emergency exits remain unaffected.",
   },
+  AavePolicyDenied: {
+    category: "account-policy",
+    title: "Blocked by the Aave lending policy circuit",
+    message: "The TapeOut CPU #410 Aave policy circuit refused this lending operation because the operation, safety flags, or deviation exceeded the circuit's 1% (100 bps) bound.",
+  },
+  AaveEvaluationFailed: {
+    category: "policy-unavailable",
+    title: "Aave policy check did not complete",
+    message: "The on-chain TapeOut CPU #410 Aave policy circuit did not return a valid decision, so the operation failed closed. Owner emergency exits remain unaffected.",
+  },
+  InvalidAaveIdentity: {
+    category: "protocol",
+    title: "Aave V3 contract identity changed",
+    message: "The Aave V3 Pool, implementation, underlying USDC, or aToken codehash no longer matches the immutable hashes pinned at deployment, so automated operations failed closed.",
+  },
+  ReserveUnavailable: {
+    category: "protocol",
+    title: "Aave reserve unavailable",
+    message: "The Aave V3 USDC reserve is paused, frozen, inactive, at its supply cap, or lacks enough available liquidity for this withdrawal.",
+  },
+  SupplyLimitExceeded: {
+    category: "protocol",
+    title: "Above this account's Aave supply cap",
+    message: "This deposit would take the Aave position above the owner-configured supply limit on this account.",
+  },
+  AaveBounds: {
+    category: "protocol",
+    title: "Aave execution bound cannot be met",
+    message: "The minimum output bound is zero or tighter than the Aave reserve accounting allows.",
+  },
   /* Deployment-time checks. A user action should never meet these on a verified deployment. */
   UnsupportedChain: { category: "protocol", title: "Wrong chain for this contract", message: "This contract only works on the chain it was deployed for." },
   TestnetOnly: { category: "protocol", title: "Testnet-only contract", message: "This contract is a test fixture and refuses to run on another network." },

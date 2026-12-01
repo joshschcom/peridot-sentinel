@@ -1,0 +1,15 @@
+{
+  "name": "@peridot/mcp-mainnet-aave",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Bounded mainnet Sentinel Connect MCP server for X Layer 196 Aave V3 USDC reserve (MainnetAaveAccount + NativeAavePolicy circuit #6)",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "test": "node --test test/unit.test.mjs",
+    "test:fork": "node --test test/fork-e2e.test.mjs",
+    "test:all": "node --test test/*.test.mjs"
+  }
+}

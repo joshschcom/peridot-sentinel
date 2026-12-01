@@ -1,0 +1,56 @@
+{
+  "schema": "peridot-mainnet-aave-manifest-v1",
+  "chainId": 196,
+  "network": "X Layer Mainnet",
+  "rpcUrl": "https://rpc.xlayer.tech",
+  "secondaryRpcUrl": "https://xlayerrpc.okx.com",
+  "explorerUrl": "https://www.okx.com/web3/explorer/xlayer",
+  "status": "awaiting-founder-approval",
+  "writesEnabled": false,
+  "scope": "Aave V3 USDC supply & withdraw pilot on MainnetAaveAccount gated by dedicated TapeOut CPU #410 AAVE_LENDING_POLICY_V1 (58 NAND). Zero borrowing.",
+  "pinnedDependencies": {
+    "tokens": {
+      "USDC": {
+        "address": "0xB6CEceAB302E2E4948951eE7843FC24E92933061",
+        "symbol": "USDC",
+        "decimals": 6,
+        "identity": "Circle native USDC"
+      }
+    },
+    "aaveV3": {
+      "provider": "0xdFf435BCcf782f11187D3a4454d96702eD78e092",
+      "pool": "0xE3F3Caefdd7180F884c01E57f65Df979Af84f116",
+      "poolImplementation": "0xec773F26B4D2040d8aFD223DAC555E9338048A09",
+      "dataProvider": "0x6C505C31714f14e8af2A03633EB2Cdfb4959138F",
+      "aToken": "0x7Da9B238CBd6A227ff054704Ec5cF7e700f03414",
+      "aTokenSymbol": "aXlrUSDC",
+      "variableDebtToken": "0x585Eb919387F82bc9B2B440C4F3D8615B079465A"
+    },
+    "tapeout": {
+      "factory": "0x1f09DAeFA827f02CBb40967cc91b259763760761",
+      "cpu": "0x423446EEFAa885B804C7bD9B0bdD130cE2Ee00B5",
+      "cpuIndex": 410,
+      "beacon": "0xf70d1ed4f62CF3780157B0b421b7E2F45bD0991C",
+      "implementation": "0x977f217887E085D298Cb3819cDAD5A0ee35F29B2",
+      "components": "0x3896076BE165d6a7eC2a70CCF6876673fE245007",
+      "aaveNetlistHash": "0x11a585c00a327f5ebf786c68e36b6fec92e972051f7537f5b5c1c5f1c0275b9f",
+      "aaveGateCount": 58,
+      "aaveCircuitId": null
+    }
+  },
+  "predictedContracts": {
+    "NativeAavePolicy": "0x9706B667D05FCde7F92157e6A2957F8593013FD1",
+    "MainnetAaveV3Adapter": "0x756Ee54795Ac1A7D03c73a7B7Bf1AAdE2BAB3eaB",
+    "MainnetAaveAccount": "0x4Cad2d82A85e3043B4f24c58D329C50D8f5E90d6"
+  },
+  "contracts": {
+    "NativeAavePolicy": null,
+    "MainnetAaveV3Adapter": null,
+    "MainnetAaveAccount": null
+  },
+  "owner": "0xEcC234FCe91fF2bb112f8f4a4aB4F235A5cE3937",
+  "deployer": "0x36664cC6D129181572C7EF1b9572828A048B3914",
+  "restrictedOperator": "0x88D1EAD62979F500A7164e414C23463e825c3bb2",
+  "forkRehearsalEvidence": "evidence/release-20261130/contracts/mainnet-aave-fork.json",
+  "packetEvidence": "evidence/release-20261130/contracts/mainnet-aave-packet.json"
+}
