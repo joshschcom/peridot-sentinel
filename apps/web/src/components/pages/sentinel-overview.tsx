@@ -103,17 +103,26 @@ function ConnectedPortfolio({ owner }: { owner: `0x${string}` | null }) {
     queryFn: ({ signal }) => readPortfolioBalances(owner!, signal),
     retry: false,
   });
-  const retry = () => { void accounts.refetch(); if (chain && owner) void snapshot.refetch(); };
+  const retryBalances = chain && owner !== null && snapshot.isError && !snapshot.isFetching;
+  const retryDetails = !accounts.isFetching && (accounts.isError || accounts.data?.status === "unavailable");
+  const retry = () => {
+    if (retryBalances) void snapshot.refetch();
+    if (retryDetails) void accounts.refetch();
+  };
   const observations = snapshot.data ? <ObservedBalances snapshot={snapshot.data} /> : null;
   if (!list || (chain && !online)) {
     const waiting = online && accounts.isPending && (!chain || snapshot.isPending) && accounts.fetchStatus !== "paused";
     return <div className="space-y-7" data-testid="portfolio-home">
-      <header className="flex items-center justify-between gap-3"><h1 className="title">Portfolio</h1><PortfolioDraftLink /></header>
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="title">Portfolio</h1>
+        <div className="flex flex-wrap items-center gap-2"><PortfolioDraftLink existing={Boolean(snapshot.data?.accounts.length)} /><ButtonLink href="/strategies" variant="secondary" size="sm">My strategies</ButtonLink></div>
+      </header>
       {observations}
       <section aria-live="polite" data-testid="portfolio-read-status" className="space-y-3 border-t border-line pt-5">
         <h2 className="section-title">{!online ? "Portfolio offline" : waiting ? "Reading your portfolio" : observations ? "Account details" : "Balances unavailable"}</h2>
         <p className="text-sm text-muted">{!online ? "Reconnect to refresh your testnet balances." : waiting ? "Checking your accounts and token balances on the selected network." : accounts.data?.status === "unavailable" ? accounts.data.reason : observations && accounts.isFetching ? "Checking your strategies and account history." : "The testnet balance read could not finish. You can try it again."}</p>
-        {waiting ? <Skeleton className="h-20 max-w-sm" /> : <Button size="sm" variant="secondary" disabled={!online || (snapshot.isFetching && accounts.isFetching)} onClick={retry}>Retry portfolio reads</Button>}
+        {waiting && <Skeleton className="h-20 max-w-sm" />}
+        {online && (retryBalances || retryDetails) && <Button size="sm" variant="secondary" onClick={retry}>{retryBalances && retryDetails ? "Retry portfolio reads" : retryBalances ? "Retry balances" : "Retry account details"}</Button>}
       </section>
     </div>;
   }
