@@ -2,6 +2,7 @@
 import { useId } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getPublicClient } from "wagmi/actions";
+import { ProtocolIcon } from "@/components/marks";
 import { Button } from "@/components/ui/core";
 import { IconArrowUpRight } from "@/components/ui/icons";
 import { xLayerMainnet } from "@/lib/chains";
@@ -42,7 +43,7 @@ export function VenuePreview({ venue }: { venue: Venue }) {
     : venue === "uniswap" ? PILOT_RECEIPTS.filter(({ id }) => id === "boundedSwap") : AAVE_RECEIPTS;
   return (
     <section aria-labelledby={headingId} className="rounded-card border border-line p-5 sm:p-6" data-testid={`venue-preview-${venue}`}>
-      <h2 id={headingId} className="section-title">{name}</h2>
+      <h2 id={headingId} className="section-title flex items-center gap-2"><ProtocolIcon protocol={venue} size={24} />{name}</h2>
       <p className="mt-1 text-sm text-muted">{description}</p>
       <div className="mt-4 flex flex-wrap items-end justify-between gap-3 border-t border-line pt-4">
         <div aria-live="polite" aria-busy={query.isFetching}>
@@ -57,6 +58,7 @@ export function VenuePreview({ venue }: { venue: Venue }) {
           {readLabel}
         </Button>
       </div>
+      {venue === "uniswap" && <p className="mt-3 text-xs text-muted">Uniswap is a trademark of Uniswap Labs.</p>}
       {receipts.length > 0 && (
         <div className="mt-4 border-t border-line pt-3">
           <p className="text-xs font-medium text-muted">Founder pilot receipts</p>

@@ -8,7 +8,7 @@ const expect = (condition, message) => void (condition ? null : failures.push(me
 const EXPECT = {
   sections: [["automation", "Let your AI do the work."], ["discovery", "Find your strategy."], ["creation", "Build something of your own."], ["control", "Always your rules."]],
   groups: { primary: ["portfolio", "strategies", "discover", "trade", "studio"], more: ["connect", "activity", "docs", "evidence"], markets: ["earn", "borrow", "circuits"] },
-  tabs: ["portfolio", "strategies", "discover", "trade"],
+  tabs: ["portfolio", "discover", "trade", "earn"],
 };
 const browser = await chromium.launch();
 const open = async (path, width) => {
@@ -76,7 +76,7 @@ const out = {};
   await page.locator('[data-nav="more"]:visible').click();
   const more = await page.locator('[data-testid="more-nav"] [data-nav]').evaluateAll((nodes) => nodes.map((node) => ({ key: node.dataset.nav, link: node.tagName === "A", text: node.innerText.replace(/\s+/g, " ").trim() })));
   out.more = more.map((item) => item.key);
-  expect(more.map((item) => item.key).join(",") === ["studio", ...EXPECT.groups.more, ...EXPECT.groups.markets].join(",") && more.every((item) => item.link), `more: ${JSON.stringify(more)}`);
+  expect(more.map((item) => item.key).join(",") === ["strategies", "studio", ...EXPECT.groups.more, "borrow", "circuits"].join(",") && more.every((item) => item.link), `more: ${JSON.stringify(more)}`);
   await page.locator("dialog[open]").getByRole("button", { name: "Close" }).click();
   await page.close();
 }

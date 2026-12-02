@@ -9,7 +9,7 @@ const artDir = existsSync(localDir) ? localDir : join(process.cwd(), "apps", "we
 const exists = (file: string) => existsSync(join(artDir, file));
 
 /**
- * The server resolves original theme renders, a transparent candidate, or the slot's documented fallback.
+ * The server resolves dedicated theme renders, approved transparent artwork, or the slot's documented fallback.
  * Every source occupies the same six-by-five frame. Theme-specific reflection and contrast stay in the image.
  */
 export function Art({ name, alt = "", tile = true, eager = false, className = "" }: { name: ArtName; alt?: string; tile?: boolean; eager?: boolean; className?: string }) {

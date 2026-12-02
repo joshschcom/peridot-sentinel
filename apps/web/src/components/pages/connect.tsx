@@ -14,6 +14,7 @@
  * is rendered on demand, so a reader or a check that opens a row finds everything. Identifiers that come from data
  * files (the campaign's name, its server and its guide) appear only inside a closed row.
  */
+import { AssetIcon, ProtocolIcon } from "@/components/marks";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { type ReactNode, useState } from "react";
@@ -599,12 +600,14 @@ function Transcript({ run }: { run: ConnectTranscript }) {
           <span data-testid="connect-quote" data-available={String(run.step3.quote !== null)}>
             {run.step3.quote ? (
               <>
-                {run.step3.quote.source}, X Layer mainnet (chain {run.step3.quote.chainId}), observed {run.step3.quote.observedAt.slice(0, 19).replace("T", " ")} UTC:{" "}
-                <span className="num text-fg">
+                <span className="inline-flex items-center gap-1.5 align-middle"><ProtocolIcon protocol="onchainos" size={18} label="" />{run.step3.quote.source}</span>, X Layer mainnet (chain {run.step3.quote.chainId}), observed {run.step3.quote.observedAt.slice(0, 19).replace("T", " ")} UTC:{" "}
+                <span className="num inline-flex items-center gap-1 align-middle text-fg">
+                  <AssetIcon chainId={run.step3.quote.chainId} address={run.step3.quote.tokenIn.address} symbol={run.step3.quote.tokenIn.symbol} size={16} label=""/>
                   {formatAmount(run.step3.quote.amountInRaw, run.step3.quote.tokenIn.decimals, { maxFractionDigits: 6 })} {run.step3.quote.tokenIn.symbol}
                 </span>{" "}
                 for{" "}
-                <span className="num text-fg">
+                <span className="num inline-flex items-center gap-1 align-middle text-fg">
+                  <AssetIcon chainId={run.step3.quote.chainId} address={run.step3.quote.tokenOut.address} symbol={run.step3.quote.tokenOut.symbol} size={16} label=""/>
                   {formatAmount(run.step3.quote.amountOutRaw, run.step3.quote.tokenOut.decimals, { maxFractionDigits: 6 })} {run.step3.quote.tokenOut.symbol}
                 </span>
                 . A price indication at that moment. It is not the settlement price, and its calldata is never executed.
@@ -677,7 +680,7 @@ function LlmSessionCard({ session }: { session: LlmSession }) {
             {tout(session.venue.expectedOutRaw)} · policy minimum {tout(session.venue.policyMinimumOutRaw)} · hard minimum {tout(session.venue.hardMinimumOutRaw)}
           </DefinitionRow>
         ) : null}
-        <DefinitionRow stack label="OKX quote asked for by the session">
+        <DefinitionRow stack label={<span className="inline-flex items-center gap-1.5">{session.quote && <ProtocolIcon protocol="onchainos" size={16} label=""/>}OKX quote asked for by the session</span>}>
           <span data-testid="llm-quote" data-available={String(session.quote !== null)}>
             {session.quote ? `${session.quote.source}, chain ${session.quote.chainId}, observed ${session.quote.observedAt.slice(0, 19).replace("T", " ")} UTC: ${formatAmount(session.quote.amountInRaw, session.quote.tokenIn.decimals, { maxFractionDigits: 6 })} ${session.quote.tokenIn.symbol} for ${formatAmount(session.quote.amountOutRaw, session.quote.tokenOut.decimals, { maxFractionDigits: 6 })} ${session.quote.tokenOut.symbol} (informational)` : `Quote unavailable${session.quoteReason ? ` (${session.quoteReason})` : ""}. No number is shown.`}
           </span>

@@ -2,6 +2,8 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
+import { AssetIcon } from "@/components/marks";
+import { ProductAssetMarks, ProductProtocolMarks } from "@/components/domain/product-protocol-marks";
 import { ButtonLink } from "@/components/ui/core";
 import { IconArrowRight } from "@/components/ui/icons";
 import { useEnvironment } from "@/hooks/use-environment";
@@ -29,7 +31,10 @@ function ProductCard({product,art,fromBuilder}:{product:ConsumerStrategy;art:Rea
         {!next && <span className="absolute top-3 left-3 rounded-full border border-line bg-surface px-2.5 py-1 text-xs font-medium">{productStatus(product)}</span>}
       </div>
       <div className={`flex grow flex-col ${next?"p-4":"p-5"}`}>
-        <p className="text-xs text-muted">{product.category}</p>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="flex items-center gap-1.5 text-xs text-muted"><ProductProtocolMarks product={product} />{product.category}</p>
+          {!next && <span className="inline-flex items-center gap-1"><ProductAssetMarks product={product} /></span>}
+        </div>
         <div className="mt-1 flex items-start justify-between gap-3"><h3 className="text-[1.4rem] leading-tight font-semibold tracking-tight">{product.name}</h3><IconArrowRight size={17} className="mt-1 shrink-0 text-muted transition-transform group-hover:translate-x-0.5"/></div>
         <p className="mt-2 text-sm leading-relaxed text-muted">{product.description}</p>
       </div>
@@ -58,7 +63,7 @@ function Catalogue({art,publishedArt,fromBuilder}:DiscoverProps & {fromBuilder:b
       <ul className="mt-4 grid gap-3 sm:grid-cols-2">{CURATED.map(({template,hash})=>{
         const access=templateAvailability(template,STRATEGY_CONTEXT);
         return <li key={hash} data-testid="discover-card" data-profile={template.profile} data-availability={access.status} data-can-sign={String(!isMainnet && access.canSign)} className="rounded-card border border-line p-4">
-          <h3 className="font-semibold">{template.name}</h3>
+          <h3 className="flex flex-wrap items-center gap-2 font-semibold">{template.allowedAssets.map(asset=><AssetIcon key={asset.address} chainId={template.chainId} address={asset.address} symbol={asset.symbol} size={20}/>)}{template.name}</h3>
           <p className="mt-1 text-sm text-muted">{template.description}</p>
           <div className="mt-3 flex flex-wrap gap-2">
             <ButtonLink size="sm" variant="secondary" data-testid="discover-inspect" href={`/discover/${template.profile}${fromBuilder?"?from=builder":""}`}>Inspect template</ButtonLink>

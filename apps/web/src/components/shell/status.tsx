@@ -1,4 +1,5 @@
 "use client";
+import { NetworkIcon } from "@/components/marks";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getBalance } from "wagmi/actions";
 import { useState } from "react";
@@ -24,7 +25,7 @@ export function NetworkPill({ className }: { className?: string }) {
         data-testid="network-pill"
         data-env="mainnet"
       >
-        <span className="size-1.5 rounded-full bg-success" aria-hidden="true" />
+        <NetworkIcon chainId={196} size={16} />
         <span className="sm:hidden">Mainnet</span>
         <span className="hidden sm:inline">Mainnet · Read-only</span>
         <span className="num hidden text-faint sm:inline">X Layer · 196</span>
@@ -33,7 +34,7 @@ export function NetworkPill({ className }: { className?: string }) {
   }
   return (
     <span className={cx("inline-flex h-8 items-center gap-2 rounded-full border border-line-strong px-3 text-xs font-medium whitespace-nowrap", className)} title={`${WRITE_CHAIN.name}, chain ${WRITE_CHAIN_ID}. Test tokens only.`} data-testid="network-pill" data-env="testnet">
-      <span className="size-1.5 rounded-full bg-warning" aria-hidden="true" />
+      <NetworkIcon chainId={WRITE_CHAIN_ID} size={16} />
       <span className="sm:hidden">{TARGET_LABEL_SHORT}</span>
       <span className="hidden sm:inline">{TARGET_LABEL}</span>
       <span className="num hidden text-faint sm:inline">{TARGET_DETAIL}</span>
@@ -50,13 +51,13 @@ export function MainnetPilotBanner() {
   if (!isMainnet) return null;
   return (
     <div role="status" data-testid="mainnet-banner" className="border-b border-line bg-subtle">
-      <div className="mx-auto flex min-h-10 max-w-[100rem] flex-wrap items-center gap-x-3 gap-y-1 px-4 py-1.5 text-[0.8125rem] sm:px-6">
+      <div className="mx-auto grid min-h-10 max-w-[100rem] grid-cols-[auto_1fr] items-center gap-x-3 px-4 py-1.5 text-[0.8125rem] sm:flex sm:flex-wrap sm:gap-y-1 sm:px-6">
         <span className="shrink-0 rounded bg-success-soft px-1.5 py-0.5 text-[0.6875rem] leading-4 font-semibold tracking-wider text-success uppercase">Mainnet · 196</span>
-        <span className="min-w-0 flex-1 text-fg">
+        <span className="col-span-2 row-start-2 min-w-0 flex-1 text-fg">
           <span className="font-medium">Read-only &amp; restricted founder pilot.</span>{" "}
           <span className="hidden text-muted md:inline">Live OKX portfolio &amp; TapeOut circuit evaluator. Unverified mainnet writes are disabled; no third-party deposits invited.</span>
         </span>
-        <button type="button" onClick={() => setEnv("testnet")} className="inline-flex min-h-8 shrink-0 items-center rounded-md px-1 font-medium text-fg underline underline-offset-4 hover:opacity-80" data-testid="mainnet-banner-switch">
+        <button type="button" onClick={() => setEnv("testnet")} className="col-start-2 row-start-1 inline-flex min-h-11 shrink-0 justify-self-end sm:min-h-8 items-center rounded-md px-1 font-medium text-fg underline underline-offset-4 hover:opacity-80" data-testid="mainnet-banner-switch">
           Switch to Testnet (1952)
         </button>
       </div>

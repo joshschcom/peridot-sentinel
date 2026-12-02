@@ -1,4 +1,5 @@
 "use client";
+import { AssetIcon } from "@/components/marks";
 import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/core";
@@ -17,7 +18,7 @@ export function AssistantStrategyProposal({profile}:{profile:string|null}) {
   </details>;
 }
 function ProposalEditor({entry}:{entry:CheckedStrategy}) {
-  const template=entry.template, symbol=budgetAsset(template).symbol;
+  const template=entry.template, token=budgetAsset(template), symbol=token.symbol;
   const [fields,setFields]=useState(()=>suggestedLimits(template));
   const [revision,setRevision]=useState<StrategyRevision|null>(null);
   const [busy,setBusy]=useState(false);
@@ -39,7 +40,7 @@ function ProposalEditor({entry}:{entry:CheckedStrategy}) {
     duration:"Duration (seconds)",
   };
   return <div className="mt-3 space-y-3">
-    <div className="grid gap-3 sm:grid-cols-2">{(Object.keys(labels) as Array<keyof ProposalFields>).map(key=><label key={key} className="text-sm">{labels[key]}
+    <div className="grid gap-3 sm:grid-cols-2">{(Object.keys(labels) as Array<keyof ProposalFields>).map(key=><label key={key} className="text-sm">{key === "budget" && <AssetIcon chainId={template.chainId} address={token.address} size={18} className="mr-1 align-middle"/>}{labels[key]}
       <input className="mt-1 h-11 w-full rounded-control border border-line-strong bg-bg px-2" disabled={busy} inputMode={key==="name" ? "text" : key==="duration" ? "numeric" : "decimal"} value={fields[key]} maxLength={key==="name" ? 80 : 24} onChange={event=>{const value=event.target.value;setFields(previous=>({...previous,[key]:value}));setError("");}}/>
     </label>)}</div>
     <p className="text-sm text-muted" role="status">{!result.ok ? result.error : matches ? `Local version ${revision!.version} saved. No authority was granted.` : "Template limits validated. Saving creates a local version. Deployment and permission grants require separate review."}</p>

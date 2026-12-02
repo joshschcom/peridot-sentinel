@@ -1,4 +1,5 @@
 "use client";
+import { NetworkIcon } from "@/components/marks";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Badge, Mono, Notice, cx } from "@/components/ui/core";
 import { IconArrowUpRight, IconCheck, IconSpinner, IconX } from "@/components/ui/icons";
@@ -136,26 +137,26 @@ export function TxFeedback({ state, chainId, marketId }: { state: TxState; chain
             {state.simulated ? <Badge tone="outline">Simulation · nothing sent</Badge> : null}
           </div>
           <p className="mt-1.5 text-sm text-muted">{result.summary}</p>
-          <TxHashLine hash={result.hash} url={url} />
+          <TxHashLine hash={result.hash} url={url} chainId={chainId} />
         </div>
       ) : null}
       {result?.status === "failed" ? (
         <>
           <RejectionCallout error={result.error} marketId={marketId} simulated={state.simulated} />
-          {!state.simulated ? <TxHashLine hash={result.hash} url={url} /> : null}
+          {!state.simulated ? <TxHashLine hash={result.hash} url={url} chainId={chainId} /> : null}
         </>
       ) : null}
     </div>
   );
 }
 
-function TxHashLine({ hash, url }: { hash: Maybe<`0x${string}`>; url: string | null }) {
+function TxHashLine({ hash, url, chainId }: { hash: Maybe<`0x${string}`>; url: string | null; chainId: number }) {
   if (hash.status !== "ok") return <p className="mt-2 text-xs text-faint">No transaction hash: {hash.reason.toLowerCase()}.</p>;
   return (
     <p className="mt-2 text-sm">
       {url ? (
         <a href={url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-medium underline underline-offset-4">
-          View on explorer <IconArrowUpRight size={14} />
+          <NetworkIcon chainId={chainId} size={16} /> View on explorer <IconArrowUpRight size={14} />
         </a>
       ) : (
         <Mono>{shortHash(hash.value)}</Mono>

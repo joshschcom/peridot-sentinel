@@ -71,12 +71,14 @@ export const NAV_GROUPS: ReadonlyArray<{ key: string; label: string; items: NavI
   { key: "markets", label: "Markets", items: MARKETS },
 ];
 
-/** Phone tab bar (spec §8): Portfolio, Strategies, Discover and Trade, then "More" for everything else. */
-const TAB_KEYS = ["portfolio", "strategies", "discover", "trade"];
-const TABS = PRIMARY.filter((item) => TAB_KEYS.includes(item.key));
+const phonePrimaryKeys = new Set(["portfolio", "discover", "trade", "earn"]);
+const TABS = [...PRIMARY, ...MARKETS].filter((item) => phonePrimaryKeys.has(item.key));
 const SHEET_GROUPS: ReadonlyArray<{ key: string; label: string; items: NavItem[] }> = [
-  { key: "more", label: "More", items: [...PRIMARY.filter((item) => !TAB_KEYS.includes(item.key)), ...SECONDARY] },
-  { key: "markets", label: "Markets", items: MARKETS },
+  { key: "more", label: "More", items: [
+    ...PRIMARY.filter((item) => !phonePrimaryKeys.has(item.key)).map((item) => item.key === "strategies" ? { ...item, label: "My strategies" } : item),
+    ...SECONDARY,
+  ] },
+  { key: "markets", label: "Markets", items: MARKETS.filter((item) => !phonePrimaryKeys.has(item.key)) },
 ];
 
 function StatusChip({ status, className }: { status: Exclude<Availability, "live">; className?: string }) {

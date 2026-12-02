@@ -156,6 +156,7 @@ export const LOCAL_REASONS = {
   route: "route-error",
   refused: "request-refused",
   failed: "request-failed",
+  timeout: "request-timeout",
 } as const;
 
 const REASON = /^[a-z0-9-]{1,48}$/;
@@ -179,7 +180,8 @@ function parseToken(chainIndex: OkxChainIndex, value: unknown): OkxTokenView | n
   const token = record(value);
   if (!token || typeof token.isNative !== "boolean") return null;
   const { tokenAddress, symbol, balance, rawBalance, priceUsd } = token;
-  if (tokenAddress === null ? !token.isNative : typeof tokenAddress !== "string" || !(OKX_NETWORKS[chainIndex].kind === "evm" ? isEvmAddress(tokenAddress) : isSolanaAddress(tokenAddress))) return null;
+  if (token.isNative !== (tokenAddress === null)) return null;
+  if (tokenAddress !== null && (typeof tokenAddress !== "string" || !(OKX_NETWORKS[chainIndex].kind === "evm" ? isEvmAddress(tokenAddress) : isSolanaAddress(tokenAddress)))) return null;
   // The symbol is somebody's text. It is kept only as printable characters of a bounded length, and rendered as text.
   if (typeof symbol !== "string" || symbol.length === 0 || symbol.length > 64 || !printable(symbol)) return null;
   if (!isDecimalString(balance)) return null;
@@ -262,7 +264,8 @@ const UNAVAILABLE_DETAIL: Record<string, string> = {
   [LOCAL_REASONS.invalid]: "The answer was not in the expected format for this address, so nothing of it is shown.",
   [LOCAL_REASONS.route]: "This app's server could not complete the lookup.",
   [LOCAL_REASONS.refused]: "This app's server refused the request as malformed. Nothing was sent to OKX.",
-  [LOCAL_REASONS.failed]: "The request did not reach this app's server.",
+  [LOCAL_REASONS.failed]: "The lookup did not return a response.",
+  [LOCAL_REASONS.timeout]: "The balance lookup timed out. Try again.",
 };
 
 /** What a network's status means, in words. `what` is "balances" on Portfolio and "quotes" on Trade. */

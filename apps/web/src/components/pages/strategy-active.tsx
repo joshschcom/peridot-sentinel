@@ -19,12 +19,21 @@ export function ActiveStrategies({ compact = false, art, market }: { compact?: b
   const all = useActiveStrategies();
   // `market`: the Manage view lists one v1 account's authorisations only (a v1 row id is `v1:<market>:<operator>`).
   const state = market ? { ...all, strategies: all.strategies.filter((entry) => entry.id.startsWith(`v1:${market}:`)) } : all;
+  const partial = Boolean(state.v1Partial || (!market && state.v2 === "error"));
+  const emptyDescription = partial
+    ? "No strategy appeared in the available records. Additional authorizations may exist."
+    : state.hasAccount
+      ? "No operator is authorised on your accounts. Nothing can act for you."
+      : "You have no Sentinel account yet, so there is nothing an operator could act on.";
   return (
     // No box in either variant: a heading and quiet rows. Compact (the Portfolio overview) keeps its own wording.
     <section id="active" className="scroll-mt-28" data-testid="active-strategies" data-count={state.loading ? "" : state.strategies.length} data-v2={state.v2}>
       <div className="flex items-baseline justify-between gap-4">
         <h2 className="section-title">{compact ? "Active strategies" : market ? "Strategies on this account" : "My strategies"}</h2>
-        {state.strategies.some((entry) => entry.example) ? <ExampleTag /> : null}
+        <div className="flex items-center gap-3">
+          {state.strategies.some((entry) => entry.example) ? <ExampleTag /> : null}
+          {compact && <Link href="/strategies#active" className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4">My strategies</Link>}
+        </div>
       </div>
       {state.loading ? (
         compact ? (
@@ -45,15 +54,15 @@ export function ActiveStrategies({ compact = false, art, market }: { compact?: b
       ) : state.strategies.length === 0 ? (
         compact ? (
           <div className="mt-3 border-y border-line py-4" data-testid="active-strategies-empty">
-            <p className="text-sm text-muted">{state.hasAccount ? "No operator is authorised on your accounts. Nothing can act for you." : "You have no Sentinel account yet, so there is nothing an operator could act on."}</p>
+            <p className="text-sm text-muted">{emptyDescription}</p>
             <div className="mt-4 flex flex-wrap gap-2">
               <ButtonLink href="/strategies#create" size="sm">Create a strategy</ButtonLink>
               <ButtonLink href="/discover" size="sm" variant="secondary">Discover strategies</ButtonLink>
             </div>
           </div>
         ) : (
-          <Empty art={art} title="No active strategy" data-testid="active-strategies-empty">
-            {state.hasAccount ? "No operator is authorised on your accounts. Nothing can act for you." : "You have no Sentinel account yet, so there is nothing an operator could act on."}
+          <Empty art={art} title={partial ? "Strategy history is incomplete" : "No active strategy"} data-testid="active-strategies-empty">
+            {emptyDescription}
           </Empty>
         )
       ) : (

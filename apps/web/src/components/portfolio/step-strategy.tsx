@@ -8,6 +8,8 @@
  * Nothing chosen here grants anything. The plan keeps a category and a content hash; the strategy wizard is where
  * the exact operation, budget and expiry are reviewed and signed.
  */
+import { AssetIcon, ProtocolIcon } from "@/components/marks";
+import { consumerStrategy, type ConsumerStrategy } from "@/lib/consumer-strategies";
 import { useSearchParams } from "next/navigation";
 import { CatalogueChoices } from "./catalogue-choices";
 import { useRef, useState } from "react";
@@ -17,16 +19,23 @@ import { IconCheck, IconChevronDown, IconDiscover } from "@/components/ui/icons"
 import type { DraftStrategy } from "@/lib/portfolio/plan";
 import { percentText } from "@/lib/portfolio/plan";
 import { CURATED, type CheckedStrategy, IMPORT_LIMIT, parseStrategy, refusalHints } from "@/lib/strategy";
-import { Glyph, INPUT, StatusMark, TEXT_LINK } from "./bits";
+import { INPUT, StatusMark, TEXT_LINK } from "./bits";
 import { type StepProps, assetOf, itemOf, strategyKey, strategyLabel, strategyOptions } from "./model";
 
-export function StepStrategy(props: StepProps & {requestedProfile?: string | null}) {
+type StrategyStepProps = StepProps & {requestedProfile?: string | null};
+export function StepStrategy(props: StrategyStepProps) {
+  const slug = useSearchParams().get("product");
+  const product = consumerStrategy(slug);
+  return <StrategyChoices key={props.env+"-"+slug} {...props} initialProduct={product?.destination==="builder" ? product : null}/>;
+}
+function StrategyChoices({initialProduct,...props}: StrategyStepProps & {initialProduct: ConsumerStrategy | null}) {
   const {draft,update,view,imported,go,art,requestedProfile}=props;
-  const product=useSearchParams().get("product");
-  const catalogue=<CatalogueChoices key={props.env+"-"+product} {...props} requested={product}/>;
+  const [catalogueProduct,setCatalogueProduct]=useState(initialProduct);
+  const catalogue=<CatalogueChoices {...props} picked={catalogueProduct} onPick={setCatalogueProduct}/>;
   const [picked, setPicked] = useState("");
   const entry = draft.allocations.find((row) => row.assetId === picked) ?? draft.allocations[0];
   const recommendation = CURATED.find((candidate) => candidate.template.profile === requestedProfile);
+  const requestedTitle = catalogueProduct?.name ?? recommendation?.template.name;
   if (!entry) return <><div className="space-y-4 rounded-card border border-line bg-surface p-5" data-testid="builder-strategy-empty"><p>Choose your assets first.</p><Button variant="secondary" onClick={() => go("1")}>Go to assets</Button></div>{catalogue}</>;
   const asset = assetOf(view,entry.assetId);
   if (!asset) return null;
@@ -47,8 +56,32 @@ export function StepStrategy(props: StepProps & {requestedProfile?: string | nul
     {label:"Custom strategy", image:"studio", slot:"product-studio", key:custom?.key, body:"Choose a template and review its limits."},
   ] as const;
   const importedMode = itemOf(view.strategyModes,"import");
+  const reviewLink = requestedTitle && <a className="inline-flex min-h-11 items-center gap-1 text-right text-sm font-medium underline underline-offset-4" href="#builder-returned-strategy">Review {requestedTitle} <IconChevronDown size={14} className="shrink-0"/></a>;
   return <div className="space-y-6">
-    {product && catalogue}
+    <section data-testid="builder-strategies" aria-label="Strategy for each asset">
+      <div className="mb-2 flex min-w-0 items-center justify-between gap-2 sm:hidden max-sm:[@media(max-height:640px)]:mb-0">
+        <label className="min-w-0 text-sm font-medium">
+          <span className="sr-only">Choose an allocation</span>
+          <select className="h-11 max-w-full rounded-full border border-line bg-surface px-3" value={entry.assetId} onChange={event=>setPicked(event.target.value)}>
+            {draft.allocations.map(row=>{const target=assetOf(view,row.assetId);return target && <option key={row.assetId} value={row.assetId}>{target.symbol} · {percentText(row.weightBps)}%</option>;})}
+          </select>
+        </label>
+        {reviewLink}
+      </div>
+      <div className="mb-4 hidden flex-wrap gap-2 sm:flex" role="group" aria-label="Choose an allocation">{draft.allocations.map((row) => {
+        const target=assetOf(view,row.assetId); return target && <button key={row.assetId} type="button" aria-pressed={row.assetId === entry.assetId} onClick={() => setPicked(row.assetId)} className={cx("flex min-h-11 items-center gap-2 rounded-full border px-3 text-sm",row.assetId === entry.assetId ? "border-fg bg-subtle font-semibold" : "border-line")}><AssetIcon assetId={target.id} size={22}/>{target.symbol}<span className="num text-muted">{percentText(row.weightBps)}%</span></button>;
+      })}{reviewLink}</div>
+      <div data-testid={`builder-strategy-row-${entry.assetId}`} data-strategy={pickedKey}>
+        <div className="grid grid-cols-2 gap-3" role="group" aria-label={`Strategy products for ${asset.symbol}`}>{cards.map((card) => {
+          const option = optionsWithPlans.find((opt) => opt.key === card.key);
+          const active = pickedKey === card.key || (card.label === "Custom strategy" && pickedKey.startsWith("custom:"));
+          return <button key={card.label} type="button" data-testid={`builder-product-${card.image}`} disabled={!option} aria-pressed={active} onClick={() => option && assign(entry.assetId,option.strategy)} className={cx("group relative flex flex-col items-stretch overflow-hidden rounded-card border bg-surface p-3 text-left sm:p-4",active ? "border-fg" : "border-line hover:border-line-strong")}><span className="absolute top-3 right-3 z-10 grid size-5 place-items-center rounded-full border border-line-strong bg-surface" aria-hidden="true">{active && <IconCheck size={13}/>}</span>{art?.[card.slot] && <span className="mb-2 flex h-20 items-center justify-center overflow-hidden rounded-control bg-subtle sm:mb-3 sm:h-24 [&>*]:w-24">{art[card.slot]}</span>}<span className="block font-semibold">{card.image === "strategies" && mainUsdc && <ProtocolIcon protocol="aave" size={16} className="mr-1 align-middle"/>}{card.image === "vaults" && spark && <ProtocolIcon protocol="spark" size={16} className="mr-1 align-middle"/>}{card.label}</span><span className="mt-1 block text-xs text-muted sm:text-sm">{card.body}</span>{option?.group === "Planned" && <span className="mt-2 block text-xs font-medium text-muted">Planning only</span>}</button>;
+        })}</div>
+        <details className="mt-3 rounded-control border border-line p-3 text-sm"><summary className="cursor-pointer font-medium">All templates for {asset.symbol}</summary><label className="mt-3 block">Assigned strategy<select className={INPUT+" mt-1"} value={pickedKey} onChange={(e) => {const option=optionsWithPlans.find((opt) => opt.key === e.target.value);if(option) assign(entry.assetId,option.strategy);}} data-testid={`builder-strategy-${entry.assetId}`}>{optionsWithPlans.map((opt) => <option value={opt.key} key={opt.key}>{opt.label}{opt.group ? ` · ${opt.group}` : ""}</option>)}</select></label></details>
+        <p className="mt-2 text-sm text-muted" role="status">{asset.symbol} · {strategyLabel(view,entry.strategy)}</p>
+      </div>
+    </section>
+    <div id="builder-returned-strategy" tabIndex={-1} className="scroll-mt-28 space-y-4 focus:outline-none">
     {recommendation && <section className="rounded-card border border-line-strong bg-subtle p-4" aria-label="Strategy from Discover"><p className="font-semibold">{recommendation.template.name}</p><p className="mt-1 text-sm text-muted">Choose the allocation that should use this strategy.</p>
       <div className="mt-3 flex flex-wrap gap-2">{draft.allocations.map((row) => {
         const target = assetOf(view,row.assetId);
@@ -58,21 +91,8 @@ export function StepStrategy(props: StepProps & {requestedProfile?: string | nul
       })}</div>
       {!draft.allocations.some((row) => {const target = assetOf(view,row.assetId);return target && strategyOptions(target,view,imported).some((opt) => opt.key === `curated:${recommendation.template.profile}`);}) && <p className="mt-2 text-sm">No compatible asset in your current allocation. <button className={TEXT_LINK} onClick={() => go("1")}>Edit assets</button></p>}
     </section>}
-    <section data-testid="builder-strategies" aria-label="Strategy for each asset">
-      <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Choose an allocation">{draft.allocations.map((row) => {
-        const target=assetOf(view,row.assetId); return target && <button key={row.assetId} type="button" aria-pressed={row.assetId === entry.assetId} onClick={() => setPicked(row.assetId)} className={cx("flex min-h-11 items-center gap-2 rounded-full border px-3 text-sm",row.assetId === entry.assetId ? "border-fg bg-subtle font-semibold" : "border-line")}><Glyph symbol={target.symbol} assetClass={target.assetClass} size={22}/>{target.symbol}<span className="num text-muted">{percentText(row.weightBps)}%</span></button>;
-      })}</div>
-      <div data-testid={`builder-strategy-row-${entry.assetId}`} data-strategy={pickedKey}>
-        <div className="grid grid-cols-2 gap-3" role="group" aria-label={`Strategy products for ${asset.symbol}`}>{cards.map((card) => {
-          const option = optionsWithPlans.find((opt) => opt.key === card.key);
-          const active = pickedKey === card.key || (card.label === "Custom strategy" && pickedKey.startsWith("custom:"));
-          return <button key={card.label} type="button" data-testid={`builder-product-${card.image}`} disabled={!option} aria-pressed={active} onClick={() => option && assign(entry.assetId,option.strategy)} className={cx("group relative overflow-hidden rounded-card border bg-surface p-3 text-left sm:p-4",active ? "border-fg" : "border-line hover:border-line-strong")}><span className="absolute top-3 right-3 z-10 grid size-5 place-items-center rounded-full border border-line-strong bg-surface" aria-hidden="true">{active && <IconCheck size={13}/>}</span>{art?.[card.slot] && <span className="mb-3 flex h-20 items-center justify-center overflow-hidden rounded-control bg-subtle sm:h-24 [&>*]:w-24">{art[card.slot]}</span>}<span className="block font-semibold">{card.label}</span><span className="mt-1 block text-xs text-muted sm:text-sm">{card.body}</span>{option?.group === "Planned" && <span className="mt-2 block text-xs font-medium text-muted">Planning only</span>}</button>;
-        })}</div>
-        <details className="mt-3 rounded-control border border-line p-3 text-sm"><summary className="cursor-pointer font-medium">All templates for {asset.symbol}</summary><label className="mt-3 block">Assigned strategy<select className={INPUT+" mt-1"} value={pickedKey} onChange={(e) => {const option=optionsWithPlans.find((opt) => opt.key === e.target.value);if(option) assign(entry.assetId,option.strategy);}} data-testid={`builder-strategy-${entry.assetId}`}>{optionsWithPlans.map((opt) => <option value={opt.key} key={opt.key}>{opt.label}{opt.group ? ` · ${opt.group}` : ""}</option>)}</select></label></details>
-        <p className="mt-2 text-sm text-muted" role="status">{asset.symbol} · {strategyLabel(view,entry.strategy)}</p>
-      </div>
-    </section>
-    {!product && catalogue}
+      {catalogue}
+    </div>
     <div data-testid="builder-strategy-ways" className="divide-y divide-line rounded-card border border-line bg-surface">
       <Link href="/discover?from=builder" className="flex items-center gap-3 p-4 hover:bg-subtle" data-testid="builder-handoff-discover"><IconDiscover size={22}/><span className="flex-1"><span className="block font-medium">Explore Discover</span><span className="text-sm text-muted">Bring a compatible strategy back to this draft.</span></span><span aria-hidden="true">→</span></Link>
       <div className="p-4"><ImportFile status={importedMode ? <StatusMark item={importedMode}/> : null} imported={imported} onLoaded={(canonical) => update((now) => now.imports.includes(canonical) ? now : {...now,imports:[...now.imports,canonical]})} assignments={(strategy) => draft.allocations.flatMap((row) => {

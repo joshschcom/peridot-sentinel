@@ -3,6 +3,7 @@
  * The live visual next to the steps: the allocation donut, the same allocation as text, and what the plan says so
  * far. It reads the draft and the capability view; it asks no chain and no wallet for anything.
  */
+import { AssetIcon } from "@/components/marks";
 import { IconCheck, IconCircuit, IconDiscover, IconLock, IconShield, IconWallet, IconArrowDown } from "@/components/ui/icons";
 import type { ReactNode } from "react";
 import { cx } from "@/components/ui/core";
@@ -30,7 +31,7 @@ export function PlanSummary({ draft, view, env, art, compact = false }: Pick<Ste
             <li key={entry.assetId} className="flex items-center justify-between gap-3">
               <span className="flex min-w-0 items-center gap-2">
                 <span className={cx("size-2 shrink-0 rounded-full bg-fg", shadeOf(index))} aria-hidden="true" />
-                <span className="truncate">{assetOf(view, entry.assetId)?.symbol ?? entry.assetId}</span>
+                <AssetIcon assetId={entry.assetId} size={18}/><span className="truncate">{assetOf(view, entry.assetId)?.symbol ?? entry.assetId}</span>
               </span>
               <span className="font-medium">{percentText(entry.weightBps)}%</span>
             </li>
@@ -77,7 +78,7 @@ export function PlanSummary({ draft, view, env, art, compact = false }: Pick<Ste
               <li key={entry.assetId} className="flex items-center justify-between gap-4 py-2.5 text-sm" data-legend={entry.assetId}>
                 <span className="flex min-w-0 items-center gap-2.5">
                   <span className={cx("size-2.5 shrink-0 rounded-full bg-fg", shadeOf(index))} aria-hidden="true" />
-                  <span className="min-w-0">
+                  <AssetIcon assetId={entry.assetId} size={24}/><span className="min-w-0">
                     <span className="block truncate font-medium">{asset?.symbol ?? entry.assetId}</span>
                     <span className="block truncate text-xs text-faint">{strategyLabel(view, entry.strategy)}</span>
                   </span>

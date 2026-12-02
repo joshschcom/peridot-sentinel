@@ -67,7 +67,7 @@ const D23 = {
   // Top bar, then the "More" menu, then the instruments below it (spec §8). The phone tab bar shows `tabs`.
   groups: { primary: ["portfolio", "strategies", "discover", "trade", "studio"], more: ["connect", "activity", "docs", "evidence"], markets: ["earn", "borrow", "circuits"] },
   groupLabels: "Primary,More,Markets",
-  tabs: ["portfolio", "strategies", "discover", "trade"],
+  tabs: ["portfolio", "discover", "trade", "earn"],
   redirects: [["/app", "/portfolio"], ["/sentinel", "/portfolio"], ["/sentinel/activity", "/activity"], ["/automate", "/strategies"]],
 };
 /** Every old URL answers with a temporary redirect to its new route and keeps the query string. Nothing is followed. */
@@ -583,7 +583,7 @@ if (mode === "wrong-network") {
             expect(tabs.find((item) => item.key === "trade")?.link === true && tabs.find((item) => item.key === "trade")?.status === "development", `${tag}: the Trade tab must be a link with the "development" status: ${JSON.stringify(tabs)}`);
             await page.locator('[data-nav="more"]:visible').click();
             const more = await page.locator('[data-testid="more-nav"] [data-nav]').evaluateAll((nodes) => nodes.map((node) => ({ key: node.dataset.nav, link: node.tagName === "A", text: node.innerText.replace(/\s+/g, " ").trim() })));
-            expect(more.map((item) => item.key).join(",") === [...D23.groups.primary.filter((key) => !D23.tabs.includes(key)), ...D23.groups.more, ...D23.groups.markets].join(",") && more.every((item) => item.link), `${tag}: "More" lists ${JSON.stringify(more)}`);
+            expect(more.map((item) => item.key).join(",") === [...D23.groups.primary.filter((key) => !D23.tabs.includes(key)), ...D23.groups.more, ...D23.groups.markets.filter((key) => !D23.tabs.includes(key))].join(",") && more.every((item) => item.link), `${tag}: "More" lists ${JSON.stringify(more)}`);
             await shot(page, `testnet-${who.name}-more-nav-${width}`);
             await page.locator("dialog[open]").getByRole("button", { name: "Close" }).click();
           }

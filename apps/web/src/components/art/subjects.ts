@@ -2,38 +2,38 @@
 export const FOUNDATION = ["automation", "strategies", "protection", "liquidity", "vaults", "studio", "connect", "multichain"] as const;
 
 export const PRODUCTS = {
-  "product-portfolio": { type: "Allocation", candidate: "portfolio" },
-  "product-automation": { type: "Rules", candidate: "automation" },
-  "product-alpha": { type: "Research", candidate: "alpha" },
-  "product-protection": { type: "Protection", candidate: "protection" },
-  "product-savings": { type: "Savings", candidate: "savings" },
-  "product-lending": { type: "Lending", candidate: "lending" },
-  "product-trading": { type: "Exchange", candidate: "trading" },
-  "product-studio": { type: "Workshop", candidate: "studio" },
-  "product-connect": { type: "Connect", candidate: "connect" },
-  "product-intelligence": { type: "Intelligence", candidate: "intelligence" },
-  "product-banking": { type: "Funding", candidate: "banking" },
-  "product-activation": { type: "Review", candidate: "activation" },
+  "product-portfolio": { type: "Allocation", studioFile: "portfolio" },
+  "product-automation": { type: "Rules", studioFile: "automation" },
+  "product-alpha": { type: "Research", studioFile: "alpha" },
+  "product-protection": { type: "Protection", studioFile: "protection" },
+  "product-savings": { type: "Savings", studioFile: "savings" },
+  "product-lending": { type: "Lending", studioFile: "lending" },
+  "product-trading": { type: "Exchange", studioFile: "trading" },
+  "product-studio": { type: "Workshop", studioFile: "studio" },
+  "product-connect": { type: "Connect", studioFile: "connect" },
+  "product-intelligence": { type: "Intelligence", studioFile: "intelligence" },
+  "product-banking": { type: "Funding", studioFile: "banking" },
+  "product-activation": { type: "Review", studioFile: "activation" },
   "product-docs": { type: "Guide" },
   "product-evidence": { type: "Receipts" },
-  "product-yield": { type: "Yield", candidate: "yield" },
+  "product-yield": { type: "Yield", studioFile: "yield" },
 } as const;
 
 export const FAMILIES = {
-  "everyday-savings": { type: "Reserve", candidate: "savings" },
-  "passive-income": { type: "Income", candidate: "lending" },
-  "balanced-portfolio": { type: "Balance", candidate: "portfolio" },
-  "stay-balanced": { type: "Rebalance", candidate: "automation" },
-  "alpha-hunter": { type: "Research", candidate: "alpha" },
-  "debt-protection": { type: "Debt cover", candidate: "protection" },
-  "smart-yield": { type: "Yield", candidate: "yield" },
-  "custom-strategy": { type: "Your rules", candidate: "studio" },
-  "monthly-investor": { type: "Monthly", candidate: "monthly-investor" },
-  "auto-compound": { type: "Reinvest", candidate: "auto-compound" },
-  "take-profit": { type: "Trim gains", candidate: "take-profit" },
-  "market-protection": { type: "Risk limits", candidate: "market-protection" },
-  "liquidity-income": { type: "Liquidity", candidate: "liquidity-income" },
-  "leveraged-growth": { type: "Leverage", candidate: "leveraged-growth" },
+  "everyday-savings": { type: "Reserve", studioFile: "savings" },
+  "passive-income": { type: "Income", studioFile: "lending" },
+  "balanced-portfolio": { type: "Balance", studioFile: "portfolio" },
+  "stay-balanced": { type: "Rebalance", studioFile: "automation" },
+  "alpha-hunter": { type: "Research", studioFile: "alpha" },
+  "debt-protection": { type: "Debt cover", studioFile: "protection" },
+  "smart-yield": { type: "Yield", studioFile: "yield" },
+  "custom-strategy": { type: "Your rules", studioFile: "studio" },
+  "monthly-investor": { type: "Monthly", studioFile: "monthly-investor" },
+  "auto-compound": { type: "Reinvest", studioFile: "auto-compound" },
+  "take-profit": { type: "Trim gains", studioFile: "take-profit" },
+  "market-protection": { type: "Risk limits", studioFile: "market-protection" },
+  "liquidity-income": { type: "Liquidity", studioFile: "liquidity-income" },
+  "leveraged-growth": { type: "Leverage", studioFile: "leveraged-growth" },
 } as const;
 
 type Foundation = typeof FOUNDATION[number];
@@ -43,22 +43,34 @@ export type ArtName = Foundation | Product | Family;
 
 export const ART = [...FOUNDATION, ...(Object.keys(PRODUCTS) as Product[]), ...(Object.keys(FAMILIES) as Family[])];
 
-const scopedSlots = { ...PRODUCTS, ...FAMILIES };
+const foundationSlots = {
+  automation: { type: "Automation", studioFile: "automation" },
+  strategies: { type: "Strategies", studioFile: "portfolio" },
+  protection: { type: "Protection", studioFile: "protection" },
+  liquidity: { type: "Trading", studioFile: "trading" },
+  vaults: { type: "Savings", studioFile: "savings" },
+  studio: { type: "Studio", studioFile: "studio" },
+  connect: { type: "Connect", studioFile: "connect" },
+  multichain: { type: "Networks" },
+} satisfies Record<Foundation, { type: string; studioFile?: string }>;
 
-export type ArtSource = { kind: "render" | "candidate" | "fallback"; src: string } | { kind: "type"; label: string };
+const slots = { ...foundationSlots, ...PRODUCTS, ...FAMILIES };
+
+export type ArtSource = { kind: "render" | "approved" | "fallback"; src: string } | { kind: "type"; label: string };
 export function artworkSource(name: ArtName, theme: "light" | "dark", exists: (file: string) => boolean): ArtSource {
   for (const ext of ["avif", "webp", "png"]) {
     const file = name + "-" + theme + "." + ext;
     if (exists(file)) return { kind: "render", src: "/art/" + file };
   }
-  const slot = scopedSlots[name as Product | Family];
-  if (slot) {
-    if ("candidate" in slot) {
-      const file = "candidates/" + slot.candidate + ".webp";
-      if (exists(file)) return { kind: "candidate", src: "/art/" + file };
-    }
-    return { kind: "type", label: slot.type };
+  const slot = slots[name];
+  if ("studioFile" in slot) {
+    // Preserve the published asset URLs used by saved pages and the founder review.
+    const file = "candidates/" + slot.studioFile + ".webp";
+    if (exists(file)) return { kind: "approved", src: "/art/" + file };
   }
-  const file = name + "-" + theme + ".svg";
-  return exists(file) ? { kind: "fallback", src: "/art/" + file } : { kind: "type", label: name };
+  if (name in foundationSlots) {
+    const file = name + "-" + theme + ".svg";
+    if (exists(file)) return { kind: "fallback", src: "/art/" + file };
+  }
+  return { kind: "type", label: slot.type };
 }

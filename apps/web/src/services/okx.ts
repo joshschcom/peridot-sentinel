@@ -9,6 +9,7 @@
  *
  * Either way the answer goes through the same checks (src/lib/okx-portfolio.ts) before a component sees it.
  */
+import { boundedRead } from "../lib/portfolio/read-deadline.ts";
 import { INDICATIVE_QUOTE, type QuoteInput, LOCAL_REASONS, type OkxPortfolioView, type OkxQuoteView, type OkxSubject, portfolioFailure, portfolioFromAnswer, portfolioPath, quoteFailure, quoteFromAnswer, quotePath } from "../lib/okx-portfolio.ts";
 import { type OkxFixtureScenario, fixturePortfolio, fixtureQuote } from "./fixture/okx.ts";
 import { FORCE_FIXTURE } from "./runtime.ts";
@@ -35,8 +36,12 @@ export async function lookupPortfolio(subjects: readonly OkxSubject[], scenario:
     const answer = fixturePortfolio(scenario ?? DEFAULT_OKX_SCENARIO, subjects, Date.now());
     return portfolioFromAnswer(answer.status, answer.body, subjects);
   }
-  const answer = await routeAnswer(portfolioPath(subjects), signal);
-  return answer ? portfolioFromAnswer(answer.status, answer.body, subjects) : portfolioFailure(subjects, LOCAL_REASONS.failed);
+  try {
+    const answer = await boundedRead(deadline => routeAnswer(portfolioPath(subjects), deadline), 18_000, signal);
+    return answer ? portfolioFromAnswer(answer.status, answer.body, subjects) : portfolioFailure(subjects, LOCAL_REASONS.failed);
+  } catch {
+    return portfolioFailure(subjects, LOCAL_REASONS.timeout);
+  }
 }
 
 /** The indicative 1 WOKB → USDC price. It names no address. */

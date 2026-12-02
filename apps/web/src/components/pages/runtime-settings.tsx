@@ -1,4 +1,5 @@
 "use client";
+import { NetworkIcon } from "@/components/marks";
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
@@ -147,7 +148,7 @@ function AccountMonitor({ owner, account, info }: { owner: Address; account: Add
 function JobDecisions({history}:{history:JobHistory}) {
   const {job,decisions} = history;
   return <section className="space-y-2 rounded-card border border-line p-4 text-sm">
-    <h3 className="font-semibold">Automation job history</h3>
+    <h3 className="flex items-center gap-2 font-semibold"><NetworkIcon chainId={job.chainId} size={18} />Automation job history</h3>
     <p>Reported job status · {job.state}</p>
     <p>Last evaluation · {job.lastEvaluatedAt ? new Date(job.lastEvaluatedAt).toLocaleString() : "Unavailable"}</p>
     <p>Next evaluation · {job.state === "active" && job.nextRunAt ? new Date(job.nextRunAt).toLocaleString() : "None scheduled"}</p>
@@ -164,7 +165,7 @@ function SnapshotView({snapshot}:{snapshot:MonitorSnapshot}) {
       <p>Enrollment reported as <strong>{snapshot.status}</strong> · {snapshot.managementMode ?? "proposal-only"}</p>
       <p>Last evaluation · {snapshot.observedAt ?? "No evaluation recorded yet"}</p>
       <p>Next scheduled evaluation · {snapshot.nextEvaluationAt ?? "None reported"}</p>
-      <p className="font-medium">Recent decisions</p>
+      <p className="flex items-center gap-2 font-medium"><NetworkIcon chainId={snapshot.chainId} size={18} />Recent decisions</p>
       {snapshot.decisions.length > 0 ? <ul className="divide-y divide-line">{snapshot.decisions.map((decision,i) => <li key={i} className="py-2"><strong>{decision.state === "revoked" ? "No active permission" : decision.state === "proposal" ? "Proposed" : decision.state === "no-action" ? "Skipped" : decision.state}</strong> · {decision.observedAt}<p>{decision.state === "revoked" ? `No active repayment permission observed${decision.blockNumber ? " at block " + decision.blockNumber : ""}.` : decision.reason}</p>{decision.proposalId && <p className="break-all text-xs">Proposal {decision.proposalId}</p>}</li>)}</ul> : <p>No decisions recorded.</p>}
     </div>;
 }

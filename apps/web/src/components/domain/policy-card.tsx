@@ -1,3 +1,4 @@
+import { ProtocolIcon } from "@/components/marks";
 import { Help } from "@/components/ui/tooltip";
 import { Advanced, Badge, ExampleTag, Mono } from "@/components/ui/core";
 import { IconCheck } from "@/components/ui/icons";
@@ -66,7 +67,7 @@ export function PolicyIdentity({ record, open = false }: { record: PolicyRecord;
           <Line label="Processor">
             <Mono>{record.registration.value.processor}</Mono> · circuit #{record.registration.value.circuitId.toString()}
             <div className="mt-1">
-              <Badge wrap tone={record.registration.value.processorKind === "official" ? "success" : "warning"}>{PROCESSOR_LABEL[record.registration.value.processorKind]}</Badge>
+              <Badge wrap tone={record.registration.value.processorKind === "official" ? "success" : "warning"}>{record.registration.value.processorKind === "official" && <ProtocolIcon protocol="tapeout" size={16} label="" />}{PROCESSOR_LABEL[record.registration.value.processorKind]}</Badge>
             </div>
           </Line>
         </>

@@ -1,0 +1,213 @@
+{
+  "version": 1,
+  "verifiedOn": "2026-12-01",
+  "marks": [
+    {
+      "id": "aave",
+      "file": "aave.svg",
+      "source": "https://github.com/aave-dao/aave-brand-kit/blob/6063f9ee53e7348e24728faf1acb1eeea85ef922/Logo/Logomark-purple.svg",
+      "sourceGitBlob": "0fcb10b366a518725a6f2fe136adbe85df3b7983",
+      "category": "protocol",
+      "collection": "Aave brand kit",
+      "usage": "https://aave.com/brand",
+      "originalSha256": "1c026e8f5a16fbf2627fd409e7994b20c657149a049908395030b6935e8efca6",
+      "sha256": "6bd682dd249f7ec63f8a78d8468d505055675280d89c3a1a1b20f619994a4b7f"
+    },
+    {
+      "id": "avax",
+      "file": "avax.svg",
+      "source": "https://github.com/0xa3k5/web3icons/blob/fa69d7cacf4c819f988523b3190c255c422acbb5/packages/core/src/svgs/tokens/branded/AVAX.svg",
+      "sourceGitBlob": "4b93fb735f1913bd440b846bdbf9bbe4968c3f1a",
+      "category": "token",
+      "collection": "Web3 Icons · MIT",
+      "usage": "https://web3icons.com/about",
+      "originalSha256": "934510d01241d60f387f444cf273c3a52ceee3ae75ed104bad9b9ba0a0009e46",
+      "sha256": "9d051cda0c8492caac4b45135f785e2560defd1a4447b01f16470fcda920c315"
+    },
+    {
+      "id": "base",
+      "file": "base.svg",
+      "source": "https://github.com/base/brand-kit/blob/eba9e730be34f8c9ae7f9a21f32cc6aafebe2ad1/logo/TheSquare/Digital/Base_square_blue.svg",
+      "sourceGitBlob": "3a3b9f9b773e04188f26d4dd8e73444a67ed5e4b",
+      "category": "network",
+      "collection": "Base brand kit",
+      "usage": "https://brand.base.org/",
+      "originalSha256": "b4f2b487011713f98481cc53c4ce095629b4876acbdbc2f0f3ad69a9688ba82e",
+      "sha256": "101e4c4e9b8a3a7c8214a99b6fe2c404d518e54e562c009f49b860eddc6703a5"
+    },
+    {
+      "id": "bnb",
+      "file": "bnb.svg",
+      "source": "https://github.com/0xa3k5/web3icons/blob/fa69d7cacf4c819f988523b3190c255c422acbb5/packages/core/src/svgs/tokens/branded/BNB.svg",
+      "sourceGitBlob": "4be736c041106559be49478479884fd8ee6f2786",
+      "category": "token",
+      "collection": "Web3 Icons · MIT",
+      "usage": "https://web3icons.com/about",
+      "originalSha256": "d4234666d23d88a2bf98acc83f9f83a3dfa7e9cf15e053f470282795f6eebbda",
+      "sha256": "97aa0d54e94295b39ad874d9765002a1388b189bded2d1c56a56e96a753360a7"
+    },
+    {
+      "id": "btc",
+      "file": "btc.svg",
+      "source": "https://github.com/0xa3k5/web3icons/blob/fa69d7cacf4c819f988523b3190c255c422acbb5/packages/core/src/svgs/tokens/branded/BTC.svg",
+      "sourceGitBlob": "78c7722da34c205966be9210b304d060b5360500",
+      "category": "token",
+      "collection": "Web3 Icons · MIT",
+      "usage": "https://web3icons.com/about",
+      "originalSha256": "fca712e21fb0a7520c447cb8be2b9d3c9f93913af9535a08637ddb26582fa3fb",
+      "sha256": "6448a55e9eeaa69f44b67600b52380c7a45be5103d7bbb2680eb87291d386a40"
+    },
+    {
+      "id": "dai",
+      "file": "dai.svg",
+      "source": "https://github.com/0xa3k5/web3icons/blob/fa69d7cacf4c819f988523b3190c255c422acbb5/packages/core/src/svgs/tokens/branded/DAI.svg",
+      "sourceGitBlob": "53a9122a6c6eae691b5e3d3f9f13f1d9d22aa4f5",
+      "category": "token",
+      "collection": "Web3 Icons · MIT",
+      "usage": "https://web3icons.com/about",
+      "originalSha256": "9ef9e22d8e27fbf47839cf572896f9fae0ee51dfcdfd13d069752995b308ca69",
+      "sha256": "8c655d8ded7234028bc05e305b2fc4e9b8e10bfea3ea6118e90d27d7b0f6b6bf"
+    },
+    {
+      "id": "eth",
+      "file": "eth.svg",
+      "source": "https://github.com/0xa3k5/web3icons/blob/fa69d7cacf4c819f988523b3190c255c422acbb5/packages/core/src/svgs/tokens/branded/ETH.svg",
+      "sourceGitBlob": "75af879ef9ab09adadd68d493d3666dc2665d634",
+      "category": "token",
+      "collection": "Web3 Icons · MIT",
+      "usage": "https://web3icons.com/about",
+      "originalSha256": "0f717634cda210dc965a7bca57e593880612d8f48ab88daef69dc8416937162a",
+      "sha256": "4d876bb366ab8ee17db05e8366f843564100dd277224c9cb7e9f2330a76484cf"
+    },
+    {
+      "id": "eurc",
+      "file": "eurc.svg",
+      "source": "https://github.com/0xa3k5/web3icons/blob/fa69d7cacf4c819f988523b3190c255c422acbb5/packages/core/src/svgs/tokens/branded/EURC.svg",
+      "sourceGitBlob": "52fe4fcff7cd936d10ac4b77ce262113986dd574",
+      "category": "token",
+      "collection": "Web3 Icons · MIT",
+      "usage": "https://web3icons.com/about",
+      "originalSha256": "6d9e42326c77922581add6bd67bc7c1c2232a8e052a84f463bea17ab4a3b8b51",
+      "sha256": "2aae5d2ce1cbde69452c21f3280d9e21650f8c6c622833d802830bf6adba4636"
+    },
+    {
+      "id": "okb",
+      "file": "okb.png",
+      "source": "https://github.com/trustwallet/assets/blob/8800bbf021c6b2521d8b7c0667252a9050ade567/blockchains/ethereum/assets/0x75231F58b43240C9718Dd58B4967c5114342a86c/logo.png",
+      "sourceGitBlob": "eaaa88f47eaaab2dd13f0f6a69791f7047254ef3",
+      "category": "token",
+      "collection": "Trust Wallet Assets · MIT",
+      "usage": "https://www.okx.com/okb",
+      "originalSha256": "357e3a44eea1b3d6d400133b6e2be8bef77b28e453dd0965c8f5a336b1ff0cff",
+      "sha256": "4147cb0dd50331f8fa165a909156ce9d7115be0c0374cc7e6d4337712e1723d4"
+    },
+    {
+      "id": "okx",
+      "file": "okx.svg",
+      "source": "https://github.com/simple-icons/simple-icons/blob/b272c440b09ea0d2518bc5f3f27bfd028382dcde/icons/okx.svg",
+      "sourceGitBlob": "5363cd14ba7d739fb74c85623a75a5314cf580f1",
+      "category": "provider",
+      "collection": "Simple Icons · CC0-1.0",
+      "usage": "https://simpleicons.org/?q=okx",
+      "originalSha256": "244d928e45ae7025b7d7755cb92ad85a68b9f9d3fa10677505d0a1867c424ef5",
+      "sha256": "2180fe530cf0113918d9ba005f96ea246d1c2acd5363d7c08bee8dde2c117b9d"
+    },
+    {
+      "id": "pyusd",
+      "file": "pyusd.svg",
+      "source": "https://github.com/0xa3k5/web3icons/blob/fa69d7cacf4c819f988523b3190c255c422acbb5/packages/core/src/svgs/tokens/branded/PYUSD.svg",
+      "sourceGitBlob": "42a7e68e375a6de4c93733375c1d274cdddb5069",
+      "category": "token",
+      "collection": "Web3 Icons · MIT",
+      "usage": "https://web3icons.com/about",
+      "originalSha256": "2bc0a56a6cd18c7585eff13755dd8be02ca46904ed002781cb357ef0b643dfdd",
+      "sha256": "0cfed70b65a6f0d226c3894a5e81e84ecb3a54e444ba1e4a1d46217ced02fee0"
+    },
+    {
+      "id": "sol",
+      "file": "sol.svg",
+      "source": "https://github.com/0xa3k5/web3icons/blob/fa69d7cacf4c819f988523b3190c255c422acbb5/packages/core/src/svgs/tokens/branded/SOL.svg",
+      "sourceGitBlob": "16c1740d9d6d237f291fcbba55483fe3c2627272",
+      "category": "token",
+      "collection": "Web3 Icons · MIT",
+      "usage": "https://web3icons.com/about",
+      "originalSha256": "d318e87bda7a1504b42738719e27923eb320a23788db64b0f6444e960224f6e9",
+      "sha256": "e40434acc0af2f28fae9ba3696f0cecd19a9b5eae4657da89c46bfdf8a6a8a15"
+    },
+    {
+      "id": "spark",
+      "file": "spark.svg",
+      "source": "https://drive.google.com/file/d/16z_E9iDgze5VmxPxR0N-gdmw2lhH8a1z/view",
+      "category": "protocol",
+      "collection": "Spark official RGB logomark",
+      "usage": "https://docs.spark.finance/brand",
+      "originalSha256": "279af816ccf3eabe34a4cb886810a00d783b816e248d45fff91e22a5dfc9334e",
+      "sha256": "938562dd769f43c9795cf8fb5e125fd85b7f45cabead42a06833eed194717818"
+    },
+    {
+      "id": "sui",
+      "file": "sui.svg",
+      "source": "https://github.com/0xa3k5/web3icons/blob/fa69d7cacf4c819f988523b3190c255c422acbb5/packages/core/src/svgs/tokens/branded/SUI.svg",
+      "sourceGitBlob": "f6530a05d47aff9a6d53d59c54e37671a5bcdd84",
+      "category": "token",
+      "collection": "Web3 Icons · MIT",
+      "usage": "https://web3icons.com/about",
+      "originalSha256": "b6096f9fbb54441a73aecca45cf65d4e70b8f7bd193593fbe9843fba9348c1df",
+      "sha256": "32f4bc8c8c14269651627ca195ed7a439f278054ca3647e4e0f0243c152bdaf1"
+    },
+    {
+      "id": "usdc",
+      "file": "usdc.svg",
+      "source": "https://github.com/0xa3k5/web3icons/blob/fa69d7cacf4c819f988523b3190c255c422acbb5/packages/core/src/svgs/tokens/branded/USDC.svg",
+      "sourceGitBlob": "84f07ad24ccd4835fe291b2954e89b02bdbbe271",
+      "category": "token",
+      "collection": "Web3 Icons · MIT",
+      "usage": "https://web3icons.com/about",
+      "originalSha256": "61d9cb84fc251b20ccc820cf29b9926a400076d8327a03ac654ee476796b068b",
+      "sha256": "c865133ffeda4dc066adfd1af9c8f3ab933f145d68f3379dec4a368bcbed7fc2"
+    },
+    {
+      "id": "usdt",
+      "file": "usdt.svg",
+      "source": "https://github.com/0xa3k5/web3icons/blob/fa69d7cacf4c819f988523b3190c255c422acbb5/packages/core/src/svgs/tokens/branded/USDT.svg",
+      "sourceGitBlob": "afbd05bfbbc1e01730cb72cc320baf6ed9289786",
+      "category": "token",
+      "collection": "Web3 Icons · MIT",
+      "usage": "https://web3icons.com/about",
+      "originalSha256": "cea1745d4db6786db031b4470290996fdf4e3f24014063bacec54403bab4c292",
+      "sha256": "c689a8d06c2d40b212025079edaf4920dfe29bc199adf4b289f14fb2991b620d"
+    },
+    {
+      "id": "xlayer",
+      "file": "xlayer.svg",
+      "source": "https://github.com/0xa3k5/web3icons/blob/fa69d7cacf4c819f988523b3190c255c422acbb5/packages/core/src/svgs/networks/branded/x-layer.svg",
+      "sourceGitBlob": "f2a2447a61a1bd002dbb11f7158c0f63245abe54",
+      "category": "network",
+      "collection": "Web3 Icons · MIT",
+      "usage": "https://web3icons.com/networks/x-layer",
+      "originalSha256": "ea09e1ccea2306a2f36e16249bde350995c8be148599603f7d9cfd5265e98a07",
+      "sha256": "e9034a75d4994f55e8b4324029a9836bb7b09f0720e05253a7c9b4f3c6cbb185"
+    },
+    {
+      "id": "xlm",
+      "file": "xlm.svg",
+      "source": "https://github.com/0xa3k5/web3icons/blob/fa69d7cacf4c819f988523b3190c255c422acbb5/packages/core/src/svgs/tokens/branded/XLM.svg",
+      "sourceGitBlob": "477dffd512aaf649bd9b1030cba9d1efcfc72e13",
+      "category": "token",
+      "collection": "Web3 Icons · MIT",
+      "usage": "https://web3icons.com/about",
+      "originalSha256": "6fa323d45f0e1ba3a06b8ecd00a24c623d8f75c737b32c16808286678e07f4fa",
+      "sha256": "91f5492520b2e080cc871655775d59f1a46ec3b6c9aa7e221f8cabecc6edbb21"
+    }
+  ],
+  "withheld": [
+    {
+      "id": "uniswap",
+      "source": "https://github.com/Uniswap/brand-assets/blob/1d829912a8b1c154b700984f88baa83142ee1a1b/Uniswap%20Brand%20Assets/Uniswap_icon_pink.svg",
+      "sourceGitBlob": "d1bcabfd96cb30bc3affeb7cec4f0c1e1b99b9ca",
+      "originalSha256": "47b703cb5ea86969c1b14b75c094f18cffbfa57a1b6e219a8db571aab087022c",
+      "usage": "https://support.uniswap.org/hc/en-us/articles/30934762216973-Uniswap-Labs-Trademark-Guidelines",
+      "reason": "Official brand kit verified. Written permission for a graphical mark in this integration was not supplied."
+    }
+  ]
+}

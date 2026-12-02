@@ -9,6 +9,7 @@
  * factories for the connected wallet; no address comes from a manifest. All tokens, prices, the venue and the vault
  * are mocks, and the page says so.
  */
+import { AssetIcon, AssetNetworkBadge } from "@/components/marks";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { isAddress } from "viem";
@@ -98,7 +99,7 @@ export function V2OwnerFlows({ target }: { target: V2OwnerTarget }) {
           {/* With the base switch off, the base account stays the read-only view above; only the vault is offered. */}
           {target.writes ? <BaseAccount target={target} account={state.data.base} collateral={state.data.collateral} allowed={allowed} lock={lock} /> : null}
           {target.writes && state.data.base ? <V2EmergencyStop /> : null}
-          {target.vault ? <VaultAccount vault={target.vault} account={state.data.vault} allowed={vaultAllowed} lock={commonLock} /> : null}
+          {target.vault ? <VaultAccount chainId={target.chainId} vault={target.vault} account={state.data.vault} allowed={vaultAllowed} lock={commonLock} /> : null}
         </>
       )}
     </div>
@@ -162,11 +163,11 @@ function BaseAccount({ target, account, collateral, allowed, lock }: { target: V
               <p className="text-[0.8125rem] text-muted">These tokens are valueless fixtures that anyone can mint. They are minted straight to your account, not to your wallet.</p>
               <div className="flex flex-wrap gap-2">
                 <Button size="sm" variant="secondary" disabled={!allowed || busy} onClick={() => void tx.run(mintToAccountPlan(wokb, account.account, one(wokb)), `1 ${wokb.symbol} minted to your v2 account.`)} data-testid="v2-mint-wokb">
-                  Mint 1 {wokb.symbol}
+                  <AssetIcon chainId={target.chainId} address={wokb.address} symbol={wokb.symbol} size={20}/> Mint 1 {wokb.symbol}
                 </Button>
                 {collateral ? (
                   <Button size="sm" variant="secondary" disabled={!allowed || busy} onClick={() => void tx.run(mintToAccountPlan(collateral, account.account, one(collateral)), `1 ${collateral.symbol} minted to your v2 account.`)} data-testid="v2-mint-collateral">
-                    Mint 1 {collateral.symbol}
+                    <AssetIcon chainId={target.chainId} address={collateral.address} symbol={collateral.symbol} size={20}/> Mint 1 {collateral.symbol}
                   </Button>
                 ) : null}
               </div>
@@ -188,7 +189,7 @@ function BaseAccount({ target, account, collateral, allowed, lock }: { target: V
             ) : null}
 
             <section className="space-y-3" data-testid="v2-grant">
-              <h3 className="text-sm font-medium">Authorise an operator to swap {wokb.symbol}</h3>
+              <h3 className="flex items-center gap-2 text-sm font-medium"><AssetNetworkBadge chainId={target.chainId} address={wokb.address} symbol={wokb.symbol} size={22}/>Authorise an operator to swap {wokb.symbol}</h3>
               <p className="text-[0.8125rem] text-muted">A swap-only grant on the pinned adapter: at most this much per swap, this much in total, until the expiry. Output always goes to your account, and the execution circuit refuses a price more than {target.swap.policyMaxLossBps / 100}% below the mock price source.</p>
               <label className="block text-sm">
                 <span className="font-medium">Operator address</span>
@@ -244,7 +245,7 @@ const ACTION_TEXT: Record<VaultAction, { tab: string; amount: string; quote: str
   redeem: { tab: "Redeem", amount: "Shares to redeem", quote: "Assets for these shares, by the vault adapter's quote", bound: "You receive at least", button: "Redeem" },
 };
 
-function VaultAccount({ vault, account, allowed, lock }: { vault: V2VaultTarget; account: OwnerVaultAccount | null; allowed: boolean; lock: string | null }) {
+function VaultAccount({ vault, account, allowed, lock, chainId }: { chainId: number; vault: V2VaultTarget; account: OwnerVaultAccount | null; allowed: boolean; lock: string | null }) {
   const tx = useChainTx();
   const busy = tx.state.phase === "running";
   const [cap, setCap] = useState("20");
@@ -253,7 +254,7 @@ function VaultAccount({ vault, account, allowed, lock }: { vault: V2VaultTarget;
   const [amount, setAmount] = useState("");
   const [toleranceBps, setToleranceBps] = useState(50);
   const asset = vault.asset;
-  const share = { symbol: "vault shares", decimals: vault.shareDecimals };
+  const share = { address: vault.vault, symbol: "vault shares", decimals: vault.shareDecimals };
   const inUnit = action === "redeem" ? share : asset;
   const outUnit = action === "redeem" ? asset : share;
   const amountRaw = amountOf(amount, inUnit.decimals);
@@ -333,7 +334,7 @@ function VaultAccount({ vault, account, allowed, lock }: { vault: V2VaultTarget;
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="block text-sm">
                   <span className="font-medium">
-                    {text.amount} ({inUnit.symbol})
+                    <span className="inline-flex items-center gap-1.5"><AssetIcon chainId={chainId} address={inUnit.address} symbol={inUnit.symbol} size={20}/>{text.amount} ({inUnit.symbol})</span>
                   </span>
                   <input inputMode="decimal" value={amount} onChange={(event) => setAmount(event.target.value.trim())} placeholder="0" className={INPUT} data-testid="vault-amount" />
                   <span className="num mt-1 block text-xs text-faint">Available: {show(available, inUnit)}</span>

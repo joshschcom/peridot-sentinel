@@ -46,7 +46,7 @@ export const okxConnect = createConnector(config => {
     document.addEventListener("visibilitychange",session.reconcile);
   }
   return {
-    id:OKX_CONNECT_ID,name:OKX_CONNECT_NAME,type:"okxConnect",icon:"/icons/sentinel-192.png",
+    id:OKX_CONNECT_ID,name:OKX_CONNECT_NAME,type:"okxConnect",icon:"/marks/okx.svg",
     async connect<withCapabilities extends boolean = false>(parameters?:{isReconnecting?:boolean;withCapabilities?:withCapabilities|boolean}) {
       const result = parameters?.isReconnecting ? await session.restore() : await session.connect();
       if (!result) throw sessionError(4900,"No active OKX session.");

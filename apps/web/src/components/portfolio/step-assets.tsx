@@ -4,6 +4,7 @@
  * allocation in percent. An amount is a second, optional figure: the person's own planned total in the display
  * currency. A token quantity is shown only for an asset this app really reads a price for, and says which price.
  */
+import { AssetNetworkBadge } from "@/components/marks";
 import { useEffect, useMemo, useState } from "react";
 import { Button, cx } from "@/components/ui/core";
 import { IconCheck, IconX } from "@/components/ui/icons";
@@ -12,7 +13,7 @@ import { useMarkets } from "@/hooks/use-data";
 import { amountFromUsdE18, formatAmount } from "@/lib/amount";
 import { CAPABILITIES, type AssetView } from "@/lib/portfolio/capabilities";
 import { BPS_TOTAL, addDraftAsset, budgetPortions, MAX_ALLOCATIONS, allocationProblem, evenBps, parseMoney, parsePercent, percentText, moneyText, splitByWeights, sumBps, unassignedBps } from "@/lib/portfolio/plan";
-import { Glyph, INPUT, ROWS, Segments, StatusMark } from "./bits";
+import { INPUT, ROWS, Segments, StatusMark } from "./bits";
 import { shadeOf } from "./donut";
 import { type StepProps, assetOf, docsHref } from "./model";
 
@@ -91,7 +92,7 @@ export function StepAssets({ draft, update, view, env }: StepProps) {
                 <li key={entry.assetId} className="py-3.5" data-testid={`builder-row-${entry.assetId}`} data-bps={entry.weightBps}>
                   <div className="flex items-center gap-3">
                     <span className={cx("size-2.5 shrink-0 rounded-full bg-fg", shadeOf(index))} aria-hidden="true" />
-                    <Glyph symbol={asset.symbol} assetClass={asset.assetClass} size={32} muted={!asset.activatable} />
+                    <AssetNetworkBadge assetId={asset.id} size={32} />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-[0.9375rem] font-medium">{asset.symbol}</p>
                       <p className="truncate text-xs text-faint">{asset.label}</p>
@@ -164,13 +165,13 @@ export function StepAssets({ draft, update, view, env }: StepProps) {
               return (
                 <li key={asset.id}>
                   <button type="button" aria-pressed={selected} onClick={() => toggle(asset)} aria-label={`${selected ? "Remove" : "Add"} ${asset.symbol}, ${asset.label}, ${asset.statusLabel}`} disabled={!selected && !hasRoom} className={cx("group flex w-full items-center gap-3 px-3 py-3 text-left transition-colors hover:bg-raised disabled:opacity-45", selected && "bg-subtle")} data-testid={`builder-asset-${asset.id}`} data-status={asset.status} data-selected={String(selected)}>
-                    <Glyph symbol={asset.symbol} assetClass={asset.assetClass} muted={!asset.activatable} />
+                    <AssetNetworkBadge assetId={asset.id} size={36} />
                     <span className="min-w-0 flex-1">
                       <span className="block sm:flex sm:items-baseline sm:gap-2">
                         <span className="text-[0.9375rem] font-medium">{asset.symbol}</span>
                         <span className="block truncate text-xs text-muted sm:text-sm">{asset.label}</span>
                       </span>
-                      <span className="mt-0.5 block text-xs text-faint">{asset.network}</span>
+                      <span className="mt-0.5 block text-xs text-faint">{asset.assetClass === "tokenized-security" ? "Tokenized exposure · issuer unverified" : asset.network}</span>
                     </span>
                     <span className="flex shrink-0 flex-col items-end gap-1.5 sm:flex-row sm:items-center sm:gap-4">
                       <StatusMark item={asset} />

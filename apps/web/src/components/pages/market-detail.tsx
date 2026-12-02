@@ -5,7 +5,7 @@ import { useState } from "react";
 import { ActionPanel, type ActionTab } from "@/components/domain/action-panel";
 import { MainnetAreaNotice } from "@/components/domain/mainnet-pilot";
 import { LtvMeter } from "@/components/domain/ltv-meter";
-import { Amount, MarketLine, marketTitle, tokenAmount, usdOf, usdText, utilizationBps } from "@/components/domain/market-bits";
+import { Amount, MarketLine, TokenPair, marketTitle, tokenAmount, usdOf, usdText, utilizationBps } from "@/components/domain/market-bits";
 import { PolicyIdentity, PolicyRules, capText } from "@/components/domain/policy-card";
 import { Button, EmptyState, Notice, Value, cx } from "@/components/ui/core";
 import { IconAlert, IconChevronDown, IconChevronRight, IconSpinner } from "@/components/ui/icons";
@@ -105,7 +105,7 @@ function TestnetMarketDetail({ id }: { id: string }) {
             <IconChevronRight size={13} />
             <span>Market #{m.index}</span>
           </nav>
-          <h1 className="title mt-2">{marketTitle(m)}</h1>
+          <h1 className="title mt-2 flex items-center gap-3"><TokenPair market={m} size={36}/>{marketTitle(m)}</h1>
           <MarketLine market={m} source={source} number={false} className="mt-2" />
         </header>
 

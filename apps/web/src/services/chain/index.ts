@@ -15,7 +15,7 @@ import { retryRead } from "../../lib/retry.ts";
 import { TEMPLATES } from "../fixture/data.ts";
 import type { AccountService, ActivityEntry, ActivityFeed, ActivityService, Address, MarketService, PolicyService, SentinelAccount } from "../types.ts";
 import { ABI, DEPLOYMENT_BLOCK, client, manifest, scanLogs, verifyDeployment } from "./client.ts";
-import { listControllers, previewOnChain, readAccount, readMarket, readMarketById, readPolicy, readPosition } from "./reads.ts";
+import { accountOf, listControllers, previewOnChain, readAccount, readMarket, readMarketById, readPolicy, readPosition } from "./reads.ts";
 import { chainWalletService } from "./wallet.ts";
 
 const viewer = (): Address | null => {
@@ -62,8 +62,13 @@ export const chainMarketService: MarketService = {
 };
 
 const accountsOf = async (wallet: Address): Promise<SentinelAccount[]> => {
-  const markets = await allMarkets();
-  const accounts = await Promise.all(markets.map((market) => readAccount(market, wallet)));
+  const controllers = await listControllers();
+  const accounts = await Promise.all(controllers.map(async (controller, index) => {
+    const owned = await accountOf(wallet, controller);
+    if (!owned) return null;
+    const market = await readMarket(controller, index, wallet);
+    return readAccount(market, wallet, owned);
+  }));
   return accounts.filter((account): account is SentinelAccount => account !== null);
 };
 

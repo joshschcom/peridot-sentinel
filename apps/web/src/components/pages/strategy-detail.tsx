@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { AssetIcon, NetworkIcon } from "@/components/marks";
 import { useSearchParams } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { TemplateFacts, TemplateIdentity } from "@/components/domain/strategy-bits";
@@ -84,7 +85,7 @@ function DetailView({ profile, art, fromBuilder }: DetailProps & { fromBuilder: 
           <p className="text-sm font-medium text-muted">{strategyCategory(template).label} · {modeLabel(template)}</p>
           <h1 className="mt-3 text-[clamp(2.5rem,5vw,4.75rem)] font-semibold tracking-[-0.06em] leading-[0.99]">{template.name}</h1>
           <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted">{template.objective}</p>
-          <p className="mt-5 text-sm font-medium">X Layer Testnet <span className="text-faint">· 1952</span></p>
+          <p className="mt-5 flex items-center gap-1.5 text-sm font-medium"><NetworkIcon chainId={template.chainId} size={18}/>X Layer Testnet <span className="text-faint">· 1952</span></p>
           <div className="mt-6 flex flex-wrap gap-2">
             {fromBuilder || !canReview ? (
               <ButtonLink href={`${draft}&template=${profile}`} data-testid="detail-use-in-plan">Use in my plan <IconArrowRight size={16} /></ButtonLink>
@@ -105,7 +106,7 @@ function DetailView({ profile, art, fromBuilder }: DetailProps & { fromBuilder: 
           {permissionMetrics.map(({ label, value }) => (
             <div key={label} className="min-w-0 sm:px-6 sm:first:pl-0 lg:px-9">
               <dt className="text-sm text-muted">{label}</dt>
-              <dd className="num mt-1 text-[clamp(1.35rem,3vw,2.4rem)] font-medium tracking-tight">{value}</dd>
+              <dd className="num mt-1 flex items-center gap-2 text-[clamp(1.35rem,3vw,2.4rem)] font-medium tracking-tight">{(label==="Total allowance" || label==="Per-swap limit") && <AssetIcon chainId={template.chainId} address={asset.address} symbol={asset.symbol} size={24}/>} {value}</dd>
             </div>
           ))}
         </dl>

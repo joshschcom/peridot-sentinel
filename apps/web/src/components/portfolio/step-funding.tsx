@@ -1,4 +1,5 @@
 "use client";
+import { AssetIcon } from "@/components/marks";
 import { useQuery } from "@tanstack/react-query";
 import { erc20Abi } from "viem";
 import { useState } from "react";
@@ -72,7 +73,7 @@ function WalletAssets({ plan, view, draft }: StepProps) {
               const include = event.target.checked;
               setExcluded((previous) => include ? previous.filter((id) => id !== asset!.id) : [...previous, asset!.id]);
             }} aria-label={`Use wallet ${asset!.symbol} for funding`} />
-            <span>{formatAmount(balances.data[index]!, asset!.decimals)} {asset!.symbol}</span>
+            <AssetIcon assetId={asset!.id} size={22}/><span>{formatAmount(balances.data[index]!, asset!.decimals)} {asset!.symbol}</span>
           </label>{row && <span className="text-muted">{row.action === "keep" ? "Keep on target" : (row.action === "reduce" ? "Above target by " : "Below target by ") + formatMoney(row.deltaCents < 0n ? -row.deltaCents : row.deltaCents, draft.displayCurrency)}</span>}</li>;
         })}
       </ul>
