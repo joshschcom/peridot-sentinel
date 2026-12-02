@@ -96,7 +96,7 @@ export default function Conversation({page,pathname,template,step,network,wallet
   const submit=(event:FormEvent)=>{event.preventDefault();if(text.trim()) void ask(text.trim());};
   const latest=history.at(-1);
   return <div data-testid="sentinel-assistant" className="space-y-5">
-    <div><p className="text-xs font-medium text-muted">On-device · deterministic · read-only</p>
+    <div><p className="text-xs font-medium text-muted">Guided assistant · deterministic answers · read-only</p>
       <h3 className="mt-2 text-2xl font-semibold tracking-tight">{page}</h3>
       <p className="mt-1 text-sm text-muted">Explore this page’s data on X Layer {network}. Answers use verified reads, recorded observations and local drafts where available.</p>
     </div>

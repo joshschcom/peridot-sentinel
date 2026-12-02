@@ -20,7 +20,7 @@ Every family appears in the Discover grid and on its own `/discover/<key>` detai
 | Passive Income · `passive-income` | `lending` | Income |
 | Balanced Portfolio · `balanced-portfolio` | `portfolio` | Balance |
 | Stay Balanced · `stay-balanced` | `automation` | Rebalance |
-| Alpha Hunter · `alpha-hunter` | `alpha` | Research |
+| Sentinel Signals · `alpha-hunter` | `alpha` | Research |
 | Debt Protection · `debt-protection` | `protection` | Debt cover |
 | Smart Yield · `smart-yield` | `yield` | Yield |
 | Custom Strategy · `custom-strategy` | `studio` | Your rules |
@@ -39,7 +39,7 @@ The six upcoming motifs, in table order, are a desk calendar, ascending metal co
 | --- | --- | --- |
 | `product-portfolio` | `portfolio` · orbital glass disc | Builder asset-selection empty preview, Hold choice, manual-management choice and preview, review summary artwork. Also identifies the Balanced Portfolio family. |
 | `product-automation` | `automation` · intersecting metal rings | Builder automation preferences, deterministic management choice and preview, testnet Strategies empty-state art. Also identifies Stay Balanced. |
-| `product-alpha` | `alpha` · optical lens | Builder Alpha Hunting and the Alpha Hunter family. |
+| `product-alpha` | `alpha` · optical lens | Builder Sentinel Signals and the Sentinel Signals family. |
 | `product-protection` | `protection` · machined shield | Builder protection preferences and Studio circuit tile. Also identifies Debt Protection. |
 | `product-savings` | `savings` · stacked glass and metal discs | Earn Spark Savings, Builder vault choice and Studio vault tile. Also identifies Everyday Savings. |
 | `product-lending` | `lending` · counterbalanced beam | Earn Aave V3, testnet Earn heading, Builder lending choice and Studio market tile. Also identifies Passive Income. |
@@ -68,7 +68,7 @@ The four landing features use four different approved renders. The existing sect
 | `vaults` | `savings.webp` · stacked discs | Retained foundation slot. Current savings surfaces use their product slot. |
 | `studio` | `studio.webp` · glass structure | Landing creation feature. Product and workshop surfaces use their own slots. |
 | `connect` | `connect.webp` · linked forms | Retained foundation slot. Connection and management surfaces use product slots. |
-| `multichain` | `multichain-light.svg` and `multichain-dark.svg` · globe | Builder crypto-transfer funding choice. A future dedicated global-network render uses `multichain-light.webp` and `multichain-dark.webp` in the dimensions specified above. |
+| `multichain` | `multichain-light.svg` and `multichain-dark.svg` · globe | Retired from Builder funding. A future dedicated global-network render uses `multichain-light.webp` and `multichain-dark.webp` in the dimensions specified above. |
 
 ## Interface graphics and excluded references
 

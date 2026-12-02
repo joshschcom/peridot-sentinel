@@ -8,7 +8,7 @@ export const BRAND = {
   positioning: "Your automated DeFi portfolio",
   /** Landing headline and supporting sentence (run 10, founder-approved redesign spec §7). */
   headline: "Your finances. On autopilot.",
-  supporting: "Invest, automate and create strategies. On your terms.",
+  supporting: "Build a portfolio plan, compare USDC savings and lending, and preview swaps on X Layer.",
 } as const;
 
 /**

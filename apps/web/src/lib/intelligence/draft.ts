@@ -99,10 +99,10 @@ export function proposePortfolio(text: string, environment: EnvironmentKey, seed
         draft.management.method = word.startsWith("manual") ? "manual" : word.startsWith("rule") ? "rule-based" : word === "my own ai" ? "byo-ai" : "hosted-ai";
         continue;
       }
-      const research = /^(?:research alpha|alpha research) (?:up to |with )?([$€])(\d+(?:\.\d{1,2})?) (?:with |at )?([$€])(\d+(?:\.\d{1,2})?) per position (?:and |with )?(?:at least |minimum )?\$(\d+(?:\.\d{1,2})?) liquidity$/i.exec(clause);
+      const research = /^(?:sentinel signals|research signals|research alpha|alpha research) (?:up to |with )?([$€])(\d+(?:\.\d{1,2})?) (?:with |at )?([$€])(\d+(?:\.\d{1,2})?) per position (?:and |with )?(?:at least |minimum )?\$(\d+(?:\.\d{1,2})?) liquidity$/i.exec(clause);
       if (research) {
-        once("Alpha budget");
-        if (research[1] !== research[3]) return failure("Use one currency for both Alpha limits.");
+        once("Sentinel Signals budget");
+        if (research[1] !== research[3]) return failure("Use one currency for both Sentinel Signals limits.");
         alpha = {capital:research[2]!,position:research[4]!,liquidity:research[5]!};
         seen.add(research[1] === "€" ? "alpha-eur" : "alpha-usd");
         continue;
@@ -124,9 +124,9 @@ export function proposePortfolio(text: string, environment: EnvironmentKey, seed
     if (draft.operationPreferences?.some(op => !draft.allocations.some(a=>a.assetId===op.assetId))) return failure("Include the operation’s input asset in your allocations.");
     if (alpha) {
       const cap = parseMoney(alpha.capital), budget = parseMoney(draft.targetAmount);
-      if (!cap || !budget || cap > budget || seen.has("alpha-eur") !== (draft.displayCurrency === "EUR")) return failure("Specify a portfolio budget in the same currency that covers your Alpha research limit.");
+      if (!cap || !budget || cap > budget || seen.has("alpha-eur") !== (draft.displayCurrency === "EUR")) return failure("Specify a portfolio budget in the same currency that covers your Sentinel Signals limit.");
       const ids = draft.allocations.map(a=>a.assetId).filter(id=>assets.find(a=>a.id===id)?.chainId === chain);
-      if (!ids.length) return failure("Alpha research needs a selected X Layer asset on this network.");
+      if (!ids.length) return failure("Sentinel Signals needs a selected X Layer asset on this network.");
       draft.alpha = {...newAlpha(),maxCapitalDisplay:alpha.capital,maxPositionDisplay:alpha.position,minExecutableLiquidityUsd:alpha.liquidity,allowedAssetIds:ids,allowedChainIds:[chain]};
     }
     const result = toPortfolioConfig(draft);

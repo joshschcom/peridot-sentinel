@@ -13,6 +13,7 @@
 
   /* Neutral monochrome. No tint: black, white and greys carry the product (spec §4). */
   --bg: light-dark(#ffffff, #0a0a0a);
+  --art-contact: light-dark(rgb(25 26 28 / 0.13), transparent);
   --bg-subtle: light-dark(#f6f6f6, #111111);
   --surface: light-dark(#ffffff, #141414);
   --surface-2: light-dark(#f1f1f1, #1c1c1c);
@@ -291,4 +292,14 @@
   .spinner {
     animation: spin-slow 900ms linear infinite;
   }
+}
+
+/* A shallow contact shadow preserves the edges of transparent studio objects on pale surfaces. */
+[data-art="product-portfolio"] img[data-art-source="approved"],
+[data-art="strategies"] img[data-art-source="approved"],
+[data-art="balanced-portfolio"] img[data-art-source="approved"],
+[data-art="product-studio"] img[data-art-source="approved"],
+[data-art="studio"] img[data-art-source="approved"],
+[data-art="product-intelligence"] img[data-art-source="approved"] {
+  filter: drop-shadow(0 3px 4px var(--art-contact));
 }

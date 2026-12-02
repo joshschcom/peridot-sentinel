@@ -8,7 +8,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: { default: `${BRAND.name} — ${BRAND.positioning}`, template: `%s · ${BRAND.name}` },
-  description: `${BRAND.name}: ${BRAND.positioning.toLowerCase()}. ${BRAND.supporting} Experimental software on X Layer testnet with test tokens; not audited, not a financial product.`,
+  description: `${BRAND.name}: ${BRAND.positioning.toLowerCase()}. ${BRAND.supporting} Explore native TapeOut policy evidence from restricted founder pilots on X Layer Mainnet.`,
   applicationName: BRAND.name,
   manifest: "/manifest.webmanifest",
   icons: {icon:"/icons/sentinel-192.png",apple:"/icons/sentinel-192.png"},

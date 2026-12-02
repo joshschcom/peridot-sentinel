@@ -34,7 +34,7 @@ const stepLabels = ["Assets", "Strategy", "Automation", "Management", "Review", 
 const stepNotes = [
   "Select assets, enter a budget if you have one, and assign weights or leave an explicit reserve.",
   "Choose how each allocation is managed. Hold, lending and vault plans can be reviewed individually.",
-  "Review automation, Alpha Hunting and protection. Enable a preference to inspect its limits.",
+  "Review automation, Sentinel Signals and protection. Enable a preference to inspect its limits.",
   "Choose a manager. Runtime enrollment and signed permissions are independent decisions.",
   "Check the proposed weights, limits and funding source before saving the draft.",
   "Choose the funding source and review supported testnet deposits in Earn.",
@@ -201,7 +201,7 @@ export function readAssistantContext(input: PageReads): AssistantContext {
       `OKX Onchain OS · chain ${feed.chain} · ${feed.category} · received ${feed.receivedAt}.`,
       feed.status==="ok" && current ? `${feed.items.length} observations returned. ${feed.items.slice(0,3).map(item=>item.symbol+" ("+item.risk+" risk)").join(", ")}.` : `Usable signals unavailable: ${feed.status==="ok" ? "stale" : feed.status}.`,
     ] : [`${CONSUMER_STRATEGIES.length} consumer strategies and ${UPCOMING_STRATEGIES.length} upcoming products are listed alongside ${CURATED.length} curated templates on testnet. Open Market opportunities for chain-specific liquidity, launch and risk observations.`],"Open market opportunities","/discover/opportunities");
-    topics.risk=answer("Read discovery signals",["A trending rank or provider flag describes a market observation. Token age, concentration and the exact chain and contract identity determine whether it matches your research filters.","Reported pool liquidity does not guarantee executable size, a particular price, or an exit."],"Alpha research limits","/docs/alpha-hunting");
+    topics.risk=answer("Read discovery signals",["A trending rank or provider flag describes a market observation. Token age, concentration and the exact chain and contract identity determine whether it matches your research filters.","Reported pool liquidity does not guarantee executable size, a particular price, or an exit."],"Sentinel Signals limits","/docs/alpha-hunting");
   }
   if(page==="Strategy") Object.assign(topics,strategyTopics(input));
   if(page==="Earn" || page==="Borrow") Object.assign(topics,marketTopics(input));

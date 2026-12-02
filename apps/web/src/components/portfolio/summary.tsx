@@ -128,7 +128,7 @@ function Line({ label, children }: { label: string; children: ReactNode }) {
 /** A live reading of the current decision. A plan preview never infers execution from an allocation. */
 export function StepPreview({step, draft, view, art, plan}: StepProps & {step: Exclude<BuilderStepId, "1">}) {
   const budget = parseMoney(draft.targetAmount);
-  const title = {"2":"Strategy mix","3":"Automation preferences","4":"Portfolio manager","5":"Your allocation","6":"Funding preview","7":"Activation review"}[step];
+  const title = {"2":"Strategy mix","3":"Automation preferences","4":"Portfolio manager","5":"Your allocation","6":"Funding preview","7":view.environment === "mainnet" ? "Draft review" : "Activation review"}[step];
   const names = draft.allocations.map((entry) => assetOf(view,entry.assetId)?.symbol ?? entry.assetId);
   let visual: ReactNode;
   if (step === "2") {
@@ -140,7 +140,7 @@ export function StepPreview({step, draft, view, art, plan}: StepProps & {step: E
       {draft.reserveBps > 0 && <li className="flex justify-between py-3 text-muted"><span>Reserve</span>{percentText(draft.reserveBps)}%</li>}</ul>
     </>;
   } else if (step === "3") {
-    const rules = [{title:"Rebalancing",enabled:draft.automation.rebalancingEnabled,icon:IconCircuit},{title:"Reward compounding",enabled:draft.automation.rewardCompounding,icon:IconWallet},{title:"Alpha Hunting",enabled:Boolean(draft.alpha),icon:IconDiscover},{title:"Debt protection",enabled:draft.automation.debtProtection,icon:IconShield}];
+    const rules = [{title:"Rebalancing",enabled:draft.automation.rebalancingEnabled,icon:IconCircuit},{title:"Reward compounding",enabled:draft.automation.rewardCompounding,icon:IconWallet},{title:"Sentinel Signals",enabled:Boolean(draft.alpha),icon:IconDiscover},{title:"Debt protection",enabled:draft.automation.debtProtection,icon:IconShield}];
     visual = <div className="mt-4 grid grid-cols-2 gap-2">{rules.map(({title,enabled,icon:Icon}) => <div key={title} className={cx("rounded-control border p-3",enabled ? "border-fg bg-subtle" : "border-line")}><Icon size={20}/><p className="mt-3 font-medium">{title}</p><p className="mt-1 flex items-center gap-1.5 text-xs text-muted"><span className={cx("size-2 rounded-full",enabled ? "bg-fg" : "border border-line-strong")}/>{enabled ? "In plan" : "Off"}</p></div>)}</div>;
   } else if (step === "4") {
     const managers = {"byo-ai":"product-connect","rule-based":"product-automation","hosted-ai":"product-intelligence",manual:"product-portfolio"} as const;
@@ -157,7 +157,11 @@ export function StepPreview({step, draft, view, art, plan}: StepProps & {step: E
       <div className="rounded-card border border-line p-4"><p className="text-xs text-muted">Allocation targets</p><p className="num mt-1 text-xl font-semibold">{budget === null ? "By weight" : formatMoney(budget,draft.displayCurrency)}</p>
       <ul className="mt-3 space-y-2 border-t border-line pt-3">{draft.allocations.map((row,i) => <li key={row.assetId} className="flex justify-between gap-2"><span>{names[i]}</span><b className="num">{amounts ? formatMoney(amounts[i] ?? 0n,draft.displayCurrency) : percentText(row.weightBps)+"%"}</b></li>)}{draft.reserveBps > 0 && <li className="flex justify-between gap-2 text-muted"><span>Reserve</span><span>{amounts ? formatMoney(amounts[draft.allocations.length] ?? 0n,draft.displayCurrency) : percentText(draft.reserveBps)+"%"}</span></li>}</ul></div></div>;
   } else {
-    const checkpoints = [{label:"Plan validated",done:plan.ok,state:plan.ok ? "Ready" : "Incomplete"},{label:"Funding method",done:Boolean(draft.funding),state:draft.funding ? "Selected in draft" : "Choose a source"},{label:"Funds received",done:false,state:"Unverified"},{label:"Initial allocation",done:false,state:"Unverified"},{label:"Agent authority",done:false,state:"Review separately"}];
+    const checkpoints = view.environment === "mainnet" ? [
+      {label:"Plan",done:plan.ok,state:plan.ok ? "Ready to save" : "Incomplete"},
+      {label:"Funding preference",done:Boolean(draft.funding),state:itemOf(view.funding,draft.funding ?? "")?.label ?? "Optional"},
+      {label:"Public mainnet funding",done:false,state:"Closed"},
+    ] : [{label:"Plan validated",done:plan.ok,state:plan.ok ? "Ready" : "Incomplete"},{label:"Funding method",done:Boolean(draft.funding),state:draft.funding ? "Selected in draft" : "Choose a source"},{label:"Funds received",done:false,state:"Unverified"},{label:"Initial allocation",done:false,state:"Unverified"},{label:"Agent authority",done:false,state:"Review separately"}];
     visual = <ol className="mt-5">{checkpoints.map(({label,done,state},i) => <li key={label} className="relative flex min-h-14 gap-3 pb-3 last:min-h-0 last:pb-0">{i < checkpoints.length-1 && <span className="absolute top-5 bottom-0 left-2.5 w-px bg-line-strong"/>}<span className={cx("relative z-10 grid size-5 shrink-0 place-items-center rounded-full border",done ? "border-fg bg-inverse text-on-inverse" : "border-line-strong bg-surface")}>{done && <IconCheck size={12}/>}</span><div><p className="font-medium">{label}</p><p className="text-xs text-muted">{state}</p></div></li>)}</ol>;
   }
   return <section data-testid={`builder-preview-${step}`} className="p-5 text-sm sm:p-6"><div className="flex items-center justify-between gap-3"><div className="min-w-0"><h2 className="text-xl font-semibold tracking-tight">{title}</h2><p className="mt-1 truncate text-sm text-muted">{draft.name}</p></div>{step === "7" && art?.["product-activation"] && <div className="w-16 shrink-0">{art["product-activation"]}</div>}</div>{visual}</section>;

@@ -12,7 +12,7 @@ export const alphaHunting: DocContent = {
         ["Capital and position size", "In the Builder choose a capital ceiling and the most you would allocate to one position, in the plan’s display currency. Choose allowed assets, networks and opportunity categories."],
         ["Quality and cost", "Set minimum age, minimum executable liquidity, maximum top-holder concentration, execution loss and daily turnover. The research screen can compare available observations. Actual sell depth and execution loss need a current, size-specific quote."],
         ["Exits", "Stop-loss and take-profit thresholds record your preferences. Trading halts, transfer restrictions, thin liquidity or changing prices can prevent an exit."],
-        ["Approval", "A research preference gives no spending authority. Approval-required records your preference to review an opportunity before acting. Alpha funding and order submission require a separately enforced capital boundary."],
+        ["Approval", "A research preference gives no spending authority. Approval-required records your preference to review an opportunity before acting. Sentinel Signals funding and order submission require a separately enforced capital boundary."],
       ]} />
     </Block>
     <Block id="risk" title="What can prevent a purchase">
@@ -20,7 +20,7 @@ export const alphaHunting: DocContent = {
     </Block>
   </>,
   today: ["Optional research limits in a saved portfolio.", "Read-only trending observations and sample-derived signals when the operator enables verified access."],
-  planned: ["Isolated Alpha spending authority, autonomous purchases and automatic exits.", "Smart-money signals and cross-protocol opportunity rankings require separately verified sources."],
+  planned: ["Isolated Sentinel Signals spending authority, autonomous purchases and automatic exits.", "Smart-money signals and cross-protocol opportunity rankings require separately verified sources."],
   risks: ["Thin liquidity can make the displayed price impossible to realize. Provider records and strategy text may contain errors or misleading claims."],
   links: [{ href: "/discover/opportunities", label: "Explore market opportunities" }, { href: "/docs/continuous-automation", label: "Monitoring and financial permissions" }, { href: "https://web3.okx.com/onchainos/dev-docs/market/market-api-fee", label: "OKX market data plans and endpoint tiers" }],
 };
@@ -54,5 +54,5 @@ export const continuousAutomation: DocContent = {
   today: ["A persistent, operator-run testnet repayment monitor with per-account decisions, signed owner controls and proposal revalidation."],
   planned: ["Hosted AI scheduling, periodic cross-protocol rate comparisons and financial submission by the new runner."],
   risks: ["An offline service can miss a trigger. A simulation becomes outdated as prices, balances or grants change."],
-  links: [{ href: "/strategies/agent", label: "Open Agent Configuration" }, { href: "/docs/automation", label: "On-chain permissions and budgets" }, { href: "/docs/alpha-hunting", label: "Alpha Hunting and liquidity risk" }],
+  links: [{ href: "/strategies/agent", label: "Open Agent Configuration" }, { href: "/docs/automation", label: "On-chain permissions and budgets" }, { href: "/docs/alpha-hunting", label: "Sentinel Signals and liquidity risk" }],
 };

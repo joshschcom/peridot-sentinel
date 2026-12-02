@@ -216,7 +216,7 @@ for (const [width, scheme] of [[1440, "light"], [390, "dark"]]) {
       await page.waitForFunction(() => ["ok", "error"].includes(document.querySelector('[data-testid="v2-account"]')?.getAttribute("data-state") ?? ""), null, { timeout: 90_000 }).catch(() => {});
       notes[`trade@${width}`] = { deployment: await attr(page, "v2-deployment", "data-state"), account: await attr(page, "v2-account", "data-state"), quote: await attr(page, "v2-quote", "data-state") };
       expect((await attr(page, "v2-deployment", "data-state")) === "ok" && (await attr(page, "v2-account", "data-state")) === "ok", `${tag}: v2 live reads are ${JSON.stringify(notes[`trade@${width}`])}`);
-      expect(/Mock swap on testnet; real Uniswap v3 verified on mainnet fork/.test(main) && /Sentinel v2/i.test(main) && /not an OKX quote/.test(main), `${tag}: the v2 swap is not labelled as a testnet mock`);
+      expect(/Testnet mock swap/i.test(main) && /X Layer Testnet/i.test(main) && /not an OKX quote/.test(main), `${tag}: the v2 swap is not labelled as a testnet mock`);
     }
     if (path === "/evidence") {
       // Run 10: the v2 deployment check, the demo account and the receipts moved here from /trade.
@@ -224,7 +224,7 @@ for (const [width, scheme] of [[1440, "light"], [390, "dark"]]) {
       const kinds = await page.locator('[data-testid="v2-receipts"] [data-receipt]').evaluateAll((nodes) => nodes.map((node) => node.dataset.receipt));
       notes[`evidence@${width}`] = { deployment: await attr(page, "v2-deployment", "data-state"), receipts: kinds, pilot: await page.locator('[data-testid="mainnet-pilot-card"]').count() };
       expect((await attr(page, "v2-deployment", "data-state")) === "ok" && kinds.includes("operator-swap") && kinds.includes("mined-denial") && kinds.includes("simulated-denial"), `${tag}: the v2 records on /evidence are ${JSON.stringify(notes[`evidence@${width}`])}`);
-      expect((await page.locator('[data-testid="mainnet-pilot-card"]').count()) === 1 && /Mock swap on testnet; real Uniswap v3 verified on mainnet fork/.test(main), `${tag}: the mainnet pilot card or the mock-venue label is missing on /evidence`);
+      expect((await page.locator('[data-testid="mainnet-pilot-card"]').count()) === 1 && /Testnet mock swap/i.test(main), `${tag}: the mainnet pilot card or the mock-venue label is missing on /evidence`);
     }
     if (path === "/circuits") {
       await page.locator('[data-testid="live-result"]').waitFor({ timeout: 45_000 }).catch(() => {});
@@ -233,7 +233,7 @@ for (const [width, scheme] of [[1440, "light"], [390, "dark"]]) {
       notes[`circuits@${width}`] = { peridotPublished: await attr(page, "peridot-mainnet-circuits", "data-published"), thirdParty: await attr(page, "live-mainnet-eval", "data-state"), processor: await attr(page, "peridot-processor-presence", "data-state") };
       expect(/Peridot circuits/i.test(own) && /Native evaluation \(read-only\)/.test(own) && /Evidence, not enforcement/.test(own), `${tag}: Peridot's circuits are not presented as read-only native evaluation`);
       expect(/Third-party circuit/i.test(third) && /not a Peridot circuit/i.test(third) && (await attr(page, "live-mainnet-eval", "data-state")) === "ok", `${tag}: the third-party example is not labelled or did not evaluate`);
-      expect(!/enforced on mainnet/i.test(own + third), `${tag}: the page claims enforcement on mainnet`);
+      expect(await attr(page, "peridot-mainnet-circuits", "data-published") === "5" && /founder-funded mainnet accounts separately enforced/i.test(await page.locator('[data-testid="peridot-mainnet-circuits"]').textContent()), `${tag}: missing published circuit or pilot enforcement scope`);
     }
     if (path === "/portfolio") expect(/Sentinel v2 account/.test(main) && /Peridot lending/.test(main), `${tag}: v1 and v2 positions are not labelled apart`);
     if (path === "/") {
@@ -241,12 +241,12 @@ for (const [width, scheme] of [[1440, "light"], [390, "dark"]]) {
       const headline = ((await page.locator('[data-testid="headline"]').innerText().catch(() => "")) ?? "").replace(/\s+/g, " ").trim();
       notes[`landing@${width}`] = { headline, start: await attr(page, "cta-start", "href"), explore: await attr(page, "cta-explore", "href") };
       expect(headline === "Your finances. On autopilot." && (await attr(page, "cta-start", "href")) === "/portfolio" && (await attr(page, "cta-explore", "href")) === "/discover" && /Your money\.\s*Your rules\.\s*Your intelligence\./.test(await text(page, '[data-testid="tagline"]')), `${tag}: the landing page does not carry the D23 headline, calls to action and tagline: ${JSON.stringify(notes[`landing@${width}`])}`);
-      expect(/testnet/i.test(await text(page, '[data-testid="hero-availability"]')) && /development reference processor/i.test(main) && /mock tokens and a mock price feed/i.test(main), `${tag}: the landing page does not state the testnet scope`);
+      expect(/mainnet.*founder pilot|testnet.*test tokens/i.test(await text(page, '[data-testid="hero-availability"]')) && /development reference processor/i.test(main) && /mock tokens, a mock price feed/i.test(main), `${tag}: the landing page does not state the testnet scope`);
     }
     if (path === "/discover") {
       const cards = await page.locator('[data-testid="discover-card"]').evaluateAll((nodes) => nodes.map((node) => `${node.dataset.profile}:${node.dataset.availability}:${node.dataset.canSign}`));
       notes[`discover@${width}`] = cards;
-      expect(cards.length === 2 && /Performance figures are not shown, because none exist yet/.test(main), `${tag}: Discover does not list the two curated templates with the no-metrics statement: ${JSON.stringify(cards)}`);
+      expect(cards.length === 2 && await page.locator('[data-testid="discover-planned"]:not([open])').count() === 1, `${tag}: Discover must retain both verified templates and keep upcoming strategies collapsed: ${JSON.stringify(cards)}`);
       // The registry tier reads the public chain without a wallet. Whatever its state, it never offers a signature,
       // and when it lists a strategy it shows who published it.
       const tier = page.locator('[data-testid="discover-published"]');

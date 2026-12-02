@@ -78,7 +78,7 @@ export function StepAutomation(props: StepProps) {
       </section>
 
       </AutomationPanel>
-      <AutomationPanel title="Alpha Hunting" line={draft.alpha ? "Research allocation enabled" : "Optional market research allocation"} image={art?.["product-alpha"]} initial={Boolean(draft.alpha)}>
+      <AutomationPanel title="Sentinel Signals" line={draft.alpha ? "Research allocation enabled" : "Optional market research allocation"} image={art?.["product-alpha"]} initial={Boolean(draft.alpha)}>
         <AlphaPreferences {...props}/>
       </AutomationPanel>
       <AutomationPanel title="Protect" line="Debt protection, spending limits and reserve" image={art?.["product-protection"]} initial={a.leverageOptIn || a.loopsOptIn}>

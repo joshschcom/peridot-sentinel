@@ -60,8 +60,8 @@ export function Opportunities() {
     <div className="space-y-9" data-testid="alpha-discover">
       <header>
         <Link href="/discover" className="text-sm text-muted underline-offset-4 hover:underline">Discover strategies</Link>
-        <h1 className="headline mt-4">Market opportunities.</h1>
-        <p className="lede mt-4 max-w-xl">Explore market signals, then decide which risks fit your portfolio.</p>
+        <h1 className="headline mt-4">Opportunities</h1>
+        <p className="lede mt-4 max-w-xl">Use Sentinel Signals to explore market observations and check them against your portfolio limits.</p>
       </header>
       <section aria-label="Opportunity filters" className="grid gap-4 sm:max-w-xl sm:grid-cols-2">
         <label className="text-sm font-medium">Network<select className={field} value={chain} onChange={(event) => setChain(event.target.value as Chain)}>{Object.entries(CHAINS).map(([id, label]) => <option value={id} key={id}>{label}</option>)}</select></label>
@@ -106,7 +106,7 @@ export function Opportunities() {
         {(category === "lending" || category === "vaults") && chain === "196" && <a className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-medium underline underline-offset-4" href="/markets?view=earn&env=mainnet"><ProtocolIcon protocol={category === "lending" ? "aave" : "spark"} size={20} />{category === "lending" ? "View Aave lending terms on Earn" : "View Spark vault terms on Earn"}</a>}
         {category === "allocation" && <Link className="mt-4 inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4" href="/portfolio/create?step=5">Review your portfolio targets</Link>}
       </section>
-      <ButtonLink variant="secondary" href="/portfolio/create?step=3">Set Alpha research limits</ButtonLink>
+      <ButtonLink variant="secondary" href="/portfolio/create?step=3">Set Sentinel Signals limits</ButtonLink>
     </div>
   );
 }
