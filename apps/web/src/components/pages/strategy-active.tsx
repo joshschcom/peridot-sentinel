@@ -100,6 +100,7 @@ export function ActiveStrategies({ compact = false, art, market }: { compact?: b
           </details>
         )
       ) : null}
+      {state.v1Partial && <Link href="/strategies/agent#lending-permissions" className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4">Check an operator’s current lending permission</Link>}
       {state.v2 === "error" ? <p className="mt-2 text-xs text-warning">Your Sentinel v2 account could not be read from the public testnet RPC, so its grants are not listed. That does not mean there are none.</p> : null}
     </section>
   );
