@@ -63,7 +63,8 @@ export function RuntimeSettings({ mainnet }: { mainnet: boolean }) {
           <p>Last reported heartbeat · {new Date(reported.heartbeatAt).toLocaleString()}
             {now-Date.parse(reported.heartbeatAt)>300_000 && " · over five minutes old"}</p>
           <p>{reported.execute ? "Bounded execution mode" : "Observation mode"} · {reported.activeJobs} jobs reported active</p>
-          <p className="text-muted">Last evaluation · {reported.lastEvaluatedAt ? new Date(reported.lastEvaluatedAt).toLocaleString() : "None reported"}</p>
+          <p className="text-muted">Last evaluation attempt · {reported.lastEvaluatedAt ? new Date(reported.lastEvaluatedAt).toLocaleString() : "None reported"}</p>
+          <p className="text-muted">Last successful evaluation · Unavailable from the runner</p>
           <p className="text-muted">Next scheduled evaluation · {reported.nextRunAt ? new Date(reported.nextRunAt).toLocaleString() : "None reported"}</p>
         </div> : <p className="mt-1 text-muted">{execution.isPaused ? "Offline · status unavailable" : execution.isPending ? "Checking runner availability…" : execution.isError ? "Runner status unavailable" : "No automation runner connected to this deployment."}</p>}
       </div>
@@ -180,10 +181,11 @@ function JobDecisions({history}:{history:JobHistory}) {
     <p className="break-all text-muted">Account {job.account} · Job {job.jobId}</p>
     <p>Reported job status · {job.state}</p>
     <dl className="grid grid-cols-3 gap-3 border-y border-line py-3">
-      {([["Evaluations",counts.evaluated],["Skipped",counts.skipped],["Executed",counts.executed]] as const).map(([label,count])=><div key={label}><dt className="text-xs text-muted">{label}</dt><dd className="num text-lg font-semibold">{count}</dd></div>)}
+      {([["Decision records",counts.records],["Skipped",counts.skipped],["Executed",counts.executed]] as const).map(([label,count])=><div key={label}><dt className="text-xs text-muted">{label}</dt><dd className="num text-lg font-semibold">{count}</dd></div>)}
     </dl>
     <p className="text-xs text-muted">Counts cover the returned decisions for this job. Executions require a distinct successful transaction receipt.</p>
-    <p>Last evaluation · {job.lastEvaluatedAt ? new Date(job.lastEvaluatedAt).toLocaleString() : "Unavailable"}</p>
+    <p>Last evaluation attempt · {job.lastEvaluatedAt ? new Date(job.lastEvaluatedAt).toLocaleString() : "Unavailable"}</p>
+    <p className="text-muted">Last successful evaluation · Unavailable from the runner</p>
     <p>Next evaluation · {job.state === "active" && job.nextRunAt ? new Date(job.nextRunAt).toLocaleString() : "None scheduled"}</p>
     {decisions.length ? <ul className="divide-y divide-line">{decisions.map(d => <li key={d.decisionId} className="space-y-1 py-2">
       <strong>{outcomeLabel(d.outcome)}</strong> · {new Date(d.evaluatedAt).toLocaleString()}
@@ -196,7 +198,8 @@ function JobDecisions({history}:{history:JobHistory}) {
 function SnapshotView({snapshot}:{snapshot:MonitorSnapshot}) {
   return <div className="space-y-2 border-y border-line py-4 text-sm">
       <p>Enrollment reported as <strong>{snapshot.status}</strong> · {snapshot.managementMode ?? "proposal-only"}</p>
-      <p>Last evaluation · {snapshot.observedAt ?? "No evaluation recorded yet"}</p>
+      <p>Last evaluation attempt · {snapshot.observedAt ?? "No evaluation recorded yet"}</p>
+      <p className="text-muted">Last successful evaluation · Unavailable from the monitor</p>
       <p>Next scheduled evaluation · {snapshot.nextEvaluationAt ?? "None reported"}</p>
       <p className="flex items-center gap-2 font-medium"><NetworkIcon chainId={snapshot.chainId} size={18} />Recent decisions</p>
       {snapshot.decisions.length > 0 ? <ul className="divide-y divide-line">{snapshot.decisions.map((decision,i) => <li key={i} className="py-2"><strong>{decision.state === "revoked" ? "No active permission" : decision.state === "proposal" ? "Proposed" : decision.state === "no-action" ? "Skipped" : decision.state}</strong> · {decision.observedAt}<p>{decision.state === "revoked" ? `No active repayment permission observed${decision.blockNumber ? " at block " + decision.blockNumber : ""}.` : decision.reason}</p>{decision.proposalId && <p className="break-all text-xs">Proposal {decision.proposalId}</p>}</li>)}</ul> : <p>No decisions recorded.</p>}

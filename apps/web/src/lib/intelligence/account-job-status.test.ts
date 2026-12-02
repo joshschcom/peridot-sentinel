@@ -13,7 +13,7 @@ test("only account-scoped decisions and distinct successful execution receipts c
   }));
   const history=readJobHistory({schemaVersion:1,job,decisions:rows},scope);
   assert.ok(history);
-  assert.deepEqual(accountJobStatus(history),{evaluated:6,skipped:2,executed:1});
-  assert.deepEqual(accountJobStatus({...history,decisions:[]}),{evaluated:0,skipped:0,executed:0});
+  assert.deepEqual(accountJobStatus(history),{records:6,skipped:2,executed:1});
+  assert.deepEqual(accountJobStatus({...history,decisions:[]}),{records:0,skipped:0,executed:0});
   assert.equal(readJobHistory({schemaVersion:1,job,decisions:[{...rows[4],receiptStatus:null}]},scope),null);
 });

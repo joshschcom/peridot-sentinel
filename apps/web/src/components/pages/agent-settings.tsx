@@ -15,6 +15,8 @@ import { WalletButton } from "@/components/shell/wallet-button";
 import { EmergencyStop } from "./strategies";
 import { V2EmergencyStop } from "./v2-stop";
 import { RuntimeSettings } from "./runtime-settings";
+import { WRITE_CHAIN_ID } from "@/lib/chains";
+import { AgentPermissionsStatus } from "./agent-permissions-status";
 import { ActiveStrategies } from "./strategy-active";
 
 const MODES = [
@@ -104,8 +106,9 @@ function AccountPermissions({owner}:{owner:Address}) {
     ? accounts.data.value.filter(account => account.owner.status === "ok" && account.owner.value.toLowerCase() === owner.toLowerCase() && (account.autoRepayTriggerBps > 0 || account.operators.some(grant => !grant.revoked)))
     : [];
   return <>
+    {services.account.source === "chain" && WRITE_CHAIN_ID === 1952 && <AgentPermissionsStatus owner={owner} />}
     <ActiveStrategies compact />
-    <section>
+    <section id="account-stops" className="scroll-mt-24">
       <h3 className="font-semibold">Emergency stops</h3>
       <p className="mt-1 text-sm text-muted">Review and sign each account’s stop separately. A stop takes effect when the onchain transaction confirms.</p>
       {accounts.isPaused || accounts.isError || accounts.data?.status==="unavailable" ? <p className="mt-2 text-sm text-muted">Lending account permissions could not be verified.</p> : null}

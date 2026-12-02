@@ -10,5 +10,5 @@ export function accountJobStatus(history: JobHistory) {
     }
     if (["no-op","blocked-duplicate","blocked-overlap"].includes(decision.outcome)) skipped++;
   }
-  return { evaluated:history.decisions.length, skipped, executed:receipts.size };
+  return { records:history.decisions.length, skipped, executed:receipts.size };
 }
