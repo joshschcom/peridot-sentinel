@@ -14,7 +14,8 @@ import { wagmiConfig } from "@/services/chain/wagmi";
 import type { Address, SentinelAccount } from "@/services/types";
 import { AssistantDecisionExplanation } from "@/components/intelligence/assistant-decision-explanation";
 import { readJobHistory, outcomeLabel, type JobHistory } from "@/lib/intelligence/job-history";
-import { publicHealth, recentHeartbeat, readSnapshot, validControlChallenge, type MonitorSnapshot } from "@/lib/runner-status";
+import { useNow } from "./other-networks";
+import { automationHealth, publicHealth, recentHeartbeat, readSnapshot, validControlChallenge, type MonitorSnapshot } from "@/lib/runner-status";
 import { readDeviceDraft } from "@/lib/portfolio/device-draft";
 import { toPortfolioConfig } from "@/lib/portfolio/plan";
 import { INPUT } from "@/components/portfolio/bits";
@@ -34,16 +35,37 @@ export function RuntimeSettings({ mainnet }: { mainnet: boolean }) {
     if (!response.ok || !value) throw new Error("Status unavailable");
     return { state: "reported", controls, health: value };
   }});
+  const execution = useQuery({ queryKey:["runner","execution-health"], enabled:!mainnet, refetchInterval:30000, retry:false, queryFn:async ({signal})=>{
+    const response=await fetch("/api/runner/health",{cache:"no-store",signal});
+    const result=await response.json();
+    if(result.state==="disabled") return null;
+    const value=automationHealth(result.health);
+    if(!response.ok || !value) throw new Error("Status unavailable");
+    return value;
+  }});
   const data = health.isError ? null : health.data?.health;
+  const reported = execution.isError ? null : execution.data;
+  const now=useNow(Boolean(reported || data));
   return <section id="runtime" className="space-y-5 border-t border-line pt-6" data-testid="agent-runtime">
     <h2 className="section-title">Monitoring runtime<Help label="Runtime status" href="/docs/continuous-automation">A heartbeat reports the scheduler’s health. Your account also needs its own enrollment.</Help></h2>
-    <p className="text-sm text-muted">The deterministic testnet runner checks debt protection and can prepare a repayment proposal. A separate review is required for a financial action.</p>
+    <p className="text-sm text-muted">The proposal monitor checks debt protection. The automation runner separately evaluates enrolled jobs under their onchain permissions.</p>
     {mainnet ? <p className="text-sm">Public mainnet monitoring is unavailable.</p> : <>
       <div className="rounded-control bg-subtle p-4" role="status">
-        <p className="font-medium">{data ? (recentHeartbeat(data, Math.max(health.dataUpdatedAt, Date.now())) ? "Runner heartbeat received" : "No fresh runner heartbeat") : health.isPending ? "Checking runner availability…" : health.isError || health.data?.state === "unavailable" ? "Runner status unavailable" : "Runtime connection disabled"}</p>
+        <h3 className="font-medium">Proposal monitor</h3>
+        <p className="mt-1 text-sm">{data ? (recentHeartbeat(data, now) ? "Runner heartbeat received" : "No fresh runner heartbeat") : health.isPaused ? "Offline · status unavailable" : health.isPending ? "Checking runner availability…" : health.isError || health.data?.state === "unavailable" ? "Runner status unavailable" : "Runtime connection disabled"}</p>
         {data && <p className="mt-1 text-sm text-muted">Last heartbeat {data.heartbeatAt ?? "unavailable"} · {data.enrolled} enrollments · {data.paused} paused · {data.pendingProposals} proposals awaiting review</p>}
       </div>
-      {health.data?.controls !== true ? <p className="text-sm text-muted">{health.isPending ? "Checking owner controls…" : "Browser enrollment is unavailable. An operator can enroll, inspect and pause monitoring with the local runner CLI."}</p> : wallet.status === "connected" && wallet.chainId === 1952 && services.account.source === "chain" ?
+      <div className="rounded-control bg-subtle p-4 text-sm" role="status" data-testid="automation-runner-health">
+        <h3 className="font-medium">Automation runner</h3>
+        {reported ? <div className="mt-1 space-y-1">
+          <p>Last reported heartbeat · {new Date(reported.heartbeatAt).toLocaleString()}
+            {now-Date.parse(reported.heartbeatAt)>300_000 && " · over five minutes old"}</p>
+          <p>{reported.execute ? "Bounded execution mode" : "Observation mode"} · {reported.activeJobs} jobs reported active</p>
+          <p className="text-muted">Last evaluation · {reported.lastEvaluatedAt ? new Date(reported.lastEvaluatedAt).toLocaleString() : "None reported"}</p>
+          <p className="text-muted">Next scheduled evaluation · {reported.nextRunAt ? new Date(reported.nextRunAt).toLocaleString() : "None reported"}</p>
+        </div> : <p className="mt-1 text-muted">{execution.isPaused ? "Offline · status unavailable" : execution.isPending ? "Checking runner availability…" : execution.isError ? "Runner status unavailable" : "No automation runner connected to this deployment."}</p>}
+      </div>
+      {health.data?.controls !== true ? <p className="text-sm text-muted">{health.isPaused ? "Reconnect to check owner controls." : health.isPending ? "Checking owner controls…" : "Browser enrollment is unavailable. An operator can enroll, inspect and pause monitoring with the local runner CLI."}</p> : wallet.status === "connected" && wallet.chainId === 1952 && services.account.source === "chain" ?
         <OwnerMonitoring key={wallet.address} owner={wallet.address} /> :
         <p className="text-sm text-muted">Connect the account owner’s wallet on X Layer testnet to manage enrollment.</p>}
     </>}

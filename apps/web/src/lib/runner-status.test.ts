@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { publicHealth, recentHeartbeat, readSnapshot, validControlChallenge } from "./runner-status.ts";
+import { automationHealth, publicHealth, recentHeartbeat, readSnapshot, validControlChallenge } from "./runner-status.ts";
 
 test("public status omits enrollment details and requires a recent non-future heartbeat", () => {
   const value = { schemaVersion: 1, chainId: 1952, mode: "proposal-only", heartbeatAt: "2026-01-01T10:00:00Z", intervalSeconds: 30, enrolled: 2, paused: 1, pendingProposals: 0 };
@@ -36,4 +36,11 @@ test("an owner signing prompt must exactly bind origin, operation, scope and une
   assert.equal(validControlChallenge({...challenge,message:text+" extra"},scope,origin,now),false);
   assert.equal(validControlChallenge(challenge,scope,"https://other.example",now),false);
   assert.equal(validControlChallenge(challenge,scope,origin,Date.parse(expiresAt)),false);
+});
+
+test("automation health accepts only the distinct testnet service and reveals no private jobs",()=>{
+  const value={schemaVersion:1,chainId:1952,service:"peridot-automation-runner",executionModel:"deterministic-onchain-bounded",execute:false,heartbeatAt:"2026-12-01T10:00:00Z",activeJobs:0,lastEvaluatedAt:null,nextRunAt:null};
+  assert.deepEqual(automationHealth({...value,jobs:["private"]}),value);
+  for(const field of [{chainId:196},{activeJobs:-1},{service:"proposal-only"},{execute:"true"},{heartbeatAt:null},{nextRunAt:"later"},{executionModel:"unbounded"}]) assert.equal(automationHealth({...value,...field}),null);
+  assert.equal(publicHealth(value),null);
 });

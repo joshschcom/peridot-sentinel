@@ -40,6 +40,17 @@ export function publicHealth(value: unknown): RuntimeHealth | null {
     enrolled: value.enrolled, paused: value.paused, pendingProposals: value.pendingProposals };
 }
 
+/** Public, aggregate fields from services/automation-runner/src/http.mjs GET /v1/health. */
+export function automationHealth(value: unknown) {
+  if (!obj(value) || value.schemaVersion !== 1 || value.chainId !== 1952 ||
+      value.service !== "peridot-automation-runner" || value.executionModel !== "deterministic-onchain-bounded" ||
+      typeof value.execute !== "boolean" || !time(value.heartbeatAt) || !count(value.activeJobs) ||
+      !nullableTime(value.lastEvaluatedAt) || !nullableTime(value.nextRunAt)) return null;
+  return { schemaVersion: 1, chainId: 1952, service: value.service, executionModel: value.executionModel,
+    execute: value.execute, heartbeatAt: value.heartbeatAt, activeJobs: value.activeJobs,
+    lastEvaluatedAt: value.lastEvaluatedAt, nextRunAt: value.nextRunAt };
+}
+
 export function recentHeartbeat(health: RuntimeHealth, now: number): boolean {
   if (!health.heartbeatAt) return false;
   const age = now - Date.parse(health.heartbeatAt);

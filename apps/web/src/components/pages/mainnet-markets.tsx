@@ -33,7 +33,8 @@ function Details({ label, children }: { label: string; children: ReactNode }) {
 }
 
 function TestnetAction({ view }: { view: "earn" | "borrow" }) {
-  const { setEnv } = useEnvironment();
+  const { setEnv, locked } = useEnvironment();
+  if (locked) return null;
   return <Button variant={view === "earn" ? "secondary" : "primary"} onClick={() => setEnv("testnet")} data-testid="mainnet-area-switch-testnet">
     {view === "earn" ? "Explore testnet markets" : "Borrow on testnet"} <IconArrowRight size={15} />
   </Button>;

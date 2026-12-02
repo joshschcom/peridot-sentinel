@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { ALL_CONSUMER_STRATEGIES, CONSUMER_STRATEGIES, UPCOMING_STRATEGIES, consumerStrategy, productAction, productStatus } from "./consumer-strategies.ts";
+import { ALL_CONSUMER_STRATEGIES, CONSUMER_STRATEGIES, UPCOMING_STRATEGIES, catalogueGroups, consumerStrategy, productAction, productStatus } from "./consumer-strategies.ts";
 import { CURATED, parseStrategy } from "./strategy.ts";
 import { PORTFOLIO_CAPABILITIES } from "../../../../packages/strategy-sdk/portfolio.ts";
 
@@ -35,5 +35,17 @@ test("product planning metadata uses SDK assets and categories and leaves both p
   for(const entry of CURATED) {
     const parsed=parseStrategy(entry.canonical);
     assert.ok(parsed.ok); assert.equal(parsed.strategy.hash,entry.hash);
+  }
+});
+
+test("the selected network determines the primary venue list and other-network previews",()=>{
+  for (const network of ["mainnet","testnet"] as const) {
+    const groups=catalogueGroups(network);
+    const all=Object.values(groups).flat();
+    assert.equal(new Set(all.map(p=>p.slug)).size,CONSUMER_STRATEGIES.length);
+    assert.ok(groups.otherNetwork.every(p=>p.network!=="both" && p.network!==network));
+    assert.deepEqual(groups.research.map(p=>p.slug),["alpha-hunter"]);
+    assert.ok(groups.plans.every(p=>["workshop","builder"].includes(p.destination)));
+    assert.deepEqual(groups.venues.map(p=>p.slug),network==="mainnet"?["everyday-savings","passive-income","smart-yield"]:[]);
   }
 });

@@ -7,18 +7,16 @@
  *   evidence/session6-rejections/public-1952.json           two mined reverts (account-only and market-only denial)
  *
  * Rules this module encodes:
- *   - The swap venue on testnet is an inventory-backed MOCK. It is never called Uniswap. The real Uniswap v3 route was
- *     verified on a mainnet fork only (evidence/session5-swap) and is labelled as that.
+ *   - The swap venue on testnet is an inventory-backed MOCK. It is never called Uniswap. The separate Uniswap V3 mainnet founder pilot has recorded onchain execution evidence.
  *   - An OWNER action is never presented as operator execution, and a SIMULATED rejection never as a MINED revert.
- *   - v2 writes are not offered by this app: the manifest carries `uiEnabled: false`, and no write has been verified
- *     from a browser wallet on 1952. Everything here is a read or a recorded receipt.
+ *   - The deployment manifest controls whether the separate owner review permits writes.
  */
 import { RAW_CONFIG } from "../generated/config.ts";
 import { RAW_EVIDENCE } from "../generated/evidence.ts";
 import { type ParsedCoverage, inCheckedSegment, parseCoverage } from "./activity-coverage.ts";
 import { type Maybe, ok, unavailable } from "./maybe.ts";
 
-export const V2_SWAP_LABEL = "Mock swap on testnet; real Uniswap v3 verified on mainnet fork";
+export const V2_SWAP_LABEL = "Testnet mock swap · verified mainnet Uniswap V3 founder pilot";
 export const V2_SCOPE_LABEL = "X Layer testnet 1952: mock tokens, mock price source, inventory-backed mock swap venue, development reference processor (not TapeOut)";
 /** v2 grant operation ids (INTERFACES_V2). They are NOT the v1 permission-mask bits. */
 export const V2_OP = { SUPPLY: 0, REDEEM: 1, BORROW: 2, REPAY: 3, SWAP: 5 } as const;
