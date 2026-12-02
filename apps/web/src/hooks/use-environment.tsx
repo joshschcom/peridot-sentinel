@@ -53,7 +53,9 @@ export function EnvironmentProvider({ children }: { children: ReactNode }) {
         url.searchParams.set("step", savedStep && /^[1-7]$/.test(savedStep) ? savedStep : "1");
       }
       url.searchParams.set("env", next);
-      window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
+      // Next's patched History API publishes the new search parameters for app navigation.
+      // Passing its internal history state here bypasses that publication.
+      window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
     } catch {
       // Ignore history errors in restricted frames.
     }

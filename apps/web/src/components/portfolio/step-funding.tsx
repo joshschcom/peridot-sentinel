@@ -19,12 +19,23 @@ export function StepFunding(props: StepProps) {
   const rail = view.funding.find((item) => item.id === draft.funding);
   const supply = draft.allocations.map((row) => assetOf(view,row.assetId)?.handoff).find((flow) => flow?.id === "supply");
   const deposit = props.plan.ok && view.environment === "testnet" && rail?.id === "wallet" && rail.activatable && supply;
+  const cards = {
+    wallet: { art: "product-connect", body: view.environment === "mainnet" ? "Save your wallet as a funding preference for this mainnet draft." : undefined },
+    "crypto-transfer": { art: "product-trading", body: "Save a transfer preference. The Builder does not issue a receiving address." },
+    "bridge-sepa": { art: "product-banking", body: "Bank deposits are planned. An IBAN is unavailable." },
+  } as const;
   return (
     <div className="space-y-6">
       <div role="radiogroup" aria-label="Funding method" className="grid gap-3 sm:grid-cols-2">
-        {view.funding.map((rail) => (
-          <Choice key={rail.id} image={art?.[rail.id === "wallet" ? "product-connect" : rail.id === "crypto-transfer" ? "multichain" : "product-banking"]} selected={draft.funding === rail.id} onSelect={() => update((now) => ({ ...now, funding: rail.id as FundingRail }))} title={rail.label} body={rail.reason} aside={<StatusMark item={rail} />} quiet={!rail.activatable} testid={`builder-funding-${rail.id}`} />
-        ))}
+        {view.funding.map((rail) => {
+          if (!Object.hasOwn(cards, rail.id)) return null;
+          const id = rail.id as FundingRail;
+          const card = cards[id];
+          return <Choice key={id} image={art?.[card.art]} selected={draft.funding === id}
+            onSelect={() => update((now) => ({ ...now, funding: id }))} title={rail.label}
+            body={card.body ?? rail.reason} aside={<StatusMark item={rail} />} quiet={!rail.activatable}
+            testid={`builder-funding-${id}`} />;
+        })}
       </div>
       {draft.funding === "bridge-sepa" && <BankFunding status={{state:"planned"}} />}
       {deposit && <div className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-line bg-subtle p-4"><div><p className="font-medium">Deposit test tokens</p><p className="text-sm text-muted">Review the asset and amount in Earn before signing.</p></div><HandoffLink step="6" to={deposit} label="Review testnet deposit" /></div>}
@@ -47,8 +58,8 @@ function WalletAssets({ plan, view, draft }: StepProps) {
     retry: false,
   });
   if (!plan.ok) return <p className="text-sm text-muted">Complete the plan to see its funding breakdown.</p>;
+  if (!readable || services.market.source !== "chain") return <p className="text-sm text-muted">A live wallet breakdown is unavailable for one or more assets in this plan.</p>;
   if (!owner) return <div className="space-y-3"><p className="text-sm text-muted">Connect a wallet on X Layer testnet to read its available test tokens.</p><WalletButton prominent /></div>;
-  if (!readable || services.market.source !== "chain") return <p className="text-sm text-muted">A live balance is unavailable for one or more assets in this plan.</p>;
   if (!balances.data) return <p role="status" className="text-sm text-muted">{balances.isError ? "Wallet balances could not be read." : "Reading your testnet balances…"}</p>;
 
   const marketList = markets.data?.status === "ok" ? markets.data.value : [];

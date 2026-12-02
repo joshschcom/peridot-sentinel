@@ -8,7 +8,7 @@ export function BankFunding({status}:{status:BridgeFunding}) {
       <p className="font-medium">{bridgeStages[status.stage]}</p><p className="text-muted">Last reported {status.observedAt}</p>
       {status.ibanEnding && <p>Virtual IBAN ending in {status.ibanEnding}</p>}
       {status.transactionHash && <p className="break-all font-mono text-xs">Transaction {status.transactionHash}</p>}
-    </div> : <p className="text-sm text-muted">{status.state === "planned" ? "Bank funding is planned. Choose an available wallet funding method to continue today." : "Your bank funding status could not be verified."}</p>}
+    </div> : <p className="text-sm text-muted">{status.state === "planned" ? "Bank funding is planned. You can save this preference in your draft." : "Your bank funding status could not be verified."}</p>}
     <details className="border-t border-line text-sm"><summary className="min-h-11 cursor-pointer py-3 font-medium">How bank funding will work</summary>
       <ol className="list-decimal space-y-2 pl-5 text-muted">
         <li>Complete identity verification. Eligibility follows the verification review.</li>
