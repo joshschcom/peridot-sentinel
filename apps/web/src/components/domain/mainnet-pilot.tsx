@@ -9,7 +9,7 @@
  *   3. No testnet mock balance or write action ever leaks into Mainnet view.
  */
 import Link from "next/link";
-import { PILOT_RECEIPTS, SPARK_PILOT_VERIFIED, SPARK_RECEIPTS } from "@/services/chain/venue-preview";
+import { AAVE_RECEIPTS, PILOT_RECEIPTS, SPARK_PILOT_VERIFIED, SPARK_RECEIPTS } from "@/services/chain/venue-preview";
 import { VenuePreview } from "./venue-preview";
 import { Badge, Button, ButtonLink, Card, CardHeader, Mono, Notice, type Tone } from "@/components/ui/core";
 import { IconAlert, IconArrowRight, IconArrowUpRight, IconLock } from "@/components/ui/icons";
@@ -68,8 +68,8 @@ export function MainnetPilotAvailability({ focus }: { focus?: "swap" }) {
       href: "/markets?view=earn&env=mainnet", cta: "Inspect vault",
     },
     {
-      id: "aave-reserve", title: "Aave V3", status: "live-readonly", badge: "Read-only",
-      detail: "Inspect native USDC reserve liquidity. Sentinel supply and withdrawal are planned. Borrowing requires a separate release.",
+      id: "aave-reserve", title: "Aave V3", status: AAVE_RECEIPTS.length ? "restricted-pilot" : "live-readonly", badge: AAVE_RECEIPTS.length ? "Executed · closed pilot" : "Read-only",
+      detail: AAVE_RECEIPTS.length ? "The founder’s account supplied and withdrew USDC. Inspect the reserve without a wallet. Borrowing requires a separate release." : "Inspect native USDC reserve liquidity.",
       href: "/markets?view=borrow&env=mainnet", cta: "Inspect reserve",
     },
   );
@@ -180,13 +180,13 @@ export function MainnetPilotAvailability({ focus }: { focus?: "swap" }) {
         {summary.tapeoutConfigured ? (
           <div className="rounded-control border border-line bg-subtle p-4 text-[0.8125rem]" data-testid="mainnet-tapeout-summary">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-medium text-fg">TapeOut lending and swap policy circuits (chain 196)</span>
+              <span className="font-medium text-fg">Native TapeOut policy circuits (chain 196)</span>
               <Badge tone={summary.publishedCircuits > 0 ? "success" : "outline"}>
                 {summary.publishedCircuits > 0 ? `${summary.publishedCircuits} of ${summary.totalCircuits} published` : "Awaiting D8(b) publication"}
               </Badge>
             </div>
             <p className="mt-1.5 text-muted">
-              Source: <Mono>packages/chain-config/expansion/tapeout-196.json</Mono>
+              Sources: <Mono>tapeout-196.json</Mono> and the Spark and Aave release manifests
               {summary.tapeoutProcessor && summary.tapeoutProcessorUrl ? (
                 <>
                   {" "}

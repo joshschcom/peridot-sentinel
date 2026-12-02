@@ -22,7 +22,7 @@ const LAYOUT = [
   { bits: "19", width: 1, name: "cashOk", note: "Borrow leaves the cash reserve intact" },
 ];
 
-export function Circuits() {
+export function Circuits({ mainnetProof }: { mainnetProof?: React.ReactNode }) {
   const { isMainnet, setEnv } = useEnvironment();
   const templates = useTemplates();
   const registered = useRegisteredPolicies();
@@ -43,6 +43,7 @@ export function Circuits() {
           </Button>
         </header>
 
+        {mainnetProof}
         <PeridotMainnetCircuits />
         <LiveMainnetEval />
 

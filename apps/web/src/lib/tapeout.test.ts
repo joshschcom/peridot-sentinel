@@ -6,19 +6,31 @@ import { encodeContext } from "@peridot/circuit-sdk";
 import { RAW_CONFIG } from "../generated/config.ts";
 import { ERC4337_ENTRYPOINT_V07, EVAL_SELECTOR, type PublicationFacts, REHEARSAL, TAPEOUT, checkPublication, decodeDecision, encodeExecutionV1, encodeLendingV1, parseTapeoutConfig } from "./tapeout.ts";
 
-test("configuration in the repo: three Peridot circuits on CPU 410, each with a publication state", () => {
+test("the release publishes five native circuits on CPU 410 with distinct fabrication receipts", () => {
   assert.equal(TAPEOUT.status, "ok");
   if (TAPEOUT.status !== "ok") return;
-  assert.equal(TAPEOUT.value.chainId, 196);
-  assert.equal(TAPEOUT.value.processor.toLowerCase(), "0x423446eefaa885b804c7bd9b0bdd130ce2ee00b5");
-  assert.deepEqual(TAPEOUT.value.circuits.map((circuit) => [circuit.name, circuit.kind, circuit.gates]), [["Market Policy V1", "MARKET", 63], ["Sentinel Policy V1", "ACCOUNT", 87], ["Expanded Sentinel Policy V2", "EXECUTION", 59]]);
-  // Whatever the file says today, a circuit counts as published only with an ID AND a receipt hash.
-  const raw = (RAW_CONFIG.tapeout.json as { circuits: Array<{ publishedId: unknown; publicReceipt: unknown }> }).circuits;
-  TAPEOUT.value.circuits.forEach((circuit, index) => {
-    const both = raw[index]!.publishedId !== null && raw[index]!.publicReceipt !== null;
-    assert.equal(circuit.publication.state === "published", both && circuit.publication.state === "published");
-    if (raw[index]!.publishedId === null && raw[index]!.publicReceipt === null) assert.equal(circuit.publication.state, "unpublished");
-  });
+  const { chainId, processor, circuits } = TAPEOUT.value;
+  assert.equal(chainId, 196);
+  assert.equal(processor.toLowerCase(), "0x423446eefaa885b804c7bd9b0bdd130ce2ee00b5");
+  assert.deepEqual(circuits.map(circuit => [circuit.name, circuit.gates]), [
+    ["Market Policy V1", 63], ["Sentinel Policy V1", 87], ["Expanded Sentinel Policy V2", 59],
+    ["Vault Policy V1", 66], ["Aave Lending Policy V1", 58],
+  ]);
+  const publications = circuits.flatMap(({ publication }) => publication.state === "published" ? [publication] : []);
+  assert.deepEqual(publications.map(p => p.id), [2n, 3n, 4n, 5n, 6n]);
+  assert.equal(new Set(publications.map(p => p.receipt)).size, 5);
+});
+
+test("venue encodings match the fabrication packet vectors", () => {
+  for (const venue of ["vault", "aave"]) {
+    const file = new URL(`../../../../evidence/release-20261130/contracts/tapeout-${venue}-circuit-proposal-196.json`, import.meta.url);
+    const packet = JSON.parse(readFileSync(file, "utf8"));
+    for (const vector of packet.verification.vectors) {
+      if (vector.reserved !== 0) continue;
+      const lossBps = vector.lossBps ?? vector.slippageBps;
+      assert.deepEqual(encodeExecutionV1({ checks: vector.checks, lossBps }, vector.op), { status: "ok", value: vector.inputs });
+    }
+  }
 });
 
 test("a circuit is published only with an ID and a receipt; fork-style or partial entries are refused", () => {
@@ -81,7 +93,7 @@ test("both encoders reproduce all 23 rehearsed vectors; the lending one equals t
 
 test("the rehearsed circuits are the configured ones (same netlist hashes)", () => {
   if (TAPEOUT.status !== "ok") return;
-  assert.deepEqual(REHEARSAL.circuits.map((circuit) => circuit.netlistHash), TAPEOUT.value.circuits.map((circuit) => circuit.netlistHash));
+  assert.deepEqual(REHEARSAL.circuits.map((circuit) => circuit.netlistHash), TAPEOUT.value.circuits.slice(0, REHEARSAL.circuits.length).map((circuit) => circuit.netlistHash));
 });
 
 test("out-of-range inputs are rejected, never truncated", () => {

@@ -46,7 +46,7 @@ export const automation: DocContent = {
       </Block>
     </>
   ),
-  today: ["Operation, budget and expiry on every grant. Debt protection. The 1% swap price limit. The emergency stop.", "On mainnet, the founder pilot separately demonstrated bounded Uniswap swaps and Spark vault deposits and redemptions."],
+  today: ["Operation, budget and expiry on every grant. Debt protection. The 1% swap price limit. The emergency stop.", "On mainnet, the founder pilot separately demonstrated bounded swaps on Uniswap, Spark vault deposits and redemptions, and Aave supply and withdrawal."],
   planned: ["Scheduled rebalancing, drift and cost limits, reward compounding, reserves.", "Leverage and lending loops."],
   risks: [
     "Automation is not a guarantee: prices, liquidity and the network can prevent an action in time.",

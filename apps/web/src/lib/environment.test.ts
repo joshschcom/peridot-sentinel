@@ -52,11 +52,11 @@ test("mainnetStatusSummary reflects current repo config: X Layer/Ethereum/Solana
   assert.deepEqual(summary.okxUnavailableNames, ["Base"]);
   assert.equal(summary.okxQuoteAvailable, true);
   assert.equal(summary.tapeoutConfigured, true);
-  assert.equal(summary.totalCircuits, 3);
-  assert.equal(summary.publishedCircuits, 3);
+  assert.equal(summary.totalCircuits, 5);
+  assert.equal(summary.publishedCircuits, 5);
   assert.deepEqual(
     summary.circuits.map((c) => c.id),
-    ["2", "3", "4"],
+    ["2", "3", "4", "5", "6"],
   );
   for (const circuit of summary.circuits) {
     assert.match(circuit.txUrl ?? "", /^https:\/\/www\.okx\.com\/web3\/explorer\/xlayer\/tx\/0x[0-9a-fA-F]{64}$/);

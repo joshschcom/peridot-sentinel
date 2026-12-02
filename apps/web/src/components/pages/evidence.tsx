@@ -7,6 +7,8 @@
  * Server component: everything here is derived from files in the build. The live parts are client components.
  */
 import Link from "next/link";
+import { MainnetProof } from "@/components/domain/mainnet-proof";
+
 import { Disclosures } from "@/components/domain/disclosures";
 import { MainnetPilotAvailability } from "@/components/domain/mainnet-pilot";
 import { type DotTone, Fold, ROWS, StatusDot } from "@/components/domain/log-coverage";
@@ -25,6 +27,7 @@ import { RUNTIME } from "@/services/runtime";
 import { EvidenceSwap } from "./evidence-swap";
 
 const SECTIONS = [
+  { href: "#mainnet-proof", label: "Mainnet receipts" },
   { href: "#status", label: "Status" },
   { href: "#swap", label: "Swap path" },
   { href: "#mainnet-pilot", label: "Mainnet pilot" },
@@ -48,7 +51,7 @@ export function EvidencePage({ art }: { art?: React.ReactNode }) {
       <header className="grid items-center gap-x-12 gap-y-8 md:grid-cols-[minmax(0,1fr)_17rem]">
         <div className="min-w-0">
           <h1 className="title">Evidence</h1>
-          <p className="mt-2 max-w-xl text-[0.9375rem] text-muted">What is real today and what is not, each with the transaction, chain read or manifest behind it.</p>
+          <p className="mt-2 max-w-xl text-[0.9375rem] text-muted">Trace circuit publications, founder-funded transactions and read-only checks to their records.</p>
           <nav aria-label="On this page" className="mt-5">
             <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
               {SECTIONS.map((section) => (
@@ -63,6 +66,8 @@ export function EvidencePage({ art }: { art?: React.ReactNode }) {
         </div>
         {art ? <div className="hidden md:block">{art}</div> : null}
       </header>
+
+      <MainnetProof expanded />
 
       <section id="status" className="scroll-mt-28" data-testid="evidence-status">
         <h2 className="section-title">Status</h2>
@@ -92,7 +97,7 @@ export function EvidencePage({ art }: { art?: React.ReactNode }) {
 
       <section id="limits" className="scroll-mt-28" data-testid="evidence-limits">
         <h2 className="section-title">Limits</h2>
-        <p className="mt-1 max-w-2xl text-sm text-muted">Testnet only, and what that means.</p>
+        <p className="mt-1 max-w-2xl text-sm text-muted">How the public testnet experience differs from the founder-funded mainnet pilot.</p>
         <Disclosures className="mt-4" />
         <div className="mt-8 grid gap-x-12 gap-y-10 lg:grid-cols-2">
           <LimitList
@@ -114,7 +119,7 @@ export function EvidencePage({ art }: { art?: React.ReactNode }) {
               "On testnet, policy circuits run on a development reference processor, not on TapeOut.",
               "Adopting a strategy authorises an operator you choose. Peridot runs no service on testnet that acts for you, so nothing happens until your operator acts.",
               `${swap?.canSign ? "Sentinel v2 swaps go through a mock venue only." : "Sentinel v2 (swaps) can be read in this app but not signed from it."} ${VAULT_UI_ON ? "A vault account deposits into a mock vault that pays no yield." : "Vaults are not available."} Liquidity positions and a hosted AI are not available.`,
-              "Not audited. No mainnet deployment holds funds. Automation is not a guarantee: prices, liquidity and the network can prevent an action in time.",
+              "The founder-funded mainnet accounts are experimental and unaudited. Prices, liquidity and network conditions can prevent an action in time.",
             ]}
           />
         </div>
@@ -274,17 +279,17 @@ function StatusList() {
                   </a>
                 </span>
               ))}
-            . That is native evaluation evidence, not enforcement on mainnet accounts.
+            . The wallet-free evaluator makes a read. Separate pilot transaction receipts show where the execution accounts enforced their policies.
           </>
         ) : (
-          "Peridot's three policy circuits have been rehearsed on a mainnet fork and are awaiting public fabrication IDs in packages/chain-config/expansion/tapeout-196.json. The Circuits page verifies and evaluates each one natively, wallet-free, once published."
+          "No validated publication record is available in this build."
         ),
     },
     {
-      tone: "simulated",
-      label: "Restricted pilot",
+      tone: "done",
+      label: "Funded mainnet pilot",
       title: "Mainnet pilot scope and user funds",
-      body: "The X Layer Mainnet (196) Sentinel swap pilot is closed and funded by the founder only. Third-party deposits are not invited, no public mainnet lending or strategy contract holds user funds, and unverified mainnet writes remain disabled. Nothing here has been audited.",
+      body: "The founder funded the Uniswap, Spark and Aave pilot accounts. The public website offers read-only mainnet inspection. The pilot contracts are unaudited.",
     },
   ];
   const dot: Record<StatusTone, DotTone> = { done: "success", simulated: "warning", pending: "neutral", none: "neutral" };

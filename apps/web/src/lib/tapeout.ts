@@ -1,16 +1,17 @@
 /**
  * Peridot's policy circuits on X Layer mainnet (chain 196), as published on the TapeOut processor.
  *
- * ONE configuration file decides what this app treats as published:
+ * Publication identities come from the chain-196 circuit list and the deployed Spark and Aave venue manifests:
  *   packages/chain-config/expansion/tapeout-196.json   (synced into src/generated/config.ts)
  * A circuit is "published" only when that file gives it BOTH a `publishedId` and a `publicReceipt` (the hash of its
- * public fabrication transaction). Until then it is shown as "Not yet published". IDs from a fork rehearsal must
+ * public fabrication transaction). The venue manifests supply equivalent fields for IDs 5 and 6. Until then it is shown as "Not yet published". IDs from a fork rehearsal must
  * never be written there, and nothing in this module ever falls back to one.
  *
  * What a native evaluation is: evidence that the circuit exists on the processor and computes a given answer for
- * given inputs. It is NOT enforcement. No account or market on mainnet is bound to these circuits; enforcement
- * happens in the account and market contract paths.
+ * given inputs. It is NOT enforcement. The pilot accounts enforce the execution circuits during delegated transactions.
  */
+import vaultRelease from "../../../../packages/chain-config/expansion/deployments/mainnet-spark-vault-196.json" with { type: "json" };
+import aaveRelease from "../../../../packages/chain-config/expansion/deployments/mainnet-aave-196.json" with { type: "json" };
 import { RAW_CONFIG } from "../generated/config.ts";
 import { RAW_EVIDENCE } from "../generated/evidence.ts";
 import { type Maybe, ok, unavailable } from "./maybe.ts";
@@ -32,7 +33,7 @@ const ADDRESS = /^0x[0-9a-fA-F]{40}$/;
 
 /* ---------- configuration ---------- */
 
-export type CircuitSchema = "lending-v1" | "sentinel-execution-swap-v1";
+export type CircuitSchema = "lending-v1" | "sentinel-execution-swap-v1" | "sentinel-vault-policy-v1" | "sentinel-aave-lending-policy-v1";
 export interface PeridotCircuit {
   name: string;
   kind: "MARKET" | "ACCOUNT" | "EXECUTION";
@@ -77,9 +78,9 @@ export function parseTapeoutConfig(json: unknown, file: string): Maybe<TapeoutCo
     const entry = rec(item);
     const schema = entry?.schema;
     const kind = entry?.kind;
-    if (!entry || typeof entry.name !== "string" || typeof entry.netlistHash !== "string" || !HASH.test(entry.netlistHash) || typeof entry.gates !== "number" || (schema !== "lending-v1" && schema !== "sentinel-execution-swap-v1") || (kind !== "MARKET" && kind !== "ACCOUNT" && kind !== "EXECUTION")) return unavailable("The TapeOut circuit configuration has an entry this app does not understand");
+    if (!entry || typeof entry.name !== "string" || typeof entry.netlistHash !== "string" || !HASH.test(entry.netlistHash) || typeof entry.gates !== "number" || (schema !== "lending-v1" && schema !== "sentinel-execution-swap-v1" && schema !== "sentinel-vault-policy-v1" && schema !== "sentinel-aave-lending-policy-v1") || (kind !== "MARKET" && kind !== "ACCOUNT" && kind !== "EXECUTION")) return unavailable("The TapeOut circuit configuration has an entry this app does not understand");
     // The schema decides what the input bits mean, so a mismatch between kind and schema is refused, not guessed.
-    if ((schema === "sentinel-execution-swap-v1") !== (kind === "EXECUTION")) return unavailable(`The TapeOut circuit configuration pairs ${kind} with schema ${schema}`);
+    if ((schema !== "lending-v1") !== (kind === "EXECUTION")) return unavailable(`The TapeOut circuit configuration pairs ${kind} with schema ${schema}`);
     circuits.push({ name: entry.name, kind, schema, gates: entry.gates, netlistHash: entry.netlistHash.toLowerCase() as Hex, publication: publication(entry) });
   }
   // Two circuits cannot share an ID on one processor: a duplicate is a configuration mistake, so neither is evaluated.
@@ -90,7 +91,21 @@ export function parseTapeoutConfig(json: unknown, file: string): Maybe<TapeoutCo
   return ok({ file, chainId: 196, processor: root.processor as Hex, circuits });
 }
 
-export const TAPEOUT: Maybe<TapeoutConfig> = parseTapeoutConfig(RAW_CONFIG.tapeout.json, RAW_CONFIG.tapeout.file);
+function releasedCircuits(): Maybe<TapeoutConfig> {
+  const base = rec(RAW_CONFIG.tapeout.json);
+  if (!base || !Array.isArray(base.circuits)) return parseTapeoutConfig(base, RAW_CONFIG.tapeout.file);
+  const vault = vaultRelease.pinnedDependencies.tapeout;
+  const aave = aaveRelease.pinnedDependencies.tapeout;
+  if (![vaultRelease, aaveRelease].every(release => release.chainId === base.chainId && release.status === "deployed" && release.pinnedDependencies.tapeout.cpu.toLowerCase() === String(base.processor).toLowerCase())) {
+    return unavailable("Venue release records do not match the mainnet circuit processor");
+  }
+  const circuits = [...base.circuits,
+    { name: "Vault Policy V1", kind: "EXECUTION", schema: "sentinel-vault-policy-v1", gates: vault.vaultGateCount, netlistHash: vault.vaultNetlistHash, publishedId: vault.vaultCircuitId, publicReceipt: vault.vaultPublicReceipt },
+    { name: "Aave Lending Policy V1", kind: "EXECUTION", schema: "sentinel-aave-lending-policy-v1", gates: aave.aaveGateCount, netlistHash: aave.aaveNetlistHash, publishedId: aave.aaveCircuitId, publicReceipt: aave.aavePublicReceipt },
+  ];
+  return parseTapeoutConfig({ ...base, circuits }, "packages/chain-config/expansion/tapeout-196.json and the Spark and Aave release manifests");
+}
+export const TAPEOUT = releasedCircuits();
 
 /* ---------- input encoders (two schemas, different bit meanings) ---------- */
 
@@ -124,10 +139,11 @@ export interface ExecutionContext {
   checks: number;
   lossBps: number;
 }
-export function encodeExecutionV1(context: ExecutionContext): Maybe<Hex> {
+export function encodeExecutionV1(context: ExecutionContext, operation = EXECUTION_ACTION_SWAP): Maybe<Hex> {
+  if (!isInt(operation, 15)) return unavailable("The operation must be an integer from 0 to 15");
   if (!isInt(context.checks, 15)) return unavailable("The checks must be a 4-bit value from 0 to 15");
   if (!isInt(context.lossBps, 0x3ff)) return unavailable("The permitted loss must be a whole number of basis points from 0 to 1023 (10 bits)");
-  return ok(toHex3(EXECUTION_ACTION_SWAP | (context.checks << 4) | (context.lossBps << 8)));
+  return ok(toHex3(operation | (context.checks << 4) | (context.lossBps << 8)));
 }
 
 /** A policy circuit answers one byte: 01 allow, 00 deny. Anything else is not a decision and is never shown as one. */

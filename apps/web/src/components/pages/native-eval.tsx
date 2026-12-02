@@ -2,8 +2,8 @@
 /**
  * Peridot's own policy circuits on the TapeOut processor on X Layer mainnet (chain 196).
  *
- * Which circuits are published, and under which IDs, comes from ONE file: packages/chain-config/expansion/
- * tapeout-196.json (src/lib/tapeout.ts). A circuit without an ID and a publication receipt there is shown as
+ * The base and venue manifests identify the five published circuit IDs (src/lib/tapeout.ts).
+ * A circuit without an ID and a publication receipt is shown as
  * "Not yet published" and nothing is read for it. A published circuit is verified first (receipt, TapedOut event,
  * dimensions, netlist hash) and only then evaluated, with every read of one result pinned to one block.
  *
@@ -23,7 +23,7 @@ import { evaluatePublished, readProcessorPresence } from "@/services/chain/mainn
 import type { Address } from "@/services/types";
 
 const num = (value: bigint | number) => Number(value).toLocaleString("en-US");
-const KIND_LABEL = { MARKET: "Market policy", ACCOUNT: "Account policy", EXECUTION: "Execution policy (swap)" } as const;
+const KIND_LABEL = { MARKET: "Market policy", ACCOUNT: "Account policy", EXECUTION: "Execution policy" } as const;
 
 export function PeridotMainnetCircuits() {
   if (TAPEOUT.status !== "ok") {
@@ -48,9 +48,9 @@ export function PeridotMainnetCircuits() {
       </p>
       <More label="What this means">
         <p>Once a circuit is published, your browser asks the processor to evaluate it for inputs you choose. No wallet, no transaction, no cost.</p>
-        <p>A native evaluation shows that a circuit exists on the processor and what it answers for a given input. It authorises nothing: no account or market on mainnet is bound to these circuits. Policies are enforced only inside the account and market contracts, which run on X Layer testnet today with a development reference processor.</p>
+        <p>A native evaluation returns the policy decision for your chosen inputs. The founder-funded mainnet accounts separately enforced the swap, vault and Aave execution circuits inside transactions. The Evidence page records the successful calls and mined reverts.</p>
         <p>
-          IDs and publication receipts are read from <Mono>{config.file}</Mono> and nowhere else. Circuit IDs from a fork rehearsal are never looked up on mainnet.
+          IDs and publication receipts are read from <Mono>{config.file}</Mono>. The evaluator verifies the publication receipt, circuit dimensions and netlist before reading a decision.
         </p>
       </More>
       <ul className={`mt-3 ${ROWS}`}>
@@ -173,15 +173,17 @@ function describeContext(context: Record<string, unknown>): string {
 const LENDING_OPS: OpId[] = [Op.BORROW, Op.SUPPLY, Op.REDEEM, Op.REPAY, Op.TRANSFER, Op.EXIT_COLLATERAL, Op.ENTER_COLLATERAL];
 
 function PublishedCircuit({ circuit, id, receipt, processor }: { circuit: PeridotCircuit; id: bigint; receipt: `0x${string}`; processor: string }) {
-  const execution = circuit.schema === "sentinel-execution-swap-v1";
-  const [op, setOp] = useState<number>(Op.BORROW);
+  const execution = circuit.kind === "EXECUTION";
+  const operations = circuit.schema === "sentinel-vault-policy-v1" ? [[6, "Deposit"], [7, "Redeem"], [8, "Withdraw"]] as const
+    : circuit.schema === "sentinel-aave-lending-policy-v1" ? [[9, "Supply"], [10, "Withdraw"]] as const : [[5, "Swap"]] as const;
+  const [op, setOp] = useState<number>(execution ? operations[0][0] : Op.BORROW);
   const [fresh, setFresh] = useState(true);
   const [cash, setCash] = useState(true);
   const [ltvText, setLtvText] = useState(circuit.kind === "ACCOUNT" ? "5500" : "6500");
   const [checks, setChecks] = useState(15);
   const [lossText, setLossText] = useState("100");
   const whole = (text: string) => (/^\d{1,6}$/.test(text.trim()) ? Number(text.trim()) : Number.NaN);
-  const encoded = execution ? encodeExecutionV1({ checks, lossBps: whole(lossText) }) : encodeLendingV1({ op, oracleFresh: fresh, postLtvBps: whole(ltvText), cashOk: cash });
+  const encoded = execution ? encodeExecutionV1({ checks, lossBps: whole(lossText) }, op) : encodeLendingV1({ op, oracleFresh: fresh, postLtvBps: whole(ltvText), cashOk: cash });
   const input = encoded.status === "ok" ? encoded.value : null;
   // The query key holds the input, so changing any input starts a new evaluation at a newly pinned block.
   const result = useQuery({
@@ -207,13 +209,18 @@ function PublishedCircuit({ circuit, id, receipt, processor }: { circuit: Perido
         {execution ? (
           <>
             <label className="block text-sm">
-              Permitted loss against the oracle quote, in basis points (0 to 1023)
+              Permitted loss in basis points (0 to 1023)
               <input inputMode="numeric" value={lossText} onChange={(event) => setLossText(event.target.value)} className={field} data-testid="native-loss" />
             </label>
+            {operations.length > 1 && <label className="block text-sm">Operation
+              <select value={op} onChange={event => setOp(Number(event.target.value))} className={field}>
+                {operations.map(([code, label]) => <option key={code} value={code}>{label}</option>)}
+              </select>
+            </label>}
             <div>
-              {EXECUTION_CHECKS.map((label, bit) => (
+              {circuit.schema === "sentinel-execution-swap-v1" ? EXECUTION_CHECKS.map((label, bit) => (
                 <div key={label}>{check(label, (checks & (1 << bit)) !== 0, (value) => setChecks((current) => (value ? current | (1 << bit) : current & ~(1 << bit))), `native-check-${bit}`)}</div>
-              ))}
+              )) : check("All four required account checks passed", checks === 15, value => setChecks(value ? 15 : 0), "native-account-checks")}
             </div>
           </>
         ) : (
