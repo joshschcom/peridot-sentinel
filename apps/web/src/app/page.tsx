@@ -12,7 +12,7 @@ import { IconArrowRight, IconArrowUpRight } from "@/components/ui/icons";
 import { CURATED, modeLabel, templateAvailability } from "@/lib/strategy";
 import { TARGET_KIND, xLayerMainnet, xLayerTestnet } from "@/lib/chains";
 import { BRAND } from "@/lib/brand";
-import { mainnetStatusSummary } from "@/lib/environment";
+import { DEFAULT_ENVIRONMENT, LOCKED_ENVIRONMENT, mainnetStatusSummary } from "@/lib/environment";
 import { EXPANSION } from "@/lib/expansion";
 import { OKX_SWITCHES } from "@/lib/okx-switches";
 import { TAPEOUT } from "@/lib/tapeout";
@@ -44,8 +44,10 @@ export default function LandingPage() {
   const deployed = RUNTIME.manifest.state === "deployed" && TARGET_KIND === "testnet";
   // Derived from the committed switches, so the line cannot claim a mainnet read that is turned off.
   const mainnet = mainnetStatusSummary(TAPEOUT, OKX_SWITCHES);
+  const mainnetDefault = (LOCKED_ENVIRONMENT ?? DEFAULT_ENVIRONMENT) === "mainnet";
   const reads = [...(mainnet.okxAvailableNames.length > 0 ? [`wallet balances on ${mainnet.okxAvailableNames.join(", ")}`] : []), ...(mainnet.okxQuoteAvailable ? ["an indicative price"] : [])];
   const mainnetReads = reads.length > 0 ? `Read-only: ${reads.join(" and ")} through OKX Onchain OS.` : "Read-only. No OKX Onchain OS read is switched on in this build.";
+  const circuitCount = mainnet.publishedCircuits;
   return (
     <div className="min-h-dvh">
       <header className="sticky top-0 z-30 border-b border-line bg-bg">
@@ -74,8 +76,8 @@ export default function LandingPage() {
         <section className="page grid items-center gap-12 pt-12 pb-[calc(var(--space-section)/2)] sm:pt-16 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:pt-20" data-section="hero">
           <div className="min-w-0">
             <p className="inline-flex min-h-8 items-center gap-2 rounded-full border border-line px-3 py-1 text-xs font-medium text-muted" data-testid="hero-availability">
-              <span className="size-1.5 rounded-full bg-warning" aria-hidden="true" />
-              On X Layer testnet · test tokens only
+              <span className={`size-1.5 rounded-full ${mainnetDefault ? "bg-success" : "bg-warning"}`} aria-hidden="true" />
+              {mainnetDefault ? "X Layer Mainnet (196) · Read-only & founder pilots" : "On X Layer testnet (1952) · test tokens only"}
             </p>
             <h1 className="display mt-7" data-testid="headline">
               Your finances.
@@ -94,7 +96,7 @@ export default function LandingPage() {
               </ButtonLink>
             </div>
             <p className="mt-8 text-[0.8125rem] text-faint" data-testid="hero-mainnet">
-              Mainnet is read-only.
+              {circuitCount} published native TapeOut circuits (#2–#6) and verified founder pilots on X Layer Mainnet (196). Public mainnet writes are disabled (read-only).
             </p>
           </div>
           <div className="min-w-0">
@@ -159,7 +161,7 @@ export default function LandingPage() {
               {deployed ? "Contracts deployed on X Layer testnet, with mock tokens and a mock price feed. Policies run on a development reference processor, not on TapeOut." : "No Peridot contract is deployed on chain 1952 yet. The app shows clearly labelled example data and keeps writes disabled."}
             </StatusItem>
             <StatusItem tone="success" label="Mainnet · chain 196">
-              {mainnetReads} The swap pilot is closed and founder-funded; no deposits are invited.
+              {mainnetReads} {circuitCount} native TapeOut circuits (#2–#6) published on CPU #410; verified founder pilots on Uniswap V3 (#4, closed), Spark spUSDC (#5, closed), and Aave V3 USDC (#6, closeout pending). Public writes remain disabled and no third-party deposits are invited.
             </StatusItem>
           </dl>
           <Disclosures className="mt-10" />

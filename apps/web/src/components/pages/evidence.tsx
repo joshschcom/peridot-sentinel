@@ -11,6 +11,7 @@ import { Disclosures } from "@/components/domain/disclosures";
 import { MainnetPilotAvailability } from "@/components/domain/mainnet-pilot";
 import { type DotTone, Fold, ROWS, StatusDot } from "@/components/domain/log-coverage";
 import { Mono } from "@/components/ui/core";
+import { getBuildInfo } from "@/lib/build-info";
 import { TARGET_KIND, explorerTxUrl } from "@/lib/chains";
 import { CONNECT, CONNECT_STATUS_LABEL, connectVerified } from "@/lib/connect";
 import { mainnetStatusSummary } from "@/lib/environment";
@@ -19,7 +20,7 @@ import { EXPANSION, V2_SWAP_LABEL } from "@/lib/expansion";
 import { shortAddress, shortHash } from "@/lib/format";
 import { OKX_SWITCHES } from "@/lib/okx-switches";
 import { CURATED, templateAvailability } from "@/lib/strategy";
-import { STRATEGY_CONTEXT, VAULT_UI_ON } from "@/lib/strategy-context";
+import { STRATEGY_CONTEXT } from "@/lib/strategy-context";
 import { TAPEOUT } from "@/lib/tapeout";
 import { RUNTIME } from "@/services/runtime";
 import { EvidenceSwap } from "./evidence-swap";
@@ -43,12 +44,24 @@ export function EvidencePage({ art }: { art?: React.ReactNode }) {
   const debt = adopt("debt-protection-v1");
   const swap = adopt("restricted-swap-v2");
   const live = RUNTIME.manifest.state === "deployed" && TARGET_KIND === "testnet" && !RUNTIME.fixture;
+  const build = getBuildInfo();
+  const mainnetSummary = mainnetStatusSummary(TAPEOUT, OKX_SWITCHES);
   return (
     <div className="space-y-14" data-testid="evidence">
       <header className="grid items-center gap-x-12 gap-y-8 md:grid-cols-[minmax(0,1fr)_17rem]">
         <div className="min-w-0">
           <h1 className="title">Evidence</h1>
           <p className="mt-2 max-w-xl text-[0.9375rem] text-muted">What is real today and what is not, each with the transaction, chain read or manifest behind it.</p>
+          <p className="mt-2 text-xs text-faint">
+            Build{" "}
+            <code className="font-mono text-xs text-muted" data-testid="build-commit-sha" title={build.commitSha}>
+              {build.shortSha}
+            </code>{" "}
+            ·{" "}
+            <a href="/api/build" className="underline underline-offset-4 hover:text-fg">
+              /api/build
+            </a>
+          </p>
           <nav aria-label="On this page" className="mt-5">
             <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
               {SECTIONS.map((section) => (
@@ -92,29 +105,30 @@ export function EvidencePage({ art }: { art?: React.ReactNode }) {
 
       <section id="limits" className="scroll-mt-28" data-testid="evidence-limits">
         <h2 className="section-title">Limits</h2>
-        <p className="mt-1 max-w-2xl text-sm text-muted">Testnet only, and what that means.</p>
+        <p className="mt-1 max-w-2xl text-sm text-muted">Testnet sandbox vs. founder-only mainnet pilots, and what remains disabled.</p>
         <Disclosures className="mt-4" />
         <div className="mt-8 grid gap-x-12 gap-y-10 lg:grid-cols-2">
           <LimitList
             title="What works today"
             tone="done"
             items={[
-              ...(live ? ["X Layer testnet (chain 1952): lending markets, Sentinel accounts, policies, operator grants and the emergency stop, from your own wallet.", "Creating a lending market with its own policy circuit in Studio."] : []),
-              ...(debt?.canSign ? ["Adopting the debt-protection strategy: you review the exact transactions and sign them yourself."] : []),
-              ...(swap?.canSign ? ["Adopting the restricted agent swap on a Sentinel v2 account, through a mock swap venue."] : []),
-              ...(connectVerified() ? ["Your own agent over MCP, executing one granted operation. Recorded on testnet."] : []),
-              ...(!live ? ["This build shows labelled example data: it is not reading a deployment, and it sends nothing."] : []),
+              ...(live ? ["X Layer testnet (chain 1952): lending markets, Sentinel accounts, policies, operator grants, reconciled continuous automation runner (services/runner + services/automation-runner), and the emergency stop.", "Creating a lending market with its own policy circuit in Studio on testnet (1952)."] : []),
+              ...(debt?.canSign ? ["Adopting the debt-protection strategy on testnet: you review the exact transactions and sign them yourself."] : []),
+              ...(swap?.canSign ? ["Adopting the restricted agent swap on a Sentinel v2 account on testnet, through a mock swap venue."] : []),
+              ...(connectVerified() ? ["Your own agent over MCP, executing one granted operation. Recorded on testnet (1952)."] : []),
+              `X Layer Mainnet (chain 196, read-only): live OKX portfolio and indicative quote reads, ${mainnetSummary.publishedCircuits} published native TapeOut circuits (#2–#6) with wallet-free evaluation, and verified founder-pilot receipts.`,
+              ...(!live ? ["This build shows labelled example data for testnet surfaces: it is not reading a testnet deployment, and it sends nothing."] : []),
             ]}
           />
           <LimitList
             title="Limits you should know"
             tone="pending"
             items={[
-              "Test tokens with no value, a mock price feed and a mock swap venue. No real exchange is connected on testnet.",
-              "On testnet, policy circuits run on a development reference processor, not on TapeOut.",
-              "Adopting a strategy authorises an operator you choose. Peridot runs no service on testnet that acts for you, so nothing happens until your operator acts.",
-              `${swap?.canSign ? "Sentinel v2 swaps go through a mock venue only." : "Sentinel v2 (swaps) can be read in this app but not signed from it."} ${VAULT_UI_ON ? "A vault account deposits into a mock vault that pays no yield." : "Vaults are not available."} Liquidity positions and a hosted AI are not available.`,
-              "Not audited. No mainnet deployment holds funds. Automation is not a guarantee: prices, liquidity and the network can prevent an action in time.",
+              "Testnet (chain 1952) uses mock tokens with no value, a mock price feed, and mock swap/vault venues evaluated by a development reference processor (not TapeOut).",
+              "Reconciled continuous automation (services/runner + services/automation-runner) is verified on testnet (1952) only; persistent hosted mainnet automation remains disabled.",
+              "Not independently audited. Founder-owned mainnet pilots executed on X Layer Mainnet (196) on Uniswap V3 (#4, closed and 0-wei reconciled), Spark spUSDC (#5, closed and post-revoke verified), and Aave V3 USDC (#6, executed with founder closeout pending).",
+              "Public mainnet browser writes remain strictly disabled and no third-party deposits are invited. Aave borrowing, managed third-party vaults, liquidity positions, and hosted mainnet AI execution are not available.",
+              "Automation is not a guarantee: prices, liquidity, and network conditions can prevent an action in time.",
             ]}
           />
         </div>
@@ -274,17 +288,17 @@ function StatusList() {
                   </a>
                 </span>
               ))}
-            . That is native evaluation evidence, not enforcement on mainnet accounts.
+            . Interactive evaluation here is read-only evidence; circuits #4 (Swap), #5 (Spark Vault), and #6 (Aave V3) are enforced inside closed founder-pilot contracts, while public mainnet writes remain disabled.
           </>
         ) : (
-          "Peridot's three policy circuits have been rehearsed on a mainnet fork and are awaiting public fabrication IDs in packages/chain-config/expansion/tapeout-196.json. The Circuits page verifies and evaluates each one natively, wallet-free, once published."
+          "Peridot's policy circuits are awaiting public fabrication IDs in packages/chain-config/expansion/tapeout-196.json. The Circuits page verifies and evaluates each one natively, wallet-free, once published."
         ),
     },
     {
       tone: "simulated",
       label: "Restricted pilot",
       title: "Mainnet pilot scope and user funds",
-      body: "The X Layer Mainnet (196) Sentinel swap pilot is closed and funded by the founder only. Third-party deposits are not invited, no public mainnet lending or strategy contract holds user funds, and unverified mainnet writes remain disabled. Nothing here has been audited.",
+      body: "Founder-owned mainnet pilots executed on X Layer Mainnet (196) for Uniswap V3 (#4, closed & 0-wei reconciled), Spark spUSDC (#5, closed & post-revoke verified), and Aave V3 USDC (#6, executed, founder closeout pending). Third-party deposits are not invited, public mainnet browser writes remain strictly disabled, and nothing here has been independently audited.",
     },
   ];
   const dot: Record<StatusTone, DotTone> = { done: "success", simulated: "warning", pending: "neutral", none: "neutral" };

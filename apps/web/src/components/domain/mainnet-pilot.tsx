@@ -9,9 +9,10 @@
  *   3. No testnet mock balance or write action ever leaks into Mainnet view.
  */
 import Link from "next/link";
-import { PILOT_RECEIPTS, SPARK_PILOT_VERIFIED, SPARK_RECEIPTS } from "@/services/chain/venue-preview";
+import { AAVE_PILOT_VERIFIED, AAVE_RECEIPTS, PILOT_RECEIPTS, SPARK_PILOT_VERIFIED, SPARK_RECEIPTS } from "@/services/chain/venue-preview";
 import { VenuePreview } from "./venue-preview";
-import { Badge, Button, ButtonLink, Card, CardHeader, Mono, Notice, type Tone } from "@/components/ui/core";
+import { SwitchToTestnetButton } from "@/components/shell/environment-switcher";
+import { Badge, ButtonLink, Card, CardHeader, Mono, Notice, type Tone } from "@/components/ui/core";
 import { IconAlert, IconArrowRight, IconArrowUpRight, IconLock } from "@/components/ui/icons";
 import { useEnvironment } from "@/hooks/use-environment";
 import { TARGET_KIND, TARGET_LABEL } from "@/lib/chains";
@@ -35,7 +36,15 @@ const PILOT_DISCLOSURE = {
 
 const TESTNET_SWITCH_LABEL = TARGET_KIND === "local" ? `Switch to ${TARGET_LABEL} (31337)` : "Switch to X Layer Testnet (1952)";
 
-function ReceiptList({ title, receipts }: { title: string; receipts: typeof PILOT_RECEIPTS }) {
+interface ReceiptItem {
+  id: string;
+  label: string;
+  href: string;
+  blockNumber: number;
+  amounts: string | null;
+}
+
+function ReceiptList({ title, receipts }: { title: string; receipts: ReceiptItem[] }) {
   if (!receipts.length) return null;
   return (
     <details className="mt-3 border-t border-line pt-3">
@@ -58,21 +67,36 @@ export function MainnetPilotAvailability({ focus }: { focus?: "swap" }) {
   const { setEnv } = useEnvironment();
   const summary = mainnetStatusSummary(TAPEOUT, OKX_SWITCHES);
   const rows = mainnetCapabilityMatrix(TAPEOUT, OKX_SWITCHES);
-  rows.push(
+  const swapIndex = rows.findIndex((row) => row.id === "mainnet-swap-pilot");
+  const venueRows = [
     {
-      id: "spark-savings", title: "Spark Savings", status: SPARK_PILOT_VERIFIED ? "restricted-pilot" : "live-readonly",
-      badge: SPARK_PILOT_VERIFIED ? "Executed · closed pilot" : "Read-only",
+      id: "spark-savings",
+      title: "Founder pilot: Spark Savings spUSDC (circuit #5)",
+      status: SPARK_PILOT_VERIFIED ? ("restricted-pilot" as const) : ("live-readonly" as const),
+      badge: SPARK_PILOT_VERIFIED ? "Executed · closed & post-revoke verified" : "Read-only",
       detail: SPARK_PILOT_VERIFIED
-        ? "The founder’s account deposited USDC and redeemed spUSDC shares. Anyone can inspect the vault conversion."
+        ? "Founder-owned MainnetVaultAccount (0x0B7A…3d81) executed bounded USDC deposit (1.00 USDC → 0.992993 spUSDC), partial redeem (0.496496 spUSDC → 0.499999 USDC), mined #5 VaultPolicyDenied & BudgetExceeded rejections, and verified post-revoke operator rejection (block 77,365,728). Public access is read-only."
         : "Inspect how much spUSDC the vault previews for a USDC deposit.",
-      href: "/markets?view=earn&env=mainnet", cta: "Inspect vault",
+      href: "/markets?view=earn&env=mainnet",
+      cta: "Inspect vault",
     },
     {
-      id: "aave-reserve", title: "Aave V3", status: "live-readonly", badge: "Read-only",
-      detail: "Inspect native USDC reserve liquidity. Sentinel supply and withdrawal are planned. Borrowing requires a separate release.",
-      href: "/markets?view=borrow&env=mainnet", cta: "Inspect reserve",
+      id: "aave-reserve",
+      title: "Founder pilot: Aave V3 USDC (circuit #6)",
+      status: AAVE_PILOT_VERIFIED ? ("restricted-pilot" as const) : ("live-readonly" as const),
+      badge: AAVE_PILOT_VERIFIED ? "Executed · founder pilot (closeout pending)" : "Read-only",
+      detail: AAVE_PILOT_VERIFIED
+        ? "Founder-owned MainnetAaveAccount (0x4Cad…90d6) executed bounded USDC supply (1.00 USDC), partial withdraw (0.50 USDC), and mined native #6 AavePolicyDenied & BudgetExceeded rejections; borrowing is disabled and public mainnet writes remain disabled."
+        : "Inspect native USDC reserve liquidity. Borrowing requires a separate release.",
+      href: "/markets?view=borrow&env=mainnet",
+      cta: "Inspect reserve",
     },
-  );
+  ];
+  if (swapIndex >= 0) {
+    rows.splice(swapIndex + 1, 0, ...venueRows);
+  } else {
+    rows.push(...venueRows);
+  }
 
   return (
     <Card as="section" id="mainnet-pilot" className="scroll-mt-28" data-testid="mainnet-pilot-card" data-writes-enabled="false">
@@ -171,16 +195,34 @@ export function MainnetPilotAvailability({ focus }: { focus?: "swap" }) {
 
         {SPARK_RECEIPTS.length > 0 && (
           <section className="rounded-control border border-line bg-subtle p-4 text-[0.8125rem]" data-testid="mainnet-spark-pilot">
-            <h3 className="font-semibold">Spark Savings pilot</h3>
-            <p className="mt-1 text-muted">Settlement and policy checks from the founder-funded spUSDC account on X Layer mainnet.</p>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="font-semibold">Spark Savings pilot (chain 196 · circuit #5)</h3>
+              <Badge tone="success">Closed · post-revoke verified</Badge>
+            </div>
+            <p className="mt-1 text-muted">
+              Founder-owned <Mono>MainnetVaultAccount</Mono> (<Mono>0x0B7A…3d81</Mono>) executed bounded USDC deposit, partial spUSDC redemption, mined native #5 <Mono>VaultPolicyDenied</Mono> &amp; <Mono>BudgetExceeded</Mono> rejections, and post-revoke operator rejection (block 77,365,728).
+            </p>
             <ReceiptList title="Spark pilot receipts" receipts={SPARK_RECEIPTS} />
+          </section>
+        )}
+
+        {AAVE_RECEIPTS.length > 0 && (
+          <section className="rounded-control border border-line bg-subtle p-4 text-[0.8125rem]" data-testid="mainnet-aave-pilot">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="font-semibold">Aave V3 pilot (chain 196 · circuit #6)</h3>
+              <Badge tone="warning">Executed · closeout pending</Badge>
+            </div>
+            <p className="mt-1 text-muted">
+              Founder-owned <Mono>MainnetAaveAccount</Mono> (<Mono>0x4Cad…90d6</Mono>) executed bounded USDC supply (1.00 USDC), partial withdraw (0.50 USDC), and mined native #6 <Mono>AavePolicyDenied</Mono> &amp; <Mono>BudgetExceeded</Mono> rejections. Borrowing is disabled; founder closeout is pending and public mainnet writes remain disabled.
+            </p>
+            <ReceiptList title="Aave V3 pilot receipts" receipts={AAVE_RECEIPTS} />
           </section>
         )}
 
         {summary.tapeoutConfigured ? (
           <div className="rounded-control border border-line bg-subtle p-4 text-[0.8125rem]" data-testid="mainnet-tapeout-summary">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-medium text-fg">TapeOut lending and swap policy circuits (chain 196)</span>
+              <span className="font-medium text-fg">TapeOut native policy circuits (chain 196 · #2–#6)</span>
               <Badge tone={summary.publishedCircuits > 0 ? "success" : "outline"}>
                 {summary.publishedCircuits > 0 ? `${summary.publishedCircuits} of ${summary.totalCircuits} published` : "Awaiting D8(b) publication"}
               </Badge>
@@ -218,10 +260,10 @@ export function MainnetPilotAvailability({ focus }: { focus?: "swap" }) {
         ) : null}
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
-          <p className="text-xs text-muted">Want to test interactive lending, strategies, Sentinel Connect, Studio, or the reproduction walkthrough? Switch to Testnet (1952) with test tokens.</p>
-          <Button size="sm" onClick={() => setEnv("testnet")} data-testid="switch-to-testnet">
+          <p className="text-xs text-muted">Want to test interactive lending, strategies, Sentinel Connect, Studio, or the reproduction walkthrough? Open X Layer Testnet (1952) with test tokens.</p>
+          <SwitchToTestnetButton variant="primary" size="sm" lockedLabel="Open X Layer Testnet (1952)" testId="switch-to-testnet">
             {TESTNET_SWITCH_LABEL} <IconArrowRight size={14} />
-          </Button>
+          </SwitchToTestnetButton>
         </div>
       </div>
     </Card>
@@ -260,7 +302,6 @@ interface MainnetAreaNoticeProps {
 }
 
 export function MainnetAreaNotice({ area, eyebrow, title, description, summary, whatIsDisabled, extra }: MainnetAreaNoticeProps) {
-  const { setEnv } = useEnvironment();
   return (
     <div className="space-y-10" data-testid={`mainnet-area-${area}`} data-env="mainnet" data-writes-enabled="false">
       <header className="space-y-3">
@@ -278,9 +319,9 @@ export function MainnetAreaNotice({ area, eyebrow, title, description, summary, 
         <h2 className="flex items-center gap-2 font-semibold"><IconLock size={16} /> Mainnet writes disabled</h2>
         <p className="mt-2 max-w-2xl text-sm text-muted">{summary}</p>
         <div className="mt-5 flex flex-wrap items-center gap-3">
-          <Button onClick={() => setEnv("testnet")} data-testid="mainnet-area-switch-testnet">
+          <SwitchToTestnetButton variant="primary" lockedLabel="Open X Layer Testnet (1952)" testId="mainnet-area-switch-testnet">
             {TESTNET_SWITCH_LABEL} <IconArrowRight size={14} />
-          </Button>
+          </SwitchToTestnetButton>
           <ButtonLink href="/evidence#mainnet-pilot" variant="secondary">Pilot evidence</ButtonLink>
         </div>
         <details className="mt-4 max-w-2xl text-sm">

@@ -1,7 +1,10 @@
 # STATUS
 
-**Updated:** 2026-11-25 (UTC), by Claude
-**Current milestone:** M0. The baseline, the chain and TapeOut spike, interface v0, the design system and the app shell are in progress.
+**Updated:** 2026-12-02 (UTC), by Submission Documentation & Evidence Consistency Lead
+**Current milestone:** Submission Freeze Readiness (X Layer × TapeOut Accelerate — deadline Dec 7, 2026 23:59 UTC; working freeze/judging window Dec 2–7+). Five native TapeOut circuits (`#2`–`#6`) live on X Layer Mainnet `196` CPU `#410`; all 3 founder-pilot financial verticals verified via isolated `codex-cli` (Phase C & P1 closed & recovered; P2 Aave founder Step 6 closeout pending); continuous `1952` automation runner verified; `judge-02` live through 2026-12-09.
+
+---
+_Historical log preserved verbatim from M0 (2026-11-25) through 2026-12-02:_
 
 ## Leads and sessions
 | Role | Runtime | Session / handle | State |
@@ -285,7 +288,57 @@ Astra session: resume with `codex exec resume <id>`. The ID is recorded below af
   - JS/TS baseline tests: **116/116 passed**.
   - `judge-01` verified 49/49 receipts on both RPCs (`repayReady: true`, `swapReady: false` due to dedicated `jWOKB`/`jUSDC` mock oracle expiry; grants expire Dec 3 16:50 UTC). `judge-02` scheduled for Dec 1–2 creation.
   - DigitalOcean refresher README updated to NodeSource Node 22.
-- **Pending Founder Actions:**
+- **Pending Founder Actions (as of 2026-11-30, superseded by 2026-12-02 below):**
   1. Supply public X Layer mainnet (196) EOA address for D8(b) pre-sign check, then sign the 4 D8(b) circuit-publication calls (ceiling `0.004647 OKB`).
   2. After D8(b), approve separate unsigned proposals for `NativeCircuitWitness` and the Mainnet Sentinel Pilot (`docs/coordination/MAINNET_PILOT_PROPOSAL.md`).
   3. Provision DigitalOcean droplet for recurring testnet refresher (`ops/price-refresher/README.md`).
+
+## Update 2026-12-02: 5 Native TapeOut Circuits Live on 196, 3 Mainnet Founder Pilots Verified, Continuous 1952 Runner Verified, Submission Freeze Readiness
+
+- **Dual-RPC Mainnet Verification Anchor (2026-12-02):** X Layer Mainnet (`196`) verified identical across `https://rpc.xlayer.tech === https://xlayerrpc.okx.com` at block **`77,437,547`**, hash `0x708da30f22e17b97d520a8240bb3d84cadae67379fd39194561c79abd98c4dab`.
+- **Hackathon Submission Timeline (X Layer × TapeOut Accelerate):**
+  - Confirmed submission deadline: **December 7, 2026 at 23:59 UTC** (shortlisted teams advance to offline Demo Day; verify official OKX Build X portal for any late changes). Repo working freeze / judging window: Dec 2–7+.
+  - Mandatory items ready in `docs/SUBMISSION_EVIDENCE.md`, `docs/DEMO_RUNBOOK.md`, and `docs/PRIOR_WORK_AND_DIFF.md`.
+- **Five Published Native TapeOut Circuits on X Layer Mainnet (`196`) CPU `#410` (`0x423446EEFAa885B804C7bD9B0bdD130cE2Ee00B5`):**
+  - `#2` Market Policy V1 (63 NAND, block `77,276,024`): [`0x3d25a3f3003e2b0586385afb99c2da1940b4e3a750bc125e15efb4ae5d7a27f3`](https://www.okx.com/web3/explorer/xlayer/tx/0x3d25a3f3003e2b0586385afb99c2da1940b4e3a750bc125e15efb4ae5d7a27f3)
+  - `#3` Sentinel Policy V1 (87 NAND, block `77,276,035`): [`0xfcfbbe5c9fb56ae9bab0d44788939474636c6c0e3f873d8e86475f393634d933`](https://www.okx.com/web3/explorer/xlayer/tx/0xfcfbbe5c9fb56ae9bab0d44788939474636c6c0e3f873d8e86475f393634d933)
+  - `#4` Execution Policy V2 (59 NAND, block `77,276,046`): [`0xe7e5f02e699a2dcff8a4867b27fb6c2bd5e9e610aa2dbbe45f392fff69c86241`](https://www.okx.com/web3/explorer/xlayer/tx/0xe7e5f02e699a2dcff8a4867b27fb6c2bd5e9e610aa2dbbe45f392fff69c86241)
+  - `#5` Spark Vault Policy V1 (66 NAND, block `77,346,823`): [`0xd5f1ddec21f4ee9d21fc9ab4418df59434cbb832ab357275c5bf65cd3e30d54b`](https://www.okx.com/web3/explorer/xlayer/tx/0xd5f1ddec21f4ee9d21fc9ab4418df59434cbb832ab357275c5bf65cd3e30d54b)
+  - `#6` Aave Lending Policy V1 (58 NAND, block `77,363,998`): [`0xa29454f1a4f60e7d6e2733d0d38b019aa3855fec49a357787946be821499ca94`](https://www.okx.com/web3/explorer/xlayer/tx/0xa29454f1a4f60e7d6e2733d0d38b019aa3855fec49a357787946be821499ca94)
+  - Processor boundary: Testnet `1952` runs `DevelopmentReferenceProcessor` (no official TapeOut testnet deployment); Mainnet `196` enforces all 3 financial pilots natively on TapeOut CPU `#410` (`TapeOutBeacon.owner() == 0x0` renounced; `checkRuntime()` pins CPU/Beacon/Implementation codehashes on every call).
+- **Three Live X Layer Mainnet (`196`) Founder-Pilot Verticals** (all executed via isolated external LLM `codex-cli` holding zero keys, dual-RPC verified, public browser writes remain disabled `writesEnabled: false`):
+  - **Phase C — Uniswap V3 Bounded Swap (`MainnetSentinelAccount` `0x3f78Fc245Bb93f0e669bD2EEd7eD2777e8bc80C2`, Circuit `#4`, CLOSED & 0-wei reconciled):**
+    - Swap (`0.03 WOKB → 2.572654 USDC`, 93 bps): [`0x3a78295bc8205d0b8bc0b9e5d5f06adf99fbca3ee904bb97842286d23bb6c655`](https://www.okx.com/web3/explorer/xlayer/tx/0x3a78295bc8205d0b8bc0b9e5d5f06adf99fbca3ee904bb97842286d23bb6c655) (blk `77,294,390`)
+    - Mined `#4` `ExecutionPolicyDenied` (101 bps): [`0xf34e38e9fae670045655c7b48b9bfbfa36c51f845a9fd166d36795ab3d08a2b9`](https://www.okx.com/web3/explorer/xlayer/tx/0xf34e38e9fae670045655c7b48b9bfbfa36c51f845a9fd166d36795ab3d08a2b9) (blk `77,294,457`)
+    - Mined `BudgetExceeded`: [`0xcfc95f36629bb2da888abce21fca1f5b753c892e9e00ca3bd49e7692c611b402`](https://www.okx.com/web3/explorer/xlayer/tx/0xcfc95f36629bb2da888abce21fca1f5b753c892e9e00ca3bd49e7692c611b402) (blk `77,294,498`)
+    - Founder `revokeAllOperators` (`operatorEpoch=1`): [`0x4bf6c1c343e57a319f9669ba19a8b25d98b574509b4bab036935ef0eb4b454ea`](https://www.okx.com/web3/explorer/xlayer/tx/0x4bf6c1c343e57a319f9669ba19a8b25d98b574509b4bab036935ef0eb4b454ea) (blk `77,342,518`)
+    - Mined post-revoke `OperatorNotAuthorized`: [`0x6320f04233dff3f47f37a37daee72b3a291778ca370b1d10bf00576a41b7b310`](https://www.okx.com/web3/explorer/xlayer/tx/0x6320f04233dff3f47f37a37daee72b3a291778ca370b1d10bf00576a41b7b310) (blk `77,343,235`)
+    - Owner 0-wei withdrawals: WOKB [`0x6f3b247b3e4419b6e4a65b89b34eb1aa1bd80fcae5f2e7531e96457fea262373`](https://www.okx.com/web3/explorer/xlayer/tx/0x6f3b247b3e4419b6e4a65b89b34eb1aa1bd80fcae5f2e7531e96457fea262373) (blk `77,346,781`), USDC [`0x3603c4fa9fcfde946724382331cf935f7ffe9016ca0bc319e081a88b747f1895`](https://www.okx.com/web3/explorer/xlayer/tx/0x3603c4fa9fcfde946724382331cf935f7ffe9016ca0bc319e081a88b747f1895) (blk `77,346,786`).
+  - **P1 — Spark Savings `spUSDC` ERC-4626 Vault (`MainnetVaultAccount` `0x0B7A33dda3d94867d3cB91A51022Bf2116CF3d81`, Circuit `#5`, CLOSED & post-revoke verified):**
+    - Deposit (`1.00 USDC → 0.992993 spUSDC`): [`0x82ed25efb7261468053219021c5498a885fc9e667dde42115508e705f1f06c1f`](https://www.okx.com/web3/explorer/xlayer/tx/0x82ed25efb7261468053219021c5498a885fc9e667dde42115508e705f1f06c1f) (blk `77,358,866`)
+    - Partial redeem (`0.496496 spUSDC → 0.499999 USDC`): [`0x7a79f3f96677fad4e7b110bd26b7faae02b19cb681e8ccbe5b2aaa9ca12ad3f5`](https://www.okx.com/web3/explorer/xlayer/tx/0x7a79f3f96677fad4e7b110bd26b7faae02b19cb681e8ccbe5b2aaa9ca12ad3f5) (blk `77,359,004`)
+    - Mined `#5` `VaultPolicyDenied` (101 bps): [`0x8ff178c9424deb004aa6e80fc5075252f41cc3be73c6593b96b0926ac40b0d6e`](https://www.okx.com/web3/explorer/xlayer/tx/0x8ff178c9424deb004aa6e80fc5075252f41cc3be73c6593b96b0926ac40b0d6e) (blk `77,359,100`)
+    - Mined `BudgetExceeded`: [`0x4de0f0b622a7bf9f0f1eaa1275980bb420bab99f279f7e9e2815906223ce477e`](https://www.okx.com/web3/explorer/xlayer/tx/0x4de0f0b622a7bf9f0f1eaa1275980bb420bab99f279f7e9e2815906223ce477e) (blk `77,359,158`)
+    - Founder revoke + full recovery (`operatorEpoch=1`, `0` balances, `0/3` allowances) & mined post-revoke `OperatorNotAuthorized`: [`0x9e7d8ffc611b7fe8246dc28e88934e6cb89166ca051fc0dad30f7c39642e99eb`](https://www.okx.com/web3/explorer/xlayer/tx/0x9e7d8ffc611b7fe8246dc28e88934e6cb89166ca051fc0dad30f7c39642e99eb) (blk `77,365,728`).
+  - **P2 — Aave V3 USDC Supply & Withdraw (`MainnetAaveAccount` `0x4Cad2d82A85e3043B4f24c58D329C50D8f5E90d6`, Circuit `#6`, zero borrowing — LLM execution verified; founder Step 6 revocation & closeout pending):**
+    - Supply (`1.00 USDC → 0.999999 aXlrUSDC`): [`0xf52bca143b0fca3f6f5e39bcbf265d0a5c9924131f95325dc125bf76cba55963`](https://www.okx.com/web3/explorer/xlayer/tx/0xf52bca143b0fca3f6f5e39bcbf265d0a5c9924131f95325dc125bf76cba55963) (blk `77,366,186`)
+    - Partial withdraw (`0.50 USDC`): [`0xfb335ce2969f67f28bc2cecbcd4df445e5fe646a18234d9d266fc7e6e57b8f41`](https://www.okx.com/web3/explorer/xlayer/tx/0xfb335ce2969f67f28bc2cecbcd4df445e5fe646a18234d9d266fc7e6e57b8f41) (blk `77,366,269`)
+    - Mined `#6` `AavePolicyDenied` (101 bps): [`0x3a6dfc41ce023e9299c5b9a7790569725fa6d40fda51cc8b0cf22abb31ab4a45`](https://www.okx.com/web3/explorer/xlayer/tx/0x3a6dfc41ce023e9299c5b9a7790569725fa6d40fda51cc8b0cf22abb31ab4a45) (blk `77,366,336`)
+    - Mined `BudgetExceeded`: [`0x43164565746c5875809005fc9f76d968673b335383995dd787ce41958761f82a`](https://www.okx.com/web3/explorer/xlayer/tx/0x43164565746c5875809005fc9f76d968673b335383995dd787ce41958761f82a) (blk `77,366,378`).
+- **Hosted Deployments, Verified Brand Marks & Android TWA:**
+  - Mainnet (`196`, env-locked, `writesEnabled: false`): `https://peridot-sentinel.vercel.app` (verified brand marks integrated in `f9ea909`).
+  - Testnet (`1952`, env-locked): `https://peridot-sentinel-ubhj.vercel.app` (proposed vanity alias `peridot-sentinel-testnet.vercel.app` available).
+  - Signed production Android TWA APK (`finance.peridot.sentinel`): Digital Asset Links verified live on `https://peridot-sentinel.vercel.app/.well-known/assetlinks.json`, Scheme v2/v3 verified; physical Android device acceptance still pending.
+- **Continuous Testnet `1952` Automation Runner & `judge-02`:**
+  - Architecture reconciled in `docs/RUNNER_ARCHITECTURE_RECONCILIATION.md`: `services/runner/` (zero-key advisory/control plane) + `services/automation-runner/` (sole bounded `1952` execution/nonce plane, hard-refuses `196`).
+  - Verified by live `PUBLIC-TESTNET` demo (`evidence/release-20261130/ops/continuous-automation-demo-1952.json`, 4 dual-RPC-verified `1952` txs: grant `0xe496ee74…327e`, scheduled swap `0x81b7a2d6…492b`, revoke `0x54bff975…3165`, post-revoke revert `0x3bf90708…60fb`). Cloud droplet hosting remains awaiting founder server provisioning.
+  - Judge campaign `judge-02` provisioned on `1952` (`2026-12-02`, fresh EOA `0x8B6B7bd503B9e4A735EC0020A9A6CFc3Fc2D610f`, 7-day bounded grants through `2026-12-09`) with rolling renewal runbook (`evidence/release-20261130/ops/judge-renewal-runbook.md`) and `ops/price-refresher/refresh.mjs`.
+- **Mainnet Account Factory & Security Verification Summary:**
+  - `MainnetAccountFactory` + `UserMainnetPortfolioAccount` (EIP-1167, locked impl `owner=0x…dEaD`, capped beta `maxAccounts=10`): 2-wallet live `196` fork-verified (`4/4` tests), unsigned & NOT yet deployed pending founder approval and independent review (`evidence/release-20261130/contracts/mainnet-factory-packet.json`). Internal tests are NOT an independent audit.
+  - Security checks: exact byte-for-byte masked bytecode match of live `SinglePoolSwapAdapter` (`0xEccBcD919d9A229CFb69D0a06696A2FAc7D9fC66`) to `src/swap/SinglePoolSwapAdapter.sol` (Low-severity pre-use readback remains in undeployed `CheckedSinglePoolSwapAdapter.sol`); owner outage recovery verified across all 4 account contracts; TapeOut Beacon `owner == 0x0` + on-chain `checkRuntime()` pinning vs unsealed Factory & unverified Sourcify impl; Spark `spUSDC` ERC-1967 proxy upgradeability trust assumption noted.
+- **Pending Founder Actions (as of 2026-12-02):**
+  1. Execute P2 Aave V3 Step 6 revocation & owner recovery on `MainnetAaveAccount` (`0x4Cad…90d6`).
+  2. Provision DigitalOcean droplet for `services/runner/`, `services/automation-runner/`, and `ops/price-refresher/` (Testnet `1952` only).
+  3. Complete physical Android device acceptance for signed TWA APK (`finance.peridot.sentinel`).
+  4. Optionally attach vanity alias `peridot-sentinel-testnet.vercel.app` to the Testnet Vercel project; hold `MainnetAccountFactory` deployment until founder approval and independent security review.
+  5. Confirm final portal fields and submit on the official OKX Build X portal before **December 7, 2026 at 23:59 UTC**.

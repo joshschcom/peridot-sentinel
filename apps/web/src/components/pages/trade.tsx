@@ -23,6 +23,7 @@ import { IconAlert, IconArrowDown, IconArrowRight, IconCheck, IconChevronDown } 
 import { AssetNetworkBadge, ProtocolIcon } from "@/components/marks";
 import { VenuePreview } from "@/components/domain/venue-preview";
 import { MainnetPilotNotice } from "@/components/domain/mainnet-pilot";
+import { SwitchToTestnetButton } from "@/components/shell/environment-switcher";
 import { useEnvironment } from "@/hooks/use-environment";
 import { formatAmount, parseAmount } from "@/lib/amount";
 import { TARGET_KIND } from "@/lib/chains";
@@ -124,7 +125,6 @@ function LocalTrade() {
 /* ---------- mainnet (196): indicative price only ---------- */
 
 function MainnetTrade({ poolArt }: { poolArt?: ReactNode }) {
-  const { setEnv } = useEnvironment();
   return (
     <div className="mx-auto max-w-widget space-y-4" data-testid="mainnet-trade" data-env="mainnet" data-writes-enabled="false">
       <TradeHeader scope="X Layer Mainnet · read-only" />
@@ -139,9 +139,9 @@ function MainnetTrade({ poolArt }: { poolArt?: ReactNode }) {
           <div className="pb-4"><MainnetPilotNotice focus="swap" /></div>
         </details>
       </div>
-      <Button variant="secondary" className="w-full" onClick={() => setEnv("testnet")} data-testid="mainnet-trade-switch-testnet">
+      <SwitchToTestnetButton variant="secondary" className="w-full" lockedLabel="Try a swap on Testnet (1952)" testId="mainnet-trade-switch-testnet">
         Try a swap on Testnet <IconArrowRight size={16} />
-      </Button>
+      </SwitchToTestnetButton>
     </div>
   );
 }

@@ -9,6 +9,7 @@ import { Sheet } from "@/components/ui/sheet";
 import { useEnvironment } from "@/hooks/use-environment";
 import { useDeploymentCheck, useWallet } from "@/hooks/use-wallet";
 import { FAUCET_URL, TARGET_DETAIL, TARGET_KIND, TARGET_LABEL, TARGET_LABEL_SHORT, WRITE_CHAIN, WRITE_CHAIN_ID, chainName } from "@/lib/chains";
+import { TESTNET_APP_URL } from "@/lib/environment";
 import { mapContractError } from "@/lib/errors";
 import { RUNTIME, services } from "@/services";
 import { resetDeploymentCheck } from "@/services/chain/client";
@@ -47,7 +48,7 @@ export function NetworkPill({ className }: { className?: string }) {
  * visible across every route and offers a one-click return to interactive Testnet (1952).
  */
 export function MainnetPilotBanner() {
-  const { isMainnet, setEnv } = useEnvironment();
+  const { isMainnet, locked, setEnv } = useEnvironment();
   if (!isMainnet) return null;
   return (
     <div role="status" data-testid="mainnet-banner" className="border-b border-line bg-subtle">
@@ -57,9 +58,21 @@ export function MainnetPilotBanner() {
           <span className="font-medium">Read-only &amp; restricted founder pilot.</span>{" "}
           <span className="hidden text-muted md:inline">Live OKX portfolio &amp; TapeOut circuit evaluator. Unverified mainnet writes are disabled; no third-party deposits invited.</span>
         </span>
-        <button type="button" onClick={() => setEnv("testnet")} className="col-start-2 row-start-1 inline-flex min-h-11 shrink-0 justify-self-end sm:min-h-8 items-center rounded-md px-1 font-medium text-fg underline underline-offset-4 hover:opacity-80" data-testid="mainnet-banner-switch">
-          Switch to Testnet (1952)
-        </button>
+        {locked ? (
+          <a
+            href={TESTNET_APP_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="col-start-2 row-start-1 inline-flex min-h-11 shrink-0 justify-self-end sm:min-h-8 items-center rounded-md px-1 font-medium text-fg underline underline-offset-4 hover:opacity-80"
+            data-testid="mainnet-banner-switch"
+          >
+            Open Testnet (1952) ↗
+          </a>
+        ) : (
+          <button type="button" onClick={() => setEnv("testnet")} className="col-start-2 row-start-1 inline-flex min-h-11 shrink-0 justify-self-end sm:min-h-8 items-center rounded-md px-1 font-medium text-fg underline underline-offset-4 hover:opacity-80" data-testid="mainnet-banner-switch">
+            Switch to Testnet (1952)
+          </button>
+        )}
       </div>
     </div>
   );

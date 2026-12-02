@@ -111,6 +111,12 @@
         "blockNumber": 77359158,
         "status": "reverted",
         "decodedError": "BudgetExceeded"
+      },
+      "postRevokeOperatorReject": {
+        "hash": "0x9e7d8ffc611b7fe8246dc28e88934e6cb89166ca051fc0dad30f7c39642e99eb",
+        "blockNumber": 77365728,
+        "status": "reverted",
+        "decodedError": "OperatorNotAuthorized"
       }
     }
   }

@@ -4,14 +4,27 @@ import { toEventSelector } from "viem";
 import { test } from "node:test";
 import { encodeContext } from "@peridot/circuit-sdk";
 import { RAW_CONFIG } from "../generated/config.ts";
-import { ERC4337_ENTRYPOINT_V07, EVAL_SELECTOR, type PublicationFacts, REHEARSAL, TAPEOUT, checkPublication, decodeDecision, encodeExecutionV1, encodeLendingV1, parseTapeoutConfig } from "./tapeout.ts";
+import { ERC4337_ENTRYPOINT_V07, EVAL_SELECTOR, type PublicationFacts, REHEARSAL, TAPEOUT, checkPublication, decodeDecision, encodeAaveV1, encodeExecutionV1, encodeLendingV1, encodeVaultV1, parseTapeoutConfig } from "./tapeout.ts";
 
-test("configuration in the repo: three Peridot circuits on CPU 410, each with a publication state", () => {
+test("configuration in the repo: five Peridot circuits on CPU 410 (#2-#6), each with a publication state", () => {
   assert.equal(TAPEOUT.status, "ok");
   if (TAPEOUT.status !== "ok") return;
   assert.equal(TAPEOUT.value.chainId, 196);
   assert.equal(TAPEOUT.value.processor.toLowerCase(), "0x423446eefaa885b804c7bd9b0bdd130ce2ee00b5");
-  assert.deepEqual(TAPEOUT.value.circuits.map((circuit) => [circuit.name, circuit.kind, circuit.gates]), [["Market Policy V1", "MARKET", 63], ["Sentinel Policy V1", "ACCOUNT", 87], ["Expanded Sentinel Policy V2", "EXECUTION", 59]]);
+  assert.deepEqual(
+    TAPEOUT.value.circuits.map((circuit) => [circuit.name, circuit.kind, circuit.gates]),
+    [
+      ["Market Policy V1", "MARKET", 63],
+      ["Sentinel Policy V1", "ACCOUNT", 87],
+      ["Expanded Sentinel Policy V2", "EXECUTION", 59],
+      ["Spark Vault Policy V1", "VAULT", 66],
+      ["Aave Lending Policy V1", "AAVE", 58],
+    ],
+  );
+  assert.deepEqual(
+    TAPEOUT.value.circuits.map((circuit) => (circuit.publication.state === "published" ? circuit.publication.id.toString() : null)),
+    ["2", "3", "4", "5", "6"],
+  );
   // Whatever the file says today, a circuit counts as published only with an ID AND a receipt hash.
   const raw = (RAW_CONFIG.tapeout.json as { circuits: Array<{ publishedId: unknown; publicReceipt: unknown }> }).circuits;
   TAPEOUT.value.circuits.forEach((circuit, index) => {
@@ -79,9 +92,12 @@ test("both encoders reproduce all 23 rehearsed vectors; the lending one equals t
   assert.equal(checked, 23);
 });
 
-test("the rehearsed circuits are the configured ones (same netlist hashes)", () => {
+test("the three original rehearsed circuits match the first three configured circuits (same netlist hashes)", () => {
   if (TAPEOUT.status !== "ok") return;
-  assert.deepEqual(REHEARSAL.circuits.map((circuit) => circuit.netlistHash), TAPEOUT.value.circuits.map((circuit) => circuit.netlistHash));
+  assert.deepEqual(
+    REHEARSAL.circuits.map((circuit) => circuit.netlistHash),
+    TAPEOUT.value.circuits.slice(0, REHEARSAL.circuits.length).map((circuit) => circuit.netlistHash),
+  );
 });
 
 test("out-of-range inputs are rejected, never truncated", () => {
@@ -94,6 +110,12 @@ test("out-of-range inputs are rejected, never truncated", () => {
   assert.equal(encodeExecutionV1({ checks: 15, lossBps: 1024 }).status, "unavailable");
   assert.equal(encodeExecutionV1({ checks: 16, lossBps: 0 }).status, "unavailable");
   assert.equal(encodeExecutionV1({ checks: 15, lossBps: Number.NaN }).status, "unavailable");
+  assert.deepEqual(encodeVaultV1({ op: 6, checks: 15, slippageBps: 100 }), { status: "ok", value: "0xf66400" });
+  assert.equal(encodeVaultV1({ op: 16, checks: 15, slippageBps: 100 }).status, "unavailable");
+  assert.equal(encodeVaultV1({ op: 6, checks: 15, slippageBps: 1024 }).status, "unavailable");
+  assert.deepEqual(encodeAaveV1({ op: 9, checks: 15, lossBps: 1 }), { status: "ok", value: "0xf90100" });
+  assert.equal(encodeAaveV1({ op: 16, checks: 15, lossBps: 1 }).status, "unavailable");
+  assert.equal(encodeAaveV1({ op: 9, checks: 15, lossBps: 1024 }).status, "unavailable");
 });
 
 test("only 0x00 and 0x01 are decisions", () => {

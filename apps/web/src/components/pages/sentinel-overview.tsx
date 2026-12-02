@@ -20,6 +20,7 @@ import { useChainTx } from "@/hooks/use-chain-tx";
 import { usePortfolioAccountDetails, useActivity, useMarket, useMarkets } from "@/hooks/use-data";
 import { useEnvironment } from "@/hooks/use-environment";
 import { MainnetPilotNotice } from "@/components/domain/mainnet-pilot";
+import { SwitchToTestnetButton } from "@/components/shell/environment-switcher";
 import { FAUCET_URL, WRITE_CHAIN_ID } from "@/lib/chains";
 import { services } from "@/services";
 import { createAccountPlan, withdrawPlan } from "@/services/chain/plans";
@@ -57,7 +58,6 @@ const PAGE_LABEL = "text-[0.9375rem] font-medium text-muted";
 
 function MainnetPortfolio({ introduction }: { introduction: React.ReactNode }) {
   const wallet = useWallet();
-  const { setEnv } = useEnvironment();
   return (
     <div className="space-y-10" data-testid="mainnet-portfolio" data-env="mainnet" data-writes-enabled="false">
       {wallet.status !== "connected" ? introduction : <header className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
@@ -72,9 +72,9 @@ function MainnetPortfolio({ introduction }: { introduction: React.ReactNode }) {
           <ButtonLink href="/circuits" variant="secondary">
             TapeOut Circuits (196)
           </ButtonLink>
-          <Button variant="secondary" onClick={() => setEnv("testnet")} data-testid="mainnet-portfolio-switch-testnet">
+          <SwitchToTestnetButton variant="secondary" testId="mainnet-portfolio-switch-testnet">
             Switch to Testnet (1952)
-          </Button>
+          </SwitchToTestnetButton>
         </div>
       </header>}
       <OtherNetworks mode="mainnet" renderSnapshot={(view,now) => <PortfolioAnalytics snapshot={walletSnapshot(view,now)} message="Look up a fully priced X Layer wallet to inspect its allocation." />} />

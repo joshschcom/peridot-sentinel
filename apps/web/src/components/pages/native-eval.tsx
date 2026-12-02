@@ -18,12 +18,35 @@ import { Button, DefinitionRow, Mono, Notice } from "@/components/ui/core";
 import { IconAlert, IconArrowUpRight } from "@/components/ui/icons";
 import { explorerAddressUrl, explorerTxUrl, xLayerMainnet } from "@/lib/chains";
 import { OP_LABEL, Op, type OpId } from "@/lib/policy";
-import { EXECUTION_CHECKS, FORK_REHEARSAL_LABEL, NATIVE_EVAL_LABEL, type PeridotCircuit, REHEARSAL, TAPEOUT, type TapeoutConfig, encodeExecutionV1, encodeLendingV1 } from "@/lib/tapeout";
+import {
+  AAVE_CHECKS,
+  AAVE_OPS,
+  type CircuitKind,
+  EXECUTION_CHECKS,
+  FORK_REHEARSAL_LABEL,
+  NATIVE_EVAL_LABEL,
+  type PeridotCircuit,
+  REHEARSAL,
+  TAPEOUT,
+  type TapeoutConfig,
+  VAULT_CHECKS,
+  VAULT_OPS,
+  encodeAaveV1,
+  encodeExecutionV1,
+  encodeLendingV1,
+  encodeVaultV1,
+} from "@/lib/tapeout";
 import { evaluatePublished, readProcessorPresence } from "@/services/chain/mainnet-eval";
 import type { Address } from "@/services/types";
 
 const num = (value: bigint | number) => Number(value).toLocaleString("en-US");
-const KIND_LABEL = { MARKET: "Market policy", ACCOUNT: "Account policy", EXECUTION: "Execution policy (swap)" } as const;
+const KIND_LABEL: Record<CircuitKind, string> = {
+  MARKET: "Market policy",
+  ACCOUNT: "Account policy",
+  EXECUTION: "Execution policy (swap)",
+  VAULT: "Vault policy (Spark spUSDC)",
+  AAVE: "Lending policy (Aave V3)",
+};
 
 export function PeridotMainnetCircuits() {
   if (TAPEOUT.status !== "ok") {
@@ -44,11 +67,11 @@ export function PeridotMainnetCircuits() {
       </div>
       {/* The checks read these three phrases as written: the heading, the label and "Evidence, not enforcement". */}
       <p className="mt-1 max-w-2xl text-sm text-muted" data-testid="native-eval-scope">
-        {NATIVE_EVAL_LABEL} on the public <span className="inline-flex items-center gap-1 align-middle"><ProtocolIcon protocol="tapeout" size={18} label="" />TapeOut processor</span>, X Layer mainnet (chain 196). <span className="font-medium text-fg">Evidence, not enforcement</span>: it moves no funds and binds no account.
+        {NATIVE_EVAL_LABEL} on the public <span className="inline-flex items-center gap-1 align-middle"><ProtocolIcon protocol="tapeout" size={18} label="" />TapeOut processor</span>, X Layer mainnet (chain 196). <span className="font-medium text-fg">Evidence, not enforcement</span>: calling <Mono>eval</Mono> here moves no funds and authorises nothing.
       </p>
       <More label="What this means">
         <p>Once a circuit is published, your browser asks the processor to evaluate it for inputs you choose. No wallet, no transaction, no cost.</p>
-        <p>A native evaluation shows that a circuit exists on the processor and what it answers for a given input. It authorises nothing: no account or market on mainnet is bound to these circuits. Policies are enforced only inside the account and market contracts, which run on X Layer testnet today with a development reference processor.</p>
+        <p>A native evaluation shows that a circuit exists on TapeOut CPU #410 and what it answers for a given input. Calling eval here authorises nothing on its own: published circuits #4 (Uniswap V3 swap), #5 (Spark spUSDC vault), and #6 (Aave V3 USDC supply/withdraw) are bound inside closed founder-pilot contracts, while #2 and #3 remain published read-only lending circuits. Unrestricted public mainnet writes remain disabled; public interactive flows run on X Layer testnet (1952) with a development reference processor.</p>
         <p>
           IDs and publication receipts are read from <Mono>{config.file}</Mono> and nowhere else. Circuit IDs from a fork rehearsal are never looked up on mainnet.
         </p>
@@ -173,15 +196,23 @@ function describeContext(context: Record<string, unknown>): string {
 const LENDING_OPS: OpId[] = [Op.BORROW, Op.SUPPLY, Op.REDEEM, Op.REPAY, Op.TRANSFER, Op.EXIT_COLLATERAL, Op.ENTER_COLLATERAL];
 
 function PublishedCircuit({ circuit, id, receipt, processor }: { circuit: PeridotCircuit; id: bigint; receipt: `0x${string}`; processor: string }) {
-  const execution = circuit.schema === "sentinel-execution-swap-v1";
-  const [op, setOp] = useState<number>(Op.BORROW);
+  const [op, setOp] = useState<number>(
+    circuit.schema === "sentinel-vault-v1" ? 6 : circuit.schema === "sentinel-aave-v1" ? 9 : Op.BORROW,
+  );
   const [fresh, setFresh] = useState(true);
   const [cash, setCash] = useState(true);
   const [ltvText, setLtvText] = useState(circuit.kind === "ACCOUNT" ? "5500" : "6500");
   const [checks, setChecks] = useState(15);
-  const [lossText, setLossText] = useState("100");
+  const [lossText, setLossText] = useState(circuit.schema === "sentinel-aave-v1" ? "1" : "100");
   const whole = (text: string) => (/^\d{1,6}$/.test(text.trim()) ? Number(text.trim()) : Number.NaN);
-  const encoded = execution ? encodeExecutionV1({ checks, lossBps: whole(lossText) }) : encodeLendingV1({ op, oracleFresh: fresh, postLtvBps: whole(ltvText), cashOk: cash });
+  const encoded =
+    circuit.schema === "sentinel-execution-swap-v1"
+      ? encodeExecutionV1({ checks, lossBps: whole(lossText) })
+      : circuit.schema === "sentinel-vault-v1"
+        ? encodeVaultV1({ op, checks, slippageBps: whole(lossText) })
+        : circuit.schema === "sentinel-aave-v1"
+          ? encodeAaveV1({ op, checks, lossBps: whole(lossText) })
+          : encodeLendingV1({ op, oracleFresh: fresh, postLtvBps: whole(ltvText), cashOk: cash });
   const input = encoded.status === "ok" ? encoded.value : null;
   // The query key holds the input, so changing any input starts a new evaluation at a newly pinned block.
   const result = useQuery({
@@ -200,23 +231,23 @@ function PublishedCircuit({ circuit, id, receipt, processor }: { circuit: Perido
       {label}
     </label>
   );
+  const checkLabels =
+    circuit.schema === "sentinel-vault-v1"
+      ? VAULT_CHECKS
+      : circuit.schema === "sentinel-aave-v1"
+        ? AAVE_CHECKS
+        : EXECUTION_CHECKS;
+  const actionOptions =
+    circuit.schema === "sentinel-vault-v1"
+      ? VAULT_OPS
+      : circuit.schema === "sentinel-aave-v1"
+        ? AAVE_OPS
+        : null;
   return (
     <div className="mt-4 space-y-4" data-testid="native-eval" data-kind={circuit.kind}>
       <fieldset className="grid gap-x-5 gap-y-3 sm:grid-cols-2">
         <legend className="mb-2 text-[0.8125rem] font-medium text-muted">Scenario inputs</legend>
-        {execution ? (
-          <>
-            <label className="block text-sm">
-              Permitted loss against the oracle quote, in basis points (0 to 1023)
-              <input inputMode="numeric" value={lossText} onChange={(event) => setLossText(event.target.value)} className={field} data-testid="native-loss" />
-            </label>
-            <div>
-              {EXECUTION_CHECKS.map((label, bit) => (
-                <div key={label}>{check(label, (checks & (1 << bit)) !== 0, (value) => setChecks((current) => (value ? current | (1 << bit) : current & ~(1 << bit))), `native-check-${bit}`)}</div>
-              ))}
-            </div>
-          </>
-        ) : (
+        {circuit.schema === "lending-v1" ? (
           <>
             <label className="block text-sm">
               Loan-to-value after the operation, in basis points (6500 = 65%)
@@ -234,6 +265,36 @@ function PublishedCircuit({ circuit, id, receipt, processor }: { circuit: Perido
             </label>
             {check("Prices are fresh", fresh, setFresh, "native-fresh")}
             {check("The cash reserve stays intact", cash, setCash, "native-cash")}
+          </>
+        ) : (
+          <>
+            <div className="space-y-3">
+              {actionOptions ? (
+                <label className="block text-sm">
+                  Operation
+                  <select value={op} onChange={(event) => setOp(Number(event.target.value))} className={field} data-testid="native-op">
+                    {actionOptions.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ) : null}
+              <label className="block text-sm">
+                {circuit.schema === "sentinel-vault-v1"
+                  ? "Vault share slippage, in basis points (0 to 1023; policy max 100)"
+                  : circuit.schema === "sentinel-aave-v1"
+                    ? "Permitted loss, in basis points (0 to 1023; policy max 100)"
+                    : "Permitted loss against the oracle quote, in basis points (0 to 1023)"}
+                <input inputMode="numeric" value={lossText} onChange={(event) => setLossText(event.target.value)} className={field} data-testid="native-loss" />
+              </label>
+            </div>
+            <div>
+              {checkLabels.map((label, bit) => (
+                <div key={label}>{check(label, (checks & (1 << bit)) !== 0, (value) => setChecks((current) => (value ? current | (1 << bit) : current & ~(1 << bit))), `native-check-${bit}`)}</div>
+              ))}
+            </div>
           </>
         )}
       </fieldset>

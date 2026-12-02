@@ -2,9 +2,10 @@
 import { LiveMainnetEval } from "./live-eval";
 import { PeridotMainnetCircuits } from "./native-eval";
 import { MainnetPilotAvailability } from "@/components/domain/mainnet-pilot";
+import { SwitchToTestnetButton } from "@/components/shell/environment-switcher";
 import { PolicyIdentity, PolicyRules, capText } from "@/components/domain/policy-card";
 import { Fold, ROWS, Reading, StatusDot } from "@/components/domain/log-coverage";
-import { Button, DefinitionRow, ExampleTag, Mono } from "@/components/ui/core";
+import { DefinitionRow, ExampleTag, Mono } from "@/components/ui/core";
 import { IconArrowUpRight } from "@/components/ui/icons";
 import { useRegisteredPolicies, useTemplates } from "@/hooks/use-data";
 import { useEnvironment } from "@/hooks/use-environment";
@@ -23,7 +24,7 @@ const LAYOUT = [
 ];
 
 export function Circuits() {
-  const { isMainnet, setEnv } = useEnvironment();
+  const { isMainnet } = useEnvironment();
   const templates = useTemplates();
   const registered = useRegisteredPolicies();
   const fixture = services.policy.source === "fixture";
@@ -38,9 +39,9 @@ export function Circuits() {
             <h1 className="title">Circuits</h1>
             <p className="mt-2 max-w-2xl text-[0.9375rem] text-muted">Native TapeOut circuit verification and evaluation on X Layer Mainnet (chain 196). Read-only, no wallet needed.</p>
           </div>
-          <Button size="sm" variant="secondary" className="shrink-0 self-start sm:self-auto" onClick={() => setEnv("testnet")}>
+          <SwitchToTestnetButton size="sm" variant="secondary" className="shrink-0 self-start sm:self-auto">
             Switch to Testnet (1952)
-          </Button>
+          </SwitchToTestnetButton>
         </header>
 
         <PeridotMainnetCircuits />
@@ -156,7 +157,7 @@ export function Circuits() {
       {/* Evidence */}
       <section>
         <h2 className="section-title">Recorded evidence</h2>
-        <p className="mt-1 max-w-2xl text-sm text-muted">Each record names its environment. Only the public mainnet reads are publicly verifiable, and none of this is enforcement on a mainnet account.</p>
+        <p className="mt-1 max-w-2xl text-sm text-muted">Each record names its environment. Only the public mainnet reads and founder-pilot receipts are publicly verifiable; unrestricted public mainnet writes remain disabled.</p>
         <div className={`mt-4 ${ROWS}`}>
           <RecordedRead />
 

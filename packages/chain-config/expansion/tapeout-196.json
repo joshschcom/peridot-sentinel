@@ -100,9 +100,27 @@
       "netlistHash": "0x898674f49c1caa2e3196f31ce7afe18fa839d6260d5f75ebc4cd2248d266b30b",
       "publishedId": "4",
       "publicReceipt": "0xe7e5f02e699a2dcff8a4867b27fb6c2bd5e9e610aa2dbbe45f392fff69c86241"
+    },
+    {
+      "name": "Spark Vault Policy V1",
+      "schema": "sentinel-vault-v1",
+      "kind": "VAULT",
+      "gates": 66,
+      "netlistHash": "0x21afff026c30f62835dcd916c58562b56c9d9cf791e1737adda6bd91b503147c",
+      "publishedId": "5",
+      "publicReceipt": "0xd5f1ddec21f4ee9d21fc9ab4418df59434cbb832ab357275c5bf65cd3e30d54b"
+    },
+    {
+      "name": "Aave Lending Policy V1",
+      "schema": "sentinel-aave-v1",
+      "kind": "AAVE",
+      "gates": 58,
+      "netlistHash": "0x11a585c00a327f5ebf786c68e36b6fec92e972051f7537f5b5c1c5f1c0275b9f",
+      "publishedId": "6",
+      "publicReceipt": "0xa29454f1a4f60e7d6e2733d0d38b019aa3855fec49a357787946be821499ca94"
     }
   ],
-  "verifiedBlock": "77276046",
-  "verifiedBlockHash": "0x18da20eb682125eec3e7d51dec7f05014ea125da1ce21c188ca5c752365f8115",
+  "verifiedBlock": "77437547",
+  "verifiedBlockHash": "0x708da30f22e17b97d520a8240bb3d84cadae67379fd39194561c79abd98c4dab",
   "evidence": "evidence/session9-native/publication-196.json"
 }

@@ -40,6 +40,7 @@ const VAULT_RECEIPT_TYPES = [
   ["boundedRedeem", "Redeem Spark shares", "success"],
   ["vaultPolicySlippageReject", "Vault slippage limit enforced", "reverted"],
   ["vaultExcessBudgetReject", "Vault spending limit enforced", "reverted"],
+  ["postRevokeOperatorReject", "Revoked operator rejected", "reverted"],
 ] as const;
 
 interface PilotReceipt {
@@ -93,10 +94,14 @@ export function pilotReceiptLinks(value: unknown, venue: "uniswap" | "spark" = "
   });
 }
 export const PILOT_RECEIPTS = pilotReceiptLinks(RAW_CONFIG.mainnetPilot.json);
-export const AAVE_RECEIPTS = RAW_CONFIG.aaveReceipts.flatMap(receipt => {
-  const href = explorerTxUrl(196,receipt.hash);
-  return href ? [{...receipt,href,amounts:null}] : [];
+export const AAVE_RECEIPTS = RAW_CONFIG.aaveReceipts.flatMap((receipt) => {
+  const href = explorerTxUrl(196, receipt.hash);
+  const amounts = receipt.id === "model-selected-supply" ? "1.00 USDC" : receipt.id === "model-selected-withdraw" ? "0.50 USDC" : null;
+  return href ? [{ ...receipt, href, amounts }] : [];
 });
+export const AAVE_PILOT_VERIFIED =
+  AAVE_RECEIPTS.some(({ id }) => id === "model-selected-supply") &&
+  AAVE_RECEIPTS.some(({ id }) => id === "model-selected-withdraw");
 export const SPARK_RECEIPTS = pilotReceiptLinks(RAW_CONFIG.sparkPilot.json, "spark");
 export const SPARK_PILOT_VERIFIED = SPARK_RECEIPTS.some(({ id }) => id === "boundedDeposit") &&
   SPARK_RECEIPTS.some(({ id }) => id === "boundedRedeem");

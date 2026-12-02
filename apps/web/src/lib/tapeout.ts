@@ -7,9 +7,11 @@
  * public fabrication transaction). Until then it is shown as "Not yet published". IDs from a fork rehearsal must
  * never be written there, and nothing in this module ever falls back to one.
  *
- * What a native evaluation is: evidence that the circuit exists on the processor and computes a given answer for
- * given inputs. It is NOT enforcement. No account or market on mainnet is bound to these circuits; enforcement
- * happens in the account and market contract paths.
+ * What a native evaluation is: read-only evidence that the circuit exists on the processor and computes a given
+ * answer for given inputs. Calling eval here is NOT enforcement on its own: on X Layer mainnet (chain 196),
+ * published circuits #4 (Uniswap V3 swap), #5 (Spark spUSDC vault), and #6 (Aave V3 USDC supply/withdraw) are bound
+ * only inside closed founder-pilot contracts, while #2 and #3 remain published read-only lending circuits and
+ * unrestricted public mainnet writes remain disabled.
  */
 import { RAW_CONFIG } from "../generated/config.ts";
 import { RAW_EVIDENCE } from "../generated/evidence.ts";
@@ -32,10 +34,21 @@ const ADDRESS = /^0x[0-9a-fA-F]{40}$/;
 
 /* ---------- configuration ---------- */
 
-export type CircuitSchema = "lending-v1" | "sentinel-execution-swap-v1";
+export type CircuitKind = "MARKET" | "ACCOUNT" | "EXECUTION" | "VAULT" | "AAVE";
+export type CircuitSchema = "lending-v1" | "sentinel-execution-swap-v1" | "sentinel-vault-v1" | "sentinel-aave-v1";
+const SCHEMA_BY_KIND: Record<CircuitKind, CircuitSchema> = {
+  MARKET: "lending-v1",
+  ACCOUNT: "lending-v1",
+  EXECUTION: "sentinel-execution-swap-v1",
+  VAULT: "sentinel-vault-v1",
+  AAVE: "sentinel-aave-v1",
+};
+const VALID_KINDS = new Set<string>(Object.keys(SCHEMA_BY_KIND));
+const VALID_SCHEMAS = new Set<string>(Object.values(SCHEMA_BY_KIND));
+
 export interface PeridotCircuit {
   name: string;
-  kind: "MARKET" | "ACCOUNT" | "EXECUTION";
+  kind: CircuitKind;
   schema: CircuitSchema;
   gates: number;
   netlistHash: Hex;
@@ -77,10 +90,12 @@ export function parseTapeoutConfig(json: unknown, file: string): Maybe<TapeoutCo
     const entry = rec(item);
     const schema = entry?.schema;
     const kind = entry?.kind;
-    if (!entry || typeof entry.name !== "string" || typeof entry.netlistHash !== "string" || !HASH.test(entry.netlistHash) || typeof entry.gates !== "number" || (schema !== "lending-v1" && schema !== "sentinel-execution-swap-v1") || (kind !== "MARKET" && kind !== "ACCOUNT" && kind !== "EXECUTION")) return unavailable("The TapeOut circuit configuration has an entry this app does not understand");
+    if (!entry || typeof entry.name !== "string" || typeof entry.netlistHash !== "string" || !HASH.test(entry.netlistHash) || typeof entry.gates !== "number" || typeof schema !== "string" || typeof kind !== "string" || !VALID_SCHEMAS.has(schema) || !VALID_KINDS.has(kind)) return unavailable("The TapeOut circuit configuration has an entry this app does not understand");
     // The schema decides what the input bits mean, so a mismatch between kind and schema is refused, not guessed.
-    if ((schema === "sentinel-execution-swap-v1") !== (kind === "EXECUTION")) return unavailable(`The TapeOut circuit configuration pairs ${kind} with schema ${schema}`);
-    circuits.push({ name: entry.name, kind, schema, gates: entry.gates, netlistHash: entry.netlistHash.toLowerCase() as Hex, publication: publication(entry) });
+    const typedKind = kind as CircuitKind;
+    const typedSchema = schema as CircuitSchema;
+    if (SCHEMA_BY_KIND[typedKind] !== typedSchema) return unavailable(`The TapeOut circuit configuration pairs ${kind} with schema ${schema}`);
+    circuits.push({ name: entry.name, kind: typedKind, schema: typedSchema, gates: entry.gates, netlistHash: entry.netlistHash.toLowerCase() as Hex, publication: publication(entry) });
   }
   // Two circuits cannot share an ID on one processor: a duplicate is a configuration mistake, so neither is evaluated.
   const ids = circuits.flatMap((circuit) => (circuit.publication.state === "published" ? [circuit.publication.id.toString()] : []));
@@ -128,6 +143,52 @@ export function encodeExecutionV1(context: ExecutionContext): Maybe<Hex> {
   if (!isInt(context.checks, 15)) return unavailable("The checks must be a 4-bit value from 0 to 15");
   if (!isInt(context.lossBps, 0x3ff)) return unavailable("The permitted loss must be a whole number of basis points from 0 to 1023 (10 bits)");
   return ok(toHex3(EXECUTION_ACTION_SWAP | (context.checks << 4) | (context.lossBps << 8)));
+}
+
+/**
+ * sentinel-vault-v1 (NativeVaultPolicy.sol): wire 0–3 op (6 deposit, 7 redeem, 8 withdraw),
+ * 4–7 checks (all 4 required = 0x0f), 8–17 slippageBps (10 bits, policy max 100 bps), 18–19 reserved zero.
+ */
+export const VAULT_OPS = [
+  { value: 6, label: "Vault deposit (op 6)" },
+  { value: 7, label: "Vault redeem (op 7)" },
+  { value: 8, label: "Vault withdraw (op 8)" },
+  { value: 5, label: "Swap (op 5 — denied by vault policy)" },
+] as const;
+export const VAULT_CHECKS = ["Vault and asset verified", "Within the authorised budget", "Share preview is valid", "Balance is available"] as const;
+export interface VaultContext {
+  op: number;
+  checks: number;
+  slippageBps: number;
+}
+export function encodeVaultV1(context: VaultContext): Maybe<Hex> {
+  if (!isInt(context.op, 15)) return unavailable("The operation id must be an integer from 0 to 15");
+  if (!isInt(context.checks, 15)) return unavailable("The checks must be a 4-bit value from 0 to 15");
+  if (!isInt(context.slippageBps, 0x3ff)) return unavailable("The slippage must be a whole number of basis points from 0 to 1023 (10 bits)");
+  return ok(toHex3(context.op | (context.checks << 4) | (context.slippageBps << 8)));
+}
+
+/**
+ * sentinel-aave-v1 (NativeAavePolicy.sol): wire 0–3 op (9 supply, 10 withdraw; 11 borrow denied),
+ * 4–7 checks (all 4 required = 0x0f), 8–17 lossBps (10 bits, policy max 100 bps), 18–19 reserved zero.
+ */
+export const AAVE_OPS = [
+  { value: 9, label: "Aave supply (op 9)" },
+  { value: 10, label: "Aave withdraw (op 10)" },
+  { value: 11, label: "Aave borrow (op 11 — denied)" },
+  { value: 5, label: "Swap (op 5 — denied)" },
+] as const;
+export const AAVE_CHECKS = ["Pool and reserve verified", "Within the authorised budget", "Bounds check passed", "Balance is available"] as const;
+export interface AaveContext {
+  op: number;
+  checks: number;
+  lossBps: number;
+}
+export function encodeAaveV1(context: AaveContext): Maybe<Hex> {
+  if (!isInt(context.op, 15)) return unavailable("The operation id must be an integer from 0 to 15");
+  if (!isInt(context.checks, 15)) return unavailable("The checks must be a 4-bit value from 0 to 15");
+  if (!isInt(context.lossBps, 0x3ff)) return unavailable("The permitted loss must be a whole number of basis points from 0 to 1023 (10 bits)");
+  return ok(toHex3(context.op | (context.checks << 4) | (context.lossBps << 8)));
 }
 
 /** A policy circuit answers one byte: 01 allow, 00 deny. Anything else is not a decision and is never shown as one. */

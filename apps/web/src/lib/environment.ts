@@ -15,12 +15,13 @@ import { explorerAddressUrl, explorerTxUrl, xLayerMainnet } from "./chains.ts";
 import { type Maybe, ok, unavailable } from "./maybe.ts";
 import { OKX_NETWORKS } from "./okx-portfolio.ts";
 import { OKX_CHAIN_INDEXES, type OkxChainIndex, type OkxSwitches, enabledNetworks } from "./okx-switches.ts";
-import type { TapeoutConfig } from "./tapeout.ts";
+import type { CircuitKind, TapeoutConfig } from "./tapeout.ts";
 
 export { DEFAULT_ENVIRONMENT, ENVIRONMENT_STORAGE_KEY, parseAppEnvironment, resolveInitialEnvironment, type AppEnvironment } from "./network-selection.ts";
 import { type AppEnvironment, parseAppEnvironment } from "./network-selection.ts";
 
 export const LOCKED_ENVIRONMENT: AppEnvironment | null = parseAppEnvironment(process.env.NEXT_PUBLIC_PERIDOT_ENV_LOCK);
+export const TESTNET_APP_URL = process.env.NEXT_PUBLIC_TESTNET_APP_URL?.trim() || "https://peridot-sentinel-ubhj.vercel.app";
 
 /** Returns an environment-scoped localStorage key so mainnet (196) and testnet (1952) browser state never mix. */
 export function envStorageKey(env: AppEnvironment, key: string): string {
@@ -157,7 +158,7 @@ export interface MainnetNetworkReadStatus {
 
 export interface MainnetCircuitLink {
   name: string;
-  kind: "MARKET" | "ACCOUNT" | "EXECUTION";
+  kind: CircuitKind;
   gates: number;
   state: "published" | "unpublished" | "incomplete";
   id: string | null;
@@ -283,15 +284,15 @@ export function mainnetCapabilityMatrix(tapeout: Maybe<TapeoutConfig>, switches:
     ? "No TapeOut mainnet circuit configuration is bundled in this build."
     : summary.publishedCircuits === 0
       ? `Configured for TapeOut CPU 410 on chain 196 (${summary.totalCircuits} Peridot policy circuits). Awaiting public fabrication IDs in tapeout-196.json; processor bytecode and third-party circuit evaluation are live and wallet-free today.`
-      : `${summary.publishedCircuits} of ${summary.totalCircuits} Peridot policy circuits are published on TapeOut CPU 410 (chain 196) with verified receipts and wallet-free interactive evaluation.`;
+      : `${summary.publishedCircuits} of ${summary.totalCircuits} Peridot policy circuits (#2 Market, #3 Account, #4 Swap Execution, #5 Spark Vault, #6 Aave Lending) are published on TapeOut CPU 410 (chain 196) with verified receipts and wallet-free interactive evaluation.`;
   const pilot = summary.pilot;
   const pilotBadge = pilot
     ? pilot.deployedCount === pilot.contracts.length
-      ? `Restricted founder pilot · ${pilot.deployedCount}/${pilot.contracts.length} deployed`
+      ? "Executed · closed & reconciled"
       : "Restricted founder pilot · awaiting deployment"
     : "Restricted founder pilot";
   const pilotDetail = pilot
-    ? `${pilot.scope} Writes enabled in UI: ${String(pilot.writesEnabled)}; lending enabled: ${String(pilot.lendingEnabled)}. Third-party deposits and public mainnet accounts are NOT invited. Unaudited experimental software.`
+    ? `Founder-funded Uniswap V3 swap pilot (#4) is closed and 0-wei reconciled. ${pilot.scope} Writes enabled in UI: ${String(pilot.writesEnabled)}; lending enabled: ${String(pilot.lendingEnabled)}. Third-party deposits and public mainnet accounts are NOT invited. Unaudited experimental software.`
     : "Closed, founder-funded demonstration scope only. Third-party deposits and public mainnet accounts are NOT invited. Unaudited experimental software.";
 
   return [
@@ -318,7 +319,7 @@ export function mainnetCapabilityMatrix(tapeout: Maybe<TapeoutConfig>, switches:
     },
     {
       id: "tapeout-circuits",
-      title: "TapeOut native policy circuits (chain 196)",
+      title: "Published native TapeOut circuits (#2–#6, chain 196)",
       status: "live-readonly",
       badge: tapeoutBadge,
       detail: tapeoutDetail,
@@ -327,17 +328,45 @@ export function mainnetCapabilityMatrix(tapeout: Maybe<TapeoutConfig>, switches:
     },
     {
       id: "mainnet-swap-pilot",
-      title: "Sentinel mainnet swap pilot",
+      title: "Founder pilot: Uniswap V3 swap (circuit #4)",
       status: "restricted-pilot",
       badge: pilotBadge,
       detail: pilotDetail,
     },
     {
       id: "mainnet-writes",
-      title: "Public mainnet deposits, lending, strategies & Studio writes",
+      title: "Public owner-signed mainnet execution",
       status: "disabled",
-      badge: "Disabled · unverified",
-      detail: "All unverified mainnet write transactions (account creation, deposits, borrowing, strategy adoption, vaults, market creation, and MCP mainnet execution) are strictly disabled. Use X Layer Testnet (1952) for interactive flows.",
+      badge: "Disabled · awaiting review",
+      detail: "MainnetAccountFactory (EIP-1167 clones) is fork-verified, but all public mainnet write transactions (account creation, deposits, borrowing, strategy adoption, vaults, and market creation) remain strictly disabled until independent security review.",
+    },
+    {
+      id: "delegated-agent",
+      title: "Delegated agent execution",
+      status: "restricted-pilot",
+      badge: "Restricted · founder pilot only",
+      detail: "Bounded operator grants executed on X Layer mainnet only inside founder-owned pilot accounts (#4 Swap, #5 Spark, #6 Aave) and on X Layer testnet (1952) via Sentinel Connect MCP. Public mainnet delegated execution is disabled.",
+    },
+    {
+      id: "hosted-automation",
+      title: "Persistent hosted automation",
+      status: "disabled",
+      badge: "Testnet verified · Mainnet disabled",
+      detail: "Reconciled continuous automation runner (services/runner + services/automation-runner) is verified on X Layer Testnet (1952). Persistent hosted mainnet automation is disabled.",
+    },
+    {
+      id: "testnet-execution",
+      title: "Testnet reference-processor execution (chain 1952)",
+      status: "live-readonly",
+      badge: "Live on Testnet (1952)",
+      detail: "Interactive lending markets, Sentinel v1/v2 accounts, mock swap & vault venues, Studio market creation, and MCP Connect run on X Layer Testnet (1952) with test tokens and a development reference processor.",
+    },
+    {
+      id: "planned-capabilities",
+      title: "Planned functionality",
+      status: "disabled",
+      badge: "Planned",
+      detail: "Audited public mainnet accounts, Aave V3 borrowing/repayment adapters, managed yield vaults, liquidity positions, and hosted mainnet agent execution remain planned for future releases.",
     },
   ];
 }

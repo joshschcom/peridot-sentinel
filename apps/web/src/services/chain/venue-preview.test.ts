@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createPublicClient, custom } from "viem";
 import { RAW_CONFIG } from "../../generated/config.ts";
-import { PILOT_RECEIPTS, SPARK_PILOT_VERIFIED, SPARK_RECEIPTS, pilotReceiptLinks, readVenuePreview, recordedVenuePreview } from "./venue-preview.ts";
+import { AAVE_PILOT_VERIFIED, AAVE_RECEIPTS, PILOT_RECEIPTS, SPARK_PILOT_VERIFIED, SPARK_RECEIPTS, pilotReceiptLinks, readVenuePreview, recordedVenuePreview } from "./venue-preview.ts";
 
 test("release snapshots keep block, asset units and Spark deposit size together", () => {
   assert.deepEqual(recordedVenuePreview("spark"), { blockNumber: 76931173n, amount: "99.349568", symbol: "spUSDC", label: "Shares per 100 USDC" });
@@ -17,14 +17,17 @@ test("recorded swaps and independent protection receipts require a verified chai
   assert.deepEqual(pilotReceiptLinks(null), []);
 });
 
-test("Spark records the closed pilot deposit, partial redemption and both mined rejections", () => {
+test("Spark records the closed pilot deposit, partial redemption, both mined rejections and post-revoke rejection", () => {
   assert.equal(SPARK_PILOT_VERIFIED, true);
   assert.deepEqual(SPARK_RECEIPTS.map((receipt) => [receipt.id, receipt.blockNumber, receipt.amounts]), [
     ["boundedDeposit", 77358866, "1.00 USDC → 0.992993 spUSDC"],
     ["boundedRedeem", 77359004, "0.496496 spUSDC → 0.499999 USDC"],
     ["vaultPolicySlippageReject", 77359100, null],
     ["vaultExcessBudgetReject", 77359158, null],
+    ["postRevokeOperatorReject", 77365728, null],
   ]);
+  assert.equal(AAVE_PILOT_VERIFIED, true);
+  assert.equal(AAVE_RECEIPTS.length, 4);
   assert.equal(pilotReceiptLinks(RAW_CONFIG.sparkPilot.json, "uniswap").length, 0);
   assert.equal(pilotReceiptLinks(RAW_CONFIG.mainnetPilot.json, "spark").length, 0);
   const manifest = RAW_CONFIG.sparkPilot.json as { writesEnabled: boolean };

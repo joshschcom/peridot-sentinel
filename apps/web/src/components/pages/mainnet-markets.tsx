@@ -2,10 +2,10 @@
 import { useState, type ReactNode } from "react";
 import { AssetIcon, ProtocolIcon } from "@/components/marks";
 import { VenuePreview } from "@/components/domain/venue-preview";
-import { Button, cx } from "@/components/ui/core";
+import { SwitchToTestnetButton } from "@/components/shell/environment-switcher";
+import { cx } from "@/components/ui/core";
 import { IconArrowRight, IconArrowUpRight, IconChevronDown } from "@/components/ui/icons";
 import { Help } from "@/components/ui/tooltip";
-import { useEnvironment } from "@/hooks/use-environment";
 import { formatAmount, parseAmount } from "@/lib/amount";
 import { explorerAddressUrl } from "@/lib/chains";
 import { collateralLimit, liquidationThreshold, maxLtv, observation, projectedLtv, ratePercent, trailingShareChange } from "@/services/chain/market-metrics";
@@ -33,10 +33,15 @@ function Details({ label, children }: { label: string; children: ReactNode }) {
 }
 
 function TestnetAction({ view }: { view: "earn" | "borrow" }) {
-  const { setEnv } = useEnvironment();
-  return <Button variant={view === "earn" ? "secondary" : "primary"} onClick={() => setEnv("testnet")} data-testid="mainnet-area-switch-testnet">
-    {view === "earn" ? "Explore testnet markets" : "Borrow on testnet"} <IconArrowRight size={15} />
-  </Button>;
+  return (
+    <SwitchToTestnetButton
+      variant={view === "earn" ? "secondary" : "primary"}
+      lockedLabel={view === "earn" ? "Explore testnet markets (1952)" : "Borrow on testnet (1952)"}
+      testId="mainnet-area-switch-testnet"
+    >
+      {view === "earn" ? "Explore testnet markets" : "Borrow on testnet"} <IconArrowRight size={15} />
+    </SwitchToTestnetButton>
+  );
 }
 
 function CatalogueProduct({ venue, art }: { venue: "aave" | "spark"; art: ReactNode }) {
