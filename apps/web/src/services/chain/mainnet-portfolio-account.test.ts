@@ -16,7 +16,8 @@ function reader(overrides: Record<string,string> = {}) {
   const answers: Record<string,string> = {
     chain: "0xc4", [factory]: factoryCode, [implementation]: implementationCode, [account]: cloneCode,
     implementation, implementationCodeHash: identity.implementationRuntimeHash, accountOf: account, predictAccount: account,
-    lockedOwner: address(0xdead), owner, ...overrides,
+    lockedOwner: address(0xdead), owner,
+    betaAllowlistEnabled: "true", isBetaParticipant: "false", maxAccounts: "10", accountCount: "4", ...overrides,
   };
   const rpc = createPublicClient({ transport: custom({ async request({ method, params }) {
     requests.push(method);
@@ -26,7 +27,10 @@ function reader(overrides: Record<string,string> = {}) {
     if (method === "eth_getCode") return answers[getAddress(params[0])] ?? "0x";
     assert.equal(method, "eth_call");
     const { data, to } = params[0];
-    for (const [name,args] of [["implementation", ""], ["implementationCodeHash", ""], ["accountOf", "address"], ["predictAccount", "address"], ["owner", ""]] as const) {
+    for (const [name,args] of [
+      ["implementation", ""], ["implementationCodeHash", ""], ["accountOf", "address"], ["predictAccount", "address"], ["owner", ""],
+      ["betaAllowlistEnabled", ""], ["isBetaParticipant", "address"], ["maxAccounts", ""], ["accountCount", ""],
+    ] as const) {
       if (data.slice(0,10) !== toFunctionSelector(`${name}(${args})`)) continue;
       if (args) assert.equal(data.slice(10), owner.slice(2).padStart(64, "0"));
       const target = getAddress(to);
@@ -34,7 +38,12 @@ function reader(overrides: Record<string,string> = {}) {
       else assert.equal(target, factory);
       const key = name === "owner" && target === implementation ? "lockedOwner" : name;
       requests.push(key);
-      return encodeAbiParameters([{type:name === "implementationCodeHash" ? "bytes32" : "address"}], [answers[key] as Hex]);
+      const answer = answers[key];
+      assert.ok(answer !== undefined);
+      if (answer === "malformed") return "0x";
+      if (name === "betaAllowlistEnabled" || name === "isBetaParticipant") return encodeAbiParameters([{ type: "bool" }], [answer === "true"]);
+      if (name === "maxAccounts" || name === "accountCount") return encodeAbiParameters([{ type: "uint256" }], [BigInt(answer)]);
+      return encodeAbiParameters([{type:name === "implementationCodeHash" ? "bytes32" : "address"}], [answer as Hex]);
     }
     throw new Error("Unexpected function");
   } }, { retryCount: 0 }) });
@@ -52,15 +61,43 @@ test("unsigned proposal and predicted addresses never enable a wallet lookup", a
 test("registered clone and current owner are verified at one mainnet block", async () => {
   const { rpc, requests } = reader();
   assert.deepEqual(await readMainnetPortfolioAccount(rpc, owner, identity), { status: "found", owner, account, blockNumber: 291n });
+  assert.ok(!requests.includes("betaAllowlistEnabled"));
   const methods = new Set(requests.filter(method => method.startsWith("eth_")));
   assert.deepEqual(methods, new Set(["eth_chainId", "eth_blockNumber", "eth_getCode", "eth_call"]));
 });
 
-test("zero registration stays absent without using the predicted address", async () => {
+test("absent wallet outside the required allowlist sees capacity without a predicted account", async () => {
   const { rpc, requests } = reader({accountOf: zeroAddress});
-  assert.deepEqual(await readMainnetPortfolioAccount(rpc, owner, identity), { status: "absent", owner, blockNumber: 291n });
+  assert.deepEqual(await readMainnetPortfolioAccount(rpc, owner, identity), {
+    status: "absent", owner, blockNumber: 291n, beta: { access: "unlisted", accountCount: 4n, maxAccounts: 10n },
+  });
   assert.ok(!requests.includes("predictAccount"));
   assert.ok(!requests.includes("owner"));
+});
+
+test("reads allowlisted, open and exhausted admission at the same observed block", async () => {
+  for (const [enabled, participant, count, cap, access] of [
+    ["true", "true", 4n, 10n, "allowlisted"],
+    ["true", "true", 10n, 10n, "allowlisted"],
+    ["false", "false", 1n, 9007199254740993n, "public"],
+    ["false", "false", 0n, 0n, "public"],
+  ] as const) {
+    const { rpc } = reader({ accountOf: zeroAddress, betaAllowlistEnabled: enabled, isBetaParticipant: participant, accountCount: String(count), maxAccounts: String(cap) });
+    assert.deepEqual(await readMainnetPortfolioAccount(rpc, owner, identity), {
+      status: "absent", owner, blockNumber: 291n, beta: { access, accountCount: count, maxAccounts: cap },
+    });
+  }
+});
+
+test("inconsistent capacity or malformed admission responses cannot claim availability", async () => {
+  const overrides: Record<string, string>[] = [
+    { maxAccounts: "3" }, { maxAccounts: "malformed" }, { accountCount: "malformed" },
+    { isBetaParticipant: "malformed" }, { betaAllowlistEnabled: "malformed" },
+  ];
+  for (const override of overrides) {
+    const { rpc } = reader({ accountOf: zeroAddress, ...override });
+    await assert.rejects(readMainnetPortfolioAccount(rpc, owner, identity));
+  }
 });
 
 test("wrong chain, missing code, changed pins, non-clone or wrong owner cannot produce an account", async () => {

@@ -1,4 +1,4 @@
-import { getAddress, isAddress, isAddressEqual, keccak256, parseAbi, zeroAddress, type Address, type Hash, type PublicClient } from "viem";
+import { getAddress, isAddress, isAddressEqual, keccak256, maxUint256, parseAbi, zeroAddress, type Address, type Hash, type PublicClient } from "viem";
 
 /** Release-owned runtime identities, taken from a verified mainnet deployment. */
 export interface MainnetFactoryIdentity {
@@ -18,11 +18,21 @@ const factoryReads = parseAbi([
   "function implementationCodeHash() view returns (bytes32)",
   "function accountOf(address user) view returns (address)",
   "function predictAccount(address user) view returns (address)",
+  "function betaAllowlistEnabled() view returns (bool)",
+  "function isBetaParticipant(address user) view returns (bool)",
+  "function maxAccounts() view returns (uint256)",
+  "function accountCount() view returns (uint256)",
 ]);
 const ownerRead = parseAbi(["function owner() view returns (address)"]);
 const implementationOwner = "0x000000000000000000000000000000000000dead";
 
-type Lookup = { status: "unconfigured" } | { status: "absent"; owner: Address; blockNumber: bigint }
+type BetaAvailability = {
+  access: "public" | "allowlisted" | "unlisted";
+  accountCount: bigint;
+  maxAccounts: bigint;
+};
+
+type Lookup = { status: "unconfigured" } | { status: "absent"; owner: Address; blockNumber: bigint; beta: BetaAvailability }
   | { status: "found"; owner: Address; account: Address; blockNumber: bigint };
 
 /** Resolves the connected owner's minted clone. The prediction is checked only after accountOf returns a real account. */
@@ -54,7 +64,21 @@ export async function readMainnetPortfolioAccount(
       !isAddressEqual(lockedOwner, implementationOwner)) throw new Error("The factory implementation could not be verified.");
 
   const account = await rpc.readContract({ ...factory, functionName: "accountOf", args: [owner] });
-  if (isAddressEqual(account, zeroAddress)) return { status: "absent", owner, blockNumber };
+  if (isAddressEqual(account, zeroAddress)) {
+    const [allowlistEnabled, participant, maxAccounts, accountCount] = await Promise.all([
+      rpc.readContract({ ...factory, functionName: "betaAllowlistEnabled" }),
+      rpc.readContract({ ...factory, functionName: "isBetaParticipant", args: [owner] }),
+      rpc.readContract({ ...factory, functionName: "maxAccounts" }),
+      rpc.readContract({ ...factory, functionName: "accountCount" }),
+    ]);
+    if (typeof allowlistEnabled !== "boolean" || typeof participant !== "boolean" ||
+        typeof maxAccounts !== "bigint" || typeof accountCount !== "bigint" ||
+        accountCount < 0n || maxAccounts > maxUint256 || accountCount > maxAccounts) {
+      throw new Error("The factory’s beta availability could not be verified.");
+    }
+    const access = allowlistEnabled ? (participant ? "allowlisted" : "unlisted") : "public";
+    return { status: "absent", owner, blockNumber, beta: { access, accountCount, maxAccounts } };
+  }
   const [prediction, code] = await Promise.all([
     rpc.readContract({ ...factory, functionName: "predictAccount", args: [owner] }), rpc.getCode({ ...at, address: account }),
   ]);

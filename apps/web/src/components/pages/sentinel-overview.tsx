@@ -108,7 +108,18 @@ function MainnetAccountLookup({ owner }: { owner: `0x${string}` }) {
   if (APPROVED_MAINNET_USER_FACTORY) {
     if (query.isError) message = "The account lookup could not be verified.";
     else if (result?.status === "found") message = `Account ${result.account} belonged to your wallet at block ${result.blockNumber}.`;
-    else if (result?.status === "absent") message = `The factory had no account for your wallet at block ${result.blockNumber}.`;
+    else if (result?.status === "absent") {
+      const { access, accountCount, maxAccounts } = result.beta;
+      const accessMessage = {
+        public: "The factory’s allowlist requirement was off.",
+        allowlisted: "Your wallet was on the beta allowlist.",
+        unlisted: "Your wallet was outside the required beta allowlist.",
+      }[access];
+      const capacityMessage = accountCount === maxAccounts
+        ? `The factory had reached its ${maxAccounts}-account cap.`
+        : `${maxAccounts - accountCount} of ${maxAccounts} account slots were available.`;
+      message = `The factory had no account for your wallet at block ${result.blockNumber}. ${accessMessage} ${capacityMessage} Account creation and funding remain disabled in Sentinel.`;
+    }
     else message = "Checking your wallet’s account on X Layer mainnet…";
   }
   return <section aria-labelledby="mainnet-personal-account" data-testid="mainnet-user-account">
