@@ -37,6 +37,8 @@ export interface TxContext {
 
 export interface TxPlanStep {
   title: string;
+  /** Optional UI observer for a submitted hash while its receipt is pending. */
+  onBroadcast?: (hash: Hex) => void;
   /** Built lazily so a step can depend on earlier receipts. Return null to skip the step. */
   build: (context: TxContext) => Promise<TxCall | null>;
 }
@@ -136,6 +138,7 @@ export async function runPlan(plan: TxPlanStep[], successSummary: string, onStat
       if (!browserOnline()) return fail(index, { name: "BrowserOffline" });
       const hash = await writeContract(wagmiConfig, { ...simulation.request, gas } as never);
       hashes.push(hash);
+      try { plan[index]!.onBroadcast?.(hash); } catch { /* Continue tracking the receipt if its UI observer fails. */ }
       const receipt = await waitForTransactionReceipt(wagmiConfig, { hash, chainId: WRITE_CHAIN.id });
       receipts.push(receipt);
       if (receipt.status !== "success") return fail(index, { name: "TransactionReverted", message: `Transaction ${hash} was mined and reverted` });

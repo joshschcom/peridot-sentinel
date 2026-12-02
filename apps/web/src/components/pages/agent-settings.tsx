@@ -107,7 +107,7 @@ function AccountPermissions({owner}:{owner:Address}) {
     : [];
   return <>
     {services.account.source === "chain" && WRITE_CHAIN_ID === 1952 && <AgentPermissionsStatus owner={owner} />}
-    <ActiveStrategies compact />
+    <ActiveStrategies compact onAgentPage />
     <section id="account-stops" className="scroll-mt-24">
       <h3 className="font-semibold">Emergency stops</h3>
       <p className="mt-1 text-sm text-muted">Review and sign each account’s stop separately. A stop takes effect when the onchain transaction confirms.</p>
