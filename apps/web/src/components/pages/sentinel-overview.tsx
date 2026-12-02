@@ -2,6 +2,9 @@
 import { AssetIcon } from "@/components/marks";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
+import { getPublicClient } from "wagmi/actions";
+import { wagmiConfig } from "@/services/chain/wagmi";
+import { APPROVED_MAINNET_USER_FACTORY, readMainnetPortfolioAccount } from "@/services/chain/mainnet-portfolio-account";
 import { useOnline } from "@/hooks/use-online";
 import { readPortfolioBalances } from "@/services/chain/portfolio-balances";
 import { PortfolioDraftLink } from "@/components/portfolio/draft-link";
@@ -20,7 +23,7 @@ import { useChainTx } from "@/hooks/use-chain-tx";
 import { usePortfolioAccountDetails, useActivity, useMarket, useMarkets } from "@/hooks/use-data";
 import { useEnvironment } from "@/hooks/use-environment";
 import { MainnetPilotNotice } from "@/components/domain/mainnet-pilot";
-import { FAUCET_URL, WRITE_CHAIN_ID } from "@/lib/chains";
+import { FAUCET_URL, WRITE_CHAIN_ID, xLayerMainnet } from "@/lib/chains";
 import { services } from "@/services";
 import { createAccountPlan, withdrawPlan } from "@/services/chain/plans";
 import { useWallet, useWriteGate } from "@/hooks/use-wallet";
@@ -78,12 +81,38 @@ function MainnetPortfolio({ introduction }: { introduction: React.ReactNode }) {
         </div>
       </header>}
       <OtherNetworks mode="mainnet" renderSnapshot={(view,now) => <PortfolioAnalytics snapshot={walletSnapshot(view,now)} message="Look up a fully priced X Layer wallet to inspect its allocation." />} />
+      {services.wallet.source === "chain" && wallet.status === "connected" && wallet.chainId === xLayerMainnet.id && <MainnetAccountLookup key={wallet.address} owner={wallet.address} />}
       <div className="grid gap-4 lg:grid-cols-2">
         <OkxQuote />
         <MainnetPilotNotice />
       </div>
     </div>
   );
+}
+
+function MainnetAccountLookup({ owner }: { owner: `0x${string}` }) {
+  const query = useQuery({
+    queryKey: ["mainnet-user-account", xLayerMainnet.id, APPROVED_MAINNET_USER_FACTORY, owner],
+    enabled: Boolean(APPROVED_MAINNET_USER_FACTORY),
+    retry: false,
+    queryFn: async () => {
+      const client = getPublicClient(wagmiConfig, { chainId: xLayerMainnet.id });
+      if (!client) throw new Error("Mainnet reads are unavailable.");
+      return readMainnetPortfolioAccount(client, owner);
+    },
+  });
+  const result = query.data;
+  let message = "Account lookup awaits a verified mainnet factory deployment.";
+  if (APPROVED_MAINNET_USER_FACTORY) {
+    if (query.isError) message = "The account lookup could not be verified.";
+    else if (result?.status === "found") message = `Account ${result.account} belonged to your wallet at block ${result.blockNumber}.`;
+    else if (result?.status === "absent") message = `The factory had no account for your wallet at block ${result.blockNumber}.`;
+    else message = "Checking your wallet’s account on X Layer mainnet…";
+  }
+  return <section aria-labelledby="mainnet-personal-account" data-testid="mainnet-user-account">
+    <h2 id="mainnet-personal-account" className="section-title">Your Sentinel account</h2>
+    <p role="status" className="mt-2 text-sm text-muted [overflow-wrap:anywhere]">{message}</p>
+  </section>;
 }
 
 function TestnetPortfolio({ introduction }: { introduction: React.ReactNode }) {
