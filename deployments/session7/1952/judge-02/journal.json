@@ -1,0 +1,921 @@
+{
+  "schemaVersion": 1,
+  "chainId": 1952,
+  "campaign": "judge-02",
+  "profile": "public-testnet",
+  "actors": {
+    "deployer": "0x8C1741a53d5FB97D74C1d105b0fbFbb4740d5D67",
+    "owner": "0x8B6B7bd503B9e4A735EC0020A9A6CFc3Fc2D610f",
+    "operator": "0x2c7E78e47deBC84eFac28D336f98d54b4c1FCE88"
+  },
+  "steps": {
+    "fund-judge": {
+      "intent": {
+        "role": "deployer",
+        "account": "0x8C1741a53d5FB97D74C1d105b0fbFbb4740d5D67",
+        "to": "0x8B6B7bd503B9e4A735EC0020A9A6CFc3Fc2D610f",
+        "dataHash": "0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470",
+        "value": "6000000000000000",
+        "expected": "success"
+      },
+      "nonce": 125,
+      "gasLimit": "58000",
+      "gasPrice": "20000001",
+      "hash": "0x07233d810cda89cf5a5621ec41b4874f4be24dde5219e3cd1c9a51f53f1703ff",
+      "blockNumber": "47748088",
+      "blockHash": "0xe8d728c76113f2e91bec72224af84d9b8a991c6e0123105a2d4915b2014dd950",
+      "gasUsed": "21000",
+      "status": "success"
+    },
+    "fund-operator": {
+      "intent": {
+        "role": "deployer",
+        "account": "0x8C1741a53d5FB97D74C1d105b0fbFbb4740d5D67",
+        "to": "0x2c7E78e47deBC84eFac28D336f98d54b4c1FCE88",
+        "dataHash": "0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470",
+        "value": "100000000000000",
+        "expected": "success"
+      },
+      "nonce": 126,
+      "gasLimit": "58000",
+      "gasPrice": "20000001",
+      "hash": "0x9ee1cb569619dda19ef0edd88ca23ab5e3102b1434d11e4ab87306f2bfa3d8e0",
+      "blockNumber": "47748096",
+      "blockHash": "0x44346094f339e4b7c0b4341c0d3107adf1a398685f600dca6577721d14efc5c8",
+      "gasUsed": "21000",
+      "status": "success"
+    },
+    "initial-price-mCOL": {
+      "intent": {
+        "role": "deployer",
+        "account": "0x8C1741a53d5FB97D74C1d105b0fbFbb4740d5D67",
+        "to": "0x2257293155CF9a52590BA289E599F9Adf297ac57",
+        "dataHash": "0xd5bcb588bd0fcf0d0b166088d1c70d97f6911e7ca6c99478496ef0d99659505a",
+        "value": "0",
+        "expected": "success"
+      },
+      "nonce": 127,
+      "gasLimit": "69118",
+      "gasPrice": "20000001",
+      "hash": "0x5d32105a431c06e41bb7b830b72f78a43d90d8882abbd43bf80d54533ee9c9b1",
+      "blockNumber": "47748107",
+      "blockHash": "0x350660abd0b66ec1a723c4bc4d081c8889ece6f84072788914a69872cabd6f16",
+      "gasUsed": "28990",
+      "status": "success"
+    },
+    "initial-price-mUSD": {
+      "intent": {
+        "role": "deployer",
+        "account": "0x8C1741a53d5FB97D74C1d105b0fbFbb4740d5D67",
+        "to": "0x2257293155CF9a52590BA289E599F9Adf297ac57",
+        "dataHash": "0x054980181e47858baa1c28539fc6823df8702ec03c003bf44b15f49de36a9081",
+        "value": "0",
+        "expected": "success"
+      },
+      "nonce": 128,
+      "gasLimit": "69134",
+      "gasPrice": "20000001",
+      "hash": "0xac9b104d6c10133ce1723bb56b9bc59fa4abda6a2f85575f949a873bd0ee5a8a",
+      "blockNumber": "47748118",
+      "blockHash": "0x0bd9b6c5c45d8aa06df0996b2875fa0a2cd620b433c35e3845dd9f1307426fb0",
+      "gasUsed": "29002",
+      "status": "success"
+    },
+    "studio-circuit-A": {
+      "intent": {
+        "role": "owner",
+        "account": "0x8B6B7bd503B9e4A735EC0020A9A6CFc3Fc2D610f",
+        "to": "0x092B330B842388B1bC6adeaC5EAe39B3bef51701",
+        "dataHash": "0x5c8136cf4b5b72970457837fe83aedf2317c8ac908769b21348f42dde038f3c6",
+        "value": "0",
+        "expected": "success"
+      },
+      "nonce": 0,
+      "gasLimit": "588102",
+      "gasPrice": "20000001",
+      "hash": "0x8a4096fff961a5049cea1c5475f9bf41fd72f08b43c716f3ebaf42323458a3a5",
+      "blockNumber": "47748125",
+      "blockHash": "0xcd16b1c143f9e35403471348e2c1e83a56fc2dc00d4d080635d89243d6a60a1b",
+      "gasUsed": "414122",
+      "status": "success"
+    },
+    "studio-register-A": {
+      "intent": {
+        "role": "owner",
+        "account": "0x8B6B7bd503B9e4A735EC0020A9A6CFc3Fc2D610f",
+        "to": "0x681A4aEA609E9c85a88EC07Eb3B2cD5FcA5De9aC",
+        "dataHash": "0x7160f40a7fd0e33ce5f8604bc1075538f569c8e7a4446f7815d4d5a16c6d0d0f",
+        "value": "0",
+        "expected": "success"
+      },
+      "nonce": 1,
+      "gasLimit": "458636",
+      "gasPrice": "20000001",
+      "hash": "0xbebeb260c5364fc5495af274c6e850d39923ab9ccd34e16e435cb7325a78947b",
+      "blockNumber": "47748135",
+      "blockHash": "0x7118160a7a9fc15335e33ecab3f6850e49da951ae66b7249b87d8e1f6b03bd36",
+      "gasUsed": "317788",
+      "status": "success"
+    },
+    "studio-circuit-B": {
+      "intent": {
+        "role": "owner",
+        "account": "0x8B6B7bd503B9e4A735EC0020A9A6CFc3Fc2D610f",
+        "to": "0x092B330B842388B1bC6adeaC5EAe39B3bef51701",
+        "dataHash": "0x859670f8d5aeaf807b317fbe687bf8d9ad55a7908c2b0770d694edd87a2ef549",
+        "value": "0",
+        "expected": "success"
+      },
+      "nonce": 2,
+      "gasLimit": "590362",
+      "gasPrice": "20000001",
+      "hash": "0x1e53c4c06366332626d3cea4596b5a082ef7458835ed5e1414ff454204a1202c",
+      "blockNumber": "47748144",
+      "blockHash": "0xd3b9945c4e6eab83d6c74122be3fc17cb547b72b9bf6e4fc7cf22d7c4a069840",
+      "gasUsed": "415804",
+      "status": "success"
+    },
+    "studio-register-B": {
+      "intent": {
+        "role": "owner",
+        "account": "0x8B6B7bd503B9e4A735EC0020A9A6CFc3Fc2D610f",
+        "to": "0x681A4aEA609E9c85a88EC07Eb3B2cD5FcA5De9aC",
+        "dataHash": "0x109015a0e1b4a4acb4feee85834c52eef2e0e7a94f3f2b512ad122e988f2c4d2",
+        "value": "0",
+        "expected": "success"
+      },
+      "nonce": 3,
+      "gasLimit": "459983",
+      "gasPrice": "20000001",
+      "hash": "0xaad7122c9534819560cf5d860a702791a732902e84b800ddcff5c3a1b59814fc",
+      "blockNumber": "47748153",
+      "blockHash": "0x19a05eb14643b60560c9f8b984c07632ef4761ad0192569e145587aaef7e4f1b",
+      "gasUsed": "318790",
+      "status": "success"
+    },
+    "account-circuit": {
+      "intent": {
+        "role": "deployer",
+        "account": "0x8C1741a53d5FB97D74C1d105b0fbFbb4740d5D67",
+        "to": "0x092B330B842388B1bC6adeaC5EAe39B3bef51701",
+        "dataHash": "0xd8e9265f52f6bce202f1abc5ac4a2f50f8e28f709232771904bbbd225743a78d",
+        "value": "0",
+        "expected": "success"
+      },
+      "nonce": 129,
+      "gasLimit": "798686",
+      "gasPrice": "20000001",
+      "hash": "0xe89356affe727312b9d7fce067b16bc547063621d88dd62b7932947e1cfd2b8e",
+      "blockNumber": "47748161",
+      "blockHash": "0x0cef67bb93894669240fda46575b7bb479ea6429ef1577c5e23904520f0486c6",
+      "gasUsed": "570816",
+      "status": "success"
+    },
+    "register-account": {
+      "intent": {
+        "role": "deployer",
+        "account": "0x8C1741a53d5FB97D74C1d105b0fbFbb4740d5D67",
+        "to": "0x681A4aEA609E9c85a88EC07Eb3B2cD5FcA5De9aC",
+        "dataHash": "0x47973ef9c086c4f9de16027e32d887d3aa1c5e18b25d2533fa09058fc4e5951e",
+        "value": "0",
+        "expected": "success"
+      },
+      "nonce": 130,
+      "gasLimit": "443490",
+      "gasPrice": "20000001",
+      "hash": "0x3c2809633c5309ad664453594315dcfea9f9fc11d3790d0f725d4f0fcb3ab812",
+      "blockNumber": "47748170",
+      "blockHash": "0x28b589b3f33c2152400ae0752ffe7960f3c09f6afcce86cd7aaac1f2a668921d",
+      "gasUsed": "306517",
+      "status": "success"
+    },
+    "studio-create-A": {
+      "intent": {
+        "role": "owner",
+        "account": "0x8B6B7bd503B9e4A735EC0020A9A6CFc3Fc2D610f",
+        "to": "0xEB32e6bA03D8B92d6bB0d5283A59263a50674BC0",
+        "dataHash": "0x8098c8f6967b9de0fc0fe1e0bd3411bd52f2b4bfe5e1bdcbd8d51ca4920d0c21",
+        "value": "0",
+        "expected": "success"
+      },
+      "nonce": 4,
+      "gasLimit": "4215783",
+      "gasPrice": "20000001",
+      "hash": "0xad334eba18fa5ddf8d008bdb710b20a0110bf120e54532105fc562cb65e96b32",
+      "blockNumber": "47748178",
+      "blockHash": "0x3f13c248706586ff689930b33c496af9170faa7dec5fde2f603e43c13c86463c",
+      "gasUsed": "3113460",
+      "status": "success"
+    },
+    "liquidity-A": {
+      "intent": {
+        "role": "owner",
+        "account": "0x8B6B7bd503B9e4A735EC0020A9A6CFc3Fc2D610f",
+        "to": "0x0D5042F66e5D3Cb3CF3ce708F82208707e2B0dd9",
+        "dataHash": "0xdfabbd8997aac94a7d951c641768f6d5361e882571df3b98c7796496feeb428b",
+        "value": "0",
+        "expected": "success"
+      },
+      "nonce": 5,
+      "gasLimit": "98474",
+      "gasPrice": "20000001",
+      "hash": "0x8f5ea75746797424c71b4366eeaa547b1327c205a36b87c34ba1a2b88d85c6b0",
+      "blockNumber": "47748187",
+      "blockHash": "0xba0b24b52c7958ec5e4f390f266e7a82d06a2f5c0a0f90f3d72dba7e92f90811",
+      "gasUsed": "50963",
+      "status": "success"
+    },
+    "approve-A": {
+      "intent": {
+        "role": "owner",
+        "account": "0x8B6B7bd503B9e4A735EC0020A9A6CFc3Fc2D610f",
+        "to": "0x0D5042F66e5D3Cb3CF3ce708F82208707e2B0dd9",
+        "dataHash": "0x6eac9a899fcb3f8b75a5505743e50947ba6051dd29ce65ac6ca320fe764bff3a",
+        "value": "0",
+        "expected": "success"
+      },
+      "nonce": 6,
+      "gasLimit": "91744",
+      "gasPrice": "20000001",
+      "hash": "0x9bf55b8b343d610ac7ddff4a8afe059c1ecd060b4147610bbc07d194e2dbfda6",
+      "blockNumber": "47748196",
+      "blockHash": "0x42297a657acfec655d64742d0cf7f600a03cf5ff8eb8a813ef735f7b4d6bd8ec",
+      "gasUsed": "45926",
+      "status": "success"
+    },
+    "seed-A": {
+      "intent": {
+        "role": "owner",
+        "account": "0x8B6B7bd503B9e4A735EC0020A9A6CFc3Fc2D610f",
+        "to": "0x5B6c03a7E5d63158630DE4c87A297e163C2B5840",
+        "dataHash": "0xa34297ee25f02969e36f719a288f4d5dddb4e2c98e0d911aa9eb57e90a1de634",
+        "value": "0",
+        "expected": "success"
+      },
+      "nonce": 7,
+      "gasLimit": "481936",
+      "gasPrice": "20000001",
+      "hash": "0x37e0389865f462838581496daea5bd04531bcf5f89eba30fbfd18f910ee14fa3",
+      "blockNumber": "47748204",
+      "blockHash": "0xe26d928c81b6f35e713f757ce010c43290c7986b36f4953a0e435ba0192b110e",
+      "gasUsed": "318956",
+      "status": "success"
+    },
+    "activate-A": {
+      "intent": {
+        "role": "owner",
+        "account": "0x8B6B7bd503B9e4A735EC0020A9A6CFc3Fc2D610f",
+        "to": "0xeE44B7B829cd6FA02949EF8f00059ABd8688b577",
+        "dataHash": "0x9ef182407859a0d69d767743771a7b2baed48ff5135788fe3c1e15d4fa792406",
+        "value": "0",
+        "expected": "success"
+      },
+      "nonce": 8,
+      "gasLimit": "156400",
+      "gasPrice": "20000001",
+      "hash": "0xe8d3f8b1935c44b72094328768b14d4c0a6d76030a800aabd41fccbf52d0d8c0",
+      "blockNumber": "47748212",
+      "blockHash": "0x801f5d670cf96c212229ebad567823306a28912a2f1cd50bbc7f7f9479e06db6",
+      "gasUsed": "93845",
+      "status": "success"
+    },
+    "create-v1-A": {
+      "intent": {
+        "role": "owner",
+        "account": "0x8B6B7bd503B9e4A735EC0020A9A6CFc3Fc2D610f",
+        "to": "0x37157221a5fA97d3f3EC1AA2375032d578Db182f",
+        "dataHash": "0x74adba74a9b33ad1d29f275a306c655fa2113beb2d2bf00151ee67816768cf96",
+        "value": "0",
+        "expected": "success"
+      },
+      "nonce": 9,
+      "gasLimit": "2325528",
+      "gasPrice": "20000001",
+      "hash": "0x4753492d3cef8aed233bcf20d45059f24aee5078e1eb19647003ddb851cb0091",
+      "blockNumber": "47748219",
+      "blockHash": "0xb6a38c75582202eed4173a5c9fe59843f5c2fcad851d210a11577349fe9913c4",
+      "gasUsed": "1706932",
+      "status": "success"
+    },
+    "collateral-A": {
+      "intent": {
+        "role": "owner",
+        "account": "0x8B6B7bd503B9e4A735EC0020A9A6CFc3Fc2D610f",
+        "to": "0xe1dA369f92596c3c10c353E200c05343C9F19c92",
+        "dataHash": "0x00fb8a8148cd96b9b8bb31a6e89c8172cfc51771992e249632827583dfabb2a3",
+        "value": "0",
+        "expected": "success"
+      },
+      "nonce": 10,
+      "gasLimit": "98554",
+      "gasPrice": "20000001",
+      "hash": "0x6509c2c10b4499b4957c8fee38c0fed93762d2b4c1d9cd9f065a55809439b644",
+      "blockNumber": "47748229",
+      "blockHash": "0x177fb943985d58a708d7008ba778206f05266f4b187a7dc6162d3d647424b5b0",
+      "gasUsed": "51023",
+      "status": "success"
+    },
+    "enter-A": {
+      "intent": {
+        "role": "owner",
+        "account": "0x8B6B7bd503B9e4A735EC0020A9A6CFc3Fc2D610f",
+        "to": "0x2422427710ab92AeB84ade2E61DAfe0a12374B5d",
+        "dataHash": "0x486a0eafbd99e69978929172de5b0a0e9665981533601bf18db1ee0c33e6e7ff",
+        "value": "0",
+        "expected": "success"
+      },
+      "nonce": 11,
+      "gasLimit": "98598",
+      "gasPrice": "20000001",
+      "hash": "0x2c8842a4efc9ea7c51bcfceb6fa437a7b76558f3b14c42956e8d3e86a7bb7bf1",
+      "blockNumber": "47748237",
+      "blockHash": "0xd358d5162ebf7630ca027a31bb49326867cb1dda2812a6f720fe4179486bf04b",
+      "gasUsed": "51056",
+      "status": "success"
+    },
+    "supply-A": {
+      "intent": {
+        "role": "owner",
+        "account": "0x8B6B7bd503B9e4A735EC0020A9A6CFc3Fc2D610f",
+        "to": "0x2422427710ab92AeB84ade2E61DAfe0a12374B5d",
+        "dataHash": "0x8151434870ca7307bbc5f259c4e49d936f5d4ca42451414c4e8c9604300951a0",
+        "value": "0",
+        "expected": "success"
+      },
+      "nonce": 12,
+      "gasLimit": "678478",
+      "gasPrice": "20000001",
+      "hash": "0x870c41024516dba70d8fb9cc2764edab944ac5aaaa8247807c6cce988a58d26a",
+      "blockNumber": "47748245",
+      "blockHash": "0x4b9ca333649114b01bd4677f73ba1479cc0d3781af2c32753ade04477ead121c",
+      "gasUsed": "453571",
+      "status": "success"
+    },
+    "studio-create-B": {
+      "intent": {
+        "role": "owner",
+        "account": "0x8B6B7bd503B9e4A735EC0020A9A6CFc3Fc2D610f",
+        "to": "0xEB32e6bA03D8B92d6bB0d5283A59263a50674BC0",
+        "dataHash": "0xd202f86d242b6786123841b4549e21e7b24b4d0f134e8aa573e9dcbb3f55d136",
+        "value": "0",
+        "expected": "success"
+      },
+      "nonce": 13,
+      "gasLimit": "4215767",
+      "gasPrice": "20000001",
+      "hash": "0xf7d95b5f696e1a25a80c3abd84504663f077c3cb4be77cb8ffe93759e9ca5e7f",
+      "blockNumber": "47748252",
+      "blockHash": "0xd46b88091fc3b6cd9a9bdef3517671b9dd4f40cba12f7832b25103417d044a3d",
+      "gasUsed": "3113448",
+      "status": "success"
+    },
+    "liquidity-B": {
+      "intent": {
+        "role": "owner",
+        "account": "0x8B6B7bd503B9e4A735EC0020A9A6CFc3Fc2D610f",
+        "to": "0x0D5042F66e5D3Cb3CF3ce708F82208707e2B0dd9",
+        "dataHash": "0xdfabbd8997aac94a7d951c641768f6d5361e882571df3b98c7796496feeb428b",
+        "value": "0",
+        "expected": "success"
+      },
+      "nonce": 14,
+      "gasLimit": "98474",
+      "gasPrice": "20000001",
+      "hash": "0xa58b3a5b8c9c29713cf68fdec89c667fb0af7b7acef233f232a09859391a5eb8",
+      "blockNumber": "47748260",
+      "blockHash": "0xddeebff8d9ebeb2be033e9ec256b99c0d41c3278a33dfb6e58e94ee48654a964",
+      "gasUsed": "50963",
+      "status": "success"
+    },
+    "approve-B": {
+      "intent": {
+        "role": "owner",
+        "account": "0x8B6B7bd503B9e4A735EC0020A9A6CFc3Fc2D610f",
+        "to": "0x0D5042F66e5D3Cb3CF3ce708F82208707e2B0dd9",
+        "dataHash": "0x73cf93babc055addd8ab6acaed475a62a4ff3006591a5a5e34f34ca31d9296bc",
+        "value": "0",
+        "expected": "success"
+      },
+      "nonce": 15,
+      "gasLimit": "91744",
+      "gasPrice": "20000001",
+      "hash": "0xeec99518ebe5b5d924a66f7ab88e55a363c027a8a28691a3e2883a2e3b150c0b",
+      "blockNumber": "47748269",
+      "blockHash": "0xbc20343c8b5fce17b05e396e64d8b099479f7c059a5eb8464c20c98263b8acca",
+      "gasUsed": "45926",
+      "status": "success"
+    },
+    "seed-B": {
+      "intent": {
+        "role": "owner",
+        "account": "0x8B6B7bd503B9e4A735EC0020A9A6CFc3Fc2D610f",
+        "to": "0x2cEa143E04364AB625373358cDe89f3023bFfFd4",
+        "dataHash": "0xa34297ee25f02969e36f719a288f4d5dddb4e2c98e0d911aa9eb57e90a1de634",
+        "value": "0",
+        "expected": "success"
+      },
+      "nonce": 16,
+      "gasLimit": "483135",
+      "gasPrice": "20000001",
+      "hash": "0x3392d13d589127546f64fab062985e982247c0c9b800603d0bbbe36ce46dca04",
+      "blockNumber": "47748275",
+      "blockHash": "0xe7432aceadf701c3f32b7f0bbaa35be32854f36f0cc0e007e509c9e5dbb3fac7",
+      "gasUsed": "319841",
+      "status": "success"
+    },
+    "activate-B": {
+      "intent": {
+        "role": "owner",
+        "account": "0x8B6B7bd503B9e4A735EC0020A9A6CFc3Fc2D610f",
+        "to": "0x2460E3Dc9720D2E87BCd1C9AE2FB1d6604A6e37D",
+        "dataHash": "0x9ef182407859a0d69d767743771a7b2baed48ff5135788fe3c1e15d4fa792406",
+        "value": "0",
+        "expected": "success"
+      },
+      "nonce": 17,
+      "gasLimit": "156400",
+      "gasPrice": "20000001",
+      "hash": "0x04e3444583dd498b052a88a06349af814f722326b370d80db2ceadf9efa2be5e",
+      "blockNumber": "47748283",
+      "blockHash": "0xe37ec7a074b733a6ffa8237a67f4b9ec8121c9bd6057d26f6ee24b680e59ae38",
+      "gasUsed": "93845",
+      "status": "success"
+    },
+    "create-v1-B": {
+      "intent": {
+        "role": "owner",
+        "account": "0x8B6B7bd503B9e4A735EC0020A9A6CFc3Fc2D610f",
+        "to": "0x37157221a5fA97d3f3EC1AA2375032d578Db182f",
+        "dataHash": "0x88810d3965c3ad9c8b325a267e1a7075a3eea4abee7d81f777c64598a9cc35c7",
+        "value": "0",
+        "expected": "success"
+      },
+      "nonce": 18,
+      "gasLimit": "2325544",
+      "gasPrice": "20000001",
+      "hash": "0xcd3cfefdbdf6df428927b0c9a56ac9363f7de44f1f0778e985bdedc401af881d",
+      "blockNumber": "47748290",
+      "blockHash": "0xbc52a1333df00f30197e02b1908d6351a0dfef504feb7f62261adcdaafdcc2e0",
+      "gasUsed": "1706944",
+      "status": "success"
+    },
+    "collateral-B": {
+      "intent": {
+        "role": "owner",
+        "account": "0x8B6B7bd503B9e4A735EC0020A9A6CFc3Fc2D610f",
+        "to": "0xe1dA369f92596c3c10c353E200c05343C9F19c92",
+        "dataHash": "0x6ed23c72539a002544310a0bcf3dd3cf392ee4feb5630aeda5df725902299496",
+        "value": "0",
+        "expected": "success"
+      },
+      "nonce": 19,
+      "gasLimit": "98554",
+      "gasPrice": "20000001",
+      "hash": "0xfe85d7390846758dd03ae5fb4e5caf72249a2b168b345fa73113abc32f329f61",
+      "blockNumber": "47748298",
+      "blockHash": "0x994383efc8e0926c0fb6669f5dc5f69a3535b3f8dc176e66362446456d00f40b",
+      "gasUsed": "51023",
+      "status": "success"
+    },
+    "enter-B": {
+      "intent": {
+        "role": "owner",
+        "account": "0x8B6B7bd503B9e4A735EC0020A9A6CFc3Fc2D610f",
+        "to": "0x7e025C32302Db81bD067a6789585aC8D6723cF34",
+        "dataHash": "0x486a0eafbd99e69978929172de5b0a0e9665981533601bf18db1ee0c33e6e7ff",
+        "value": "0",
+        "expected": "success"
+      },
+      "nonce": 20,
+      "gasLimit": "98598",
+      "gasPrice": "20000001",
+      "hash": "0xaf7dc23c9d383077af621f92eb6a74e0d7cf23daf51734bc0bbfea6b229ac766",
+      "blockNumber": "47748306",
+      "blockHash": "0x5156892f02f685cbfe3ba6a245986ce1a664bd73065a57c81f335c38715cb901",
+      "gasUsed": "51056",
+      "status": "success"
+    },
+    "supply-B": {
+      "intent": {
+        "role": "owner",
+        "account": "0x8B6B7bd503B9e4A735EC0020A9A6CFc3Fc2D610f",
+        "to": "0x7e025C32302Db81bD067a6789585aC8D6723cF34",
+        "dataHash": "0x8151434870ca7307bbc5f259c4e49d936f5d4ca42451414c4e8c9604300951a0",
+        "value": "0",
+        "expected": "success"
+      },
+      "nonce": 21,
+      "gasLimit": "679675",
+      "gasPrice": "20000001",
+      "hash": "0x588f6a69014f1fbe115e3f9fe3913234015c2647d32a239e9b5a696c43272f52",
+      "blockNumber": "47748313",
+      "blockHash": "0x0bcfea5afc2bccaeb844fcc8a12f95c5b3a68f72e8b5b52c44b3cdbd25c9e58f",
+      "gasUsed": "454456",
+      "status": "success"
+    },
+    "borrow-A": {
+      "intent": {
+        "role": "owner",
+        "account": "0x8B6B7bd503B9e4A735EC0020A9A6CFc3Fc2D610f",
+        "to": "0x2422427710ab92AeB84ade2E61DAfe0a12374B5d",
+        "dataHash": "0xbbc828e3b09a83755a91f44743e5c618e32f2ae4a944802132c8e6f6449119d5",
+        "value": "0",
+        "expected": "success"
+      },
+      "nonce": 22,
+      "gasLimit": "753408",
+      "gasPrice": "20000001",
+      "hash": "0x7503dc2983bb54432ee4c2696827db3203ab633b634df934a7a34198e5c482b4",
+      "blockNumber": "47748323",
+      "blockHash": "0xa2d218644e169a62be24f2b48340c18b71de5a9743cf751201a1255df456086b",
+      "gasUsed": "528979",
+      "status": "success"
+    },
+    "trigger": {
+      "intent": {
+        "role": "owner",
+        "account": "0x8B6B7bd503B9e4A735EC0020A9A6CFc3Fc2D610f",
+        "to": "0x2422427710ab92AeB84ade2E61DAfe0a12374B5d",
+        "dataHash": "0x363fb644629de46a4bbd4468a28667c223a3999e6beebde91c9ddc0c9e09b23a",
+        "value": "0",
+        "expected": "success"
+      },
+      "nonce": 23,
+      "gasLimit": "90166",
+      "gasPrice": "20000001",
+      "hash": "0xabb6afea763b1fba44ff35cf105c3c65e9279bbcc59e4d02fdf225e7aa552774",
+      "blockNumber": "47748331",
+      "blockHash": "0x2bd878f63eb8b6b338980ecb1be7eaf2ba90d456168270113db4a91576c0e560",
+      "gasUsed": "44745",
+      "status": "success"
+    },
+    "repay-only": {
+      "intent": {
+        "role": "owner",
+        "account": "0x8B6B7bd503B9e4A735EC0020A9A6CFc3Fc2D610f",
+        "to": "0x2422427710ab92AeB84ade2E61DAfe0a12374B5d",
+        "dataHash": "0x32993768080efaea3478a678cb25d30efa15924d582a860fbdb117dea3b2d087",
+        "value": "0",
+        "expected": "success"
+      },
+      "nonce": 24,
+      "gasLimit": "153058",
+      "gasPrice": "20000001",
+      "hash": "0xa38111f85ce3751b9fcb974027c8c05b9ebe7a410f926fde3743c244d13c5a8f",
+      "blockNumber": "47748340",
+      "blockHash": "0x77183f27e7b580f0ae1324adfc465585754e366210d7c0183ccef56cace80c22",
+      "gasUsed": "91348",
+      "status": "success"
+    },
+    "deploy-mockWokb": {
+      "intent": {
+        "role": "deployer",
+        "account": "0x8C1741a53d5FB97D74C1d105b0fbFbb4740d5D67",
+        "to": null,
+        "dataHash": "0xeeb04229456af636669b9877cba99664deea10dcdd102929cbc1aec48771135d",
+        "value": "0",
+        "expected": "success"
+      },
+      "nonce": 131,
+      "gasLimit": "714136",
+      "gasPrice": "20000001",
+      "hash": "0x11e64d41d7b0a93f1df64b9718a9e6523f3052dbe7116f58c724ad978caa3b1d",
+      "blockNumber": "47748347",
+      "blockHash": "0x8d8c1a443e54a7f22991912e0055072a07de65af99cd06a17ee32987fa84ff28",
+      "gasUsed": "507904",
+      "status": "success"
+    },
+    "deploy-mockUsdc": {
+      "intent": {
+        "role": "deployer",
+        "account": "0x8C1741a53d5FB97D74C1d105b0fbFbb4740d5D67",
+        "to": null,
+        "dataHash": "0x38b430cd0463c168e44cc1fed1b72b17b44861771cc062b84b6bb4fd10bb5592",
+        "value": "0",
+        "expected": "success"
+      },
+      "nonce": 132,
+      "gasLimit": "714136",
+      "gasPrice": "20000001",
+      "hash": "0x878d0fbef352fd56cc6136c5202e83efa4ab5d416a962ddb5057992519346412",
+      "blockNumber": "47748355",
+      "blockHash": "0x63053627b1f37c4278c44c3f730ef2b286bdcf49e0f8c9c390341a90ad3f1dec",
+      "gasUsed": "507904",
+      "status": "success"
+    },
+    "deploy-mockOracle": {
+      "intent": {
+        "role": "deployer",
+        "account": "0x8C1741a53d5FB97D74C1d105b0fbFbb4740d5D67",
+        "to": null,
+        "dataHash": "0x8fcecf250157bdb6a6ae1a2f0d19c0372bf1e36f79ff9c2c204298f6dda8c24d",
+        "value": "0",
+        "expected": "success"
+      },
+      "nonce": 133,
+      "gasLimit": "342427",
+      "gasPrice": "20000001",
+      "hash": "0x5a8cc11eca840bdb99170b8bfaf20edaf52e692df0a616e78f8ecdd5b6150ed2",
+      "blockNumber": "47748364",
+      "blockHash": "0x3b0de566e5646ae76cc8db04c5e7f8bed4bb235e676aecd48aecc029dacdd482",
+      "gasUsed": "231317",
+      "status": "success"
+    },
+    "initial-price-jWOKB": {
+      "intent": {
+        "role": "deployer",
+        "account": "0x8C1741a53d5FB97D74C1d105b0fbFbb4740d5D67",
+        "to": "0xbE478bd64803A9839a6Fa848dff3243E9898Eb3d",
+        "dataHash": "0xbf7750fcd73957a67e056cc379f356afc84d032e34fd9f2de0c87efd45ad145b",
+        "value": "0",
+        "expected": "success"
+      },
+      "nonce": 134,
+      "gasLimit": "91995",
+      "gasPrice": "20000001",
+      "hash": "0xd6b0ff4908fbbcb75835828697d0bd177099811b5d823003aaed2f7bcf2e10c3",
+      "blockNumber": "47748374",
+      "blockHash": "0xe179fc4234cbe31f01403dfbc2f10c0afd04118614da952bd28808113a925b6f",
+      "gasUsed": "46114",
+      "status": "success"
+    },
+    "initial-price-jUSDC": {
+      "intent": {
+        "role": "deployer",
+        "account": "0x8C1741a53d5FB97D74C1d105b0fbFbb4740d5D67",
+        "to": "0xbE478bd64803A9839a6Fa848dff3243E9898Eb3d",
+        "dataHash": "0x07a5b88a6ac61fcf048912633ab4e09bb5c2608474be3696fb191ab79dcb2621",
+        "value": "0",
+        "expected": "success"
+      },
+      "nonce": 135,
+      "gasLimit": "91979",
+      "gasPrice": "20000001",
+      "hash": "0x3d5ab71d50b0b71b8d5cf3363d8a27f2aad3b0766fc9bbcf1d0e4a384b378c94",
+      "blockNumber": "47748385",
+      "blockHash": "0xebca5b4afd196decf756be8ebf390624e83b34f90053d7f4025073440a23c04f",
+      "gasUsed": "46102",
+      "status": "success"
+    },
+    "deploy-cpu": {
+      "intent": {
+        "role": "deployer",
+        "account": "0x8C1741a53d5FB97D74C1d105b0fbFbb4740d5D67",
+        "to": null,
+        "dataHash": "0xdfd1f4085672516da89a992ea6cef6d358706c4980face4aa2debbbf94f55562",
+        "value": "0",
+        "expected": "success"
+      },
+      "nonce": 136,
+      "gasLimit": "859238",
+      "gasPrice": "20000001",
+      "hash": "0x054a89e57c697a21b475be577a50d59983d533e213f0bc946d40db382118d7f4",
+      "blockNumber": "47748394",
+      "blockHash": "0x566b4ac03cbef83f2f45d21bf56e4b8634e58a6018bb5641ec51f7b797baf0f4",
+      "gasUsed": "615873",
+      "status": "success"
+    },
+    "execution-circuit": {
+      "intent": {
+        "role": "deployer",
+        "account": "0x8C1741a53d5FB97D74C1d105b0fbFbb4740d5D67",
+        "to": "0xDaBe8fA78824f67842574514d3F1AF8dB9E28EbB",
+        "dataHash": "0xce2b3aa6767f54a102bca6c96dd7f37d01b06c2f68c82649cfd13e27238c2df3",
+        "value": "0",
+        "expected": "success"
+      },
+      "nonce": 137,
+      "gasLimit": "556960",
+      "gasPrice": "20000001",
+      "hash": "0x4c87ed633206dc3243cef2909fe9b2521c6933980cc732e9d80557f96215aa78",
+      "blockNumber": "47748401",
+      "blockHash": "0x0c22ec1b2a4bb3f5e39dbd6adefef23c492bf72577471a365d49b24f71c40971",
+      "gasUsed": "390950",
+      "status": "success"
+    },
+    "deploy-execution": {
+      "intent": {
+        "role": "deployer",
+        "account": "0x8C1741a53d5FB97D74C1d105b0fbFbb4740d5D67",
+        "to": null,
+        "dataHash": "0x2b5ca28497670a5b842cdcc30106bfa2e2644f5a732db96b2768d65d9aa91a52",
+        "value": "0",
+        "expected": "success"
+      },
+      "nonce": 138,
+      "gasLimit": "488072",
+      "gasPrice": "20000001",
+      "hash": "0xf42573d918ba753c5fdfec41ad7dd07ca313295e77a9a78ca211429583f5a414",
+      "blockNumber": "47748408",
+      "blockHash": "0x4dcaa88d68bd4dbea762fdf4fdb72b330ad60f78fc98732f00d5c58962d83657",
+      "gasUsed": "339691",
+      "status": "success"
+    },
+    "deploy-source": {
+      "intent": {
+        "role": "deployer",
+        "account": "0x8C1741a53d5FB97D74C1d105b0fbFbb4740d5D67",
+        "to": null,
+        "dataHash": "0x4045d964af386ee6ee5f6a2bf30954a5fb3fac094a7f34095acbcc34560a6d45",
+        "value": "0",
+        "expected": "success"
+      },
+      "nonce": 139,
+      "gasLimit": "255491",
+      "gasPrice": "20000001",
+      "hash": "0x220f3ea51d308c406f09685dc5a59a834ff5f2462a08d52b55bc1164ca91fd4e",
+      "blockNumber": "47748417",
+      "blockHash": "0x7b1ed3ef5a6b2eda69f1b219f02311024be17f111a1fbb2c50d078bf57475c16",
+      "gasUsed": "166628",
+      "status": "success"
+    },
+    "deploy-venue": {
+      "intent": {
+        "role": "deployer",
+        "account": "0x8C1741a53d5FB97D74C1d105b0fbFbb4740d5D67",
+        "to": null,
+        "dataHash": "0x242620774b3bdb97fc04a683baf6a24142ae9338ab661f8136d0efb1c0de3869",
+        "value": "0",
+        "expected": "success"
+      },
+      "nonce": 140,
+      "gasLimit": "873867",
+      "gasPrice": "20000001",
+      "hash": "0xc84df0af41656ba5987354fe198f9a615fcb491507c158157a7159665dc54b10",
+      "blockNumber": "47748426",
+      "blockHash": "0x07707bcdf5c5a113bd4ddd9c021a2f3069e671353da070dabefc7d613350df5a",
+      "gasUsed": "626758",
+      "status": "success"
+    },
+    "jWOKB-inventory": {
+      "intent": {
+        "role": "deployer",
+        "account": "0x8C1741a53d5FB97D74C1d105b0fbFbb4740d5D67",
+        "to": "0x05266715e607b61b6CA2A2a97867FCe1bB467dea",
+        "dataHash": "0x7f7f210b331ad58c4a851af5689292e537ca27f818cae094a6777c195c55d67f",
+        "value": "0",
+        "expected": "success"
+      },
+      "nonce": 141,
+      "gasLimit": "121952",
+      "gasPrice": "20000001",
+      "hash": "0xe890fd8e4ea02e1f2ad153e39c45d327a6efed01b73b4a5efacc2253afc3d284",
+      "blockNumber": "47748434",
+      "blockHash": "0x52114d33986aaf6a001de1d2135012afdde7c702f9057e71051ec333854d00b4",
+      "gasUsed": "68111",
+      "status": "success"
+    },
+    "jUSDC-inventory": {
+      "intent": {
+        "role": "deployer",
+        "account": "0x8C1741a53d5FB97D74C1d105b0fbFbb4740d5D67",
+        "to": "0x081112d67fD7309a086f115327347c6243054807",
+        "dataHash": "0x3f530e4e00f8ed364357764445d5b9e6e4e4a5af276af0d2dd007659b24de107",
+        "value": "0",
+        "expected": "success"
+      },
+      "nonce": 142,
+      "gasLimit": "121904",
+      "gasPrice": "20000001",
+      "hash": "0x7cdb2f2fcf1a1a1eb946618bc9339112971caf9d2b84638dce6430d8fa487fc8",
+      "blockNumber": "47748441",
+      "blockHash": "0xf0764def38cc1be92ee7990c23bb51565f2fa57e06013da30ddf9b0e3f06ead4",
+      "gasUsed": "68075",
+      "status": "success"
+    },
+    "deploy-swap": {
+      "intent": {
+        "role": "deployer",
+        "account": "0x8C1741a53d5FB97D74C1d105b0fbFbb4740d5D67",
+        "to": null,
+        "dataHash": "0xf6505407e11a5d8c46bc50485ab79c97af91e7052e6d75fee69a3102ee1f3fbb",
+        "value": "0",
+        "expected": "success"
+      },
+      "nonce": 143,
+      "gasLimit": "1379575",
+      "gasPrice": "20000001",
+      "hash": "0xa951cc7140fbe583bc90621c28fa0fa36e87c8f3b8b88f7a4fec7215169851a1",
+      "blockNumber": "47748449",
+      "blockHash": "0x82c264da8ad0fb4e336498a8071d161680afd9ae735fd3305a95dc864e5481a7",
+      "gasUsed": "1003053",
+      "status": "success"
+    },
+    "deploy-lending": {
+      "intent": {
+        "role": "deployer",
+        "account": "0x8C1741a53d5FB97D74C1d105b0fbFbb4740d5D67",
+        "to": null,
+        "dataHash": "0x20a85e9c5fe6cfda7f66fd4dbcb8d969d09d84cdf61aa81816b3edb57ba1cf5e",
+        "value": "0",
+        "expected": "success"
+      },
+      "nonce": 144,
+      "gasLimit": "614346",
+      "gasPrice": "20000001",
+      "hash": "0xc5af62c4880a70acf5bf26eca526836aa9f082dcb0f48217e1f67bdc625f35ef",
+      "blockNumber": "47748459",
+      "blockHash": "0x8fb9fa2923ef3ee2b0ac3433139371a358cdbbfbfcc2ae2a0875c738c33e1ff2",
+      "gasUsed": "433650",
+      "status": "success"
+    },
+    "deploy-factory": {
+      "intent": {
+        "role": "deployer",
+        "account": "0x8C1741a53d5FB97D74C1d105b0fbFbb4740d5D67",
+        "to": null,
+        "dataHash": "0x632b7ab422f01146a1b1159a69d1bb575254371d267f3dfb92e515688fbc052f",
+        "value": "0",
+        "expected": "success"
+      },
+      "nonce": 145,
+      "gasLimit": "5269428",
+      "gasPrice": "20000001",
+      "hash": "0xcac9d92aaf9e84da45e2d78f1eaf9938f7f8f38097d81f2e470cf9488dfd9c4b",
+      "blockNumber": "47748469",
+      "blockHash": "0xf878ea6447286a36536d0d67847fe3f06e078931b0681eb2080ed63a43ead657",
+      "gasUsed": "3897471",
+      "status": "success"
+    },
+    "create-v2": {
+      "intent": {
+        "role": "owner",
+        "account": "0x8B6B7bd503B9e4A735EC0020A9A6CFc3Fc2D610f",
+        "to": "0x2bd91eE1F35C2b6260d57885D9Ce3c1cBa78878d",
+        "dataHash": "0x0430d92868741cccf85f1f7dda683c6663f2ba3e8f1169987877e1e332a621eb",
+        "value": "0",
+        "expected": "success"
+      },
+      "nonce": 25,
+      "gasLimit": "4132800",
+      "gasPrice": "20000001",
+      "hash": "0x8f856786dbe5705bfdf29cfda7cafb680dddf3c1f7faca18f0c8dc50ea91a0a3",
+      "blockNumber": "47748478",
+      "blockHash": "0x2dda5dc362f097c62f73df1038433cd9a174ad7b78a0c2ff06c1799e0d26df8e",
+      "gasUsed": "3051713",
+      "status": "success"
+    },
+    "jWOKB-account": {
+      "intent": {
+        "role": "deployer",
+        "account": "0x8C1741a53d5FB97D74C1d105b0fbFbb4740d5D67",
+        "to": "0x05266715e607b61b6CA2A2a97867FCe1bB467dea",
+        "dataHash": "0xdac34149235a1d2ce9eebfca00e71280771975af40e93cdfc6cea680816f4c76",
+        "value": "0",
+        "expected": "success"
+      },
+      "nonce": 146,
+      "gasLimit": "98538",
+      "gasPrice": "20000001",
+      "hash": "0x0a79634f91abbec3746fd2954a6e46e02de42a5414630d227e2d1832f35b7014",
+      "blockNumber": "47748486",
+      "blockHash": "0xac54e3b9e7a0800d055e1453199446d96ec15f22ef16b3b5e8131b81c002e4d0",
+      "gasUsed": "51011",
+      "status": "success"
+    },
+    "swap-only": {
+      "intent": {
+        "role": "owner",
+        "account": "0x8B6B7bd503B9e4A735EC0020A9A6CFc3Fc2D610f",
+        "to": "0x7A064EE8D828dc539947F5D525A5B9FA18Ad07Da",
+        "dataHash": "0x5aff3b977fee99504863cb4d62d00b80438d407cfda56848bfe3b5f19047e59e",
+        "value": "0",
+        "expected": "success"
+      },
+      "nonce": 26,
+      "gasLimit": "254107",
+      "gasPrice": "20000001",
+      "hash": "0x76c3206340a95b6f95a5dce3fa7bed76659bbaed4cc208547078d59286a17d87",
+      "blockNumber": "47748494",
+      "blockHash": "0x221bf7bf2bfb5b95e717754e379c81352c435827093d8e2c650fb5375ec70168",
+      "gasUsed": "165598",
+      "status": "success"
+    }
+  },
+  "plan": {
+    "funding": {
+      "blockNumber": "47748077",
+      "blockHash": "0x557b9f400ba0ac1759e2ebe494aed1fb2b76fc66b54979504cf8560f1948f78a",
+      "balances": {
+        "deployer": "192531084071554207",
+        "owner": "0",
+        "operator": "200073575078678754"
+      },
+      "judgeValue": "6000000000000000",
+      "operatorValue": "100000000000000",
+      "gasPriceWei": "20000001",
+      "minimumDeployerBalanceWei": "6420000016000000"
+    },
+    "caps": {
+      "A": 6400,
+      "B": 4900
+    },
+    "adoptedA": null,
+    "initial-price-mCOL": "1600000000000000000",
+    "initial-price-mUSD": "1000000000000000000",
+    "borrow": "64000000",
+    "expiry": "1796811954",
+    "initial-price-jWOKB": "80000000000000000000",
+    "initial-price-jUSDC": "1000000000000000000"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "campaign": "judge-02",
+  "profile": "public-testnet",
+  "blockNumber": "47748506",
+  "blockHash": "0x2fdb46ce3692845d1ca60ec0d032fefde2c45147a4d5bfa7d11ebc23dc290c6f",
+  "repayReady": true,
+  "swapReady": true,
+  "current": {
+    "swapGrant": [
+      "1000000000000000000",
+      "2000000000000000000",
+      "1796811954"
+    ],
+    "borrowGrant": [
+      "0",
+      "0",
+      "0"
+    ],
+    "repayGrant": [
+      8,
+      "2000000",
+      "1796811954"
+    ],
+    "idleIn": "3000000000000000000",
+    "idleOut": "0",
+    "operatorOut": "0",
+    "books": [
+      "0",
+      "0"
+    ],
+    "allowance": "0",
+    "venueAllowance": "0",
+    "v1Debt": "64000000",
+    "v1Funds": "64000000",
+    "v1Allowance": "0"
+  },
+  "ownerWei": "5657557562877879",
+  "operatorWei": "200173575078678754",
+  "deployerWei": "186231525321576270"
+}

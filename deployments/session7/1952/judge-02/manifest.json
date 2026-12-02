@@ -1,0 +1,195 @@
+{
+  "schemaVersion": 1,
+  "chainId": 1952,
+  "profile": "public-testnet",
+  "campaign": "judge-02",
+  "label": "Valueless inventory-backed mock assets and development reference circuits",
+  "activity": {
+    "path": "./activity.json",
+    "kind": "judge-event-snapshot",
+    "schemaVersion": 1
+  },
+  "deploymentBlock": "47748088",
+  "preparedBlock": "47748494",
+  "preparedBlockHash": "0x221bf7bf2bfb5b95e717754e379c81352c435827093d8e2c650fb5375ec70168",
+  "deployer": "0x8C1741a53d5FB97D74C1d105b0fbFbb4740d5D67",
+  "owner": "0x8B6B7bd503B9e4A735EC0020A9A6CFc3Fc2D610f",
+  "operator": "0x2c7E78e47deBC84eFac28D336f98d54b4c1FCE88",
+  "base": {
+    "MockCollateral": "0xe1dA369f92596c3c10c353E200c05343C9F19c92",
+    "MockDebt": "0x0D5042F66e5D3Cb3CF3ce708F82208707e2B0dd9",
+    "TestnetOracle": "0x2257293155CF9a52590BA289E599F9Adf297ac57",
+    "DemoRateModel": "0x0796A0772Ef9aF1F610Fd460EFC008Cc53dCE23B",
+    "MarketPToken": "0x984E85BBF47a2f6b43EAfa31744abCcF12D6Fa9E",
+    "PolicyRegistry": "0x681A4aEA609E9c85a88EC07Eb3B2cD5FcA5De9aC",
+    "TapeOutPolicyAdapter": "0x68B5b4656cD20ECF2Ff2796Dc6A171dad77FD8b9",
+    "DevelopmentReferenceProcessor": "0x092B330B842388B1bC6adeaC5EAe39B3bef51701",
+    "MarketFactory": "0xEB32e6bA03D8B92d6bB0d5283A59263a50674BC0",
+    "SentinelAccountFactory": "0x37157221a5fA97d3f3EC1AA2375032d578Db182f"
+  },
+  "markets": {
+    "A": {
+      "controller": "0xeE44B7B829cd6FA02949EF8f00059ABd8688b577",
+      "debtMarket": "0x5B6c03a7E5d63158630DE4c87A297e163C2B5840",
+      "collateralMarket": "0x7B55CfCac7Ba578DDB20BdB921860d70E4BcFceD",
+      "account": "0x2422427710ab92AeB84ade2E61DAfe0a12374B5d",
+      "marketPolicy": "0xe63645e4ae3e22117eeb71ec7d6078ce31cc145b42ed39db42cb0b425e492d99",
+      "creationTx": "0xad334eba18fa5ddf8d008bdb710b20a0110bf120e54532105fc562cb65e96b32",
+      "creationBlock": "47748178",
+      "marketId": "4"
+    },
+    "B": {
+      "controller": "0x2460E3Dc9720D2E87BCd1C9AE2FB1d6604A6e37D",
+      "debtMarket": "0x2cEa143E04364AB625373358cDe89f3023bFfFd4",
+      "collateralMarket": "0xa0498f4eb2d695E2Fc5EB6074249C0a3611850D3",
+      "account": "0x7e025C32302Db81bD067a6789585aC8D6723cF34",
+      "marketPolicy": "0x1d6473c1e28e2ec7ce69ef45b7d9a622d178dfbdf38eb607d3fc565600ae28ea",
+      "creationTx": "0xf7d95b5f696e1a25a80c3abd84504663f077c3cb4be77cb8ffe93759e9ca5e7f",
+      "creationBlock": "47748252",
+      "marketId": "5"
+    }
+  },
+  "policies": {
+    "A": {
+      "circuitId": "7",
+      "policyId": "0xe63645e4ae3e22117eeb71ec7d6078ce31cc145b42ed39db42cb0b425e492d99",
+      "configHash": "0x87a73304a33231dd8180fc0f33bb2d95d6e5e6311641532b1b88b0a3251a8fda",
+      "netlistHash": "0x6c9c166fc323fefbb5e2d4ef292561c38ee39ec612287fe4b90f30cddb9ecc00",
+      "capBps": 6400
+    },
+    "B": {
+      "circuitId": "8",
+      "policyId": "0x1d6473c1e28e2ec7ce69ef45b7d9a622d178dfbdf38eb607d3fc565600ae28ea",
+      "configHash": "0xb3a2b7a418232815fb46dda2e48a17b2506409820409df7a5156bd626b1c8008",
+      "netlistHash": "0x948a53925eb7bf7c4b65d2776121f6bbd74c6d2d69380c91a13d0a537bda13d0",
+      "capBps": 4900
+    },
+    "account": {
+      "circuitId": "9",
+      "policyId": "0x85b738be171e8168b2ed1eaeb0dd4555a352f80ed96c79203ddafcf975d72a7c",
+      "configHash": "0xf86d0e324da289ecf444622df590d5ee4c55af1a17c38dbd00dc9482b2570871",
+      "netlistHash": "0x7dbd1ad5e86acbf5796e7ed7aacbcb724ae35b69ee5742c8efae1744d20a6818",
+      "capBps": 5500
+    },
+    "execution": {
+      "circuitId": "1",
+      "netlistHash": "0x898674f49c1caa2e3196f31ce7afe18fa839d6260d5f75ebc4cd2248d266b30b",
+      "mode": "development-reference",
+      "processor": "0xDaBe8fA78824f67842574514d3F1AF8dB9E28EbB"
+    }
+  },
+  "contracts": {
+    "mockWokb": "0x05266715e607b61b6CA2A2a97867FCe1bB467dea",
+    "mockUsdc": "0x081112d67fD7309a086f115327347c6243054807",
+    "mockOracle": "0xbE478bd64803A9839a6Fa848dff3243E9898Eb3d",
+    "cpu": "0xDaBe8fA78824f67842574514d3F1AF8dB9E28EbB",
+    "execution": "0x9f4f0a0df3Bd18feA7503EE071D911BDD485D540",
+    "source": "0x84801EA64B46700b2a758994F170d7381EB4a16a",
+    "venue": "0x2d47b46bac7204DD083b63B78A6DBC6bAfaFA455",
+    "swap": "0x8a06A8A0CDAe40C7c03aeC54E994C9D5002B7570",
+    "lending": "0x8ccEa2fB9E4E6bA1687442655A91877Cd5BD7aAB",
+    "factory": "0x2bd91eE1F35C2b6260d57885D9Ce3c1cBa78878d",
+    "account": "0x7A064EE8D828dc539947F5D525A5B9FA18Ad07Da"
+  },
+  "runtimeCodeHashes": {
+    "mockWokb": "0x607ad62d751e0292f17a3e6877b289b73e8b7498273df14dac1b9540dee7881b",
+    "mockUsdc": "0x708bccc84cad71b9869bbe839a229a6715abef2a0e5054b04c43e73905b11f0f",
+    "mockOracle": "0xb28f5a30669ed934c5f8d2541fb8c5dcd7f1e5a897cfc0c17e870264313d19fc",
+    "cpu": "0x517d307fe4b14e4ff7b5b6a471683050078abadab2a5a74c985303a2516f54de",
+    "execution": "0x271c7f15cee8b353933948c9c5332e233979fdc98866dd83f51d5f1b03c17afe",
+    "source": "0x9fedbdf2235c68d3b24ae489a601773e55fa30dce6dea3e0560fff12b7892c77",
+    "venue": "0xeba9e5573dfa15299a3e7e2f59311853024b728eec3dacaf86d2c6000abbc7d5",
+    "swap": "0xdb3ebcfc73616a5f3d42f8f14ebae1c12a0f0ca577f1f1068363a18feee5ba5b",
+    "lending": "0x76f864f957ed8f753f9ec645d65af6925e595ff159e2df60a18dd3dd33957701",
+    "factory": "0xb4a848dd2b477ecb6f5e575ed1306d061068abbd1582fae76f1abc798387d6c1",
+    "account": "0x21b7ead8a8e64ad4bdfd37ecf57f1fa511712146054985aa413eb17b4d2cf97a"
+  },
+  "source": {
+    "baseCommit": "39c0a548d7522a6b3113d25daeb002effcfebf53",
+    "expansionCommit": "81fb45770d3bc36ae9006fbd60e72a5475c3ded4"
+  },
+  "grants": {
+    "repay": {
+      "account": "0x2422427710ab92AeB84ade2E61DAfe0a12374B5d",
+      "budgetRaw": "2000000",
+      "expiry": "1796811954"
+    },
+    "swap": {
+      "account": "0x7A064EE8D828dc539947F5D525A5B9FA18Ad07Da",
+      "perCallRaw": "1000000000000000000",
+      "remainingRaw": "2000000000000000000",
+      "expiry": "1796811954"
+    }
+  },
+  "funding": {
+    "blockNumber": "47748077",
+    "blockHash": "0x557b9f400ba0ac1759e2ebe494aed1fb2b76fc66b54979504cf8560f1948f78a",
+    "balances": {
+      "deployer": "192531084071554207",
+      "owner": "0",
+      "operator": "200073575078678754"
+    },
+    "judgeValue": "6000000000000000",
+    "operatorValue": "100000000000000",
+    "gasPriceWei": "20000001",
+    "minimumDeployerBalanceWei": "6420000016000000",
+    "afterWei": {
+      "deployer": "186231525321576270",
+      "owner": "5657557562877879",
+      "operator": "200173575078678754"
+    },
+    "judgeTransfer": "0x07233d810cda89cf5a5621ec41b4874f4be24dde5219e3cd1c9a51f53f1703ff",
+    "operatorTransfer": "0x9ee1cb569619dda19ef0edd88ca23ab5e3102b1434d11e4ab87306f2bfa3d8e0"
+  },
+  "setupReceipts": {
+    "fund-judge": "0x07233d810cda89cf5a5621ec41b4874f4be24dde5219e3cd1c9a51f53f1703ff",
+    "fund-operator": "0x9ee1cb569619dda19ef0edd88ca23ab5e3102b1434d11e4ab87306f2bfa3d8e0",
+    "initial-price-mCOL": "0x5d32105a431c06e41bb7b830b72f78a43d90d8882abbd43bf80d54533ee9c9b1",
+    "initial-price-mUSD": "0xac9b104d6c10133ce1723bb56b9bc59fa4abda6a2f85575f949a873bd0ee5a8a",
+    "studio-circuit-A": "0x8a4096fff961a5049cea1c5475f9bf41fd72f08b43c716f3ebaf42323458a3a5",
+    "studio-register-A": "0xbebeb260c5364fc5495af274c6e850d39923ab9ccd34e16e435cb7325a78947b",
+    "studio-circuit-B": "0x1e53c4c06366332626d3cea4596b5a082ef7458835ed5e1414ff454204a1202c",
+    "studio-register-B": "0xaad7122c9534819560cf5d860a702791a732902e84b800ddcff5c3a1b59814fc",
+    "account-circuit": "0xe89356affe727312b9d7fce067b16bc547063621d88dd62b7932947e1cfd2b8e",
+    "register-account": "0x3c2809633c5309ad664453594315dcfea9f9fc11d3790d0f725d4f0fcb3ab812",
+    "studio-create-A": "0xad334eba18fa5ddf8d008bdb710b20a0110bf120e54532105fc562cb65e96b32",
+    "liquidity-A": "0x8f5ea75746797424c71b4366eeaa547b1327c205a36b87c34ba1a2b88d85c6b0",
+    "approve-A": "0x9bf55b8b343d610ac7ddff4a8afe059c1ecd060b4147610bbc07d194e2dbfda6",
+    "seed-A": "0x37e0389865f462838581496daea5bd04531bcf5f89eba30fbfd18f910ee14fa3",
+    "activate-A": "0xe8d3f8b1935c44b72094328768b14d4c0a6d76030a800aabd41fccbf52d0d8c0",
+    "create-v1-A": "0x4753492d3cef8aed233bcf20d45059f24aee5078e1eb19647003ddb851cb0091",
+    "collateral-A": "0x6509c2c10b4499b4957c8fee38c0fed93762d2b4c1d9cd9f065a55809439b644",
+    "enter-A": "0x2c8842a4efc9ea7c51bcfceb6fa437a7b76558f3b14c42956e8d3e86a7bb7bf1",
+    "supply-A": "0x870c41024516dba70d8fb9cc2764edab944ac5aaaa8247807c6cce988a58d26a",
+    "studio-create-B": "0xf7d95b5f696e1a25a80c3abd84504663f077c3cb4be77cb8ffe93759e9ca5e7f",
+    "liquidity-B": "0xa58b3a5b8c9c29713cf68fdec89c667fb0af7b7acef233f232a09859391a5eb8",
+    "approve-B": "0xeec99518ebe5b5d924a66f7ab88e55a363c027a8a28691a3e2883a2e3b150c0b",
+    "seed-B": "0x3392d13d589127546f64fab062985e982247c0c9b800603d0bbbe36ce46dca04",
+    "activate-B": "0x04e3444583dd498b052a88a06349af814f722326b370d80db2ceadf9efa2be5e",
+    "create-v1-B": "0xcd3cfefdbdf6df428927b0c9a56ac9363f7de44f1f0778e985bdedc401af881d",
+    "collateral-B": "0xfe85d7390846758dd03ae5fb4e5caf72249a2b168b345fa73113abc32f329f61",
+    "enter-B": "0xaf7dc23c9d383077af621f92eb6a74e0d7cf23daf51734bc0bbfea6b229ac766",
+    "supply-B": "0x588f6a69014f1fbe115e3f9fe3913234015c2647d32a239e9b5a696c43272f52",
+    "borrow-A": "0x7503dc2983bb54432ee4c2696827db3203ab633b634df934a7a34198e5c482b4",
+    "trigger": "0xabb6afea763b1fba44ff35cf105c3c65e9279bbcc59e4d02fdf225e7aa552774",
+    "repay-only": "0xa38111f85ce3751b9fcb974027c8c05b9ebe7a410f926fde3743c244d13c5a8f",
+    "deploy-mockWokb": "0x11e64d41d7b0a93f1df64b9718a9e6523f3052dbe7116f58c724ad978caa3b1d",
+    "deploy-mockUsdc": "0x878d0fbef352fd56cc6136c5202e83efa4ab5d416a962ddb5057992519346412",
+    "deploy-mockOracle": "0x5a8cc11eca840bdb99170b8bfaf20edaf52e692df0a616e78f8ecdd5b6150ed2",
+    "initial-price-jWOKB": "0xd6b0ff4908fbbcb75835828697d0bd177099811b5d823003aaed2f7bcf2e10c3",
+    "initial-price-jUSDC": "0x3d5ab71d50b0b71b8d5cf3363d8a27f2aad3b0766fc9bbcf1d0e4a384b378c94",
+    "deploy-cpu": "0x054a89e57c697a21b475be577a50d59983d533e213f0bc946d40db382118d7f4",
+    "execution-circuit": "0x4c87ed633206dc3243cef2909fe9b2521c6933980cc732e9d80557f96215aa78",
+    "deploy-execution": "0xf42573d918ba753c5fdfec41ad7dd07ca313295e77a9a78ca211429583f5a414",
+    "deploy-source": "0x220f3ea51d308c406f09685dc5a59a834ff5f2462a08d52b55bc1164ca91fd4e",
+    "deploy-venue": "0xc84df0af41656ba5987354fe198f9a615fcb491507c158157a7159665dc54b10",
+    "jWOKB-inventory": "0xe890fd8e4ea02e1f2ad153e39c45d327a6efed01b73b4a5efacc2253afc3d284",
+    "jUSDC-inventory": "0x7cdb2f2fcf1a1a1eb946618bc9339112971caf9d2b84638dce6430d8fa487fc8",
+    "deploy-swap": "0xa951cc7140fbe583bc90621c28fa0fa36e87c8f3b8b88f7a4fec7215169851a1",
+    "deploy-lending": "0xc5af62c4880a70acf5bf26eca526836aa9f082dcb0f48217e1f67bdc625f35ef",
+    "deploy-factory": "0xcac9d92aaf9e84da45e2d78f1eaf9938f7f8f38097d81f2e470cf9488dfd9c4b",
+    "create-v2": "0x8f856786dbe5705bfdf29cfda7cafb680dddf3c1f7faca18f0c8dc50ea91a0a3",
+    "jWOKB-account": "0x0a79634f91abbec3746fd2954a6e46e02de42a5414630d227e2d1832f35b7014",
+    "swap-only": "0x76c3206340a95b6f95a5dce3fa7bed76659bbaed4cc208547078d59286a17d87"
+  }
+}

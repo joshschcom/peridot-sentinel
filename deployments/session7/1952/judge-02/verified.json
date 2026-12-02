@@ -1,0 +1,95 @@
+{
+  "chainId": 1952,
+  "campaign": "judge-02",
+  "profile": "public-testnet",
+  "results": [
+    {
+      "url": "https://testrpc.xlayer.tech",
+      "verifiedReceipts": 49
+    },
+    {
+      "url": "https://xlayertestrpc.okx.com",
+      "verifiedReceipts": 49
+    }
+  ],
+  "prepared": {
+    "campaign": "judge-02",
+    "profile": "public-testnet",
+    "blockNumber": "47748494",
+    "blockHash": "0x221bf7bf2bfb5b95e717754e379c81352c435827093d8e2c650fb5375ec70168",
+    "repayReady": true,
+    "swapReady": true,
+    "current": {
+      "swapGrant": [
+        "1000000000000000000",
+        "2000000000000000000",
+        "1796811954"
+      ],
+      "borrowGrant": [
+        "0",
+        "0",
+        "0"
+      ],
+      "repayGrant": [
+        8,
+        "2000000",
+        "1796811954"
+      ],
+      "idleIn": "3000000000000000000",
+      "idleOut": "0",
+      "operatorOut": "0",
+      "books": [
+        "0",
+        "0"
+      ],
+      "allowance": "0",
+      "venueAllowance": "0",
+      "v1Debt": "64000000",
+      "v1Funds": "64000000",
+      "v1Allowance": "0"
+    },
+    "ownerWei": "5657557562877879",
+    "operatorWei": "200173575078678754",
+    "deployerWei": "186231525321576270"
+  },
+  "current": {
+    "campaign": "judge-02",
+    "profile": "public-testnet",
+    "blockNumber": "47748718",
+    "blockHash": "0x89d98f7794488babbb442a3bd7f690034d09bfbc40b22000db1ad9a4d9911f24",
+    "repayReady": true,
+    "swapReady": true,
+    "current": {
+      "swapGrant": [
+        "1000000000000000000",
+        "2000000000000000000",
+        "1796811954"
+      ],
+      "borrowGrant": [
+        "0",
+        "0",
+        "0"
+      ],
+      "repayGrant": [
+        8,
+        "2000000",
+        "1796811954"
+      ],
+      "idleIn": "3000000000000000000",
+      "idleOut": "0",
+      "operatorOut": "0",
+      "books": [
+        "0",
+        "0"
+      ],
+      "allowance": "0",
+      "venueAllowance": "0",
+      "v1Debt": "64000000",
+      "v1Funds": "64000000",
+      "v1Allowance": "0"
+    },
+    "ownerWei": "5657557562877879",
+    "operatorWei": "200173575078678754",
+    "deployerWei": "186231525321576270"
+  }
+}
