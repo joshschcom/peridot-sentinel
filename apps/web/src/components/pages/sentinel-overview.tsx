@@ -21,6 +21,7 @@ import { IconArrowRight, IconBot, IconCheck, IconChevronDown, IconLock, IconShie
 import { TxFeedback } from "@/components/domain/tx-feedback";
 import { useChainTx } from "@/hooks/use-chain-tx";
 import { usePortfolioAccountDetails, useActivity, useMarket, useMarkets } from "@/hooks/use-data";
+import { PortfolioGettingStarted } from "@/components/portfolio/getting-started";
 import { useEnvironment } from "@/hooks/use-environment";
 import { MainnetPilotNotice } from "@/components/domain/mainnet-pilot";
 import { FAUCET_URL, WRITE_CHAIN_ID, xLayerMainnet } from "@/lib/chains";
@@ -80,6 +81,7 @@ function MainnetPortfolio({ introduction }: { introduction: React.ReactNode }) {
           </Button>
         </div>
       </header>}
+      {wallet.status === "connected" && <PortfolioGettingStarted />}
       <OtherNetworks mode="mainnet" renderSnapshot={(view,now) => <PortfolioAnalytics snapshot={walletSnapshot(view,now)} message="Look up a fully priced X Layer wallet to inspect its allocation." />} />
       {services.wallet.source === "chain" && wallet.status === "connected" && wallet.chainId === xLayerMainnet.id && <MainnetAccountLookup key={wallet.address} owner={wallet.address} />}
       <div className="grid gap-4 lg:grid-cols-2">
@@ -119,7 +121,7 @@ function TestnetPortfolio({ introduction }: { introduction: React.ReactNode }) {
   const wallet = useWallet();
   if (services.account.source === "chain" && wallet.status !== "connected") return <div data-testid="portfolio-home">{introduction}</div>;
   const owner = wallet.status === "connected" ? wallet.address : null;
-  return <ConnectedPortfolio key={owner} owner={owner} />;
+  return <div className="space-y-8"><ConnectedPortfolio key={owner} owner={owner} /><PortfolioGettingStarted /></div>;
 }
 
 function ConnectedPortfolio({ owner }: { owner: `0x${string}` | null }) {

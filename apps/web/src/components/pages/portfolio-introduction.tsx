@@ -1,3 +1,4 @@
+import { PortfolioGettingStarted } from "@/components/portfolio/getting-started";
 import Link from "next/link";
 import { Art, type ArtName } from "@/components/art/art";
 import { AllocationDonut } from "@/components/portfolio/donut";
@@ -47,6 +48,7 @@ export function PortfolioIntroduction() {
           <p className="border-t border-line pt-3 text-xs text-muted">Example targets for a $1,000 plan. Choose your own mix in the Builder.</p>
         </figure>
       </div>
+      <PortfolioGettingStarted />
       <div className="grid border-y border-line sm:grid-cols-3">
         {capabilities.map(({ title, description, art }) => (
           <section key={title} className="flex items-center gap-3 border-line py-4 max-sm:border-b max-sm:last:border-b-0 sm:items-start sm:px-4 sm:py-5 sm:first:pl-0 lg:gap-4">

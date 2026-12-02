@@ -30,7 +30,13 @@ export function StepStrategy(props: StrategyStepProps) {
 }
 function StrategyChoices({initialProduct,...props}: StrategyStepProps & {initialProduct: ConsumerStrategy | null}) {
   const {draft,update,view,imported,go,art,requestedProfile}=props;
-  const [catalogueProduct,setCatalogueProduct]=useState(initialProduct);
+  const catalogueProduct = initialProduct;
+  function setCatalogueProduct(product: ConsumerStrategy) {
+    const url = new URL(window.location.href);
+    url.searchParams.set("product", product.slug);
+    url.searchParams.delete("template");
+    window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+  }
   const catalogue=<CatalogueChoices {...props} picked={catalogueProduct} onPick={setCatalogueProduct}/>;
   const [picked, setPicked] = useState("");
   const entry = draft.allocations.find((row) => row.assetId === picked) ?? draft.allocations[0];
