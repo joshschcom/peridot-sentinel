@@ -1,0 +1,44 @@
+{
+  "schema": "peridot-evidence-erratum-v1",
+  "recordedAtUtc": "2026-12-03T14:02:00Z",
+  "targetEvidenceFile": "evidence/release-20261130/ops/continuous-automation-demo-1952.json",
+  "originalRecordPreservedUntouched": true,
+  "chainId": 1952,
+  "rpcVerifiedAgainst": "https://testrpc.xlayer.tech/terigon",
+  "finding": "In step7_postRevocationDetectionAndHalt.runnerDecision (seq 3), decision.blockNumber recorded 47676375 (2026-12-01T14:26:52Z) even though step6_ownerOnChainRevocation.revokeTx (0x54bff975e622dea59e6f71ad95583bb0938764de27e0e46e0c43ec19d9353165) mined 7 blocks later at block 47676382 (2026-12-01T14:26:59Z), while decision.observed.grant already reported {maxPerCall: 0, remaining: 0, expiry: 0} (outcome: blocked-revoked).",
+  "rootCause": "In services/automation-runner/src/evaluator.mjs prior to the single-block pinning fix, readV1State() and readV2State() called primaryClient.getBlockNumber() (subject to viem's default 4s cacheTime and load-balanced RPC backend skew) in parallel with unpinned primaryClient.readContract() calls targeting 'latest'. Consequently, getBlockNumber() returned stale block 47676375 while the subsequent unpinned grants() eth_call executed against a backend already at >= 47676382.",
+  "verifiedOnChainChronology": {
+    "swapExecution": {
+      "txHash": "0x81b7a2d627df88e97f274737f9e4015f04e4451c1cec07523b54f0cfc783492b",
+      "blockNumber": "47676368",
+      "blockTimestampIso": "2026-12-01T14:26:45.000Z",
+      "blockHash": "0x444c4734968fc10736d3e1a1332ad25771034f5762e6e082b8d7a1ab1311396a",
+      "status": "0x1"
+    },
+    "staleReportedDecisionBlock": {
+      "blockNumber": "47676375",
+      "blockTimestampIso": "2026-12-01T14:26:52.000Z",
+      "blockHash": "0x7bb08b5a12305090c4a931844db7e5c077bd261edc514fe7e953e8321575e019"
+    },
+    "ownerRevocation": {
+      "txHash": "0x54bff975e622dea59e6f71ad95583bb0938764de27e0e46e0c43ec19d9353165",
+      "blockNumber": "47676382",
+      "blockTimestampIso": "2026-12-01T14:26:59.000Z",
+      "blockHash": "0x5b992901d9321f0aef117a331e49278b887db27acaf0977f964cbde9883e3dee",
+      "status": "0x1"
+    },
+    "postRevokeAccountStateRead": {
+      "blockNumber": "47676392",
+      "blockTimestampIso": "2026-12-01T14:27:09.000Z",
+      "blockHash": "0x941109e53fd994acc0cc4190f499074ccc4bb3486c4a67fa28e3b948c5b3b500"
+    },
+    "postRevokeMinedRejection": {
+      "txHash": "0x3bf90708be8f956a10f6620a07db6d702bdc5e2de41b000006a18f5c700960fb",
+      "blockNumber": "47676394",
+      "blockTimestampIso": "2026-12-01T14:27:11.000Z",
+      "blockHash": "0x379b1fb0340f458dbda2534c8734a6470a50a8c8a39f66e092b7f36737586f4e",
+      "status": "0x0"
+    }
+  },
+  "remediation": "Updated services/automation-runner/src/evaluator.mjs so getBlockNumber(), readV1State(), and readV2State() call primaryClient.getBlockNumber({ cacheTime: 0 }) first and pass { blockNumber } to every subsequent readContract() call in the evaluation snapshot. Original evidence file continuous-automation-demo-1952.json is preserved unaltered."
+}

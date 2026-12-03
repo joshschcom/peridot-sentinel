@@ -165,7 +165,7 @@ export function createViemChainAdapter({
     },
 
     async getBlockNumber() {
-      return await primaryClient.getBlockNumber();
+      return await primaryClient.getBlockNumber({ cacheTime: 0 });
     },
 
     async getDualNonces(operator) {
@@ -210,12 +210,13 @@ export function createViemChainAdapter({
         : v1CollateralAsset;
       const debtAsset = triggerParams.debtAsset ? getAddress(triggerParams.debtAsset) : v1DebtAsset;
 
-      const [blockNumber, owner, controller, autoRepayTriggerBps, grantTuple] = await Promise.all([
-        primaryClient.getBlockNumber(),
-        primaryClient.readContract({ address: acct, abi: SentinelAccountAbi, functionName: 'owner' }),
-        primaryClient.readContract({ address: acct, abi: SentinelAccountAbi, functionName: 'controller' }),
-        primaryClient.readContract({ address: acct, abi: SentinelAccountAbi, functionName: 'autoRepayTriggerBps' }),
-        primaryClient.readContract({ address: acct, abi: SentinelAccountAbi, functionName: 'operators', args: [op] })
+      const blockNumber = await primaryClient.getBlockNumber({ cacheTime: 0 });
+      const at = { blockNumber };
+      const [owner, controller, autoRepayTriggerBps, grantTuple] = await Promise.all([
+        primaryClient.readContract({ ...at, address: acct, abi: SentinelAccountAbi, functionName: 'owner' }),
+        primaryClient.readContract({ ...at, address: acct, abi: SentinelAccountAbi, functionName: 'controller' }),
+        primaryClient.readContract({ ...at, address: acct, abi: SentinelAccountAbi, functionName: 'autoRepayTriggerBps' }),
+        primaryClient.readContract({ ...at, address: acct, abi: SentinelAccountAbi, functionName: 'operators', args: [op] })
       ]);
 
       const [
@@ -228,42 +229,49 @@ export function createViemChainAdapter({
         debtTokenBalance
       ] = await Promise.all([
         primaryClient.readContract({
+          ...at,
           address: factory,
           abi: SentinelAccountFactoryAbi,
           functionName: 'accountOf',
           args: [owner, controller]
         }),
         primaryClient.readContract({
+          ...at,
           address: controller,
           abi: IsolatedControllerAbi,
           functionName: 'currentLtvBps',
           args: [acct]
         }),
         primaryClient.readContract({
+          ...at,
           address: oracle,
           abi: TestnetOracleAbi,
           functionName: 'quotes',
           args: [collateralAsset]
         }),
         primaryClient.readContract({
+          ...at,
           address: oracle,
           abi: TestnetOracleAbi,
           functionName: 'quotes',
           args: [debtAsset]
         }),
         primaryClient.readContract({
+          ...at,
           address: oracle,
           abi: TestnetOracleAbi,
           functionName: 'price',
           args: [collateralAsset]
         }),
         primaryClient.readContract({
+          ...at,
           address: oracle,
           abi: TestnetOracleAbi,
           functionName: 'price',
           args: [debtAsset]
         }),
         primaryClient.readContract({
+          ...at,
           address: debtAsset,
           abi: erc20Abi,
           functionName: 'balanceOf',
@@ -321,45 +329,52 @@ export function createViemChainAdapter({
       const tokenOut = getAddress(triggerParams.tokenOut ?? manifests.v2.contracts.mockUsdc);
       const amountIn = BigInt(triggerParams.amountInRaw ?? '100000000000000000');
 
-      const [blockNumber, owner, swapAdapter, executionPolicy] = await Promise.all([
-        primaryClient.getBlockNumber(),
-        primaryClient.readContract({ address: acct, abi: v2AccountAbi, functionName: 'owner' }),
-        primaryClient.readContract({ address: acct, abi: v2AccountAbi, functionName: 'swapAdapter' }),
-        primaryClient.readContract({ address: acct, abi: v2AccountAbi, functionName: 'executionPolicy' })
+      const blockNumber = await primaryClient.getBlockNumber({ cacheTime: 0 });
+      const at = { blockNumber };
+      const [owner, swapAdapter, executionPolicy] = await Promise.all([
+        primaryClient.readContract({ ...at, address: acct, abi: v2AccountAbi, functionName: 'owner' }),
+        primaryClient.readContract({ ...at, address: acct, abi: v2AccountAbi, functionName: 'swapAdapter' }),
+        primaryClient.readContract({ ...at, address: acct, abi: v2AccountAbi, functionName: 'executionPolicy' })
       ]);
 
       const resolvedAdapter = getAddress(swapAdapter || v2SwapAdapterDefault);
       const [factoryRegisteredAccount, grantTuple, quoteTuple, maxAge, balanceIn, balanceOut] = await Promise.all([
         primaryClient.readContract({
+          ...at,
           address: factory,
           abi: v2FactoryAbi,
           functionName: 'accountOf',
           args: [owner]
         }),
         primaryClient.readContract({
+          ...at,
           address: acct,
           abi: v2AccountAbi,
           functionName: 'grants',
           args: [op, resolvedAdapter, V2_SWAP_OP, tokenIn]
         }),
         primaryClient.readContract({
+          ...at,
           address: resolvedAdapter,
           abi: v2SwapAbi,
           functionName: 'executionQuote',
           args: [tokenIn, amountIn]
         }),
         primaryClient.readContract({
+          ...at,
           address: resolvedAdapter,
           abi: v2SwapAbi,
           functionName: 'maxAge'
         }),
         primaryClient.readContract({
+          ...at,
           address: tokenIn,
           abi: erc20Abi,
           functionName: 'balanceOf',
           args: [acct]
         }),
         primaryClient.readContract({
+          ...at,
           address: tokenOut,
           abi: erc20Abi,
           functionName: 'balanceOf',
