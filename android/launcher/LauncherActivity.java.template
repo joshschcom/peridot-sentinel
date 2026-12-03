@@ -1,0 +1,223 @@
+package __PACKAGE__;
+
+import android.app.Activity;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.content.ComponentName;
+import android.content.pm.ResolveInfo;
+import android.net.Uri;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.util.Log;
+import android.view.Gravity;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import androidx.browser.trusted.TrustedWebActivityIntentBuilder;
+import androidx.browser.customtabs.CustomTabsClient;
+import androidx.browser.customtabs.CustomTabsSession;
+import androidx.browser.customtabs.CustomTabsServiceConnection;
+import com.google.androidbrowserhelper.trusted.TwaProviderPicker;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.Set;
+
+/** Native launch and recovery surface for the existing hosted PWA. */
+public final class LauncherActivity extends Activity {
+    private static final String TAG = "SentinelLaunch";
+    private static final long HANDOFF_TIMEOUT_MS = 8000;
+    private final Handler main = new Handler(Looper.getMainLooper());
+    private CustomTabsServiceConnection connection;
+    private TextView message;
+    private Uri destination;
+    private boolean attempted;
+    private boolean dispatched;
+    private boolean resumed;
+    private boolean leftForBrowser;
+    private final Runnable timeout = () -> {
+        if (resumed && hasWindowFocus() && !isFinishing()) {
+            Log.w(TAG, "Browser handoff timed out while launcher remained visible");
+            openBrowser();
+        }
+    };
+
+    @Override public void onCreate(Bundle state) {
+        super.onCreate(state);
+        Uri home = Uri.parse(getString(R.string.launchUrl));
+        Uri link = getIntent().getData();
+        destination = link != null && "https".equals(link.getScheme())
+                && home.getEncodedAuthority().equalsIgnoreCase(link.getEncodedAuthority())
+                && link.getUserInfo() == null ? link : home;
+        attempted = state != null && state.getBoolean("attempted");
+        leftForBrowser = state != null && state.getBoolean("leftForBrowser");
+
+        LinearLayout panel = new LinearLayout(this);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setGravity(Gravity.CENTER);
+        int padding = Math.round(24 * getResources().getDisplayMetrics().density);
+        panel.setPadding(padding, padding, padding, padding);
+        TextView title = new TextView(this);
+        title.setText("Sentinel");
+        title.setTextSize(28);
+        panel.addView(title);
+        message = new TextView(this);
+        message.setGravity(Gravity.CENTER);
+        message.setPadding(0, padding, 0, padding);
+        message.setText(attempted ? "Continue to your portfolio." : "Opening your portfolio…");
+        panel.addView(message);
+        Button browser = new Button(this);
+        browser.setText("Open in browser");
+        browser.setOnClickListener(v -> openBrowser());
+        panel.addView(browser);
+        setContentView(panel);
+    }
+
+    @Override public void onWindowFocusChanged(boolean focused) {
+        super.onWindowFocusChanged(focused);
+        if (focused) queueLaunch();
+    }
+
+    private boolean foreground() {
+        return resumed && hasWindowFocus() && !isFinishing();
+    }
+
+    private void queueLaunch() {
+        if (!attempted && foreground()) main.post(() -> {
+            if (attempted || !foreground()) return;
+            attempted = true;
+            openTrusted();
+        });
+    }
+
+    private void openTrusted() {
+        try {
+            TwaProviderPicker.Action choice = TwaProviderPicker.pickProvider(getPackageManager());
+            Log.i(TAG, "Selected provider: " + choice.provider + ", mode: " + choice.launchMode);
+            if (choice.provider == null || choice.launchMode != TwaProviderPicker.LaunchMode.TRUSTED_WEB_ACTIVITY) {
+                openBrowser();
+                return;
+            }
+            CustomTabsServiceConnection binding = new CustomTabsServiceConnection() {
+                @Override public void onCustomTabsServiceConnected(ComponentName name, CustomTabsClient client) {
+                    if (connection != this || !foreground()) return;
+                    try {
+                        CustomTabsSession session = client.newSession(null);
+                        if (session == null) {
+                            openBrowser();
+                            return;
+                        }
+                        new TrustedWebActivityIntentBuilder(destination).build(session)
+                                .launchTrustedWebActivity(LauncherActivity.this);
+                        dispatched = true;
+                        Log.i(TAG, "Trusted activity dispatched");
+                    } catch (RuntimeException error) {
+                        Log.w(TAG, "Trusted browser rejected handoff: " + error.getClass().getSimpleName());
+                        openBrowser();
+                    }
+                }
+                @Override public void onServiceDisconnected(ComponentName name) {
+                    if (connection == this && !dispatched && foreground()) openBrowser();
+                }
+            };
+            if (CustomTabsClient.bindCustomTabsServicePreservePriority(this, choice.provider, binding)) {
+                connection = binding;
+                main.postDelayed(timeout, HANDOFF_TIMEOUT_MS);
+            } else {
+                openBrowser();
+            }
+        } catch (RuntimeException error) {
+            Log.w(TAG, "Trusted launch failed: " + error.getClass().getSimpleName());
+            openBrowser();
+        }
+    }
+
+    private void releaseBinding() {
+        main.removeCallbacks(timeout);
+        CustomTabsServiceConnection old = connection;
+        connection = null;
+        if (old != null) unbindService(old);
+    }
+
+    private void openBrowser() {
+        releaseBinding();
+        // An implicit VIEW of Sentinel's verified domain could resolve back to Sentinel.
+        // Discover generic HTTPS browsers, then send the approved URL to a specific package.
+        Intent probe = new Intent(Intent.ACTION_VIEW, Uri.parse("https://example.invalid/"))
+                .addCategory(Intent.CATEGORY_BROWSABLE);
+        Set<String> browsers = new LinkedHashSet<>();
+        for (ResolveInfo app : getPackageManager().queryIntentActivities(probe, 0)) {
+            if (app.activityInfo != null && app.activityInfo.exported
+                    && !getPackageName().equals(app.activityInfo.packageName)) {
+                browsers.add(app.activityInfo.packageName);
+            }
+        }
+        ResolveInfo preferred = getPackageManager().resolveActivity(probe,
+                android.content.pm.PackageManager.MATCH_DEFAULT_ONLY);
+        ArrayList<Intent> choices = new ArrayList<>();
+        for (String pkg : browsers) {
+            Intent open = new Intent(Intent.ACTION_VIEW, destination)
+                    .addCategory(Intent.CATEGORY_BROWSABLE).setPackage(pkg);
+            if (preferred != null && preferred.activityInfo != null
+                    && pkg.equals(preferred.activityInfo.packageName)) {
+                if (dispatchBrowser(open)) return;
+            } else {
+                choices.add(open);
+            }
+        }
+        if (!choices.isEmpty()) {
+            Intent open = choices.remove(0);
+            if (!choices.isEmpty()) {
+                open = Intent.createChooser(open, "Open Sentinel with");
+                open.putExtra(Intent.EXTRA_INITIAL_INTENTS, choices.toArray(new Intent[0]));
+            }
+            if (dispatchBrowser(open)) return;
+        }
+        dispatched = false;
+        message.setText("Enable Chrome or another web browser, then tap Open in browser.");
+    }
+
+    private boolean dispatchBrowser(Intent intent) {
+        try {
+            startActivity(intent);
+            dispatched = true;
+            Log.i(TAG, "Browser fallback dispatched");
+            message.setText("If your portfolio did not open, try again.");
+            return true;
+        } catch (ActivityNotFoundException | SecurityException error) {
+            Log.w(TAG, "Browser handoff failed: " + error.getClass().getSimpleName());
+            return false;
+        }
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        resumed = true;
+        if (leftForBrowser) finish();
+        else queueLaunch();
+    }
+
+    @Override protected void onPause() {
+        resumed = false;
+        main.removeCallbacks(timeout);
+        super.onPause();
+    }
+
+    @Override protected void onStop() {
+        if (dispatched && !isChangingConfigurations()) leftForBrowser = true;
+        releaseBinding();
+        super.onStop();
+    }
+
+    @Override protected void onSaveInstanceState(Bundle state) {
+        super.onSaveInstanceState(state);
+        state.putBoolean("attempted", attempted);
+        state.putBoolean("leftForBrowser", leftForBrowser);
+    }
+
+    @Override protected void onDestroy() {
+        releaseBinding();
+        super.onDestroy();
+    }
+}
