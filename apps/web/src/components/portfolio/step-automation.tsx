@@ -7,6 +7,8 @@
  * schedule. Lending loops and leverage are two separate opt-ins, each with its own risk text and its own
  * acknowledgement, and both remain planned.
  */
+import { useSearchParams } from "next/navigation";
+import { DraftPriceRules } from "./price-rule-editor";
 import { AlphaPreferences } from "./research-preferences";
 import type { ReactNode } from "react";
 import { Help } from "@/components/ui/tooltip";
@@ -25,6 +27,8 @@ const PROTOCOLS: Array<{ id: DraftAutomation["approvedProtocols"][number]; label
 
 export function StepAutomation(props: StepProps) {
   const { draft, update, view, art } = props;
+  const ruleAsset = useSearchParams().get("ruleAsset");
+  const source = draft.allocations.find(row=>row.assetId===ruleAsset)?.assetId;
   const a = draft.automation;
   const set = (change: Partial<DraftAutomation>) => update((now) => ({ ...now, automation: { ...now.automation, ...change } }));
   const control = (id: string) => itemOf(view.automation, id);
@@ -77,6 +81,9 @@ export function StepAutomation(props: StepProps) {
         </div>
       </section>
 
+      </AutomationPanel>
+      <AutomationPanel title="Asset price rules" line={draft.priceRules?.length ? `${draft.priceRules.length} planned · review triggers and reservations` : "Plan a take-profit, stop-loss or linked pair"} initial={Boolean(source || draft.priceRules?.length)}>
+        <DraftPriceRules draft={draft} initialAssetId={source} onChange={(priceRules) => update(now => ({ ...now, priceRules }))}/>
       </AutomationPanel>
       <AutomationPanel title="Sentinel Signals" line={draft.alpha ? "Research allocation enabled" : "Optional market research allocation"} image={art?.["product-alpha"]} initial={Boolean(draft.alpha)}>
         <AlphaPreferences {...props}/>

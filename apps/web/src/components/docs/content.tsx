@@ -7,6 +7,7 @@ import { alphaHunting, continuousAutomation } from "./content-alpha";
 import { automation, fundingAndWithdrawals, sentinelAi, sentinelConnect } from "./content-manage";
 import { creatorAndDeveloperTools, financialProducts, multichain, securityAndRisks, technicalEvidence } from "./content-reference";
 import { assetsAndAllocations, gettingStarted, portfolioCreation, strategiesAndSharing } from "./content-start";
+import { yieldAndPriceRules } from "./content-yield";
 import type { DocContent } from "./parts";
 
 const CONTENT: Record<string, DocContent | (() => DocContent)> = {
@@ -21,6 +22,7 @@ const CONTENT: Record<string, DocContent | (() => DocContent)> = {
   "sentinel-connect": sentinelConnect,
   "funding-and-withdrawals": fundingAndWithdrawals,
   "financial-products": financialProducts,
+  "yield-and-price-rules": yieldAndPriceRules,
   multichain,
   "security-and-risks": securityAndRisks,
   "creator-and-developer-tools": creatorAndDeveloperTools,

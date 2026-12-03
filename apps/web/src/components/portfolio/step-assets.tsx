@@ -17,7 +17,7 @@ import { INPUT, ROWS, Segments, StatusMark } from "./bits";
 import { shadeOf } from "./donut";
 import { type StepProps, assetOf, docsHref } from "./model";
 
-export function StepAssets({ draft, update, view, env }: StepProps) {
+export function StepAssets({ draft, update, view, env, go }: StepProps) {
   const [query, setQuery] = useState("");
   const [expanded, setExpanded] = useState(false);
   const [category, setCategory] = useState<string>("all");
@@ -37,6 +37,7 @@ export function StepAssets({ draft, update, view, env }: StepProps) {
 
   const toggle = (asset: AssetView) =>
     update((now) => {
+      if (now.priceRules?.some(rule => rule.assetId === asset.id)) return now;
       if (now.allocations.some((entry) => entry.assetId === asset.id)) return { ...now, allocations: now.allocations.filter((entry) => entry.assetId !== asset.id) };
       return addDraftAsset(now, asset.id);
     });
@@ -98,9 +99,13 @@ export function StepAssets({ draft, update, view, env }: StepProps) {
                       <p className="truncate text-xs text-faint">{asset.label}</p>
                     </div>
                     <PercentField label={`${asset.symbol} share`} bps={entry.weightBps} onChange={(bps) => setWeight(entry.assetId, bps)} testid={`builder-weight-${entry.assetId}`} />
-                    <button type="button" onClick={() => toggle(asset)} aria-label={`Remove ${asset.symbol}`} className="grid size-9 shrink-0 place-items-center rounded-full text-muted hover:bg-raised hover:text-fg" data-testid={`builder-remove-${entry.assetId}`}>
+                    <button type="button" disabled={draft.priceRules?.some(rule => rule.assetId === asset.id)} onClick={() => toggle(asset)} aria-label={`Remove ${asset.symbol}`} className="grid size-9 shrink-0 place-items-center rounded-full text-muted hover:bg-raised hover:text-fg" data-testid={`builder-remove-${entry.assetId}`}>
                       <IconX size={16} />
                     </button>
+                  </div>
+                  <div className="mt-1 flex flex-wrap items-baseline gap-x-2 text-xs text-muted">
+                    <button type="button" onClick={() => go("3",asset.id)} className="min-h-8 font-medium underline underline-offset-2" aria-label={`Plan price rules for ${asset.symbol}`}>Price rules</button>
+                    {draft.priceRules?.some(rule => rule.assetId === asset.id) && <span>Remove this asset’s price rules before removing the asset.</span>}
                   </div>
                   <input type="range" min={0} max={100} step={1} value={Math.round(entry.weightBps / 100)} onChange={(event) => setWeight(entry.assetId, Number(event.target.value) * 100)} aria-label={`${asset.symbol} share, slider`} className="mt-2.5 block h-5 w-full" data-testid={`builder-slider-${entry.assetId}`} />
                   {total !== null && total > 0n && shares && <BudgetShare asset={asset} currency={draft.displayCurrency} cents={shares[index] ?? 0n} total={total} onWeight={(bps) => setWeight(entry.assetId, bps)} />}
@@ -164,7 +169,7 @@ export function StepAssets({ draft, update, view, env }: StepProps) {
               const selected = chosen.has(asset.id);
               return (
                 <li key={asset.id}>
-                  <button type="button" aria-pressed={selected} onClick={() => toggle(asset)} aria-label={`${selected ? "Remove" : "Add"} ${asset.symbol}, ${asset.label}, ${asset.statusLabel}`} disabled={!selected && !hasRoom} className={cx("group flex w-full items-center gap-3 px-3 py-3 text-left transition-colors hover:bg-raised disabled:opacity-45", selected && "bg-subtle")} data-testid={`builder-asset-${asset.id}`} data-status={asset.status} data-selected={String(selected)}>
+                  <button type="button" aria-pressed={selected} onClick={() => toggle(asset)} aria-label={`${selected ? "Remove" : "Add"} ${asset.symbol}, ${asset.label}, ${asset.statusLabel}`} disabled={(!selected && !hasRoom) || (selected && draft.priceRules?.some(rule=>rule.assetId===asset.id))} className={cx("group flex w-full items-center gap-3 px-3 py-3 text-left transition-colors hover:bg-raised disabled:opacity-45", selected && "bg-subtle")} data-testid={`builder-asset-${asset.id}`} data-status={asset.status} data-selected={String(selected)}>
                     <AssetNetworkBadge assetId={asset.id} size={36} />
                     <span className="min-w-0 flex-1">
                       <span className="block sm:flex sm:items-baseline sm:gap-2">

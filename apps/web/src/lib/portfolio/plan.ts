@@ -35,6 +35,8 @@ import {
   PORTFOLIO_CAPABILITIES,
   PORTFOLIO_SCHEMA_VERSION,
   type PortfolioConfig,
+  type PriceRule,
+  validatePriceRules,
   type PortfolioFeasibilityReport,
   type StrategyCategory,
   type StrategyMode,
@@ -104,6 +106,7 @@ export interface DraftAutomation {
 export type OperationPreference = PortfolioConfig["management"]["operationIntents"][number];
 
 export interface PortfolioDraft {
+  priceRules?: PriceRule[];
   operationPreferences?: OperationPreference[];
   alpha?: ResearchDraft;
   monitoring?: Monitoring;
@@ -213,6 +216,7 @@ export function candidateConfig(draft: PortfolioDraft): unknown {
   const cents = parseMoney(draft.targetAmount);
   return {
     schema: PORTFOLIO_SCHEMA_VERSION,
+    ...(draft.priceRules?.length ? { priceRules: draft.priceRules } : {}),
     ...(draft.alpha ? { alphaAllocation: toAlphaAllocation(draft.alpha) } : {}),
     id: draft.id,
     name: draft.name,
@@ -329,6 +333,7 @@ export function serialiseDraft(draft: PortfolioDraft): string {
   const clean: PortfolioDraft = {
     version: 1,
     id: draft.id,
+    ...(draft.priceRules?.length ? { priceRules: validatePriceRules(draft.priceRules, draft.allocations.map(a => a.assetId)) } : {}),
     ...(draft.operationPreferences?.length ? { operationPreferences: storedPreferences(draft.operationPreferences,draft.allocations.map(a=>a.assetId)) } : {}),
     name: storedName(draft.name),
     ...(draft.alpha ? { alpha: restoreAlpha(draft.alpha) } : {}),
@@ -371,12 +376,16 @@ export function readDraft(text: string, knownAssetIds: ReadonlyArray<string>): P
     seen.add(row.assetId);
     allocations.push({ assetId: row.assetId, weightBps: int(row.weightBps, 0, BPS_TOTAL, 0), strategy: readStrategy(row.strategy) });
   }
+  let priceRules: PriceRule[];
+  try { priceRules = validatePriceRules(root.priceRules === undefined ? [] : root.priceRules, [...seen]); }
+  catch { return null; }
   const a = rec(root.automation) ?? {};
   const management = rec(root.management) ?? {};
   return {
     version: 1,
     id: typeof root.id === "string" && /^[a-z0-9][a-z0-9-]{2,63}$/.test(root.id) ? root.id : base.id,
     name: storedName(root.name),
+    ...(priceRules.length ? { priceRules } : {}),
     ...(root.operationPreferences ? {operationPreferences: storedPreferences(root.operationPreferences,allocations.map(a=>a.assetId))} : {}),
     ...(root.alpha ? { alpha: restoreAlpha(root.alpha) } : {}),
     ...(root.monitoring ? { monitoring: restoreMonitoring(root.monitoring) } : {}),

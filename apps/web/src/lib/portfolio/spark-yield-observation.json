@@ -1,0 +1,19 @@
+{
+  "chainId": 196,
+  "venueAddress": "0xf90E63079D97a0A1f479b2b168457F420CAFf6ba",
+  "implementation": "0xdCe929A335C75a1676EF5957A4D7a3b928C48820",
+  "assetAddress": "0xB6CEceAB302E2E4948951eE7843FC24E92933061",
+  "vsr": "1000000001182641576793209935",
+  "minVsr": "1000000000000000000000000000",
+  "maxVsr": "1000000001847694957439350563",
+  "blockNumber": "77531356",
+  "blockHash": "0x0fecaeb38f7628a28c88baafe22027ca1b8fe810eeff92b3495f6feb9754c3b0",
+  "observedAt": "2026-12-03T12:19:52.000Z",
+  "source": "Recorded on both X Layer public RPCs",
+  "rpcSources": [
+    "https://rpc.xlayer.tech",
+    "https://xlayerrpc.okx.com"
+  ],
+  "method": "SparkVault.vsr()",
+  "implementationSource": "https://github.com/sparkdotfi/spark-vaults-v2/blob/0a686ba/src/SparkVault.sol"
+}

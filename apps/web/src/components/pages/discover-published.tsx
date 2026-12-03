@@ -232,6 +232,9 @@ function PublishedCard({ item, art }: { item: PublishedStrategy; art: ReactNode 
             <div className="min-w-0 space-y-5">
               <TemplateText label="Description" text={template.description} untrusted source="published" />
               <StrategyBrief template={template} source="published" />
+              <p className="text-sm text-muted">{template.profile === "debt-protection-v1"
+                ? "This repayment strategy can reduce borrowing costs. It has no passive income to annualize."
+                : "This swap strategy depends on trade prices. Its execution budget provides no passive yield estimate."}</p>
               <ButtonLink variant="secondary" href={`/studio/strategies?published=${key.creator}:${key.seriesId}:${key.version}&at=${key.block}`}>Fork in Studio</ButtonLink>
             </div>
           </div>
