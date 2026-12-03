@@ -13,6 +13,8 @@ import { services } from "@/services";
 import { wagmiConfig } from "@/services/chain/wagmi";
 import type { Address, SentinelAccount } from "@/services/types";
 import { AssistantDecisionExplanation } from "@/components/intelligence/assistant-decision-explanation";
+import { explorerTxUrl } from "@/lib/chains";
+import { accountJobStatus } from "@/lib/intelligence/account-job-status";
 import { readJobHistory, outcomeLabel, type JobHistory } from "@/lib/intelligence/job-history";
 import { useNow } from "./other-networks";
 import { automationHealth, publicHealth, recentHeartbeat, readSnapshot, validControlChallenge, type MonitorSnapshot } from "@/lib/runner-status";
@@ -61,11 +63,15 @@ export function RuntimeSettings({ mainnet }: { mainnet: boolean }) {
           <p>Last reported heartbeat · {new Date(reported.heartbeatAt).toLocaleString()}
             {now-Date.parse(reported.heartbeatAt)>300_000 && " · over five minutes old"}</p>
           <p>{reported.execute ? "Bounded execution mode" : "Observation mode"} · {reported.activeJobs} jobs reported active</p>
-          <p className="text-muted">Last evaluation · {reported.lastEvaluatedAt ? new Date(reported.lastEvaluatedAt).toLocaleString() : "None reported"}</p>
+          <p className="text-muted">Last evaluation attempt · {reported.lastEvaluatedAt ? new Date(reported.lastEvaluatedAt).toLocaleString() : "None reported"}</p>
+          <p className="text-muted">Last successful evaluation · Unavailable from the runner</p>
           <p className="text-muted">Next scheduled evaluation · {reported.nextRunAt ? new Date(reported.nextRunAt).toLocaleString() : "None reported"}</p>
         </div> : <p className="mt-1 text-muted">{execution.isPaused ? "Offline · status unavailable" : execution.isPending ? "Checking runner availability…" : execution.isError ? "Runner status unavailable" : "No automation runner connected to this deployment."}</p>}
       </div>
-      {health.data?.controls !== true ? <p className="text-sm text-muted">{health.isPaused ? "Reconnect to check owner controls." : health.isPending ? "Checking owner controls…" : "Browser enrollment is unavailable. An operator can enroll, inspect and pause monitoring with the local runner CLI."}</p> : wallet.status === "connected" && wallet.chainId === 1952 && services.account.source === "chain" ?
+      {health.isError || health.data?.controls !== true ? <div className="space-y-1 text-sm">
+        <h3 className="font-semibold">Your account activity</h3>
+        <p className="text-muted">Account enrollment, last and next evaluations, and decision history are unavailable until an owner-verified status is returned.</p>
+        <p className="text-muted">{health.isPaused ? "Reconnect to check owner controls." : health.isPending ? "Checking owner controls…" : "Browser enrollment is unavailable. An operator can enroll, inspect and pause monitoring with the local runner CLI."}</p></div> : wallet.status === "connected" && wallet.chainId === 1952 && services.account.source === "chain" ?
         <OwnerMonitoring key={wallet.address} owner={wallet.address} /> :
         <p className="text-sm text-muted">Connect the account owner’s wallet on X Layer testnet to manage enrollment.</p>}
     </>}
@@ -161,7 +167,7 @@ function AccountMonitor({ owner, account, info }: { owner: Address; account: Add
       <Button key={op} size="sm" variant="secondary" disabled={busy || !gate.allowed || (op === "enroll" && !enrollable) || (op === "pause" && snapshot?.status !== "monitoring") || (op === "resume" && snapshot?.status !== "paused")} onClick={() => void run(op)}>{labels[op]}</Button>)}</div>
     {!gate.allowed && <p className="text-sm text-muted">{gate.message}</p>}
     {feedback && <p role="status" className="break-words text-sm">{feedback}</p>}
-    {history && <JobDecisions history={history} />}
+    {history ? <JobDecisions history={history} /> : snapshot && <p className="text-sm text-muted">The proposal monitor returned its account snapshot. Executed transactions and bounded job history are unavailable for this account.</p>}
     {snapshot ? <><AssistantDecisionExplanation snapshot={snapshot} history={history}/><SnapshotView snapshot={snapshot} /></> : <p className="text-sm text-muted">Read this account’s status to see its schedule and recent decisions.</p>}
   </div>;
 }
@@ -169,15 +175,22 @@ function AccountMonitor({ owner, account, info }: { owner: Address; account: Add
 
 function JobDecisions({history}:{history:JobHistory}) {
   const {job,decisions} = history;
+  const counts=accountJobStatus(history);
   return <section className="space-y-2 rounded-card border border-line p-4 text-sm">
     <h3 className="flex items-center gap-2 font-semibold"><NetworkIcon chainId={job.chainId} size={18} />Automation job history</h3>
+    <p className="break-all text-muted">Account {job.account} · Job {job.jobId}</p>
     <p>Reported job status · {job.state}</p>
-    <p>Last evaluation · {job.lastEvaluatedAt ? new Date(job.lastEvaluatedAt).toLocaleString() : "Unavailable"}</p>
+    <dl className="grid grid-cols-3 gap-3 border-y border-line py-3">
+      {([["Decision records",counts.records],["Skipped",counts.skipped],["Executed",counts.executed]] as const).map(([label,count])=><div key={label}><dt className="text-xs text-muted">{label}</dt><dd className="num text-lg font-semibold">{count}</dd></div>)}
+    </dl>
+    <p className="text-xs text-muted">Counts cover the returned decisions for this job. Executions require a distinct successful transaction receipt.</p>
+    <p>Last evaluation attempt · {job.lastEvaluatedAt ? new Date(job.lastEvaluatedAt).toLocaleString() : "Unavailable"}</p>
+    <p className="text-muted">Last successful evaluation · Unavailable from the runner</p>
     <p>Next evaluation · {job.state === "active" && job.nextRunAt ? new Date(job.nextRunAt).toLocaleString() : "None scheduled"}</p>
     {decisions.length ? <ul className="divide-y divide-line">{decisions.map(d => <li key={d.decisionId} className="space-y-1 py-2">
       <strong>{outcomeLabel(d.outcome)}</strong> · {new Date(d.evaluatedAt).toLocaleString()}
       <p className="text-muted">{d.outcome.replaceAll("-"," ")}{d.blockNumber && " · Block " + d.blockNumber}</p>
-      {d.txHash && <p className="break-all font-mono text-xs">Transaction {d.txHash}</p>}
+      {d.txHash && d.receiptStatus && explorerTxUrl(history.job.chainId,d.txHash) && <a className="inline-flex min-h-11 items-center underline underline-offset-4" href={explorerTxUrl(history.job.chainId,d.txHash)!} target="_blank" rel="noreferrer">View {d.receiptStatus === "success" ? "successful" : "reverted"} transaction receipt</a>}
     </li>)}</ul> : <p>No decisions recorded for this job.</p>}
   </section>;
 }
@@ -185,7 +198,8 @@ function JobDecisions({history}:{history:JobHistory}) {
 function SnapshotView({snapshot}:{snapshot:MonitorSnapshot}) {
   return <div className="space-y-2 border-y border-line py-4 text-sm">
       <p>Enrollment reported as <strong>{snapshot.status}</strong> · {snapshot.managementMode ?? "proposal-only"}</p>
-      <p>Last evaluation · {snapshot.observedAt ?? "No evaluation recorded yet"}</p>
+      <p>Last evaluation attempt · {snapshot.observedAt ?? "No evaluation recorded yet"}</p>
+      <p className="text-muted">Last successful evaluation · Unavailable from the monitor</p>
       <p>Next scheduled evaluation · {snapshot.nextEvaluationAt ?? "None reported"}</p>
       <p className="flex items-center gap-2 font-medium"><NetworkIcon chainId={snapshot.chainId} size={18} />Recent decisions</p>
       {snapshot.decisions.length > 0 ? <ul className="divide-y divide-line">{snapshot.decisions.map((decision,i) => <li key={i} className="py-2"><strong>{decision.state === "revoked" ? "No active permission" : decision.state === "proposal" ? "Proposed" : decision.state === "no-action" ? "Skipped" : decision.state}</strong> · {decision.observedAt}<p>{decision.state === "revoked" ? `No active repayment permission observed${decision.blockNumber ? " at block " + decision.blockNumber : ""}.` : decision.reason}</p>{decision.proposalId && <p className="break-all text-xs">Proposal {decision.proposalId}</p>}</li>)}</ul> : <p>No decisions recorded.</p>}

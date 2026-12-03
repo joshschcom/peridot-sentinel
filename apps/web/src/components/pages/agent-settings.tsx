@@ -9,11 +9,14 @@ import { parseAmount } from "@/lib/amount";
 import { GrantEditor, type StrategyStep } from "./strategy-builder";
 import { useWallet } from "@/hooks/use-wallet";
 import { useAccounts } from "@/hooks/use-data";
+import type { Address } from "@/services/types";
 import { services } from "@/services";
 import { WalletButton } from "@/components/shell/wallet-button";
 import { EmergencyStop } from "./strategies";
 import { V2EmergencyStop } from "./v2-stop";
 import { RuntimeSettings } from "./runtime-settings";
+import { WRITE_CHAIN_ID } from "@/lib/chains";
+import { AgentPermissionsStatus } from "./agent-permissions-status";
 import { ActiveStrategies } from "./strategy-active";
 
 const MODES = [
@@ -68,7 +71,7 @@ function Settings({ mainnet, art }: { mainnet: boolean; art: ReactNode }) {
             <ButtonLink href={mode === "read" ? "/connect" : "/trade"} variant="secondary">{mode === "read" ? "View Connect setup" : "Open Trade"}</ButtonLink>
           )}
         </div>
-        <aside className="min-w-0 space-y-6 border-t border-line pt-5">
+        <aside id="current-grants" className="scroll-mt-24 min-w-0 space-y-6 border-t border-line pt-5">
           <h2 className="section-title">Current access</h2>
           <p className="text-sm text-muted">Choosing a mode on this page leaves existing grants in force. Each account has its own permissions and revocation.</p>
           {mainnet ? <>
@@ -86,8 +89,8 @@ function Settings({ mainnet, art }: { mainnet: boolean; art: ReactNode }) {
               </div>
             )}
             <ButtonLink href="/evidence#mainnet-pilot" variant="secondary">View pilot evidence</ButtonLink>
-          </> : wallet.status === "connected" ? <AccountPermissions key={wallet.address} /> : <>
-            <p className="text-sm text-muted">Connect your wallet to see grants and emergency stops for the accounts you own.</p>
+          </> : wallet.status === "connected" && wallet.chainId === 1952 ? <AccountPermissions key={wallet.address} owner={wallet.address} /> : <>
+            <p className="text-sm text-muted">Connect the owner wallet on X Layer testnet to see its grants, budgets and emergency stops.</p>
             <WalletButton />
           </>}
         </aside>
@@ -97,16 +100,19 @@ function Settings({ mainnet, art }: { mainnet: boolean; art: ReactNode }) {
   );
 }
 
-function AccountPermissions() {
+function AccountPermissions({owner}:{owner:Address}) {
   const accounts = useAccounts();
   const stoppable = accounts.data?.status === "ok" && services.account.source === "chain"
-    ? accounts.data.value.filter(account => account.autoRepayTriggerBps > 0 || account.operators.some(grant => !grant.revoked))
+    ? accounts.data.value.filter(account => account.owner.status === "ok" && account.owner.value.toLowerCase() === owner.toLowerCase() && (account.autoRepayTriggerBps > 0 || account.operators.some(grant => !grant.revoked)))
     : [];
   return <>
-    <ActiveStrategies compact />
-    <section>
+    {services.account.source === "chain" && WRITE_CHAIN_ID === 1952 && <AgentPermissionsStatus owner={owner} />}
+    <ActiveStrategies compact onAgentPage />
+    <section id="account-stops" className="scroll-mt-24">
       <h3 className="font-semibold">Emergency stops</h3>
-      <p className="mt-1 text-sm text-muted">Review and sign each account’s stop separately.</p>
+      <p className="mt-1 text-sm text-muted">Review and sign each account’s stop separately. A stop takes effect when the onchain transaction confirms.</p>
+      {accounts.isPaused || accounts.isError || accounts.data?.status==="unavailable" ? <p className="mt-2 text-sm text-muted">Lending account permissions could not be verified.</p> : null}
+      <Link href="#runtime" className="inline-flex min-h-11 items-center text-sm underline underline-offset-4">Account monitoring and decisions</Link>
       {stoppable.map(account => <EmergencyStop key={account.marketId} account={account} compact />)}
       <V2EmergencyStop compact />
       <Link href="/strategies#stop" className="mt-3 inline-block text-sm underline underline-offset-4">Full account status</Link>

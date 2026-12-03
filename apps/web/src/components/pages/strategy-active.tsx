@@ -15,7 +15,7 @@ import { shortAddress } from "@/lib/format";
 /** Status as a dot and a word on the Strategies page. Green only for a grant that can act right now. */
 const STATUS_DOT: Record<ActiveStrategy["status"], string> = { active: "bg-success", expired: "bg-warning", spent: "bg-line-strong", "trigger-off": "bg-warning" };
 
-export function ActiveStrategies({ compact = false, art, market }: { compact?: boolean; art?: React.ReactNode; market?: string }) {
+export function ActiveStrategies({ compact = false, art, market, onAgentPage=false }: { compact?: boolean; onAgentPage?:boolean; art?: React.ReactNode; market?: string }) {
   const all = useActiveStrategies();
   // `market`: the Manage view lists one v1 account's authorisations only (a v1 row id is `v1:<market>:<operator>`).
   const state = market ? { ...all, strategies: all.strategies.filter((entry) => entry.id.startsWith(`v1:${market}:`)) } : all;
@@ -100,6 +100,7 @@ export function ActiveStrategies({ compact = false, art, market }: { compact?: b
           </details>
         )
       ) : null}
+      {state.v1Partial && !onAgentPage && <Link href="/strategies/agent#lending-permissions" className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4">Check an operator’s current lending permission</Link>}
       {state.v2 === "error" ? <p className="mt-2 text-xs text-warning">Your Sentinel v2 account could not be read from the public testnet RPC, so its grants are not listed. That does not mean there are none.</p> : null}
     </section>
   );
