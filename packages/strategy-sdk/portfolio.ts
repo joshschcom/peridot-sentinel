@@ -1,3 +1,5 @@
+import { priceRuleTransferNote, priceRuleOverlaps, validatePriceRules, type PriceRule } from './price-rules.ts'
+export { priceRuleDestinations, priceRuleTransferNote, priceLevelUsd, priceRuleOverlaps, validatePriceRules, type PriceRule, type PriceThreshold } from './price-rules.ts'
 import {wordlist} from '@scure/bip39/wordlists/english'
 import {keccak256, stringToHex} from 'viem'
 import capabilitiesJson from './portfolio-capabilities.json' with { type: 'json' }
@@ -131,6 +133,7 @@ export interface PortfolioConfig {
     permissionDurationHours: number
     operationIntents: OperationIntentDraft[]
   }
+  priceRules?: PriceRule[]
   alphaAllocation?: AlphaAllocationConfig | null
   funding?: {
     method: FundingRail
@@ -380,6 +383,7 @@ export function validatePortfolioConfig(input: unknown): PortfolioConfig {
     })
   }
 
+  const priceRules = input.priceRules === undefined ? [] : validatePriceRules(input.priceRules, [...seenAssets])
   const reserve = input.unallocatedReserveBps
   if (typeof reserve !== 'number' || !Number.isSafeInteger(reserve) || reserve < 0 || reserve > 9999) {
     fail('Invalid unallocatedReserveBps')
@@ -521,6 +525,7 @@ export function validatePortfolioConfig(input: unknown): PortfolioConfig {
     displayCurrency: input.displayCurrency,
     allocations,
     unallocatedReserveBps: reserve,
+    ...(priceRules.length ? { priceRules } : {}),
     strategy: {
       mode: input.strategy.mode as StrategyMode,
       categories,
@@ -577,6 +582,18 @@ export function evaluatePortfolioFeasibility(
   const plannedAssetIds: string[] = []
   const plannedComponents: string[] = []
   const disclosures: string[] = []
+  if (valid.priceRules?.length) {
+    plannedComponents.push('Asset price rules (planning only)')
+    for (const rule of valid.priceRules) {
+      const transferNote = priceRuleTransferNote(rule.assetId, rule.destination.assetId)
+      if (transferNote) disclosures.push(transferNote)
+    }
+    const overlaps = priceRuleOverlaps(valid.allocations, valid.management.operationIntents,
+      valid.alphaAllocation?.enabled ? valid.alphaAllocation.allowedAssetIds : [], valid.automation.rebalancingEnabled)
+    for (const id of new Set(valid.priceRules.map(rule => rule.assetId))) {
+      if (overlaps[id]) disclosures.push(`Price rules on ${KNOWN_ASSETS.get(id)!.symbol} share this asset with ${overlaps[id]!.join(', ')}. The liquid quantity is unverified.`)
+    }
+  }
   const accounts = new Set<string>()
   let closedPilotOnly = false
 

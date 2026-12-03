@@ -52,6 +52,47 @@
         }
       }
     },
+    "priceRules": {
+      "type": "array", "maxItems": 20,
+      "description": "Planned responses only. Source assets must occur in allocations. Proceeds must be a different asset in the same real or test environment. Cross-network targets are planning only and require a separately verified transfer route. The SDK checks prices, quantities, precision and total reservations per asset. One OCO pair reserves its shared size once.",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "assetId", "kind", "referenceMethod", "referencePriceUsd", "size", "destination", "expiresOn", "response", "recurrence", "maxExecutionLossBps"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,63}$" },
+          "assetId": { "type": "string" },
+          "kind": { "enum": ["take-profit", "stop-loss", "oco"] },
+          "referenceMethod": { "enum": ["manual", "entry-price", "average-cost"] },
+          "referencePriceUsd": { "$ref": "#/$defs/ruleDecimal" },
+          "takeProfit": { "$ref": "#/$defs/threshold" },
+          "stopLoss": { "$ref": "#/$defs/threshold" },
+          "size": {
+            "type": "object", "additionalProperties": false, "required": ["unit", "value"],
+            "properties": {
+              "unit": { "enum": ["quantity", "percent"] }, "value": { "$ref": "#/$defs/ruleDecimal" },
+              "plannedPositionUnits": { "$ref": "#/$defs/ruleDecimal" }
+            },
+            "if": { "properties": { "unit": { "const": "quantity" } } },
+            "then": { "required": ["plannedPositionUnits"] }, "else": { "not": { "required": ["plannedPositionUnits"] } }
+          },
+          "destination": {
+            "type": "object", "additionalProperties": false, "required": ["assetId", "strategy"],
+            "properties": { "assetId": { "type": "string" }, "strategy": { "enum": ["hold", "spark-savings", "aave-lending"] } },
+            "if": { "properties": { "strategy": { "enum": ["spark-savings", "aave-lending"] } } },
+            "then": { "properties": { "assetId": { "const": "xlayer-196:usdc" } } }
+          },
+          "maxExecutionLossBps": { "type": "integer", "minimum": 1, "maximum": 500 },
+          "expiresOn": { "type": ["string", "null"], "format": "date" },
+          "response": { "enum": ["notify", "request-approval"] },
+          "recurrence": { "enum": ["once", "daily-review", "weekly-review"] }
+        },
+        "oneOf": [
+          { "properties": { "kind": { "const": "take-profit" } }, "required": ["takeProfit"], "not": { "required": ["stopLoss"] } },
+          { "properties": { "kind": { "const": "stop-loss" } }, "required": ["stopLoss"], "not": { "required": ["takeProfit"] } },
+          { "properties": { "kind": { "const": "oco" } }, "required": ["takeProfit", "stopLoss"] }
+        ]
+      }
+    },
     "unallocatedReserveBps": { "type": "integer", "minimum": 0, "maximum": 9999 },
     "strategy": {
       "type": "object",
@@ -252,6 +293,13 @@
         "paused",
         "recovery-required"
       ]
+    }
+  },
+  "$defs": {
+    "ruleDecimal": { "type": "string", "pattern": "^(?:0|[1-9][0-9]{0,23})(?:[.][0-9]{1,18})?$", "not": { "pattern": "^0(?:[.]0+)?$" } },
+    "threshold": {
+      "type": "object", "additionalProperties": false, "required": ["unit", "value"],
+      "properties": { "unit": { "enum": ["usd", "percent"] }, "value": { "$ref": "#/$defs/ruleDecimal" } }
     }
   }
 }

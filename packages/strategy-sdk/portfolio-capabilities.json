@@ -413,6 +413,7 @@
     { "slug": "sentinel-ai", "title": "Sentinel AI" },
     { "slug": "sentinel-connect", "title": "Sentinel Connect" },
     { "slug": "funding-and-withdrawals", "title": "Funding and withdrawals" },
+    { "slug": "yield-and-price-rules", "title": "Yield estimates and price rules" },
     { "slug": "financial-products", "title": "Financial products" },
     { "slug": "multichain", "title": "Multichain" },
     { "slug": "security-and-risks", "title": "Security and financial risks" },

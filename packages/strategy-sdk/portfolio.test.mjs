@@ -6,6 +6,8 @@ import {
   evaluatePortfolioFeasibility,
   importPortfolioConfig,
   planWalletFundingDelta,
+  priceLevelUsd,
+  priceRuleDestinations,
   portfolioConfigHash,
   validatePortfolioConfig,
 } from './portfolio.ts'
@@ -135,10 +137,11 @@ test('delta-minimal wallet funding planner keeps existing target assets without 
   )
 })
 
-test('authoritative capability matrix covers all 8 asset categories, 9 activation states, and 15 docs sections', () => {
+test('authoritative capability matrix covers all 8 asset categories, 9 activation states, and the yield and price rules documentation', () => {
   assert.equal(PORTFOLIO_CAPABILITIES.assetCategories.length, 8)
   assert.equal(PORTFOLIO_CAPABILITIES.activationStates.length, 9)
-  assert.equal(PORTFOLIO_CAPABILITIES.docsSections.length, 15)
+  assert.equal(PORTFOLIO_CAPABILITIES.docsSections.length, 16)
+  assert.ok(PORTFOLIO_CAPABILITIES.docsSections.some(section => section.slug === "yield-and-price-rules"))
   const byoAi = PORTFOLIO_CAPABILITIES.managementMethods.find((m) => m.id === 'byo-ai')
   const hostedAi = PORTFOLIO_CAPABILITIES.managementMethods.find((m) => m.id === 'hosted-ai')
   assert.equal(byoAi?.embedsMcpOnboarding, true)
@@ -217,4 +220,78 @@ test('authoritative per-environment 4-axis capability flags and 7 consumer strat
     assert.equal(s.autoRebalancingImplemented, false)
     assert.equal(s.crossAccountMigrationImplemented, false)
   }
+})
+
+const plannedExit = {
+  id: 'exit-1', assetId: 'xlayer-196:wokb', kind: 'oco', referenceMethod: 'entry-price', referencePriceUsd: '100',
+  takeProfit: { unit: 'percent', value: '10' }, stopLoss: { unit: 'usd', value: '93.50' },
+  size: { unit: 'percent', value: '60' }, destination: { assetId: 'xlayer-196:usdc', strategy: 'spark-savings' },
+  maxExecutionLossBps: 50, response: 'request-approval', recurrence: 'weekly-review', expiresOn: '2027-02-28',
+}
+const withExits = (...rules) => ({...VALID_MAINNET_DRAFT, priceRules: rules})
+
+test('price rules round-trip as planning only and empty rules preserve the legacy hash', () => {
+  const prior = portfolioConfigHash(VALID_MAINNET_DRAFT)
+  assert.equal(portfolioConfigHash(withExits()), prior)
+  const result = importPortfolioConfig(JSON.stringify(withExits(plannedExit)))
+  assert.deepEqual(result.config.priceRules, [plannedExit])
+  assert.equal(result.grantsAuthority, false)
+  assert.notEqual(result.hash, prior)
+  assert.equal(evaluatePortfolioFeasibility(result.config, 'testnet').canExecuteNow, false)
+})
+
+test('an OCO pair reserves once, then independent quantities and percentages share the same position', () => {
+  const second = { ...plannedExit, id: 'exit-2', kind: 'take-profit', size: {unit:'quantity', value:'0.4', plannedPositionUnits:'1'} }
+  delete second.stopLoss
+  assert.doesNotThrow(() => validatePortfolioConfig(withExits(plannedExit, second)))
+  assert.throws(() => validatePortfolioConfig(withExits(plannedExit, {...second, size:{...second.size, value:'0.400000000000000001'}})), /exceed/)
+  assert.throws(() => validatePortfolioConfig(withExits(second, {...second, id:'other', size:{...second.size, plannedPositionUnits:'2'}})), /same planned position/)
+  assert.throws(() => validatePortfolioConfig(withExits(plannedExit, {...plannedExit,id:'exit-3'})), /exceed/)
+})
+
+test('rejects invalid triggers, assets, sizes, responses, expiry, authorization fields and duplicate identifiers', () => {
+  for (const patch of [
+    { maxExecutionLossBps: 501 }, { maxExecutionLossBps: 0 }, { maxExecutionLossBps: 1.1 }, { id: 'bad id' }, { assetId:'solana:sol' }, { takeProfit:{unit:'usd',value:'90'} }, { stopLoss:{unit:'percent',value:'100'} },
+    { referencePriceUsd:'0' }, { expiresOn:'2027-02-31' }, { response:'execute' }, { grant: {} }, { recurrence:'auto-trade' },
+    { size:{unit:'quantity',value:'1'} }, { destination:{assetId:'solana:sol',strategy:'spark-savings'} },
+    { size:{unit:'percent',value:'100.01'} }, { assetId:'xlayer-196:usdc',size:{unit:'quantity',value:'0.0000001',plannedPositionUnits:'1'} },
+  ]) assert.throws(() => validatePortfolioConfig(withExits({...plannedExit,...patch})))
+  assert.throws(() => validatePortfolioConfig(withExits(plannedExit,plannedExit)), /Duplicate/)
+})
+
+test('changing other planned uses does not turn a price rule reservation into a liquid balance', () => {
+  const config = withExits(plannedExit)
+  const report = evaluatePortfolioFeasibility(config, 'mainnet')
+  assert.ok(report.disclosures.some(line => line.includes('WOKB') && line.includes('allocated strategy') && line.includes('operation budgets') && line.includes('unverified')))
+  const free = structuredClone(config)
+  free.allocations[1].strategyCategory = 'hold'
+  free.management.operationIntents = []
+  assert.ok(!evaluatePortfolioFeasibility(free, 'mainnet').disclosures.some(line => line.includes('share this asset')))
+})
+
+test('percentage diagrams display exact USD levels on both sides of the user reference', () => {
+  assert.equal(priceLevelUsd('2000', {unit:'percent',value:'10'}, 'take-profit'), '2200')
+  assert.equal(priceLevelUsd('2000', {unit:'percent',value:'5'}, 'stop-loss'), '1900')
+  assert.equal(priceLevelUsd('0.000000000000000001', {unit:'percent',value:'0.01'}, 'take-profit'), '0.0000000000000000010001')
+})
+
+test('price rule proceeds stay distinct and in the source environment across validation and export', () => {
+  const mainnet = 'xlayer-196:usdc', testnet = 'xlayer-1952:musdc', mock = 'xlayer-1952:mwokb', eth = 'ethereum-1:eth'
+  assert.deepEqual(priceRuleDestinations(testnet).map(asset => asset.id).sort(), ['xlayer-1952:mcol', mock])
+  assert.ok(priceRuleDestinations(mainnet).every(asset => asset.id !== mainnet && asset.assetClass !== 'testnet-mock'))
+  const make = (assetId, target, strategy = 'hold') => ({
+    ...withExits({...plannedExit, assetId, destination:{assetId:target,strategy}}),
+    allocations:[{assetId,weightBps:10000}], management:{...VALID_MAINNET_DRAFT.management,operationIntents:[]},
+  })
+  for (const invalid of [make(eth,testnet),make(mock,mainnet,'spark-savings'),make(mock,mainnet,'aave-lending'),make(mainnet,mainnet),make(testnet,testnet)]) {
+    assert.throws(() => importPortfolioConfig(JSON.stringify(invalid)), /different proceeds|source environment/)
+  }
+  for (const allowed of [make(mock,testnet), make(testnet,mock), make(mainnet,'xlayer-196:wokb'), make(eth,mainnet,'spark-savings')]) {
+    const result = importPortfolioConfig(JSON.stringify(allowed))
+    assert.deepEqual(result.config.priceRules, allowed.priceRules)
+    assert.equal(result.grantsAuthority,false)
+  }
+  const mainnetReport = evaluatePortfolioFeasibility(make(eth,mainnet,'spark-savings'),'mainnet')
+  assert.ok(mainnetReport.disclosures.some(line => line.includes('Cross-network plan') && line.includes('separate transfer route')))
+  assert.ok(!evaluatePortfolioFeasibility(make(mock,testnet),'testnet').disclosures.some(line=>line.includes('Cross-network plan')))
 })

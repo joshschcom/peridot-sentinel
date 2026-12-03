@@ -363,3 +363,24 @@ test("Alpha and monitoring are optional version-one plan preferences and survive
   assert.equal(bad?.alpha?.maxCapitalDisplay, "");
   assert.equal("extra" in bad!.alpha!, false);
 });
+
+test("linked exit rules survive device resume and portfolio export without carrying operator authority", () => {
+  const draft = base();
+  draft.priceRules = [{
+    id:"linked-test",assetId:MWOKB,kind:"oco",referenceMethod:"manual",referencePriceUsd:"50",
+    takeProfit:{unit:"usd",value:"60"},stopLoss:{unit:"percent",value:"10"},size:{unit:"percent",value:"100"},
+    destination:{assetId:MUSDC,strategy:"hold"},maxExecutionLossBps:50,response:"notify",recurrence:"once",expiresOn:null,
+  }];
+  const restored = readDraft(serialiseDraft(draft), KNOWN);
+  assert.deepEqual(restored?.priceRules, draft.priceRules);
+  const plan = toPortfolioConfig(restored!);
+  assert.ok(plan.ok);
+  assert.deepEqual(plan.config.priceRules, draft.priceRules);
+  assert.deepEqual(plan.config.management.operationIntents, []);
+  assert.equal(plan.grantsAuthority,false);
+  const orphan = {...draft,allocations:[hold(MUSDC,10000)]};
+  assert.equal(toPortfolioConfig(orphan).ok,false);
+  assert.equal(readDraft(JSON.stringify(orphan),KNOWN),null);
+  assert.throws(()=>serialiseDraft(orphan),/allocation/);
+  assert.ok(!JSON.stringify(toPortfolioConfig(base())).includes("priceRules"));
+});
