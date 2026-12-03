@@ -1,0 +1,60 @@
+[Unit]
+Description=Peridot Sentinel Continuous Automation Runner — Bounded Execution Plane (X Layer Testnet 1952 ONLY)
+Documentation=file:///opt/peridot-xlayer/services/automation-runner/README.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=peridot
+Group=peridot
+WorkingDirectory=/opt/peridot-xlayer
+
+# Sole X Layer Testnet (1952) bounded execution & nonce authority.
+# Hard-refuses chainId 196 (Mainnet) and refuses deployer/owner keys.
+# Restart recovery reconciles SQLite WAL pending_txs before any new broadcast.
+Environment=NODE_ENV=production
+Environment=RUNNER_CHAIN_ID=1952
+Environment=RUNNER_HOST=127.0.0.1
+Environment=RUNNER_PORT=8788
+Environment=RUNNER_RPC_PRIMARY=https://testrpc.xlayer.tech
+Environment=RUNNER_RPC_WITNESS=https://xlayertestrpc.okx.com
+Environment=RUNNER_OPERATOR_KEY_FILE=/etc/peridot/d9-operator.key
+Environment=RUNNER_OPERATOR_ADDRESS=0x2c7E78e47deBC84eFac28D336f98d54b4c1FCE88
+Environment=RUNNER_STATE_DIR=/var/lib/peridot-runner/automation
+Environment=RUNNER_TICK_MS=5000
+Environment=RUNNER_MAX_RETRIES=3
+Environment=RUNNER_MAX_GAS_PRICE_WEI=1000000000
+Environment=RUNNER_MAX_FEE_WEI=1000000000000000
+
+ExecStart=/usr/bin/node /opt/peridot-xlayer/services/automation-runner/src/cli.mjs serve --execute
+Restart=on-failure
+RestartSec=5
+KillSignal=SIGTERM
+TimeoutStopSec=30
+
+# Bounded logging & memory
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=peridot-runner
+MemoryMax=512M
+
+# Systemd sandboxing & least-privilege hardening
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/peridot-runner/automation
+InaccessiblePaths=-/etc/peridot/deployer.key /var/lib/peridot-runner/control
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+RestrictAddressFamilies=AF_INET AF_INET6
+CapabilityBoundingSet=
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,41 @@
+[Unit]
+Description=Peridot Sentinel Testnet Mock-Price Refresher (X Layer Testnet 1952 ONLY)
+Documentation=file:///opt/peridot-xlayer/ops/price-refresher/README.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=peridot
+Group=peridot
+WorkingDirectory=/opt/peridot-xlayer/ops/price-refresher
+
+# Keeps 4 shared mock prices + active judge campaign oracle fresh (timestamps only, unchanged price).
+# Update PERIDOT_CAMPAIGN_MANIFESTS when rolling to judge-03 / judge-0N, then daemon-reload.
+Environment=NODE_ENV=production
+Environment=PERIDOT_TESTNET_KEY_FILE=/etc/peridot/deployer.key
+Environment=PERIDOT_CAMPAIGN_MANIFESTS=/etc/peridot/campaigns/judge-02.json
+
+ExecStart=/usr/bin/node /opt/peridot-xlayer/ops/price-refresher/refresh.mjs
+
+# Bounded logging & memory
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=peridot-refresher
+MemoryMax=256M
+
+# Systemd sandboxing & least-privilege hardening
+NoNewPrivileges=true
+ProtectSystem=strict
+InaccessiblePaths=-/etc/peridot/d9-operator.key /var/lib/peridot-runner
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+RestrictAddressFamilies=AF_INET AF_INET6
+CapabilityBoundingSet=
+UMask=0077

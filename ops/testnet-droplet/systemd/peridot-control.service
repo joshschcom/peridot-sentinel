@@ -1,0 +1,51 @@
+[Unit]
+Description=Peridot Sentinel Zero-Key Control & Advisory Plane (X Layer Testnet 1952 ONLY)
+Documentation=file:///opt/peridot-xlayer/services/runner/README.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=peridot
+Group=peridot
+WorkingDirectory=/opt/peridot-xlayer
+
+# Zero signing keys: this service has no transaction client and MUST NEVER access /etc/peridot.
+Environment=NODE_ENV=production
+Environment=SENTINEL_RUNNER_PORT=8789
+Environment=SENTINEL_RUNNER_DB=/var/lib/peridot-runner/control/runner.sqlite
+Environment=SENTINEL_RUNNER_WEB_CONTROL=1
+# Supplies SENTINEL_RUNNER_APP_ORIGIN (e.g. https://peridot-sentinel-testnet.vercel.app)
+EnvironmentFile=/etc/peridot-config/control.env
+
+ExecStart=/usr/bin/node /opt/peridot-xlayer/services/runner/cli.mjs serve
+Restart=on-failure
+RestartSec=5
+KillSignal=SIGTERM
+TimeoutStopSec=30
+
+# Bounded logging & memory
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=peridot-control
+MemoryMax=512M
+
+# Systemd sandboxing & least-privilege hardening
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/peridot-runner/control
+InaccessiblePaths=/etc/peridot /var/lib/peridot-runner/automation
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+RestrictAddressFamilies=AF_INET AF_INET6
+CapabilityBoundingSet=
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

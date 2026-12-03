@@ -1,0 +1,179 @@
+# Peridot Sentinel — Hosted Testnet (1952) Authenticated HTTPS Reverse Proxy
+# Target host: sentinel-testnet-runner-01 (DigitalOcean Ubuntu 24.04, fra1)
+#
+# Install path on droplet: /etc/caddy/Caddyfile
+# Environment file:        /etc/caddy/peridot-caddy.env (mode 0600, root:root)
+#   SENTINEL_RUNNER_DOMAIN=testnet-runner.<your-domain>
+#   SENTINEL_RUNNER_APP_ORIGIN=https://peridot-sentinel-testnet.vercel.app
+#   SENTINEL_RUNNER_TOKEN=<64-hex-char random secret: openssl rand -hex 32>
+#   ACME_EMAIL=<ops-email@your-domain>
+#
+# Security & Architecture Invariants:
+#   - Caddy binds 80/tcp (ACME HTTP-01 + automatic 308 HTTP->HTTPS redirect)
+#     and 443/tcp (automatic Let's Encrypt TLS).
+#   - Both internal Node listeners stay strictly private on 127.0.0.1 (NEVER opened in UFW):
+#       * 127.0.0.1:8789 -> peridot-control.service (services/runner, ZERO keys)
+#       * 127.0.0.1:8788 -> peridot-runner.service  (services/automation-runner, 1952 operator)
+#   - Path-based routing allows BOTH Testnet Vercel server env vars to share this single
+#     HTTPS origin (or separate subdomains if preferred):
+#       * SENTINEL_RUNNER_URL            = https://<SENTINEL_RUNNER_DOMAIN>
+#           -> GET  /v1/status   (127.0.0.1:8789, aggregate proposal-only health)
+#           -> POST /v1/control  (127.0.0.1:8789, exact Origin + EIP-191 wallet-signed control)
+#       * SENTINEL_AUTOMATION_RUNNER_URL = https://<SENTINEL_RUNNER_DOMAIN>
+#           -> GET  /v1/health    (127.0.0.1:8788, aggregate execution-runner health)
+#           -> GET  /v1/jobs      (127.0.0.1:8788, bearer-authenticated operator inspection)
+#           -> GET  /v1/decisions (127.0.0.1:8788, bearer-authenticated audit log)
+#           -> GET  /v1/activity  (127.0.0.1:8788, bearer-authenticated activity feed)
+#   - Auth Model (matches current apps/web c17e147 route handlers):
+#       * /v1/status & /v1/health return ONLY aggregate non-sensitive telemetry (heartbeat,
+#         counts, chainId, rpcHeadBlock) and accept plain HTTPS GET from Vercel serverless routes.
+#       * /v1/control requires exact `Origin: {$SENTINEL_RUNNER_APP_ORIGIN}`, JSON body <= 16 KB,
+#         and origin-bound single-use EIP-191 wallet signature verification in web-control.mjs.
+#       * /v1/jobs, /v1/decisions, and /v1/activity expose account/job schedules & decision logs
+#         and STRICTLY require `Authorization: Bearer {$SENTINEL_RUNNER_TOKEN}` (403 otherwise).
+#       * OPTIONAL FULL-SITE BEARER LOCK: once apps/web/src/lib/runner-upstream.ts attaches
+#         `Authorization: Bearer ${process.env.SENTINEL_RUNNER_TOKEN}` to all outbound fetches,
+#         uncomment the global `@site_unauthorized` block below to require Bearer auth on
+#         /v1/status, /v1/health, and /v1/control as well.
+#   - Authorization headers are stripped before proxying upstream and scrubbed from Caddy logs.
+#   - Every non-allowlisted path returns 404; disallowed methods/origins return 403;
+#     every response carries `Cache-Control: no-store`.
+
+{
+	email {$ACME_EMAIL}
+	admin off
+}
+
+{$SENTINEL_RUNNER_DOMAIN} {
+	encode zstd gzip
+
+	# Structured access logs with Bearer secret scrubbed.
+	log {
+		output stderr
+		format filter {
+			wrap json
+			fields {
+				request>headers>Authorization delete
+			}
+		}
+	}
+
+	# Hardened security headers on all responses (including 403/404).
+	header {
+		Cache-Control "no-store"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "no-referrer"
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+
+	# OPTIONAL FULL-SITE BEARER LOCK (uncomment only after apps/web sends SENTINEL_RUNNER_TOKEN):
+	# @site_unauthorized {
+	# 	not header Authorization "Bearer {$SENTINEL_RUNNER_TOKEN}"
+	# }
+	# handle @site_unauthorized {
+	# 	header Content-Type "application/json; charset=utf-8"
+	# 	respond `{"error":"Forbidden"}` 403
+	# }
+
+	# -------------------------------------------------------------------------
+	# 1. Zero-Key Control & Advisory Plane (services/runner -> 127.0.0.1:8789)
+	#    Used by Testnet Vercel `SENTINEL_RUNNER_URL`
+	# -------------------------------------------------------------------------
+	@control_status {
+		method GET
+		path /v1/status
+	}
+	handle @control_status {
+		reverse_proxy 127.0.0.1:8789 {
+			header_up -Authorization
+			header_down -Access-Control-Allow-Origin
+		}
+	}
+
+	# Signed owner monitoring controls: POST /v1/control with exact Origin + JSON body.
+	# Preserves Origin for web-control.mjs origin-bound EIP-191 challenge verification.
+	@control_post {
+		method POST
+		path /v1/control
+		header Origin "{$SENTINEL_RUNNER_APP_ORIGIN}"
+		header Content-Type "application/json*"
+	}
+	handle @control_post {
+		request_body {
+			max_size 16KB
+		}
+		reverse_proxy 127.0.0.1:8789 {
+			header_up -Authorization
+			header_up Origin {http.request.header.Origin}
+			header_down -Access-Control-Allow-Origin
+		}
+	}
+
+	# Reject /v1/control with wrong method, missing/mismatched Origin, or non-JSON content-type.
+	@control_rejected {
+		path /v1/control
+	}
+	handle @control_rejected {
+		header Content-Type "application/json; charset=utf-8"
+		respond `{"error":"Forbidden"}` 403
+	}
+
+	# -------------------------------------------------------------------------
+	# 2. Bounded Execution Plane — Public Aggregate Health (127.0.0.1:8788)
+	#    Used by Testnet Vercel `SENTINEL_AUTOMATION_RUNNER_URL` -> /api/runner/health
+	# -------------------------------------------------------------------------
+	@runner_health {
+		method GET
+		path /v1/health
+	}
+	handle @runner_health {
+		reverse_proxy 127.0.0.1:8788 {
+			header_up -Authorization
+			header_down -Access-Control-Allow-Origin
+		}
+	}
+
+	# -------------------------------------------------------------------------
+	# 3. Bounded Execution Plane — Bearer-Protected Audit & Inspection (127.0.0.1:8788)
+	#    Strictly requires `Authorization: Bearer {$SENTINEL_RUNNER_TOKEN}`
+	# -------------------------------------------------------------------------
+	@runner_audit_authorized {
+		method GET
+		path /v1/jobs /v1/decisions /v1/activity
+		header Authorization "Bearer {$SENTINEL_RUNNER_TOKEN}"
+	}
+	handle @runner_audit_authorized {
+		reverse_proxy 127.0.0.1:8788 {
+			header_up -Authorization
+			header_down -Access-Control-Allow-Origin
+		}
+	}
+
+	# Reject unauthorized or wrong-method requests on bearer-protected audit routes.
+	@runner_audit_denied {
+		path /v1/jobs /v1/decisions /v1/activity
+	}
+	handle @runner_audit_denied {
+		header Content-Type "application/json; charset=utf-8"
+		respond `{"error":"Forbidden"}` 403
+	}
+
+	# Reject non-GET attempts against read-only public health/status routes.
+	@readonly_wrong_method {
+		path /v1/status /v1/health
+	}
+	handle @readonly_wrong_method {
+		header Content-Type "application/json; charset=utf-8"
+		respond `{"error":"Forbidden"}` 403
+	}
+
+	# -------------------------------------------------------------------------
+	# 4. Default deny all other paths
+	# -------------------------------------------------------------------------
+	handle {
+		header Content-Type "application/json; charset=utf-8"
+		respond `{"error":"Not found"}` 404
+	}
+}

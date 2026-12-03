@@ -1,0 +1,11 @@
+[Unit]
+Description=Run Peridot Testnet Mock-Price Refresher every 6 hours (X Layer Testnet 1952)
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=6h
+RandomizedDelaySec=2min
+Persistent=true
+
+[Install]
+WantedBy=timers.target
