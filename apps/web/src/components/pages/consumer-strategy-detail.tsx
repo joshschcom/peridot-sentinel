@@ -1,4 +1,5 @@
 "use client";
+import { YieldEstimate } from "@/components/portfolio/yield-estimate";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
@@ -90,6 +91,9 @@ function ProductView({slug,art,fromBuilder}:DetailProps & {fromBuilder:boolean})
     <div className="grid gap-7 md:grid-cols-2"><section><h2 className="section-title">How it works</h2>{productFlows[slug] && <ol className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-medium">{productFlows[slug].map((step,i)=><li className="inline-flex items-center gap-2" key={step}>{i>0 && <span aria-hidden="true" className="text-muted">→</span>}{step}</li>)}</ol>}<p className="mt-3 leading-relaxed text-muted">{product.mechanics}</p></section>
       <section><h2 className="section-title">What to watch</h2><p className="mt-3 leading-relaxed text-muted">{product.risk}</p></section></div>
     <section className="my-7 rounded-card bg-subtle p-5"><h2 className="font-semibold">Costs and fees</h2><p className="mt-2 text-sm leading-relaxed text-muted">{product.fees}</p></section>
+    {isMainnet && (slug === "everyday-savings" || slug === "passive-income") && <section className="mb-7">
+      <YieldEstimate environment="mainnet" currency="USD" scope={product.name} allocations={[{assetId:"xlayer-196:usdc",weightBps:10000,provider:slug==="everyday-savings" ? "spark" : "aave"}]}/>
+    </section>}
     {(spark || aave) && <section className="space-y-5 border-t border-line pt-6"><h2 className="section-title">Recorded market observations</h2><div className={spark && aave?"grid gap-6 lg:grid-cols-2":"max-w-2xl"}>{spark && <ProtocolHistory venue="spark"/>}{aave && <ProtocolHistory venue="aave"/>}</div></section>}
   </article>;
 }

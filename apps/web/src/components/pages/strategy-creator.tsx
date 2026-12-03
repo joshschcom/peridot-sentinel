@@ -14,6 +14,7 @@ import { parsePublicationKey } from "@/lib/strategy-registry";
 import { listRevisions, saveRevision, type StrategyRevision } from "@/lib/strategy-revisions";
 import { readPublication } from "@/services/chain/registry";
 import { ExportPanel, ImportCard } from "./strategy-builder";
+import { WorkshopPlan } from "@/components/portfolio/workshop-plan";
 import { PublishPanel } from "./strategy-publish";
 
 interface WorkingCopy { base: CheckedStrategy; source: string; local: StrategyRevision | null; key: string }
@@ -23,6 +24,7 @@ export function StrategyCreator({ art }: { art: ReactNode }) {
   const params = useSearchParams();
   const { isMainnet } = useEnvironment();
   const initial = CURATED.find(entry => entry.template.profile === params.get("template")) ?? CURATED[0];
+  const [planning, setPlanning] = useState(false);
   const [copy,setCopy] = useState<WorkingCopy | null>(() => initial ? {base:initial,source:"Curated template",local:null,key:initial.hash} : null);
   const [saved,setSaved] = useState<StrategyRevision[]>([]);
   const [storageError,setStorageError] = useState("");
@@ -31,6 +33,7 @@ export function StrategyCreator({ art }: { art: ReactNode }) {
   const publication = useQuery({queryKey:["creator-fork",publicationKey?.creator,publicationKey?.seriesId,publicationKey?.version,publicationKey?.block.toString()],
     queryFn:() => readPublication(REGISTRY_PIN!,publicationKey!),enabled:!isMainnet && !!REGISTRY_PIN && !!publicationKey,retry:0});
   function open(base: CheckedStrategy,source: string,local: StrategyRevision | null = null) {
+    setPlanning(false);
     setCopy({base,source,local,key:crypto.randomUUID()});
   }
   function onSaved(revision: StrategyRevision) {
@@ -49,10 +52,11 @@ export function StrategyCreator({ art }: { art: ReactNode }) {
       {verified && !isMainnet ? <><p className="text-sm">{verified.template.name} · registry version {verified.version}</p><p className="text-sm text-muted break-all">Publisher {verified.creator}</p><Button variant="secondary" onClick={() => open(verified,`Registry version ${verified.version} from ${verified.creator}`)}>Fork verified publication</Button></> :
         <p role="status" className="text-sm text-muted">{!isMainnet && publication.isFetching ? "Checking the registry and content hash…" : "The public testnet publication is unavailable for verification in this environment."}</p>}</section>}
     <section aria-label="Strategy sources"><h2 className="section-title">Choose a starting point</h2>
-      <div className="mt-4 flex flex-wrap gap-2">{CURATED.map(entry => <Button key={entry.hash} variant="secondary" onClick={() => open(entry,"Curated template")}>{entry.template.name}</Button>)}</div>
+      <div className="mt-4 flex flex-wrap gap-2"><Button variant={planning ? "primary" : "secondary"} onClick={() => setPlanning(true)}>Yield and price rules</Button>{CURATED.map(entry => <Button key={entry.hash} variant="secondary" onClick={() => open(entry,"Curated template")}>{entry.template.name}</Button>)}</div>
       <details className="mt-4 border-y border-line py-3"><summary className="cursor-pointer text-sm font-medium">Import strategy JSON</summary><div className="mt-4"><ImportCard current={null} onImported={base => open(base,"Imported JSON · authorship unverified")} /></div></details>
     </section>
-    {copy && <Editor key={copy.key} copy={copy} onSaved={onSaved} isMainnet={isMainnet} />}
+    {planning && <WorkshopPlan />}
+    {!planning && copy && <Editor key={copy.key} copy={copy} onSaved={onSaved} isMainnet={isMainnet} />}
     <section className="border-t border-line pt-6" aria-labelledby="saved-versions"><h2 id="saved-versions" className="section-title">Saved on this device</h2>
       {storageError && <p role="status" className="mt-2 text-sm text-warning">{storageError}</p>}
       {saved.length === 0 && !storageError && <p className="mt-2 text-sm text-muted">Saved versions appear here.</p>}
