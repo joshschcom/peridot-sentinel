@@ -95,7 +95,7 @@ const checks = [
   ["borrow",s=>market(s,"borrow")],["agent",agent],["docs",docs],["offline",offline],
 ];
 async function goto(s,path) {
-  const resp = await s.page.goto(s.origin+path,{waitUntil:"domcontentloaded"});
+  const resp = await s.page.goto(s.origin+path,{waitUntil:"load"});
   assert.ok(resp && resp.ok(),"Navigation " + path + " returned " + resp?.status());
   assert.equal(new URL(s.page.url()).origin,s.origin);
 }
@@ -149,6 +149,7 @@ async function builder(s) {
   assert.equal(await strategyCards.nth(1).getAttribute("aria-pressed"),"true");
   await next(s,3);
   const reinvest = p.getByRole("switch",{name:"Reinvest rewards"});
+  if (!await reinvest.isVisible()) await p.locator("summary").filter({hasText:"Automate"}).first().click();
   const before = await reinvest.getAttribute("aria-checked");
   await reinvest.click();
   assert.notEqual(await reinvest.getAttribute("aria-checked"),before);
@@ -387,6 +388,7 @@ async function market(s,mode) {
     assert.match(text,/Aave/i);
     if (mode==="earn") assert.match(text,/Spark/i);
   } else {
+    await p.locator("main").getByText(/testnet|test token|mUSDC/i).first().waitFor();
     assert.match(await p.locator("main").innerText(),/testnet|test token|mUSDC/i);
     assert.match(await p.locator("main").innerText(),mode==="earn"?/earn|lend|deposit|supply/i:/borrow|debt/i);
   }
