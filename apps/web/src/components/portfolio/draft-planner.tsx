@@ -30,7 +30,7 @@ export function DraftPlanner({environment, existing, restoring, onClose, onApply
       <textarea id="plan-objective" rows={4} maxLength={2000} value={text} onChange={e => edit(e.target.value)} placeholder={draftExamples[environment]} className="w-full rounded-card border border-line-strong bg-surface p-4 text-base"/>
       <button type="button" className="block min-h-11 text-sm font-medium underline underline-offset-4" onClick={() => edit(draftExamples[environment])}>Use an example plan</button>
       <details className="text-sm text-muted"><summary className="cursor-pointer py-2">What else can I include?</summary>
-        <p>Try “Split $500 equally between {environment === "mainnet" ? "USDC and WOKB" : "mUSDC and mWOKB"}”, “Keep at least 10% liquid”, “Use rules”, “Limit transaction costs to 1%”, or “Research Alpha $100 with $20 per position and at least $50000 liquidity”. For operation preferences, try “Consider swaps of {environment === "mainnet" ? "WOKB" : "mWOKB"} up to 1 per call and 3 total”. Limits use units of the input asset.</p></details>
+        <p>Try “Split $500 equally between {environment === "mainnet" ? "USDC and WOKB" : "mUSDC and mWOKB"}”, “Keep at least 10% liquid”, “Use rules”, “Limit transaction costs to 1%”, or “Sentinel Signals $100 with $20 per position and at least $50000 liquidity”. For operation preferences, try “Consider swaps of {environment === "mainnet" ? "WOKB" : "mWOKB"} up to 1 per call and 3 total”. Limits use units of the input asset.</p></details>
       <Button type="submit" disabled={!text.trim()}>Preview draft</Button>
     </form>
     {proposal && !proposal.ok && <p role="alert" className="rounded-control border border-line p-3">{proposal.message}</p>}

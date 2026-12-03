@@ -704,9 +704,12 @@ if (mode === "wrong-network") {
         if (path === "/trade") {
           const { erc20Abi, createPublicClient, http } = await import("viem");
           const { xLayerTestnet } = await import("../src/lib/chains.ts");
+          await page.getByTestId("v2-quote-amount").waitFor({timeout:60_000});
+          expect(await page.getByTestId("v2-quote").getAttribute("data-state") === "idle", `${tag}: testnet quote should wait for an amount`);
+          await page.getByTestId("v2-quote-amount").fill("1");
           await page.waitForFunction(() => ["ok", "error"].includes(document.querySelector('[data-testid="v2-account"]')?.getAttribute("data-state") ?? "") && ["ok", "error"].includes(document.querySelector('[data-testid="v2-quote"]')?.getAttribute("data-state") ?? ""), null, { timeout: 90_000 }).catch(() => {});
           // Run 10, pass 3: the one-line label is visible; the full scope label is one tap away, inside the same element.
-          expect(/Mock swap on testnet; real Uniswap v3 verified on mainnet fork/.test(main) && /inventory-backed mock swap venue/.test((await page.locator('[data-testid="trade-label"] [data-testid="trade-scope-detail"]').textContent().catch(() => "")) ?? "") && /not an OKX quote/.test(main), `${tag}: the Trade page does not carry the mock-venue labels`);
+          expect(/Testnet mock swap/.test(main) && /inventory-backed mock swap venue[\s\S]*verified mainnet swap/.test((await page.locator('[data-testid="trade-label"] [data-testid="trade-scope-detail"]').textContent().catch(() => "")) ?? "") && /not an OKX quote/.test(await page.getByTestId("v2-quote").innerText()), `${tag}: the Trade page does not carry the mock-venue labels`);
           // The indicative mainnet quote follows its committed switch. Off: no card, and no request to the route.
           notes.push({ wallet: who.name, width, okxQuote: { switch: OKX_SWITCHES.quote, state: (await expectQuoteCard(tag, page, okxRequests)) ?? "not shown", requests: okxRequests.length } });
           expect((await page.locator('[data-testid="v2-deployment"]').getAttribute("data-state")) === "ok", `${tag}: the v2 deployment check is "${await page.locator('[data-testid="v2-deployment"]').getAttribute("data-state")}"`);
@@ -913,6 +916,7 @@ if (mode === "wrong-network") {
           const v2Card = cards.find((card) => card.availability === "demonstration");
           expect(v2Manifest.uiEnabled === true || (v2Card !== undefined && v2Card.canSign === "false"), `${tag}: with the v2 switch off, no template is shown as a demonstration that cannot be signed here`);
           expect(!/\bAPY\b|\bTVL\b/.test(main) && !/\d[\d.,]*\s*%\s*(APR|yield|return)/i.test(main) && !/\d[\d,]*\+?\s+(users|adopters|depositors)\b/i.test(main), `${tag}: Discover shows an unverified performance, TVL or user figure`);
+          expect(!await page.getByTestId("discover-planned").evaluate(el=>el.open), `${tag}: roadmap should initially be collapsed`);
           const catalogue = await page.evaluate(() => {
             const readBand = (id) => [...document.querySelectorAll(`[data-testid="${id}"] [data-testid="consumer-card"]`)].map(card => ({
               slug:card.dataset.product,

@@ -26,6 +26,7 @@ import { MainnetPilotNotice } from "@/components/domain/mainnet-pilot";
 import { SwitchToTestnetButton } from "@/components/shell/environment-switcher";
 import { useEnvironment } from "@/hooks/use-environment";
 import { formatAmount, parseAmount } from "@/lib/amount";
+import { boundedRead } from "@/lib/portfolio/read-deadline";
 import { TARGET_KIND } from "@/lib/chains";
 import { V2_OWNER_TARGET, V2_OWNER_TARGET_REASON } from "@/services/chain/v2-owner";
 import { V2OwnerFlows } from "./v2-owner";
@@ -34,7 +35,7 @@ import { OKX_SWITCHES } from "@/lib/okx-switches";
 import { INDICATIVE_QUOTE, STALE_AFTER_MS, statusWords } from "@/lib/okx-portfolio";
 import { useNow, useOkxScenario } from "./other-networks";
 import { OKX_QUOTE_ON, OkxQuote } from "./okx-quote";
-import { EXPANSION, type ExpansionManifest, V2_OP_LABEL, V2_SCOPE_LABEL, V2_SWAP_LABEL, type V2Demo } from "@/lib/expansion";
+import { EXPANSION, type ExpansionManifest, V2_OP_LABEL, V2_SCOPE_LABEL, type V2Demo } from "@/lib/expansion";
 import { KNOWN_ERROR_NAMES, extractRaw } from "@/lib/errors";
 import { shortAddress } from "@/lib/format";
 import { readV2Account, readVenueQuote, verifyV2Deployment } from "@/services/chain/expansion";
@@ -211,7 +212,7 @@ function TestnetTrade() {
   return (
     <div className="space-y-24" data-testid="trade" data-v2={manifest ? "deployed" : "absent"}>
       <div className="mx-auto max-w-widget space-y-4">
-        <TradeHeader scope={ownerWrites ? "Sentinel v2 · testnet · mock venue" : vaultOn ? "Sentinel v2 · testnet · mock venue and vault" : "Sentinel v2 · testnet · quote only"} />
+        <TradeHeader scope="X Layer Testnet · mock tokens" />
         {!manifest ? (
           <EmptyState title="Sentinel v2 is not in this build">{EXPANSION.manifest.status === "unavailable" ? EXPANSION.manifest.reason : null}</EmptyState>
         ) : !V2_READS_ON ? (
@@ -223,11 +224,11 @@ function TestnetTrade() {
         {/* The mock status stays next to the action, in one line; what exactly is mocked is one tap away. */}
         <details className="group px-1 text-xs text-faint" data-testid="trade-label">
           <summary className="flex items-start justify-between gap-3">
-            <span className="font-medium text-muted">{V2_SWAP_LABEL}</span>
+            <span className="font-medium text-muted">Testnet mock swap</span>
             <IconChevronDown size={14} className="mt-0.5 shrink-0 transition-transform group-open:rotate-180" />
           </summary>
           <p className="mt-1.5" data-testid="trade-scope-detail">
-            {V2_SCOPE_LABEL}.
+            {V2_SCOPE_LABEL}. The Uniswap V3 founder pilot has a verified mainnet swap. <Link className="font-medium underline" href="/evidence#mainnet-proof">View the evidence</Link>.
           </p>
         </details>
 
@@ -278,7 +279,7 @@ function WidgetMessage({ title, tone = "neutral", children, ...rest }: { title: 
  */
 function SwapWidget({ manifest, demo }: { manifest: ExpansionManifest; demo: V2Demo | null }) {
   const owner = demo?.owner ?? null;
-  const check = useQuery({ queryKey: ["v2-deployment", manifest.contracts.factory, owner], queryFn: () => verifyV2Deployment(manifest, owner as Address), enabled: owner !== null, staleTime: 120_000, retry: 1 });
+  const check = useQuery({ queryKey: ["v2-deployment", manifest.contracts.factory, owner], queryFn: ({signal}) => boundedRead(() => verifyV2Deployment(manifest, owner as Address), 15000, signal), enabled: owner !== null, staleTime: 120_000, retry: false, networkMode: "always" });
   const verified = check.data?.ok === true;
   const state = owner === null ? "no-record" : check.isPending ? "loading" : check.isError ? "error" : verified ? "ok" : "mismatch";
   if (owner === null) {
@@ -297,8 +298,8 @@ function SwapWidget({ manifest, demo }: { manifest: ExpansionManifest; demo: V2D
   }
   if (check.isError || !check.data) {
     return (
-      <WidgetMessage tone="danger" title="Live data unavailable" data-testid="v2-deployment" data-state={state}>
-        The deployment could not be checked: {check.error instanceof Error ? check.error.message.split("\n")[0] : "the public testnet RPC did not answer."} No v2 data is shown.
+      <WidgetMessage title="Testnet quote temporarily unavailable" data-testid="v2-deployment" data-state={state}>
+        The testnet connection could not be verified. Reconnect and try again.
         <div className="mt-4">
           <Button size="sm" variant="secondary" onClick={() => void check.refetch()}>
             Try again
@@ -309,13 +310,12 @@ function SwapWidget({ manifest, demo }: { manifest: ExpansionManifest; demo: V2D
   }
   if (!verified) {
     return (
-      <WidgetMessage tone="danger" title="The chain does not match the v2 manifest" data-testid="v2-deployment" data-state={state}>
-        <ul className="list-disc pl-5">
+      <WidgetMessage tone="danger" title="Testnet deployment could not be verified" data-testid="v2-deployment" data-state={state}>
+        <details><summary className="cursor-pointer">Verification details</summary><ul className="mt-2 list-disc pl-5">
           {check.data.problems.map((problem) => (
             <li key={problem}>{problem}</li>
           ))}
-        </ul>
-        No v2 data is shown.
+        </ul></details>
       </WidgetMessage>
     );
   }
@@ -332,17 +332,17 @@ function VerifiedSwap({ manifest, verifiedAt, contracts }: { manifest: Expansion
   const account = useQuery({ queryKey: ["v2-account", accountAddress], queryFn: () => readV2Account(manifest, accountAddress), staleTime: 30_000, retry: 1 });
   const held = account.data;
 
-  const [text, setText] = useState("1");
+  const [text, setText] = useState("");
   const parsed = parseAmount(text, wokb.decimals);
   const amountIn = parsed.ok && parsed.value > 0n ? parsed.value : null;
-  const quote = useQuery({ queryKey: ["v2-quote", manifest.contracts.swap, amountIn?.toString()], queryFn: () => readVenueQuote(manifest, wokb.address, amountIn!), enabled: amountIn !== null, staleTime: 15_000, retry: 1 });
-  const data = quote.data;
+  const quote = useQuery({ queryKey: ["v2-quote", manifest.contracts.swap, amountIn?.toString()], queryFn: ({signal}) => boundedRead(() => readVenueQuote(manifest, wokb.address, amountIn!), 15000, signal), enabled: amountIn !== null, staleTime: 15_000, retry: false, networkMode: "always" });
+  const data = quote.isError ? undefined : quote.data;
   // Loss allowed by a minimum output, exactly as the account computes it: ceil((expected - minOut) * 10000 / expected).
   const minOutAt = (lossBps: number) => (data ? data.expectedOut - (data.expectedOut * BigInt(lossBps)) / 10_000n : 0n);
   // A revert of the view with one of the adapter's own errors is named; anything else stays the RPC's first line.
   const revertName = quote.isError ? extractRaw(quote.error).name : undefined;
   const refusal = revertName && KNOWN_ERROR_NAMES.includes(revertName) ? revertName : null;
-  const quoteState = amountIn === null ? "bad-input" : quote.isPending ? "loading" : quote.isError ? "error" : "ok";
+  const quoteState = text.trim() === "" ? "idle" : amountIn === null ? "bad-input" : quote.isPending ? "loading" : quote.isError ? "error" : "ok";
   const usd = (raw: bigint) => formatAmount(raw, usdc.decimals, { maxFractionDigits: 6 });
 
   // Swap grants on the input token that are still usable: the limits an operator's swap would have to fit.
@@ -378,15 +378,14 @@ function VerifiedSwap({ manifest, verifiedAt, contracts }: { manifest: Expansion
           </div>
           <TokenChip symbol={usdc.symbol} chainId={manifest.chainId} address={usdc.address} />
         </div>
-        <p className="mt-1 text-xs text-faint">Estimate at the mock price · not an OKX quote</p>
+        <p className="mt-1 text-xs text-faint">{quoteState === "idle" ? "Enter an amount for a mock testnet estimate · not an OKX quote." : "Estimate at the mock price · not an OKX quote"}</p>
         {quoteState === "bad-input" ? <p className="mt-2 text-[0.8125rem] text-warning">Enter a positive amount with at most {wokb.decimals} decimals. Nothing was read.</p> : null}
         {quoteState === "error" ? (
-          <p className="mt-2 flex gap-2 text-[0.8125rem] text-danger" data-testid="v2-quote-error" data-error={refusal ?? ""}>
-            <IconAlert size={16} className="mt-0.5 shrink-0" />
-            <span>
-              <span className="font-medium">The venue gave no quote.</span> {refusal === "QuoteExpired" ? "The testnet venue's mock price is older than the swap adapter accepts, so the adapter refuses to quote or swap (QuoteExpired). The owner of the mock price source has to refresh it; nothing on this page can." : refusal ? `The swap adapter refused the read (${refusal}).` : quote.error instanceof Error ? quote.error.message.split("\n")[0] : "The read failed."} No figure is shown in its place.
-            </span>
-          </p>
+          <div className="mt-2 space-y-2 text-[0.8125rem]" data-testid="v2-quote-error" data-error={refusal ?? ""}>
+            <p role="status" className="flex items-center gap-2 text-muted"><IconAlert size={16} />{refusal === "QuoteExpired" ? "The testnet price has expired. A fresh price is needed before a swap." : "A quote is unavailable for this amount."}</p>
+            <Button size="sm" variant="secondary" disabled={quote.isFetching} onClick={() => void quote.refetch()}>{quote.isFetching ? "Checking…" : "Retry quote"}</Button>
+            {refusal && <details><summary className="cursor-pointer text-muted">Quote details</summary><p className="mt-2">The testnet swap adapter returned {refusal}.</p></details>}
+          </div>
         ) : null}
       </Panel>
 
@@ -469,12 +468,12 @@ function VerifiedSwap({ manifest, verifiedAt, contracts }: { manifest: Expansion
 
       {/* One action. A swap is executed by an operator inside a grant, so the way to make one is a strategy. */}
       <div className="p-1 pt-2">
-        {amountIn === null ? (
+        {quoteState !== "ok" ? (
           <span className={buttonClass("primary", "lg", "pointer-events-none w-full opacity-45")} aria-disabled="true" data-testid="trade-cta" data-state="disabled">
-            Enter an amount
+            {amountIn === null ? "Enter an amount" : "Quote required"}
           </span>
         ) : (
-          <Link href="/strategies#create" className={buttonClass("primary", "lg", "w-full")} data-testid="trade-cta" data-state="ready">
+          <Link href="/strategies?template=restricted-swap-v2#create" className={buttonClass("primary", "lg", "w-full")} data-testid="trade-cta" data-state="ready">
             Swap with a strategy <IconArrowRight size={18} />
           </Link>
         )}

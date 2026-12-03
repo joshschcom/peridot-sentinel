@@ -311,7 +311,7 @@ export function validateAlphaAllocationConfig(value: unknown): AlphaAllocationCo
     fail('Invalid alphaAllocation.executionMode')
   }
   if (al.isolatedAccountRequired !== true) {
-    fail('alphaAllocation.isolatedAccountRequired must be true (Alpha authority must remain isolated from core portfolio)')
+    fail('alphaAllocation.isolatedAccountRequired must be true (Sentinel Signals authority must remain isolated from core portfolio)')
   }
   return {
     enabled: al.enabled,
@@ -635,7 +635,7 @@ export function evaluatePortfolioFeasibility(
     }
   }
   if (valid.alphaAllocation?.enabled) {
-    disclosures.push('Alpha opportunity discovery does not grant trading authority; autonomous execution is strictly limited to already verified assets, isolated accounts, adapters, and native policies.')
+    disclosures.push('Sentinel Signals opportunity discovery does not grant trading authority; autonomous execution is strictly limited to already verified assets, isolated accounts, adapters, and native policies.')
     if (valid.alphaAllocation.stopLossBps != null) {
       disclosures.push('Stop-loss rules are conditional trigger signals, not guaranteed execution prices or exits.')
     }
@@ -644,7 +644,7 @@ export function evaluatePortfolioFeasibility(
         (cat) => cat === 'trending-tokens' || cat === 'new-tokens' || cat === 'volume-liquidity-changes' || cat === 'smart-money-activity',
       )
       if (hasUnverifiedCategory) {
-        plannedComponents.push('Autonomous Alpha execution on newly discovered/unverified tokens (requires dedicated eligibility, valuation, and liquidity architecture)')
+        plannedComponents.push('Autonomous Sentinel Signals execution on newly discovered/unverified tokens (requires dedicated eligibility, valuation, and liquidity architecture)')
       }
     }
   }

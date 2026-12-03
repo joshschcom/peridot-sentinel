@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { Art, type ArtName } from "@/components/art/art";
 import { PortfolioBuilder } from "@/components/portfolio/builder";
 
-const builderArt = ["product-portfolio", "product-lending", "product-savings", "product-studio", "product-automation", "product-alpha", "product-protection", "product-connect", "product-intelligence", "product-banking", "product-activation", "multichain"] as const satisfies readonly ArtName[];
+const builderArt = ["product-portfolio", "product-lending", "product-savings", "product-studio", "product-automation", "product-alpha", "product-protection", "product-connect", "product-intelligence", "product-banking", "product-activation", "product-trading"] as const satisfies readonly ArtName[];
 
 export const metadata: Metadata = { title: "Create your portfolio" };
 

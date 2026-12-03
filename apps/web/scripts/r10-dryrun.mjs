@@ -29,13 +29,13 @@ const out = {};
   out.landing = { ...landing, main: undefined };
   expect(/Peridot Sentinel/.test(landing.title) && landing.brand.includes("sentinel.") && landing.brand.includes("By Peridot"), `landing wordmark: ${landing.brand}`);
   expect(landing.headline === "Your finances. On autopilot.", `headline: ${landing.headline}`);
-  expect(landing.supporting === "Invest, automate and create strategies. On your terms.", `supporting: ${landing.supporting}`);
+  expect(landing.supporting === "Build a portfolio plan, compare USDC savings and lending, and preview swaps on X Layer.", `supporting: ${landing.supporting}`);
   expect(/Your money\.\s*Your rules\.\s*Your intelligence\./.test(landing.tagline) && landing.positioning.includes("Your automated DeFi portfolio"), `tagline/positioning: ${landing.tagline} / ${landing.positioning}`);
   expect(landing.start.text === "Get started" && landing.start.href === "/portfolio" && landing.explore.text === "Explore strategies" && landing.explore.href === "/discover", `ctas: ${JSON.stringify([landing.start, landing.explore])}`);
   expect(JSON.stringify(landing.sections) === JSON.stringify(EXPECT.sections), `sections: ${JSON.stringify(landing.sections)}`);
-  expect(/testnet/i.test(landing.availability) && /test tokens/i.test(landing.availability), `availability: ${landing.availability}`);
+  expect(/mainnet.*founder pilot|testnet.*test tokens/i.test(landing.availability), `availability: ${landing.availability}`);
   expect(landing.templates >= 2, `templates: ${landing.templates}`);
-  expect(/Contracts deployed on X Layer testnet/.test(landing.main) && /mock tokens and a mock price feed/i.test(landing.main) && /development reference processor/i.test(landing.main) && !/No Peridot contract is deployed/.test(landing.main), "landing status text");
+  expect(/founder pilot/i.test(landing.main) && /mock tokens, a mock price feed/i.test(landing.main) && /development reference processor/i.test(landing.main) && !/No Peridot contract is deployed/.test(landing.main), "landing status text");
   await page.close();
 }
 {
@@ -82,9 +82,10 @@ const out = {};
 }
 {
   const page = await open("/trade", 1440);
+  await page.getByTestId("v2-quote-amount").fill("1");
   await page.waitForFunction(() => ["ok", "error"].includes(document.querySelector('[data-testid="v2-account"]')?.getAttribute("data-state") ?? "") && ["ok", "error"].includes(document.querySelector('[data-testid="v2-quote"]')?.getAttribute("data-state") ?? ""), null, { timeout: 90_000 }).catch(() => {});
   const main = (await page.locator("main").innerText()).replace(/\s+/g, " ");
-  expect(/Mock swap on testnet; real Uniswap v3 verified on mainnet fork/.test(main) && /inventory-backed mock swap venue/.test((await page.locator('[data-testid="trade-label"] [data-testid="trade-scope-detail"]').textContent().catch(() => "")) ?? "") && /not an OKX quote/.test(main), "trade mock-venue labels");
+  expect(/Testnet mock swap/i.test(main) && /inventory-backed mock swap venue/.test((await page.locator('[data-testid="trade-label"] [data-testid="trade-scope-detail"]').textContent().catch(() => "")) ?? "") && /not an OKX quote/.test(main), "trade mock-venue labels");
   const card = page.locator('[data-testid="v2-account"]');
   out.trade = { deployment: await page.locator('[data-testid="v2-deployment"]').getAttribute("data-state"), account: await card.getAttribute("data-state"), block: await card.getAttribute("data-block"), usdc: await card.getAttribute("data-usdc"), wokb: await card.getAttribute("data-wokb"), operators: await card.getAttribute("data-operators"), operatorNodes: await card.locator("[data-v2-operator]").count(), quote: await page.locator('[data-testid="v2-quote"]').getAttribute("data-state"), expected: await page.locator('[data-testid="v2-quote"]').getAttribute("data-expected"), inputs: await page.locator('[data-testid="trade"] input').count(), buttons: await page.locator('[data-testid="trade"] button').count(), notYet: await page.locator('[data-testid="trade-not-yet"]').getAttribute("data-owner-writes"), ownerRoot: await page.locator('[data-testid="v2-owner"]').count() };
   expect(out.trade.deployment === "ok" && out.trade.account === "ok" && String(out.trade.operatorNodes) === out.trade.operators, `trade reads: ${JSON.stringify(out.trade)}`);

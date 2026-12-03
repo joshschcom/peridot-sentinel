@@ -228,7 +228,7 @@ export function MainnetPilotAvailability({ focus }: { focus?: "swap" }) {
               </Badge>
             </div>
             <p className="mt-1.5 text-muted">
-              Source: <Mono>packages/chain-config/expansion/tapeout-196.json</Mono>
+              Sources: <Mono>tapeout-196.json</Mono> and the Spark and Aave release manifests
               {summary.tapeoutProcessor && summary.tapeoutProcessorUrl ? (
                 <>
                   {" "}

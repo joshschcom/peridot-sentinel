@@ -52,12 +52,12 @@ const productFlows: Record<string,readonly string[]> = {
   "custom-strategy":["Choose a template","Set your limits","Save a version"],
 };
 function ProductView({slug,art,fromBuilder}:DetailProps & {fromBuilder:boolean}) {
-  const {isMainnet}=useEnvironment();
+  const {isMainnet,locked}=useEnvironment();
   const product=consumerStrategy(slug);
   if(!product) return null;
   const action=productAction(product);
   const profile=product.profile ? CURATED.find(entry=>entry.template.profile===product.profile) : undefined;
-  const crossNetwork=product.destination==="builder" && product.network!=="both" && product.network!==(isMainnet ? "mainnet" : "testnet");
+  const crossNetwork=product.network!=="both" && product.network!==(isMainnet ? "mainnet" : "testnet");
   const provider=slug==="smart-yield" ? "Aave and Spark" : slug==="everyday-savings" ? "Spark" : slug==="passive-income" ? "Aave" : slug==="alpha-hunter" ? "OKX Onchain OS" : product.destination==="upcoming" ? "To be confirmed" : "Peridot Sentinel";
   const network=product.destination==="upcoming" ? "To be announced" : product.network==="mainnet" ? "X Layer Mainnet · 196" : product.network==="testnet" ? "X Layer Testnet · 1952" : product.destination==="research" ? "Network-specific feeds" : "Portfolio planning";
   const spark=slug==="everyday-savings" || slug==="smart-yield";
@@ -70,7 +70,8 @@ function ProductView({slug,art,fromBuilder}:DetailProps & {fromBuilder:boolean})
         <h1 className="headline mt-3">{product.name}</h1>
         <p className="lede mt-4">{product.description}</p>
         <p className="mt-5 text-sm text-muted">{productAccess(product,isMainnet)}</p>
-        {action && <div className="mt-5 flex flex-wrap gap-2"><ButtonLink href={crossNetwork ? action.href+"&env="+product.network : action.href} data-testid="product-action">{crossNetwork ? "Open "+product.network+" plan" : action.label} <IconArrowRight size={16}/></ButtonLink>
+        {locked && crossNetwork && <p className="mt-4 text-sm text-muted">This product is available on the {product.network} site.</p>}
+        {action && !(locked && crossNetwork) && <div className="mt-5 flex flex-wrap gap-2"><ButtonLink href={crossNetwork && product.destination==="builder" ? action.href+"&env="+product.network : crossNetwork && product.destination==="workshop" ? action.href+"?env=testnet" : action.href} data-testid="product-action">{crossNetwork && product.destination==="builder" ? "Open "+product.network+" plan" : action.label} <IconArrowRight size={16}/></ButtonLink>
           {profile && <ButtonLink variant="secondary" href={`/discover/${profile.template.profile}${fromBuilder?"?from=builder":""}`}>Inspect testnet template</ButtonLink>}
         </div>}
       </div>

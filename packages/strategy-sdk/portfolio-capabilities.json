@@ -408,7 +408,7 @@
     { "slug": "assets-and-allocations", "title": "Assets and allocations" },
     { "slug": "strategies-and-sharing", "title": "Strategies and strategy sharing" },
     { "slug": "automation", "title": "Automation" },
-    { "slug": "alpha-hunting", "title": "Alpha Hunting" },
+    { "slug": "alpha-hunting", "title": "Sentinel Signals" },
     { "slug": "continuous-automation", "title": "Continuous automation" },
     { "slug": "sentinel-ai", "title": "Sentinel AI" },
     { "slug": "sentinel-connect", "title": "Sentinel Connect" },
@@ -459,7 +459,7 @@
         },
         {
           "id": "alpha-discovery",
-          "label": "Sentinel Alpha Opportunity Discovery",
+          "label": "Sentinel Signals",
           "publicReads": true,
           "ownerSignedOps": false,
           "delegatedAgentExecution": false,
@@ -509,7 +509,7 @@
         },
         {
           "id": "alpha-discovery",
-          "label": "Sentinel Alpha Opportunity Discovery",
+          "label": "Sentinel Signals",
           "publicReads": true,
           "ownerSignedOps": false,
           "delegatedAgentExecution": false,
@@ -568,7 +568,7 @@
     },
     {
       "id": "alpha-hunter",
-      "name": "Alpha Hunter",
+      "name": "Sentinel Signals",
       "protocol": "Read-Only Opportunity Discovery (Aave, Spark, OKX Onchain OS)",
       "mainnetStatus": "read-only",
       "testnetStatus": "read-only",

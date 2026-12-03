@@ -4,7 +4,7 @@
  * matrix, or docs/. Server components.
  */
 import { DISCLOSURES } from "@/components/domain/disclosures";
-import { SPARK_RECEIPTS } from "@/services/chain/venue-preview";
+import { AAVE_RECEIPTS, SPARK_RECEIPTS } from "@/services/chain/venue-preview";
 import { xLayerMainnet, xLayerTestnet } from "@/lib/chains";
 import { mainnetStatusSummary } from "@/lib/environment";
 import { OKX_SWITCHES } from "@/lib/okx-switches";
@@ -49,9 +49,9 @@ export const financialProducts: DocContent = {
         <Terms items={[
           ["Uniswap V3", <><A href="/trade?env=mainnet">Trade</A> shows an indicative WOKB to USDC quote. A founder-funded account executed this route under a bounded grant.</>],
           ["Spark Savings", <><A href="/markets?view=earn&amp;env=mainnet">Earn</A> previews how many spUSDC vault shares a USDC deposit would receive. The founder-funded pilot deposited USDC and redeemed part of its spUSDC using separate permissions.</>],
-          ["Aave V3", <><A href="/markets?view=borrow&amp;env=mainnet">Borrow</A> reads the native USDC reserve. You can inspect its liquidity without a wallet. Aave supply, withdrawal, borrowing and repayment are unavailable through Sentinel.</>],
+          ["Aave V3", <><A href="/markets?view=borrow&amp;env=mainnet">Borrow</A> reads the native USDC reserve. You can inspect its liquidity without a wallet. The founder’s account supplied 1 USDC and withdrew 0.5 USDC. Public borrowing and repayment remain gated.</>],
         ]} />
-        <P>The public app is read-only on mainnet. See the <A href="/docs/technical-evidence#spark-pilot">Spark pilot receipts</A> for the settled transactions and policy checks.</P>
+        <P>The public app is read-only on mainnet. See the <A href="/evidence#mainnet-proof">mainnet proof record</A> for all three protocols, their settled transactions and their policy checks.</P>
       </Block>
     </>
   ),
@@ -81,7 +81,7 @@ export function multichain(): DocContent {
           <Terms
             items={[
               [`X Layer testnet · ${xLayerTestnet.id}`, "Where everything you can sign runs. Test tokens, mock prices and mock venues."],
-              [`X Layer mainnet · ${xLayerMainnet.id}`, "Visitors have read-only access. The founder-funded pilot executed a Uniswap swap and Spark vault deposit and redemption."],
+              [`X Layer mainnet · ${xLayerMainnet.id}`, "Visitors have read-only access. The founder-funded pilot executed a Uniswap swap, Spark deposits and redemptions, and Aave supply and withdrawal."],
               ["Other networks", others.length > 0 ? `Wallet balances on ${others.join(" and ")} can be looked up, read-only.` : "No balance lookup on another network is switched on in this build."],
             ]}
           />
@@ -134,7 +134,7 @@ export const securityAndRisks: DocContent = {
         <Terms
           items={[
             ["You, the owner", "Set the policy, sign and revoke grants, and withdraw. Nobody else can do any of these."],
-            ["Approved protocols", "A grant applies to a particular operation and venue. The closed pilot used separate accounts for Uniswap swaps and Spark vault operations."],
+            ["Approved protocols", "A grant applies to a particular operation and venue. The closed pilot used separate accounts for Uniswap swaps, Spark vault operations and Aave supply or withdrawal."],
             ["An operator", "An address you authorise, for a keeper or an AI. It can do the one granted operation inside its budget until the expiry. It can never withdraw or change permissions."],
             ["A market owner", "Can replace the market's policy with another registered one. Cannot move user funds, change limits or the price feed."],
             ["A strategy author", "Has no access to anything. Publishing or sharing a strategy grants nothing."],
@@ -260,6 +260,15 @@ export const technicalEvidence: DocContent = {
         <P>The receipts establish execution with founder funds. The public Earn screen offers a read-only share preview.</P>
       </Block>
 
+      <Block id="aave-pilot" title="Aave V3 pilot">
+        <P>A restricted operator supplied 1 USDC to the reserve and withdrew 0.5 USDC. Native circuit #6 rejected the deliberate 101-basis-point loss. The account rejected a call above its spending grant. The owner-only withdrawal was tested with a read-only simulation.</P>
+        <DocLinks links={AAVE_RECEIPTS} />
+      </Block>
+
+      <Block id="owner-recovery" title="Revocation and recovery">
+        <P>After the founder revoked all swap operators, another operator call reverted on-chain. The owner then recovered 0.05 WOKB and 2.572654 USDC. The <A href="/evidence#mainnet-proof">public receipt list</A> includes both withdrawals. Outage recovery was separately tested on a local fork.</P>
+      </Block>
+
       <Block id="read" title="How to read it">
         <Points
           items={[
@@ -283,7 +292,7 @@ export const technicalEvidence: DocContent = {
       </Block>
     </>
   ),
-  today: ["Deployment checks, account records and receipts on X Layer testnet.", "Read-only circuit evaluation and verified founder-funded Uniswap and Spark pilot receipts on X Layer mainnet."],
+  today: ["Deployment checks, account records and receipts on X Layer testnet.", "Read-only circuit evaluation and verified founder-funded Uniswap, Spark and Aave pilot receipts on X Layer mainnet."],
   planned: [],
   risks: ["Evidence shows what happened once. It is not an audit and not a guarantee about the future."],
 };

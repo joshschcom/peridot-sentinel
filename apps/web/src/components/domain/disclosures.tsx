@@ -12,11 +12,11 @@ export const DISCLOSURES = [
   {
     key: "network",
     short: LOCAL ? "Local development chain" : "X Layer testnet",
-    long: LOCAL ? "This build talks to a local development chain. Nothing here is a public or mainnet deployment." : "The public transaction flows use X Layer testnet (chain 1952). The mainnet view offers read-only access to the closed pilot records.",
+    long: LOCAL ? "This build talks to a local development chain. Nothing here is a public or mainnet deployment." : "Testnet transactions use X Layer chain 1952. The mainnet view shows separate founder-pilot records.",
   },
   { key: "test-tokens", short: "Test tokens, no value", long: "Testnet tokens have no monetary value. Nothing on this site is an offer, a yield promise or financial advice." },
   { key: "mocks", short: "Mock price feeds and venues", long: "On testnet, price feeds, swap venues and vaults are mocks." },
-  { key: "processor", short: "Development reference processor", long: "Policy circuits are evaluated by a development reference processor on this network, not by TapeOut." },
+  { key: "processor", short: "Development reference processor", long: "On testnet, a development reference processor evaluates policies. The founder pilots on mainnet use native TapeOut circuits." },
   { key: "audit", short: "Not audited", long: "The software is experimental. The checks this app runs in your browser confirm that it reads the expected contracts; they are not an audit, and none has been performed." },
   { key: "withdrawal", short: "Only the owner can withdraw", long: "Owner-only withdrawal: an operator or an AI can act inside the limits you sign, and can never move funds out of your account." },
 ] as const;

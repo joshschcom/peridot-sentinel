@@ -24,10 +24,19 @@ const VIEW = {
 } as const;
 
 export function MarketsList({ art, poolArt }: { art?: React.ReactNode; poolArt?: React.ReactNode }) {
-  const view = useSearchParams().get("view") === "borrow" ? "borrow" : "earn";
+  const params = useSearchParams();
+  const view = params.get("view") === "borrow" ? "borrow" : "earn";
   const { isMainnet } = useEnvironment();
-  if (isMainnet) return view === "earn" ? <MainnetEarn vaultArt={art} poolArt={poolArt} /> : <MainnetBorrow />;
-  return <TestnetMarketsList view={view} art={poolArt} />;
+  return <>
+    <nav aria-label="Market views" className="mb-5 flex w-fit rounded-full border border-line p-0.5 xl:hidden">
+      {(["earn","borrow"] as const).map(item=>{
+        const search=new URLSearchParams(params.toString());
+        search.set("view",item);
+        return <Link key={item} href={`/markets?${search.toString()}`} aria-current={item===view?"page":undefined} className={cx("inline-flex min-h-11 items-center rounded-full px-5 text-sm font-medium capitalize",item===view?"bg-inverse text-on-inverse":"text-muted hover:text-fg")}>{item}</Link>;
+      })}
+    </nav>
+    {isMainnet ? view === "earn" ? <MainnetEarn vaultArt={art} poolArt={poolArt} /> : <MainnetBorrow /> : <TestnetMarketsList view={view} art={poolArt}/>}
+  </>;
 }
 
 function TestnetMarketsList({ view, art }: { view: "earn" | "borrow"; art?: React.ReactNode }) {

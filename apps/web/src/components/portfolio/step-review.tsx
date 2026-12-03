@@ -105,7 +105,7 @@ export function StepReview({ draft, update, view, env, plan, feasibility, go, re
         )}
       </Section>
 
-      {draft.alpha && <Section title="Alpha research limits" edit={() => go("3")} editLabel="Edit Alpha research limits">
+      {draft.alpha && <Section title="Sentinel Signals limits" edit={() => go("3")} editLabel="Edit Sentinel Signals limits">
         <dl className={ROWS}>
           <Row label="Capital and position caps">{draft.alpha.maxCapitalDisplay} {draft.displayCurrency} total · {draft.alpha.maxPositionDisplay} {draft.displayCurrency} per position</Row>
           <Row label="Allowed assets">{draft.alpha.allowedAssetIds.join(", ")}</Row>

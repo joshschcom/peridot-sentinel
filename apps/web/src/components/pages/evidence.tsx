@@ -7,6 +7,8 @@
  * Server component: everything here is derived from files in the build. The live parts are client components.
  */
 import Link from "next/link";
+import { MainnetProof } from "@/components/domain/mainnet-proof";
+
 import { Disclosures } from "@/components/domain/disclosures";
 import { MainnetPilotAvailability } from "@/components/domain/mainnet-pilot";
 import { type DotTone, Fold, ROWS, StatusDot } from "@/components/domain/log-coverage";
@@ -26,6 +28,7 @@ import { RUNTIME } from "@/services/runtime";
 import { EvidenceSwap } from "./evidence-swap";
 
 const SECTIONS = [
+  { href: "#mainnet-proof", label: "Mainnet receipts" },
   { href: "#status", label: "Status" },
   { href: "#swap", label: "Swap path" },
   { href: "#mainnet-pilot", label: "Mainnet pilot" },
@@ -51,7 +54,7 @@ export function EvidencePage({ art }: { art?: React.ReactNode }) {
       <header className="grid items-center gap-x-12 gap-y-8 md:grid-cols-[minmax(0,1fr)_17rem]">
         <div className="min-w-0">
           <h1 className="title">Evidence</h1>
-          <p className="mt-2 max-w-xl text-[0.9375rem] text-muted">What is real today and what is not, each with the transaction, chain read or manifest behind it.</p>
+          <p className="mt-2 max-w-xl text-[0.9375rem] text-muted">Trace circuit publications, founder-funded transactions and read-only checks to their records.</p>
           <p className="mt-2 text-xs text-faint">
             Build{" "}
             <code className="font-mono text-xs text-muted" data-testid="build-commit-sha" title={build.commitSha}>
@@ -76,6 +79,8 @@ export function EvidencePage({ art }: { art?: React.ReactNode }) {
         </div>
         {art ? <div className="hidden md:block">{art}</div> : null}
       </header>
+
+      <MainnetProof expanded />
 
       <section id="status" className="scroll-mt-28" data-testid="evidence-status">
         <h2 className="section-title">Status</h2>
@@ -105,7 +110,7 @@ export function EvidencePage({ art }: { art?: React.ReactNode }) {
 
       <section id="limits" className="scroll-mt-28" data-testid="evidence-limits">
         <h2 className="section-title">Limits</h2>
-        <p className="mt-1 max-w-2xl text-sm text-muted">Testnet sandbox vs. founder-only mainnet pilots, and what remains disabled.</p>
+        <p className="mt-1 max-w-2xl text-sm text-muted">How the public testnet experience differs from the founder-funded mainnet pilots, and what remains disabled.</p>
         <Disclosures className="mt-4" />
         <div className="mt-8 grid gap-x-12 gap-y-10 lg:grid-cols-2">
           <LimitList
@@ -291,12 +296,12 @@ function StatusList() {
             . Interactive evaluation here is read-only evidence; circuits #4 (Swap), #5 (Spark Vault), and #6 (Aave V3) are enforced inside closed founder-pilot contracts, while public mainnet writes remain disabled.
           </>
         ) : (
-          "Peridot's policy circuits are awaiting public fabrication IDs in packages/chain-config/expansion/tapeout-196.json. The Circuits page verifies and evaluates each one natively, wallet-free, once published."
+          "No validated publication record is available in this build."
         ),
     },
     {
-      tone: "simulated",
-      label: "Restricted pilot",
+      tone: "done",
+      label: "Funded mainnet pilot",
       title: "Mainnet pilot scope and user funds",
       body: "Founder-owned mainnet pilots executed on X Layer Mainnet (196) for Uniswap V3 (#4, closed & 0-wei reconciled), Spark spUSDC (#5, closed & post-revoke verified), and Aave V3 USDC (#6, executed, founder closeout pending). Third-party deposits are not invited, public mainnet browser writes remain strictly disabled, and nothing here has been independently audited.",
     },

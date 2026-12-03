@@ -21,11 +21,11 @@ export function AlphaPreferences({ draft, update }: StepProps) {
   ] as const;
   const chains = [...new Map(ALPHA_ASSETS.map((asset) => [asset.chainId!,asset.network])).entries()];
   return <section className="border-t border-line pt-3" data-testid="builder-alpha">
-    <Switch label="Alpha research allocation" checked={Boolean(alpha)} onChange={(on) => update((now) => ({ ...now, alpha: on ? newAlpha() : undefined }))} sub="Set a separate budget and screen market signals before considering an opportunity." testid="builder-toggle-alpha"
-      help={<Help label="Alpha research" href="/docs/alpha-hunting">Alpha limits describe which opportunities you want reviewed. Saving a plan never starts trading.</Help>} />
+    <Switch label="Sentinel Signals allocation" checked={Boolean(alpha)} onChange={(on) => update((now) => ({ ...now, alpha: on ? newAlpha() : undefined }))} sub="Set a separate budget and screen market signals before considering an opportunity." testid="builder-toggle-alpha"
+      help={<Help label="Sentinel Signals" href="/docs/alpha-hunting">Sentinel Signals limits describe which opportunities you want reviewed. Saving a plan never starts trading.</Help>} />
     {alpha && <div className="mt-4 space-y-5">
       <div className="grid gap-3 sm:grid-cols-2">{decimal("maxCapitalDisplay", `Maximum capital (${draft.displayCurrency})`)}{decimal("maxPositionDisplay", `Maximum per position (${draft.displayCurrency})`)}</div>
-      <p className="text-xs text-muted">The isolated Alpha plan stores the position cap as a share of the capital limit, rounded down to the nearest basis point. Minimum liquidity rounds up to whole USD.</p>
+      <p className="text-xs text-muted">The Sentinel Signals plan stores the position cap as a share of the capital limit, rounded down to the nearest basis point. Minimum liquidity rounds up to whole USD.</p>
       <fieldset><legend className="font-medium">Networks and assets</legend><p className="mt-1 text-sm text-muted">Choose the networks and exact assets the plan may consider.</p>
         {chains.map(([chain, name]) => <div key={chain} className="mt-3"><label className="flex items-center gap-2"><input type="checkbox" checked={alpha.allowedChainIds.includes(chain)} onChange={(e) => {
           const enabled = e.target.checked;
@@ -48,7 +48,7 @@ export function AlphaPreferences({ draft, update }: StepProps) {
 
 export function alphaProblem(alpha?: ResearchDraft): string | null {
   if (!alpha) return null;
-  try { toAlphaAllocation(alpha); return null; } catch (error) { return error instanceof Error ? error.message : "Complete the Alpha research limits."; }
+  try { toAlphaAllocation(alpha); return null; } catch (error) { return error instanceof Error ? error.message : "Complete the Sentinel Signals limits."; }
 }
 
 export function MonitoringPreferences({ draft, update }: StepProps) {

@@ -1,6 +1,14 @@
 /** Resolve only the fixed operator-configured service origin. Never forward a user-supplied host. */
 export function runnerEndpoint(path: "/v1/control" | "/v1/status"): URL | null {
-  const configured = process.env.SENTINEL_RUNNER_URL;
+  return fixedEndpoint(process.env.SENTINEL_RUNNER_URL,path);
+}
+
+/** Only opt-in aggregate health from the distinct bounded execution runner. */
+export function automationHealthEndpoint(): URL | null {
+  return fixedEndpoint(process.env.SENTINEL_AUTOMATION_RUNNER_URL,"/v1/health");
+}
+
+function fixedEndpoint(configured: string | undefined, path: string): URL | null {
   if (!configured) return null;
   try {
     const url = new URL(configured);

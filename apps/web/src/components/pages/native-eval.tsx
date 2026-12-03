@@ -2,8 +2,8 @@
 /**
  * Peridot's own policy circuits on the TapeOut processor on X Layer mainnet (chain 196).
  *
- * Which circuits are published, and under which IDs, comes from ONE file: packages/chain-config/expansion/
- * tapeout-196.json (src/lib/tapeout.ts). A circuit without an ID and a publication receipt there is shown as
+ * The base and venue manifests identify the five published circuit IDs (src/lib/tapeout.ts).
+ * A circuit without an ID and a publication receipt is shown as
  * "Not yet published" and nothing is read for it. A published circuit is verified first (receipt, TapedOut event,
  * dimensions, netlist hash) and only then evaluated, with every read of one result pinned to one block.
  *
@@ -73,7 +73,7 @@ export function PeridotMainnetCircuits() {
         <p>Once a circuit is published, your browser asks the processor to evaluate it for inputs you choose. No wallet, no transaction, no cost.</p>
         <p>A native evaluation shows that a circuit exists on TapeOut CPU #410 and what it answers for a given input. Calling eval here authorises nothing on its own: published circuits #4 (Uniswap V3 swap), #5 (Spark spUSDC vault), and #6 (Aave V3 USDC supply/withdraw) are bound inside closed founder-pilot contracts, while #2 and #3 remain published read-only lending circuits. Unrestricted public mainnet writes remain disabled; public interactive flows run on X Layer testnet (1952) with a development reference processor.</p>
         <p>
-          IDs and publication receipts are read from <Mono>{config.file}</Mono> and nowhere else. Circuit IDs from a fork rehearsal are never looked up on mainnet.
+          IDs and publication receipts are read from <Mono>{config.file}</Mono>. The evaluator verifies the publication receipt, circuit dimensions and netlist before reading a decision.
         </p>
       </More>
       <ul className={`mt-3 ${ROWS}`}>

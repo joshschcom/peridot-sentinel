@@ -6,7 +6,7 @@ import { encodeContext } from "@peridot/circuit-sdk";
 import { RAW_CONFIG } from "../generated/config.ts";
 import { ERC4337_ENTRYPOINT_V07, EVAL_SELECTOR, type PublicationFacts, REHEARSAL, TAPEOUT, checkPublication, decodeDecision, encodeAaveV1, encodeExecutionV1, encodeLendingV1, encodeVaultV1, parseTapeoutConfig } from "./tapeout.ts";
 
-test("configuration in the repo: five Peridot circuits on CPU 410 (#2-#6), each with a publication state", () => {
+test("configuration in the repo: five Peridot circuits on CPU 410 (#2-#6) with distinct fabrication receipts", () => {
   assert.equal(TAPEOUT.status, "ok");
   if (TAPEOUT.status !== "ok") return;
   assert.equal(TAPEOUT.value.chainId, 196);
@@ -21,10 +21,9 @@ test("configuration in the repo: five Peridot circuits on CPU 410 (#2-#6), each 
       ["Aave Lending Policy V1", "AAVE", 58],
     ],
   );
-  assert.deepEqual(
-    TAPEOUT.value.circuits.map((circuit) => (circuit.publication.state === "published" ? circuit.publication.id.toString() : null)),
-    ["2", "3", "4", "5", "6"],
-  );
+  const publications = TAPEOUT.value.circuits.flatMap(({ publication }) => (publication.state === "published" ? [publication] : []));
+  assert.deepEqual(publications.map((p) => p.id), [2n, 3n, 4n, 5n, 6n]);
+  assert.equal(new Set(publications.map((p) => p.receipt)).size, 5);
   // Whatever the file says today, a circuit counts as published only with an ID AND a receipt hash.
   const raw = (RAW_CONFIG.tapeout.json as { circuits: Array<{ publishedId: unknown; publicReceipt: unknown }> }).circuits;
   TAPEOUT.value.circuits.forEach((circuit, index) => {
@@ -32,6 +31,18 @@ test("configuration in the repo: five Peridot circuits on CPU 410 (#2-#6), each 
     assert.equal(circuit.publication.state === "published", both && circuit.publication.state === "published");
     if (raw[index]!.publishedId === null && raw[index]!.publicReceipt === null) assert.equal(circuit.publication.state, "unpublished");
   });
+});
+
+test("venue encodings match the fabrication packet vectors", () => {
+  for (const venue of ["vault", "aave"]) {
+    const file = new URL(`../../../../evidence/release-20261130/contracts/tapeout-${venue}-circuit-proposal-196.json`, import.meta.url);
+    const packet = JSON.parse(readFileSync(file, "utf8"));
+    for (const vector of packet.verification.vectors) {
+      if (vector.reserved !== 0) continue;
+      const lossBps = vector.lossBps ?? vector.slippageBps;
+      assert.deepEqual(encodeExecutionV1({ checks: vector.checks, lossBps }, vector.op), { status: "ok", value: vector.inputs });
+    }
+  }
 });
 
 test("a circuit is published only with an ID and a receipt; fork-style or partial entries are refused", () => {

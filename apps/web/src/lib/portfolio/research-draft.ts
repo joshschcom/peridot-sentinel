@@ -64,17 +64,17 @@ function readResearch(input: unknown): ResearchDraft {
   const a = fields(input, ['maxCapitalDisplay','maxPositionDisplay','allowedChainIds','allowedAssetIds','categories',
     'minTokenAgeDays','minExecutableLiquidityUsd','maxHolderConcentrationBps','maxExecutionLossBps',
     'maxDailyTurnoverBps','stopLossBps','takeProfitBps','mode'])
-  const maxCapitalDisplay = money(a.maxCapitalDisplay, 'Alpha capital limit')
+  const maxCapitalDisplay = money(a.maxCapitalDisplay, 'Sentinel Signals capital limit')
   const maxPositionDisplay = money(a.maxPositionDisplay, 'Individual position limit')
-  if (cents(maxPositionDisplay) > cents(maxCapitalDisplay)) throw Error('Position limit exceeds Alpha capital limit')
-  const allowedChainIds = choices(a.allowedChainIds, [196,1952], 'Alpha networks')
+  if (cents(maxPositionDisplay) > cents(maxCapitalDisplay)) throw Error('Position limit exceeds Sentinel Signals capital limit')
+  const allowedChainIds = choices(a.allowedChainIds, [196,1952], 'Sentinel Signals networks')
   // Testnet assets are catalogued by identity and resolved from the deployment by consumers.
   // Importing a plan never turns a placeholder or a newly discovered address into an approved route.
   const allowedIds = matrix.assets.filter(asset => asset.chainId !== null && allowedChainIds.includes(asset.chainId)
     && typeof asset.address === 'string').map(asset => asset.id)
   return {
     maxCapitalDisplay, maxPositionDisplay, allowedChainIds,
-    allowedAssetIds: choices(a.allowedAssetIds, allowedIds, 'Alpha assets'),
+    allowedAssetIds: choices(a.allowedAssetIds, allowedIds, 'Sentinel Signals assets'),
     categories: choices(a.categories, ALPHA_CATEGORIES, 'opportunity categories'),
     minTokenAgeDays: numberIn(a.minTokenAgeDays, 'Minimum token age', 0, 36500),
     minExecutableLiquidityUsd: money(a.minExecutableLiquidityUsd, 'Minimum executable liquidity'),
@@ -83,7 +83,7 @@ function readResearch(input: unknown): ResearchDraft {
     maxDailyTurnoverBps: numberIn(a.maxDailyTurnoverBps, 'Daily turnover limit', 1, 10000),
     stopLossBps: a.stopLossBps === null ? null : numberIn(a.stopLossBps, 'Stop-loss threshold', 1, 10000),
     takeProfitBps: a.takeProfitBps === null ? null : numberIn(a.takeProfitBps, 'Take-profit threshold', 1, 1000000),
-    mode: selection(a.mode, ['read-only','approval-required'] as const, 'Alpha execution mode'),
+    mode: selection(a.mode, ['read-only','approval-required'] as const, 'Sentinel Signals execution mode'),
   }
 }
 
@@ -111,7 +111,7 @@ export const wireRuntimes: Record<MonitoringConfig["runtime"], RuntimeChoice> = 
 export function toAlphaAllocation(input: unknown): AlphaAllocationConfig {
   const draft = readResearch(input);
   const positionBps = Number(cents(draft.maxPositionDisplay) * 10000n / cents(draft.maxCapitalDisplay));
-  if (positionBps < 50) throw Error('Each Alpha position limit must be at least 0.5% of its capital limit');
+  if (positionBps < 50) throw Error('Each Sentinel Signals position limit must be at least 0.5% of its capital limit');
   return validateAlphaAllocationConfig({
     enabled: true, isolatedAccountRequired: true, executionMode: draft.mode,
     maxCapitalDisplay: draft.maxCapitalDisplay, maxPositionSizeBps: positionBps,

@@ -54,7 +54,7 @@ export const CONSUMER_STRATEGIES = [
     assets:"Your selected portfolio assets", manager:"Owner-set rules", fees:planningFees,
   },
   {
-    slug:"alpha-hunter", name:"Alpha Hunter", category:"Research", destination:"research", network:"both",
+    slug:"alpha-hunter", name:"Sentinel Signals", category:"Research", destination:"research", network:"both",
     description:"Explore market signals and decide which opportunities deserve a closer look.",
     mechanics:"Inspect available token, liquidity and risk observations, their source and their collection time. Optional research limits can narrow the results in your portfolio plan.",
     risk:"Reported liquidity may differ from an executable quote. New tokens may have concentrated ownership or incomplete data.",
@@ -115,4 +115,18 @@ export function productStatus(product: ConsumerStrategy) {
   if(product.destination==="workshop") return "Local workshop";
   if(product.destination==="research" || product.destination==="markets") return "Read-only";
   return product.profile ? "Testnet template" : "Portfolio plan";
+}
+
+/** Classify the catalogue for the selected network before choosing what to feature. */
+export function catalogueGroups(network: "testnet" | "mainnet") {
+  const groups: Record<"venues" | "plans" | "research" | "otherNetwork", ConsumerStrategy[]> = {
+    venues: [], plans: [], research: [], otherNetwork: [],
+  };
+  for (const product of CONSUMER_STRATEGIES) {
+    if (product.network !== "both" && product.network !== network) groups.otherNetwork.push(product);
+    else if (product.destination === "research") groups.research.push(product);
+    else if (product.network === "mainnet") groups.venues.push(product);
+    else groups.plans.push(product);
+  }
+  return groups;
 }

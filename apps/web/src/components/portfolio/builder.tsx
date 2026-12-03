@@ -16,6 +16,7 @@ import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Button, ButtonLink, cx } from "@/components/ui/core";
 import { useEnvironment } from "@/hooks/use-environment";
+import { parseAppEnvironment } from "@/lib/network-selection";
 import { CAPABILITIES } from "@/lib/portfolio/capabilities";
 import { type PortfolioDraft, allocationProblem, emptyDraft, evaluatePortfolioFeasibility, optInProblem, parseMoney, toPortfolioConfig } from "@/lib/portfolio/plan";
 import { type CheckedStrategy, parseStrategy } from "@/lib/strategy";
@@ -47,6 +48,7 @@ function NetworkBuilder({ env, art = {}, sessionDrafts }: {
   sessionDrafts: Partial<Record<PortfolioDraft["environment"], PortfolioDraft>>;
 }) {
   const params = useSearchParams();
+  const { locked, setEnv } = useEnvironment();
   const requested = params.get("step");
   const step: BuilderStepId = isStepId(requested) ? requested : "1";
   const at = BUILDER_STEPS.findIndex((entry) => entry.id === step);
@@ -62,24 +64,25 @@ function NetworkBuilder({ env, art = {}, sessionDrafts }: {
   const heading = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
-    let restored: PortfolioDraft | null = null;
+    let restored: PortfolioDraft | null = sessionDrafts[env] ?? null;
     let available = true;
     try {
-      restored = readDeviceDraft(window.localStorage, env);
+      restored ??= readDeviceDraft(window.localStorage, env);
     } catch {
       available = false;
       restored = sessionDrafts[env] ?? null;
     }
     setDraft(restored ?? emptyDraft(env, newSeed()));
-    setStorage(!available ? "unavailable" : restored ? "restored" : "empty");
+    setStorage(!available || sessionDrafts[env] ? "unavailable" : restored ? "restored" : "empty");
   }, [env, sessionDrafts]);
 
   const persist = useCallback((next: PortfolioDraft): boolean => {
-    sessionDrafts[next.environment] = next;
     try {
       saveDeviceDraft(window.localStorage, next);
+      delete sessionDrafts[next.environment];
       return true;
     } catch {
+      sessionDrafts[next.environment] = next;
       return false;
     }
   }, [sessionDrafts]);
@@ -97,8 +100,12 @@ function NetworkBuilder({ env, art = {}, sessionDrafts }: {
   }, []);
   useEffect(() => {
     if (storage !== "saved" && storage !== "restored") return;
+    const url = new URL(window.location.href);
+    const active = parseAppEnvironment(url.searchParams.get("env"));
+    const target = url.searchParams.get("step");
+    if ((!locked && active && active !== env) || step !== (isStepId(target) ? target : "1")) return;
     try { saveDeviceStep(window.localStorage, env, step); } catch { /* In-memory navigation still works. */ }
-  }, [env, step, storage]);
+  }, [env, locked, step, storage]);
 
   const go = useCallback((next: BuilderStepId) => {
     const query = new URLSearchParams(window.location.search);
@@ -118,7 +125,11 @@ function NetworkBuilder({ env, art = {}, sessionDrafts }: {
     dirty.current = true;
     const ok = persist(draft);
     setStorage(ok ? "saved" : "unavailable");
+    if (ok) {
+      try { saveDeviceStep(window.localStorage, env, step); } catch { /* The draft itself is already saved. */ }
+    }
     setSavedAt(ok ? new Date().toISOString() : null);
+    return ok;
   };
   const startOver = () => {
     try {
@@ -138,6 +149,23 @@ function NetworkBuilder({ env, art = {}, sessionDrafts }: {
   const imported = useMemo(() => draft.imports.flatMap((text): CheckedStrategy[] => { const parsed = parseStrategy(text); return parsed.ok ? [parsed.strategy] : []; }), [draft.imports]);
   const plan = useMemo(() => toPortfolioConfig(draft), [draft]);
   const feasibility = useMemo(() => (plan.ok ? evaluatePortfolioFeasibility(plan.config, env) : null), [plan, env]);
+  const mainnet = env === "mainnet";
+  const testnetWallet = CAPABILITIES.testnet.funding.some(rail => rail.id === "wallet" && rail.activatable);
+  const switchToTestnet = mainnet && !locked && testnetWallet && storage !== "loading" ? () => {
+    if ((!dirty.current && !sessionDrafts[env]) || save()) setEnv("testnet");
+  } : undefined;
+  const title = mainnet && step === "6" ? "Plan your funding." : mainnet && step === "7" ? "Finish your draft." : current.title;
+  let direction: string = current.line;
+  if (step === "1") {
+    direction = mainnet
+      ? "Plan an allocation without a wallet. Public mainnet funding and activation are closed."
+      : testnetWallet ? "Build a portfolio with test tokens. Supported actions have a separate wallet review."
+        : "Plan an allocation with test tokens. Wallet funding is unavailable in this build.";
+  } else if (mainnet && step === "6") {
+    direction = "Choose a preferred source for your draft. Public deposits are closed on X Layer mainnet.";
+  } else if (mainnet && step === "7") {
+    direction = "Save your mainnet plan on this device. You can reopen it from Portfolio.";
+  }
   const props: StepProps = { art, draft, update, env, view, plan, feasibility, imported, go };
 
   const blocked = step === "1" ? (allocationProblem(draft) ?? (draft.targetAmount !== "" && parseMoney(draft.targetAmount) === null ? "Enter a valid budget or leave it blank." : null)) : step === "3" ? (optInProblem(draft.automation) ?? alphaProblem(draft.alpha)) : step === "5" && !plan.ok ? plan.error : null;
@@ -209,10 +237,12 @@ function NetworkBuilder({ env, art = {}, sessionDrafts }: {
 
         <section className={step === "2" ? "mt-1.5 sm:mt-5" : "mt-5"} aria-labelledby="builder-step-title" data-testid={`builder-step-root-${current.key}`}>
           <h1 id="builder-step-title" ref={heading} tabIndex={-1} className="title outline-none">
-            {current.title}
+            {title}
           </h1>
-          <p className={cx("mt-1 text-sm text-muted",step === "2" && "max-sm:[@media(max-height:640px)]:sr-only")}>{current.line}</p>
-          {step === "1" && <button className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4" onClick={() => { const url = new URL(location.href); url.searchParams.set("assistant","draft"); history.pushState(null,"",url); }}>Build with Sentinel AI</button>}
+          <p className={cx("mt-1 text-sm text-muted",step === "2" && "max-sm:[@media(max-height:640px)]:sr-only")}>{direction}</p>
+          {step === "1" && <div className="flex flex-wrap items-center gap-x-5">
+            {switchToTestnet && <button onClick={switchToTestnet} className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4" data-testid="builder-start-testnet">Try the testnet demo</button>}
+            <button className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4" onClick={() => { const url = new URL(location.href); url.searchParams.set("assistant","draft"); history.pushState(null,"",url); }}>Build with Sentinel AI</button></div>}
 
           {(step === "1" || step === "5") && draft.allocations.length > 0 ? (
             <div className="mt-5 rounded-card border border-line bg-surface p-3 lg:hidden">
@@ -227,7 +257,7 @@ function NetworkBuilder({ env, art = {}, sessionDrafts }: {
             {step === "4" ? <div className="space-y-10"><StepManagement {...props} /><MonitoringPreferences {...props} /></div> : null}
             {step === "5" ? <StepReview {...props} reviewArt={art?.["product-portfolio"]} onSave={save} savedAt={savedAt} storage={storage} /> : null}
             {step === "6" ? <StepFunding {...props} /> : null}
-            {step === "7" ? <StepActivation {...props} /> : null}
+            {step === "7" ? <StepActivation {...props} switchToTestnet={switchToTestnet} /> : null}
           </div>
           {step === "2" && mobilePreview}
         </section>
@@ -248,16 +278,20 @@ function NetworkBuilder({ env, art = {}, sessionDrafts }: {
             )}
             {following ? (
               <Button variant={step === "5" ? "secondary" : "primary"} onClick={() => go(following.id)} disabled={blocked !== null} aria-describedby={blocked ? "builder-blocked" : undefined} data-testid="builder-next">
-                Continue <span aria-hidden="true">→</span>
+                {mainnet && step === "6" ? "Review draft" : "Continue"} <span aria-hidden="true">→</span>
               </Button>
+            ) : mainnet && plan.ok && !savedAt ? (
+              <Button onClick={save} disabled={storage === "loading"} data-testid="builder-finish-save">Save draft</Button>
             ) : (
-              <ButtonLink href="/portfolio" variant="secondary" data-testid="builder-done">
+              <ButtonLink href="/portfolio" variant={savedAt ? "primary" : "secondary"} data-testid="builder-done">
                 Back to Portfolio
               </ButtonLink>
             )}
           </div>
+          {step === "7" && mainnet && savedAt && <p role="status" className="mt-2 text-sm text-muted">Mainnet draft saved on this device.</p>}
+          {storage === "unavailable" && <p role="status" className="mt-2 text-sm text-warning">This browser couldn’t save your draft. Leaving the Builder may lose your changes.</p>}
           <p className="mt-2 hidden text-xs text-faint lg:block" data-testid="builder-storage-note">
-            {storage === "unavailable" ? "This browser does not let the page store a draft. The Builder works for this visit; nothing is kept." : storage === "loading" ? "Looking for a draft on this device…" : "Your draft is kept on this device only. It holds the plan, never a key or a wallet."}
+            {storage === "unavailable" ? "" : storage === "loading" ? "Looking for a draft on this device…" : "Your draft is kept on this device only."}
           </p>
         </footer>
       </div>

@@ -1,7 +1,7 @@
 /**
  * Peridot's policy circuits on X Layer mainnet (chain 196), as published on the TapeOut processor.
  *
- * ONE configuration file decides what this app treats as published:
+ * Publication identities come from ONE canonical file:
  *   packages/chain-config/expansion/tapeout-196.json   (synced into src/generated/config.ts)
  * A circuit is "published" only when that file gives it BOTH a `publishedId` and a `publicReceipt` (the hash of its
  * public fabrication transaction). Until then it is shown as "Not yet published". IDs from a fork rehearsal must
@@ -45,7 +45,6 @@ const SCHEMA_BY_KIND: Record<CircuitKind, CircuitSchema> = {
 };
 const VALID_KINDS = new Set<string>(Object.keys(SCHEMA_BY_KIND));
 const VALID_SCHEMAS = new Set<string>(Object.values(SCHEMA_BY_KIND));
-
 export interface PeridotCircuit {
   name: string;
   kind: CircuitKind;
@@ -139,10 +138,11 @@ export interface ExecutionContext {
   checks: number;
   lossBps: number;
 }
-export function encodeExecutionV1(context: ExecutionContext): Maybe<Hex> {
+export function encodeExecutionV1(context: ExecutionContext, operation = EXECUTION_ACTION_SWAP): Maybe<Hex> {
+  if (!isInt(operation, 15)) return unavailable("The operation must be an integer from 0 to 15");
   if (!isInt(context.checks, 15)) return unavailable("The checks must be a 4-bit value from 0 to 15");
   if (!isInt(context.lossBps, 0x3ff)) return unavailable("The permitted loss must be a whole number of basis points from 0 to 1023 (10 bits)");
-  return ok(toHex3(EXECUTION_ACTION_SWAP | (context.checks << 4) | (context.lossBps << 8)));
+  return ok(toHex3(operation | (context.checks << 4) | (context.lossBps << 8)));
 }
 
 /**

@@ -3,6 +3,15 @@ import assert from "node:assert/strict";
 import { draftExamples, proposePortfolio } from "./draft.ts";
 import { readDraft, serialiseDraft, toPortfolioConfig } from "../portfolio/plan.ts";
 
+test("Sentinel Signals and the previous wording produce the same reviewable draft", () => {
+  const request = "Invest $800. Hold 100% mUSDC. Sentinel Signals $100 with $20 per position and at least $50000 liquidity.";
+  const signals = proposePortfolio(request, "testnet", "demo");
+  const previous = proposePortfolio(request.replace("Sentinel Signals", "Research Alpha"), "testnet", "demo");
+  assert.ok(signals.ok && previous.ok);
+  assert.deepEqual(signals.config.alphaAllocation, previous.config.alphaAllocation);
+  assert.equal(signals.config.alphaAllocation?.isolatedAccountRequired, true);
+});
+
 for (const env of ["testnet","mainnet"] as const) test(env+" example enters a valid unfunded editable plan", () => {
   const result = proposePortfolio(draftExamples[env],env,"example");
   assert.ok(result.ok);
