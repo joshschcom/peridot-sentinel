@@ -4,10 +4,10 @@
   "label": "UNSIGNED-MAINNET-PROPOSAL",
   "chainId": 196,
   "network": "X Layer Mainnet",
-  "generatedAtUtc": "2026-12-01T18:04:35.472Z",
+  "generatedAtUtc": "2026-12-03T12:37:45.414Z",
   "liveSnapshot": {
-    "blockNumber": "77379238",
-    "blockHash": "0x89e0fc668d90e55158089949f6ae868acdf60aed432a0f44e0e702583c6e01b5",
+    "blockNumber": "77532427",
+    "blockHash": "0xd2bb53daf880c42c70b5f119b91ef9319aa5360d56f3ae492608365e3ad07b30",
     "deployer": "0x36664cC6D129181572C7EF1b9572828A048B3914",
     "deployerCodeFree": true,
     "deployerNonce": 11,
@@ -32,7 +32,8 @@
   },
   "rolloutControls": {
     "betaAllowlistEnabledInitially": true,
-    "initialMaxAccounts": "10",
+    "founderOnlyCanaryFirst": true,
+    "initialMaxAccounts": 10,
     "adminAuthorityOverUserAccounts": "NONE (cannot access funds, grants, or recovery on any clone)",
     "perUserCloneGasEstimate": "~105,000 gas (< 0.000003 OKB at 0.02 gwei)"
   },
@@ -40,11 +41,35 @@
     "UserMainnetPortfolioAccountImpl": "0xe9707caaC3eC48838A4e093FB98c032593e308e4",
     "MainnetAccountFactory": "0xdc430cf29AC3745c433792CAd45F8c69f22F6818"
   },
+  "bytecodeVerification": {
+    "evmVersion": "paris",
+    "solcVersion": "0.8.26",
+    "eip170LimitBytes": 24576,
+    "UserMainnetPortfolioAccountImpl": {
+      "creationDataBytes": 24200,
+      "runtimeBytecodeBytes": 21092,
+      "eip170HeadroomBytes": 3484,
+      "eip170Compliant": true,
+      "runtimeCodehash": "0xde8bc34adaac2cfb8859833466ac65e32fb508095c72ea60bba7fac78f27b1e6",
+      "artifactDeployedCodehash": "0x6ce4218590dee232488bf5c60040295d6a6d1325ee5b25d6736585e8264fc5c4",
+      "runtimeCodehashSource": "rpc-eth_call",
+      "simulatedDeployGas": "4810266"
+    },
+    "MainnetAccountFactory": {
+      "creationDataBytes": 2504,
+      "runtimeBytecodeBytes": 1895,
+      "eip170HeadroomBytes": 22681,
+      "eip170Compliant": true,
+      "runtimeCodehash": "0x56c060b63bde11b692457e7c480b2730cba34f2780185537cf58cf2426d83749",
+      "artifactDeployedCodehash": "0x967c8f1d7f3a9cc0946153240f428c09ef6b591032be7ac5a760b54eb73d65d6",
+      "runtimeCodehashSource": "artifact-immutable-splice"
+    }
+  },
   "budgetCeiling": {
     "maxFeePerGasWei": "50000000",
-    "totalGasCeiling": "5800000",
-    "totalCeilingWei": "290000000000000",
-    "totalCeilingOKB": "0.00029",
+    "totalGasCeiling": "6300000",
+    "totalCeilingWei": "315000000000000",
+    "totalCeilingOKB": "0.000315",
     "extraDeployerFundingNeededOKB": "0",
     "existingDeployerCoversCeiling": true
   },
@@ -58,15 +83,17 @@
       "to": null,
       "predictedAddress": "0xe9707caaC3eC48838A4e093FB98c032593e308e4",
       "value": "0x0",
-      "gasLimit": "5000000",
+      "gasLimit": "5500000",
       "maxFeePerGas": "50000000",
-      "dataBytes": 21867,
-      "dataSha256": "f8f209d3ae9a75770d192d5c425b0ca3bb9e00eda085683bf9f4912c0f52d410",
-      "dataKeccak256": "0x3a212e15bc7ea451c3640b25c03dab19791c612ea5984a630ae30f147a20ba35"
+      "dataBytes": 24200,
+      "runtimeBytecodeBytes": 21092,
+      "runtimeCodehash": "0xde8bc34adaac2cfb8859833466ac65e32fb508095c72ea60bba7fac78f27b1e6",
+      "dataSha256": "ada97f23c7df6c8f8d99ff46d431210e9b2c2904cab4099ada8c4099ba41d60e",
+      "dataKeccak256": "0x751b65923d4b8e21e76387183d4d7b02015faf8117410a64852abe8609723af1"
     },
     {
       "id": "FACTORY_TX2_DEPLOY_MAINNET_ACCOUNT_FACTORY",
-      "label": "Deploy MainnetAccountFactory (admin=founder, capped beta maxAccounts=10)",
+      "label": "Deploy MainnetAccountFactory (admin=founder, founder-only canary first, capped beta maxAccounts=10)",
       "chainId": "0xc4",
       "from": "0x36664cC6D129181572C7EF1b9572828A048B3914",
       "expectedNonce": "12",
@@ -75,9 +102,11 @@
       "value": "0x0",
       "gasLimit": "800000",
       "maxFeePerGas": "50000000",
-      "dataBytes": 2478,
-      "dataSha256": "3e24903bc6749db80a247548f6eed5d5ed7111e2521465ab4c66724f889ae2e8",
-      "dataKeccak256": "0xb9c5aef87eb6a9b04b388ce461b20b27162ec72d9e2ea12549ddc04d463c4f29"
+      "dataBytes": 2504,
+      "runtimeBytecodeBytes": 1895,
+      "runtimeCodehash": "0x56c060b63bde11b692457e7c480b2730cba34f2780185537cf58cf2426d83749",
+      "dataSha256": "0e4a360e6b758cd733af5ac0f4a1587e05392446a869e82088f99d24398ff8c5",
+      "dataKeccak256": "0xebbc48bc64512c9f464a40c96e993f9772d9e593ecb26a94b3faf3e2955c488e"
     }
   ]
 }

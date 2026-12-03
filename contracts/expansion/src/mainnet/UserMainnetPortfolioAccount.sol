@@ -405,8 +405,16 @@ contract UserMainnetPortfolioAccount {
         if (shares == 0) revert InvalidAmount();
         uint256 beforeBal = sparkVault.balanceOf(address(this));
         if (shares > beforeBal) revert InsufficientInput();
+        uint256 recipientBefore = sparkVault.balanceOf(owner);
         _transfer(address(sparkVault), owner, shares);
-        if (sparkVault.balanceOf(address(this)) != beforeBal - shares) revert UnexpectedSettlement();
+        uint256 afterBal = sparkVault.balanceOf(address(this));
+        uint256 recipientAfter = sparkVault.balanceOf(owner);
+        if (
+            afterBal > beforeBal || beforeBal - afterBal != shares || recipientAfter < recipientBefore
+                || recipientAfter - recipientBefore != shares
+        ) {
+            revert UnexpectedSettlement();
+        }
         emit SparkSharesExited(owner, shares);
     }
 
@@ -414,8 +422,16 @@ contract UserMainnetPortfolioAccount {
         if (amount == 0) revert InvalidAmount();
         uint256 beforeBal = aaveAToken.balanceOf(address(this));
         if (amount > beforeBal) revert InsufficientInput();
+        uint256 recipientBefore = aaveAToken.balanceOf(owner);
         _transfer(address(aaveAToken), owner, amount);
-        if (aaveAToken.balanceOf(address(this)) > beforeBal - amount + 1) revert UnexpectedSettlement();
+        uint256 afterBal = aaveAToken.balanceOf(address(this));
+        uint256 recipientAfter = aaveAToken.balanceOf(owner);
+        if (
+            afterBal > beforeBal || afterBal > beforeBal - amount + 1 || recipientAfter < recipientBefore
+                || recipientAfter < recipientBefore + amount - 1
+        ) {
+            revert UnexpectedSettlement();
+        }
         emit AaveATokensExited(owner, amount);
     }
 
@@ -426,7 +442,23 @@ contract UserMainnetPortfolioAccount {
         if (amount == 0) revert InvalidAmount();
         uint256 beforeBal = IERC20(token).balanceOf(address(this));
         if (amount > beforeBal) revert InsufficientInput();
+        uint256 recipientBefore = IERC20(token).balanceOf(owner);
         _transfer(token, owner, amount);
+        uint256 afterBal = IERC20(token).balanceOf(address(this));
+        uint256 recipientAfter = IERC20(token).balanceOf(owner);
+        if (token == address(aaveAToken)) {
+            if (
+                afterBal > beforeBal || afterBal > beforeBal - amount + 1 || recipientAfter < recipientBefore
+                    || recipientAfter < recipientBefore + amount - 1
+            ) {
+                revert UnexpectedSettlement();
+            }
+        } else if (
+            afterBal > beforeBal || beforeBal - afterBal != amount || recipientAfter < recipientBefore
+                || recipientAfter - recipientBefore != amount
+        ) {
+            revert UnexpectedSettlement();
+        }
         emit Withdrawn(token, owner, amount);
     }
 
@@ -631,7 +663,7 @@ contract UserMainnetPortfolioAccount {
         if (amount == 0) revert InvalidAmount();
         Grant storage grant = operatorSets[operatorEpoch].byOperator[msg.sender].routes[adapter][op][inputAsset];
         if (grant.expiry == 0) revert OperatorNotAuthorized();
-        if (block.timestamp > grant.expiry) revert OperatorExpired();
+        if (block.timestamp >= grant.expiry) revert OperatorExpired();
         if (amount > grant.maxPerCall || amount > grant.remaining) revert BudgetExceeded();
         grant.remaining -= amount;
     }
@@ -641,8 +673,14 @@ contract UserMainnetPortfolioAccount {
     }
 
     function _approve(address token, address spender, uint256 amount) private {
+        if (amount != 0 && IERC20(token).allowance(address(this), spender) != 0) {
+            (bool resetOk, bytes memory resetRet) = token.call(abi.encodeCall(IERC20.approve, (spender, 0)));
+            if (!resetOk || (resetRet.length != 0 && !abi.decode(resetRet, (bool)))) revert TokenOperationFailed();
+            if (IERC20(token).allowance(address(this), spender) != 0) revert TokenOperationFailed();
+        }
         (bool ok, bytes memory ret) = token.call(abi.encodeCall(IERC20.approve, (spender, amount)));
         if (!ok || (ret.length != 0 && !abi.decode(ret, (bool)))) revert TokenOperationFailed();
+        if (IERC20(token).allowance(address(this), spender) != amount) revert TokenOperationFailed();
     }
 
     function _transfer(address token, address to, uint256 amount) private {
