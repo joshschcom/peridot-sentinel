@@ -1,0 +1,85 @@
+{
+  "label": "PUBLIC-MAINNET-196",
+  "schema": "peridot-mainnet-aave-closeout-v1",
+  "verifiedAtUtc": "2026-12-03T14:40:37.118Z",
+  "chainId": 196,
+  "account": "0x4Cad2d82A85e3043B4f24c58D329C50D8f5E90d6",
+  "owner": "0xEcC234FCe91fF2bb112f8f4a4aB4F235A5cE3937",
+  "revokedOperator": "0x88D1EAD62979F500A7164e414C23463e825c3bb2",
+  "dualRpcWitnesses": [
+    "https://rpc.xlayer.tech",
+    "https://xlayerrpc.okx.com"
+  ],
+  "closeoutTransactions": [
+    {
+      "id": "owner-revoke-all-epoch-1",
+      "hash": "0x32eea3e226d61c63b177c7e5d8a38d8a36ed3df47d3e4093a74016c254efc32d",
+      "status": "success",
+      "block": "77436861",
+      "blockHash": "0x40a719e7f4dafa68e8c04d75a9aa2d4c1676fb779da181619fcb6f7d823b83c8",
+      "blockTimestampIso": "2026-12-02T10:04:57.000Z",
+      "gasUsed": "119218",
+      "effectiveGasPrice": "0",
+      "dualRpcMatched": true,
+      "explorerUrl": "https://www.okx.com/web3/explorer/xlayer/tx/0x32eea3e226d61c63b177c7e5d8a38d8a36ed3df47d3e4093a74016c254efc32d"
+    },
+    {
+      "id": "owner-exit-atokens",
+      "hash": "0x3f2824b5f1072f6a39080b1218b39c7876291f6f1d8317912240ed5b10b1f653",
+      "status": "success",
+      "block": "77436867",
+      "blockHash": "0x4391170a655dafe9c104ecd302c898481f4843c2328cb892ac0537c036500f77",
+      "blockTimestampIso": "2026-12-02T10:05:03.000Z",
+      "gasUsed": "215318",
+      "effectiveGasPrice": "0",
+      "dualRpcMatched": true,
+      "explorerUrl": "https://www.okx.com/web3/explorer/xlayer/tx/0x3f2824b5f1072f6a39080b1218b39c7876291f6f1d8317912240ed5b10b1f653"
+    },
+    {
+      "id": "owner-withdraw-usdc",
+      "hash": "0x82ceaf24df4969c442b9eb8dd5f42ba189d8a2dcb4ced55c9642b8d6244f9c8e",
+      "status": "success",
+      "block": "77436872",
+      "blockHash": "0x4155c778137a7d423f72bb294dbe00a6ae98ac9f885acc1091f95a186d62b61e",
+      "blockTimestampIso": "2026-12-02T10:05:08.000Z",
+      "gasUsed": "124042",
+      "effectiveGasPrice": "0",
+      "dualRpcMatched": true,
+      "explorerUrl": "https://www.okx.com/web3/explorer/xlayer/tx/0x82ceaf24df4969c442b9eb8dd5f42ba189d8a2dcb4ced55c9642b8d6244f9c8e"
+    },
+    {
+      "id": "owner-revoke-all-epoch-2",
+      "hash": "0xb615fd31d12118183a124d842bfaf3c6eb9864c79b586cfcec5483bbee940bad",
+      "status": "success",
+      "block": "77462042",
+      "blockHash": "0xa1b767817b780da3e18d707dd50b7cc526bd50171ae0981beac926b515083a4d",
+      "blockTimestampIso": "2026-12-02T17:04:38.000Z",
+      "gasUsed": "102106",
+      "effectiveGasPrice": "0",
+      "dualRpcMatched": true,
+      "explorerUrl": "https://www.okx.com/web3/explorer/xlayer/tx/0xb615fd31d12118183a124d842bfaf3c6eb9864c79b586cfcec5483bbee940bad"
+    }
+  ],
+  "finalReconciliation": {
+    "blockNumber": "77539797",
+    "blockHash": "0xe3fd92b5bd7adf58754d9ffd0e910d7f127d9ca2b440b079517f12b9d029a800",
+    "dualRpcBlockHashMatched": true,
+    "operatorEpoch": "2",
+    "operatorEpochDualRpcMatched": true,
+    "accountUsdcRaw": "0",
+    "accountUsdcDualRpcMatched": true,
+    "accountATokenRaw": "0",
+    "accountATokenDualRpcMatched": true,
+    "zeroWeiReconciled": true
+  },
+  "postRevocationSimulations": {
+    "supplyAave": {
+      "reverted": true,
+      "reason": "The contract function \"supplyAave\" reverted."
+    },
+    "withdrawAave": {
+      "reverted": true,
+      "reason": "The contract function \"withdrawAave\" reverted."
+    }
+  }
+}

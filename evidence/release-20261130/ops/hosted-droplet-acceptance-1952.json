@@ -1,0 +1,237 @@
+{
+  "schema": "peridot-hosted-droplet-acceptance-1952-v1",
+  "executedAtUtc": "2026-12-03T14:46:47.264Z",
+  "chainId": 1952,
+  "droplet": {
+    "name": "sentinel-testnet-runner-01",
+    "id": 625998449,
+    "region": "fra1",
+    "size": "s-1vcpu-2gb",
+    "publicIpv4": "167.99.242.24",
+    "httpsOrigin": "https://167-99-242-24.sslip.io",
+    "appOrigin": "https://peridot-sentinel-testnet.vercel.app"
+  },
+  "steps": {
+    "step1_controlPlaneEnrollment": {
+      "owner": "0x8C1741a53d5FB97D74C1d105b0fbFbb4740d5D67",
+      "account": "0xAD7c0077CbdDe5CbBcDD207F612B124f0c3776A0",
+      "snapshotStatus": "monitoring",
+      "controlStatus": {
+        "schemaVersion": 1,
+        "chainId": 1952,
+        "mode": "proposal-only",
+        "heartbeatAt": "2026-12-03T14:46:36.740Z",
+        "intervalSeconds": 15,
+        "enrolled": 1,
+        "paused": 0,
+        "pendingProposals": 0
+      }
+    },
+    "step2_boundedGrant": {
+      "account": "0x7dC8DD13f3C73DaeecAa37cB1f321A08AF741b5f",
+      "owner": "0x8C1741a53d5FB97D74C1d105b0fbFbb4740d5D67",
+      "operator": "0x2c7E78e47deBC84eFac28D336f98d54b4c1FCE88",
+      "txHash": "0x6c4154975d9da25e06ece5c6a4b5f61e4adb07a5d7a280f8341cfeaf4bda35b3",
+      "blockNumber": "47850378",
+      "maxPerCallRaw": "50000000000000000",
+      "totalBudgetRaw": "100000000000000000",
+      "expiry": "1796312811"
+    },
+    "step3_genuineNoOp": {
+      "decision": {
+        "seq": 1,
+        "decisionId": "0x8431b2be6c83bdc654e535f0f6a9f683d5b696880afadde552b3ee4fdaf183ea",
+        "jobId": "hosted-1952-acceptance-01",
+        "chainId": 1952,
+        "account": "0x7dC8DD13f3C73DaeecAa37cB1f321A08AF741b5f",
+        "operator": "0x2c7E78e47deBC84eFac28D336f98d54b4c1FCE88",
+        "evaluatedAt": 1796309222237,
+        "evaluatedAtIso": "2026-12-03T14:47:02.237Z",
+        "blockNumber": "47850384",
+        "outcome": "no-op",
+        "observed": {
+          "tokenIn": "0x3a5F909912c4adbEE8776264E6b9faD130321b26",
+          "tokenOut": "0x3A6cb8BEdc251C37dc8258a27575127990A67E95",
+          "amountIn": "50000000000000000",
+          "expectedOut": "4000000",
+          "floorOut": "3800000",
+          "minOut": "3980000",
+          "effectiveSlippageBps": 50,
+          "policyLimitBps": 100,
+          "balanceIn": "1450000000000000000",
+          "grantRemaining": "100000000000000000",
+          "grantMaxPerCall": "50000000000000000",
+          "minExpectedOut": "5000000",
+          "maxExpectedOut": null,
+          "reason": "TriggerThresholdNotMet"
+        },
+        "txHash": null,
+        "receiptStatus": null,
+        "beforeAfter": null,
+        "errorCode": null
+      }
+    },
+    "step4_restartRecovery": {
+      "serviceStatesAfterRestart": [
+        "active",
+        "active",
+        "active",
+        "active"
+      ],
+      "healthBeforeRestart": {
+        "schemaVersion": 1,
+        "service": "peridot-automation-runner",
+        "executionModel": "deterministic-onchain-bounded",
+        "chainId": 1952,
+        "execute": true,
+        "heartbeatAt": "2026-12-03T14:47:03.647Z",
+        "uptimeSec": 328,
+        "activeJobs": 1,
+        "pausedJobs": 0,
+        "revokedJobs": 0,
+        "expiredJobs": 0,
+        "pausedAfterRevertJobs": 0,
+        "lastEvaluatedAt": "2026-12-03T14:47:02.237Z",
+        "nextRunAt": "2026-12-03T14:47:07.237Z",
+        "rpcHeadBlock": "47850384"
+      },
+      "healthAfterRestart": {
+        "schemaVersion": 1,
+        "service": "peridot-automation-runner",
+        "executionModel": "deterministic-onchain-bounded",
+        "chainId": 1952,
+        "execute": true,
+        "heartbeatAt": "2026-12-03T14:47:12.556Z",
+        "uptimeSec": 3,
+        "activeJobs": 1,
+        "pausedJobs": 0,
+        "revokedJobs": 0,
+        "expiredJobs": 0,
+        "pausedAfterRevertJobs": 0,
+        "lastEvaluatedAt": "2026-12-03T14:47:09.853Z",
+        "nextRunAt": "2026-12-03T14:47:14.853Z",
+        "rpcHeadBlock": "47850393"
+      },
+      "statusAfterRestart": {
+        "schemaVersion": 1,
+        "chainId": 1952,
+        "mode": "proposal-only",
+        "heartbeatAt": "2026-12-03T14:47:08.234Z",
+        "intervalSeconds": 15,
+        "enrolled": 1,
+        "paused": 0,
+        "pendingProposals": 0
+      },
+      "persistedJobsCount": 1
+    },
+    "step5_headlessExecution": {
+      "decision": {
+        "seq": 3,
+        "decisionId": "0xa34fb37a507bc9bb4a2c6d39dd165b80dd8ace491ec3ab28cbf55ab54ccfca24",
+        "jobId": "hosted-1952-acceptance-01",
+        "chainId": 1952,
+        "account": "0x7dC8DD13f3C73DaeecAa37cB1f321A08AF741b5f",
+        "operator": "0x2c7E78e47deBC84eFac28D336f98d54b4c1FCE88",
+        "evaluatedAt": 1796309238130,
+        "evaluatedAtIso": "2026-12-03T14:47:18.130Z",
+        "blockNumber": "47850406",
+        "outcome": "executed",
+        "observed": {
+          "tokenIn": "0x3a5F909912c4adbEE8776264E6b9faD130321b26",
+          "tokenOut": "0x3A6cb8BEdc251C37dc8258a27575127990A67E95",
+          "amountIn": "50000000000000000",
+          "expectedOut": "4000000",
+          "floorOut": "3800000",
+          "minOut": "3980000",
+          "effectiveSlippageBps": 50,
+          "policyLimitBps": 100,
+          "balanceIn": "1450000000000000000",
+          "grantRemaining": "100000000000000000",
+          "grantMaxPerCall": "50000000000000000",
+          "nonce": 7,
+          "gasLimit": "421526",
+          "gasPrice": "20000001",
+          "gasUsed": "248235"
+        },
+        "txHash": "0x4cef27ec7a51bac582098275f36a63162cb12a5bf39915064c64559da8ba9831",
+        "receiptStatus": "success",
+        "beforeAfter": {
+          "before": {
+            "balanceIn": "1450000000000000000",
+            "balanceOut": "203898000",
+            "grantRemaining": "100000000000000000"
+          },
+          "after": {
+            "balanceIn": "1450000000000000000",
+            "balanceOut": "203898000",
+            "grantRemaining": "100000000000000000"
+          },
+          "events": [
+            {
+              "operator": "0x2c7E78e47deBC84eFac28D336f98d54b4c1FCE88",
+              "tokenIn": "0x3a5F909912c4adbEE8776264E6b9faD130321b26",
+              "tokenOut": "0x3A6cb8BEdc251C37dc8258a27575127990A67E95",
+              "amountIn": "50000000000000000",
+              "amountOut": "3998000",
+              "slippageBps": 50
+            }
+          ]
+        },
+        "errorCode": null
+      },
+      "dualRpcReceiptMatched": true,
+      "minedBlock": "47850406"
+    },
+    "step6_revocationAndHalt": {
+      "revokeTxHash": "0x023c51e90e9df4d940676cf6cc54855b0ca8a47bac8e1a8ca6cf1c39492d5394",
+      "revokeBlock": "47850411",
+      "runnerHaltDecision": {
+        "seq": 4,
+        "decisionId": "0x704717849037a12b6f0f65357845b708e29d500346d2d1c61770014b3a1dcef5",
+        "jobId": "hosted-1952-acceptance-01",
+        "chainId": 1952,
+        "account": "0x7dC8DD13f3C73DaeecAa37cB1f321A08AF741b5f",
+        "operator": "0x2c7E78e47deBC84eFac28D336f98d54b4c1FCE88",
+        "evaluatedAt": 1796309249647,
+        "evaluatedAtIso": "2026-12-03T14:47:29.647Z",
+        "blockNumber": "47850412",
+        "outcome": "blocked-revoked",
+        "observed": {
+          "grant": {
+            "maxPerCall": "0",
+            "remaining": "0",
+            "expiry": "0"
+          },
+          "owner": "0x8C1741a53d5FB97D74C1d105b0fbFbb4740d5D67",
+          "transitionedJobState": "revoked"
+        },
+        "txHash": null,
+        "receiptStatus": null,
+        "beforeAfter": null,
+        "errorCode": "OperatorNotAuthorized"
+      },
+      "singleBlockMonotonicVerified": true,
+      "jobStateAfterRevoke": "revoked",
+      "executedCountTotal": 1,
+      "zeroPostRevokeBroadcastsVerified": true,
+      "postRevokeSimulationRevert": "The contract function \"swapExactIn\" reverted.",
+      "finalHealth": {
+        "schemaVersion": 1,
+        "service": "peridot-automation-runner",
+        "executionModel": "deterministic-onchain-bounded",
+        "chainId": 1952,
+        "execute": true,
+        "heartbeatAt": "2026-12-03T14:47:43.286Z",
+        "uptimeSec": 36,
+        "activeJobs": 0,
+        "pausedJobs": 0,
+        "revokedJobs": 1,
+        "expiredJobs": 0,
+        "pausedAfterRevertJobs": 0,
+        "lastEvaluatedAt": "2026-12-03T14:47:29.647Z",
+        "nextRunAt": "2026-12-03T14:47:48.286Z",
+        "rpcHeadBlock": "47850425"
+      }
+    }
+  }
+}

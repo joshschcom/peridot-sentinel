@@ -1,7 +1,7 @@
 # Peridot Sentinel: submission evidence
 
-_Maintained by the Submission Documentation & Evidence Consistency Lead. Last updated 2026-12-02._
-_Mainnet state dual-RPC verified on 2026-12-02 on X Layer Mainnet (`196`) at block `77,437,547`, hash `0x708da30f22e17b97d520a8240bb3d84cadae67379fd39194561c79abd98c4dab` (`https://rpc.xlayer.tech === https://xlayerrpc.okx.com`)._
+_Maintained by the Submission Documentation & Evidence Consistency Lead. Last updated 2026-12-03._
+_Mainnet state dual-RPC verified on 2026-12-02 (block `77,437,547`) and 2026-12-03 (Aave P2 closeout reconciliation at block `77,539,797`, hash `0xe3fd92b5bd7adf58754d9ffd0e910d7f127d9ca2b440b079517f12b9d029a800`, `https://rpc.xlayer.tech === https://xlayerrpc.okx.com`)._
 
 ## Hackathon submission summary & judging alignment (X Layer × TapeOut Accelerate)
 
@@ -10,7 +10,7 @@ _Mainnet state dual-RPC verified on 2026-12-02 on X Layer Mainnet (`196`) at blo
   1. **TapeOut processor & published circuit IDs:** X Layer Mainnet (`196`) CPU `#410` at `0x423446EEFAa885B804C7bD9B0bdD130cE2Ee00B5`, published Peridot circuit IDs **`#2`, `#3`, `#4`, `#5`, `#6`** (details and OKX Explorer receipts below).
   2. **Functional hosted links:**
      - **Mainnet (`196`, env-locked, `writesEnabled: false`):** https://peridot-sentinel.vercel.app
-     - **Testnet (`1952`, env-locked, interactive demos):** https://peridot-sentinel-ubhj.vercel.app _(proposed vanity alias `peridot-sentinel-testnet.vercel.app` verified available)_
+     - **Testnet (`1952`, env-locked, interactive demos):** https://peridot-sentinel-testnet.vercel.app _(alias of `peridot-sentinel-ubhj.vercel.app`, live and verified)_
   3. **Product / user / business / sustainability overview:** Non-custodial smart portfolio accounts with deterministic TapeOut circuit guardrails, optional bounded AI/automation operator grants, and instant owner revocation; planned revenue candidates (none live yet) in [`docs/DEMO_RUNBOOK.md`](DEMO_RUNBOOK.md) and [`docs/MAINNET_PRODUCT_RELEASE_AND_SEPARATION.md`](MAINNET_PRODUCT_RELEASE_AND_SEPARATION.md).
   4. **Prior-work vs hackathon-diff disclosure:** [`docs/PRIOR_WORK_AND_DIFF.md`](PRIOR_WORK_AND_DIFF.md) (baseline tag `pre-xlayer-hackathon` / `fae7cdad` vs 259+ hackathon commits).
 - **Judging criteria mapping (3 pillars):**
@@ -38,7 +38,7 @@ Mock components are always named as mocks. A hash is never presented as public u
 | Chain | Chain ID | Primary RPC | Witness RPC | Hosted Web App |
 |---|---|---|---|---|
 | Mainnet | `196` | `https://rpc.xlayer.tech` | `https://xlayerrpc.okx.com` | https://peridot-sentinel.vercel.app *(locked `196`, `writesEnabled: false`)* |
-| Testnet | `1952` | `https://testrpc.xlayer.tech` | `https://xlayertestrpc.okx.com` | https://peridot-sentinel-ubhj.vercel.app *(proposed alias `peridot-sentinel-testnet.vercel.app` available)* |
+| Testnet | `1952` | `https://testrpc.xlayer.tech` | `https://xlayertestrpc.okx.com` | https://peridot-sentinel-testnet.vercel.app *(locked `1952`, live vanity domain)* |
 
 - Dual-RPC parity on Mainnet `196` verified on 2026-12-02 at block `77,437,547` (`0x708da30f22e17b97d520a8240bb3d84cadae67379fd39194561c79abd98c4dab`).
 - Testnet `1952` RPC backends can intermittently serve stale state or omit block 0; verification scripts and runners enforce dual-RPC checks and bounded retries.
@@ -101,9 +101,9 @@ All three verticals below are **single-owner founder pilots** (`owner = 0xEcC234
 | Mined budget denial | **PUBLIC-MAINNET** | `77,359,158` | Reverted `BudgetExceeded` | [`0x4de0f0b622a7bf9f0f1eaa1275980bb420bab99f279f7e9e2815906223ce477e`](https://www.okx.com/web3/explorer/xlayer/tx/0x4de0f0b622a7bf9f0f1eaa1275980bb420bab99f279f7e9e2815906223ce477e) |
 | Post-revoke denial after full recovery | **PUBLIC-MAINNET** | `77,365,728` | Founder revoked (`operatorEpoch = 1`) and recovered all balances (`0` balances, `0/3` allowances); mined post-revoke `OperatorNotAuthorized` | [`0x9e7d8ffc611b7fe8246dc28e88934e6cb89166ca051fc0dad30f7c39642e99eb`](https://www.okx.com/web3/explorer/xlayer/tx/0x9e7d8ffc611b7fe8246dc28e88934e6cb89166ca051fc0dad30f7c39642e99eb) |
 
-### 3. P2 — Aave V3 USDC Supply & Withdraw (Circuit `#6`, zero borrowing — LLM execution verified; founder Step 6 revocation & closeout pending)
+### 3. P2 — Aave V3 USDC Supply & Withdraw (Circuit `#6`, zero borrowing — CLOSED & 0-wei reconciled)
 - **Account:** `MainnetAaveAccount` `0x4Cad2d82A85e3043B4f24c58D329C50D8f5E90d6` (`NativeAavePolicy` `0x9706B667D05FCde7F92157e6A2957F8593013FD1`, `MainnetAaveV3Adapter` `0x756Ee54795Ac1A7D03c73a7B7Bf1AAdE2BAB3eaB`). Borrowing is strictly absent and disabled.
-- **Evidence:** `evidence/release-20261130/contracts/mainnet-aave-deployment-196.json`, `evidence/release-20261130/ops/mainnet-aave-codex-summary-a4f85fdfb3e9ccd0.md`.
+- **Evidence:** `evidence/release-20261130/contracts/mainnet-aave-deployment-196.json`, `evidence/release-20261130/ops/mainnet-aave-codex-summary-a4f85fdfb3e9ccd0.md`, `evidence/release-20261130/mainnet-aave-closeout-196.json`.
 
 | Step | Label | Block | Result / Details | OKX Explorer Receipt |
 |---|---|---|---|---|
@@ -111,7 +111,9 @@ All three verticals below are **single-owner founder pilots** (`owner = 0xEcC234
 | Model-selected partial withdraw (`codex-cli`) | **PUBLIC-MAINNET** | `77,366,269` | `0.50 USDC` withdrawn (Circuit `#6` allowed) | [`0xfb335ce2969f67f28bc2cecbcd4df445e5fe646a18234d9d266fc7e6e57b8f41`](https://www.okx.com/web3/explorer/xlayer/tx/0xfb335ce2969f67f28bc2cecbcd4df445e5fe646a18234d9d266fc7e6e57b8f41) |
 | Mined Circuit `#6` denial | **PUBLIC-MAINNET** | `77,366,336` | Reverted `AavePolicyDenied` at 101 bps | [`0x3a6dfc41ce023e9299c5b9a7790569725fa6d40fda51cc8b0cf22abb31ab4a45`](https://www.okx.com/web3/explorer/xlayer/tx/0x3a6dfc41ce023e9299c5b9a7790569725fa6d40fda51cc8b0cf22abb31ab4a45) |
 | Mined budget denial | **PUBLIC-MAINNET** | `77,366,378` | Reverted `BudgetExceeded` | [`0x43164565746c5875809005fc9f76d968673b335383995dd787ce41958761f82a`](https://www.okx.com/web3/explorer/xlayer/tx/0x43164565746c5875809005fc9f76d968673b335383995dd787ce41958761f82a) |
-| Founder Step 6 closeout | **PENDING** | — | Founder `revokeAllOperators` + full owner withdrawal & post-revoke verification pending | Pending founder signing |
+| Founder `revokeAllOperators` (epoch `1`) | **PUBLIC-MAINNET** | `77,436,861` | O(1) revocation of all operator grants (`operatorEpoch` incremented to `1`; later `2` at `77,462,042`) | [`0x32eea3e226d61c63b177c7e5d8a38d8a36ed3df47d3e4093a74016c254efc32d`](https://www.okx.com/web3/explorer/xlayer/tx/0x32eea3e226d61c63b177c7e5d8a38d8a36ed3df47d3e4093a74016c254efc32d) |
+| Owner `exitATokens(all)` | **PUBLIC-MAINNET** | `77,436,867` | Full remaining `aXlrUSDC` recovered to `0` | [`0x3f2824b5f1072f6a39080b1218b39c7876291f6f1d8317912240ed5b10b1f653`](https://www.okx.com/web3/explorer/xlayer/tx/0x3f2824b5f1072f6a39080b1218b39c7876291f6f1d8317912240ed5b10b1f653) |
+| Owner `withdraw(USDC, all)` & 0-wei reconciliation | **PUBLIC-MAINNET** | `77,436,872` | Full USDC recovered (`0` USDC, `0` aXlrUSDC, `operatorEpoch = 2` dual-RPC verified at block `77,539,797`; post-revoke `supplyAave` & `withdrawAave` simulations revert) | [`0x82ceaf24df4969c442b9eb8dd5f42ba189d8a2dcb4ced55c9642b8d6244f9c8e`](https://www.okx.com/web3/explorer/xlayer/tx/0x82ceaf24df4969c442b9eb8dd5f42ba189d8a2dcb4ced55c9642b8d6244f9c8e) |
 
 ---
 
@@ -127,7 +129,7 @@ All three verticals below are **single-owner founder pilots** (`owner = 0xEcC234
 | D6 | **Mined independent policy rejections (v1):** A (account policy rejects at 5800 bps while market allows) and B (Studio 50% market rejects at 5200 bps while account allows) | PUBLIC-TESTNET | Both reverted with decoded errors replayed and debts unchanged. | `0x4d9730244f37960058310b2ec2d173546634aed58436fa70966e5c2d6a6d4c0b` · `0xb0981049d5c21deb724ac471709e459da14c81c634b12352925f7829023f4feb` |
 | D7 | **Sentinel v2 deployed (additive):** owner lending supply via adapter, bounded operator swap grant, mined 101 bps EXECUTION-policy denial, and operator swap on mock venue | PUBLIC-TESTNET | Manifest `packages/chain-config/expansion/deployments/1952.json` | Supply `0x4c26a8c3…138b` · denial `0x2f813549…fa12` · operator swap `0x623c753b…672d` |
 | D8 | **ERC-4626 vault sibling (mock vault):** deposit 10, withdraw 2, redeem 4 shares, approvals cleared | PUBLIC-TESTNET (mock vault; real Spark `spUSDC` is now also live on Mainnet `196` in P1 above) | Manifest `vault-1952.json` | `0xf56ac33c…ef45` · `0xa0fa9c65…e62a` · `0x00b9a256…cda` |
-| D9 | **Continuous deterministic Testnet `1952` automation runner** (`services/runner/` zero-key advisory/control plane + `services/automation-runner/` sole bounded `1952` execution/nonce plane) | PUBLIC-TESTNET | Architecture reconciled in `docs/RUNNER_ARCHITECTURE_RECONCILIATION.md`. Hard-refuses chain `196`. 4 dual-RPC-verified `1952` txs: bounded grant, headless scheduled swap (`0.05 mWOKB → 3.998 mUSDC`, pre-broadcast SQLite `pending_txs` proof), owner revoke, and post-revoke `OperatorNotAuthorized` revert (runner transitions job to `revoked`). Cloud droplet hosting remains awaiting founder server provisioning. | Grant `0xe496ee74417bc282d8929fa92f4c4ae546994923c41c26f0314ebce90be4327e` (blk 47,676,344) · swap `0x81b7a2d627df88e97f274737f9e4015f04e4451c1cec07523b54f0cfc783492b` (blk 47,676,368) · revoke `0x54bff975e622dea59e6f71ad95583bb0938764de27e0e46e0c43ec19d9353165` (blk 47,676,382) · post-revoke revert `0x3bf90708be8f956a10f6620a07db6d702bdc5e2de41b000006a18f5c700960fb` (blk 47,676,394) · `evidence/release-20261130/ops/continuous-automation-demo-1952.json` |
+| D9 | **Hosted continuous deterministic Testnet `1952` automation runner** (`sentinel-testnet-runner-01`, `fra1`, `https://167-99-242-24.sslip.io`, `services/runner/` zero-key control plane + `services/automation-runner/` sole bounded `1952` execution plane + `peridot-refresher.timer`) | PUBLIC-TESTNET | Hard-refuses chain `196`; private ports `8788`/`8789` strictly loopback-only behind Let's Encrypt Caddy HTTPS + Bearer auth. Live hosted droplet acceptance passed all 6 stages: EIP-191 enrollment, bounded grant (blk `47,850,378`), genuine no-op (blk `47,850,384`), `systemctl restart` SQLite recovery, headless swap (`0x4cef…9831`, blk `47,850,406`, dual-RPC matched), owner revoke (`0x023c…5394`, blk `47,850,411`), and single-block monotonic halt (blk `47,850,412`, `revoked`, zero post-revoke broadcasts). Prior local demo (`continuous-automation-demo-1952.json`) preserved untouched with append-only erratum (`continuous-automation-demo-1952-erratum.json`). | Live droplet acceptance: `evidence/release-20261130/ops/hosted-droplet-acceptance-1952.json` · Prior demo + erratum: `evidence/release-20261130/ops/continuous-automation-demo-1952.json`, `continuous-automation-demo-1952-erratum.json` |
 | D10 | **Judge campaign `judge-02` & rolling renewal runbook** | PUBLIC-TESTNET | Provisioned `2026-12-02` with fresh EOA `0x8B6B7bd503B9e4A735EC0020A9A6CFc3Fc2D610f` and 7-day bounded grants through `2026-12-09`. Backed by rolling renewal runbook and `ops/price-refresher/refresh.mjs` (expiry guard preserved). | `deployments/session7/1952/judge-02/` · `evidence/release-20261130/ops/judge-renewal-runbook.md` |
 
 ---
@@ -158,10 +160,10 @@ All three verticals below are **single-owner founder pilots** (`owner = 0xEcC234
 
 ---
 
-## Do-not-claim list (honest boundaries as of 2026-12-02)
+## Do-not-claim list (honest boundaries as of 2026-12-03)
 
-- **No public multi-user mainnet launch or TVL:** The three live X Layer Mainnet (`196`) accounts are small-notional, single-owner founder pilots (Phase C and P1 closed & recovered; P2 Aave founder Step 6 revocation/closeout pending). Public browser writes on Mainnet (`196`) remain disabled (`writesEnabled: false`), and `MainnetAccountFactory` is unsigned and undeployed.
+- **No public multi-user mainnet launch or TVL:** All three live X Layer Mainnet (`196`) accounts (Phase C Uniswap V3 `#4`, P1 Spark `spUSDC` `#5`, P2 Aave V3 `#6`) are small-notional, single-owner founder pilots that are now **100% closed, revoked, and 0-wei reconciled**. Public browser writes on Mainnet (`196`) remain disabled (`writesEnabled: false`), and `MainnetAccountFactory` (`d9b7eac`) is unsigned and undeployed pending independent review by Fable and explicit founder approval.
 - **No independent third-party audit, partnership, or endorsement:** Internal tests and security reviews are not an independent audit. No partnership with or endorsement from OKX, X Layer, TapeOut, Uniswap, Spark, or Aave is claimed.
 - **Testnet `1952` uses mocks and `DevelopmentReferenceProcessor`:** Testnet policy circuits do not run on TapeOut (no official testnet deployment exists); tokens, price feeds, swap venues, and mock vaults on `1952` are labelled mocks. Native TapeOut enforcement is on Mainnet `196` CPU `#410`.
-- **Automation boundaries:** Continuous scheduled execution (`services/automation-runner/`) is deterministic, Testnet `1952`-only (hard-refuses `196`), and its cloud droplet hosting is awaiting founder server provisioning. It is not continuous autonomous LLM trading or mainnet automation. The LLM runs (`codex-cli` on `196`, `claude -p` on `1952`) are discrete, bounded agent-directed sessions where the model holds zero keys.
-- **Unimplemented / pending items:** Physical Android device acceptance for the signed TWA APK (`finance.peridot.sentinel`) is still pending. Margin trading and the LP lifecycle remain deferred / fork-only disabled. No guaranteed yields or liquidation prevention are claimed.
+- **Automation boundaries:** Hosted continuous scheduled execution (`sentinel-testnet-runner-01` at `https://167-99-242-24.sslip.io`) is deterministic and **strictly Testnet `1952`-only** (hard-refuses `196`). It is not continuous autonomous LLM trading or mainnet automation. The LLM runs (`codex-cli` on `196`, `claude -p` on `1952`) are discrete, bounded agent-directed sessions where the model holds zero keys.
+- **Unimplemented / pending items:** Physical Android device acceptance for the signed TWA APK (`finance.peridot.sentinel`), price-triggered execution (planning-only), margin trading, and the LP lifecycle remain pending/disabled. No guaranteed yields or liquidation prevention are claimed.
