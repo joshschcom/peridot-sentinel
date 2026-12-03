@@ -6,6 +6,8 @@
  * "Save draft" keeps the plan on this device and needs no wallet. The plan is judged by the SDK
  * (`toPortfolioConfig`): a complete plan gets its content hash, an incomplete one is still saved and says why.
  */
+import { PriceRuleList } from "./price-rule-editor";
+import { DraftYieldEstimate } from "./yield-estimate";
 import { AssetNetworkBadge } from "@/components/marks";
 import { modeLabels, runtimeLabels } from "@/lib/portfolio/alpha";
 import type { ReactNode } from "react";
@@ -105,6 +107,8 @@ export function StepReview({ draft, update, view, env, plan, feasibility, go, re
         )}
       </Section>
 
+      <DraftYieldEstimate draft={draft} scope="Portfolio review · target allocations"/>
+      <PriceRuleList rules={draft.priceRules}/>
       {draft.alpha && <Section title="Alpha research limits" edit={() => go("3")} editLabel="Edit Alpha research limits">
         <dl className={ROWS}>
           <Row label="Capital and position caps">{draft.alpha.maxCapitalDisplay} {draft.displayCurrency} total · {draft.alpha.maxPositionDisplay} {draft.displayCurrency} per position</Row>

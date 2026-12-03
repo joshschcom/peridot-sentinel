@@ -31,7 +31,7 @@ export interface StepProps {
   feasibility: PortfolioFeasibilityReport | null;
   /** The strategy files imported on this device that the SDK accepts. */
   imported: CheckedStrategy[];
-  go: (step: BuilderStepId) => void;
+  go: (step: BuilderStepId, ruleAsset?: string) => void;
 }
 
 /**

@@ -100,10 +100,12 @@ function NetworkBuilder({ env, art = {}, sessionDrafts }: {
     try { saveDeviceStep(window.localStorage, env, step); } catch { /* In-memory navigation still works. */ }
   }, [env, step, storage]);
 
-  const go = useCallback((next: BuilderStepId) => {
+  const go = useCallback((next: BuilderStepId, ruleAsset?: string) => {
     const query = new URLSearchParams(window.location.search);
     query.delete("assistant");
     query.set("step", next);
+    if (next === "3" && ruleAsset) query.set("ruleAsset", ruleAsset);
+    else query.delete("ruleAsset");
     window.history.pushState(null, "", `${window.location.pathname}?${query.toString()}`);
     window.scrollTo({ top: 0 });
   }, []);

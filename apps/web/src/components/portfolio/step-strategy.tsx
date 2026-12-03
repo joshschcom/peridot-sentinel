@@ -8,6 +8,7 @@
  * Nothing chosen here grants anything. The plan keeps a category and a content hash; the strategy wizard is where
  * the exact operation, budget and expiry are reviewed and signed.
  */
+import { DraftYieldEstimate } from "./yield-estimate";
 import { AssetIcon, ProtocolIcon } from "@/components/marks";
 import { consumerStrategy, type ConsumerStrategy } from "@/lib/consumer-strategies";
 import { useSearchParams } from "next/navigation";
@@ -93,6 +94,7 @@ function StrategyChoices({initialProduct,...props}: StrategyStepProps & {initial
     </section>}
       {catalogue}
     </div>
+    <DraftYieldEstimate draft={draft} scope="Selected strategies · target allocations"/>
     <div data-testid="builder-strategy-ways" className="divide-y divide-line rounded-card border border-line bg-surface">
       <Link href="/discover?from=builder" className="flex items-center gap-3 p-4 hover:bg-subtle" data-testid="builder-handoff-discover"><IconDiscover size={22}/><span className="flex-1"><span className="block font-medium">Explore Discover</span><span className="text-sm text-muted">Bring a compatible strategy back to this draft.</span></span><span aria-hidden="true">→</span></Link>
       <div className="p-4"><ImportFile status={importedMode ? <StatusMark item={importedMode}/> : null} imported={imported} onLoaded={(canonical) => update((now) => now.imports.includes(canonical) ? now : {...now,imports:[...now.imports,canonical]})} assignments={(strategy) => draft.allocations.flatMap((row) => {
