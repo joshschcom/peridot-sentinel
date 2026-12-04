@@ -9,6 +9,7 @@
  *   3. No testnet mock balance or write action ever leaks into Mainnet view.
  */
 import Link from "next/link";
+import aaveCloseout from "../../../../../evidence/release-20261130/mainnet-aave-closeout-196.json";
 import { AAVE_PILOT_VERIFIED, AAVE_RECEIPTS, PILOT_RECEIPTS, SPARK_PILOT_VERIFIED, SPARK_RECEIPTS } from "@/services/chain/venue-preview";
 import { VenuePreview } from "./venue-preview";
 import { SwitchToTestnetButton } from "@/components/shell/environment-switcher";
@@ -43,6 +44,17 @@ interface ReceiptItem {
   blockNumber: number;
   amounts: string | null;
 }
+
+const closeoutLabels: Record<string, string> = {
+  "owner-revoke-all-epoch-1": "Owner revoked operator permissions",
+  "owner-exit-atokens": "Owner recovered the aTokens",
+  "owner-withdraw-usdc": "Owner withdrew the remaining USDC",
+  "owner-revoke-all-epoch-2": "Owner confirmed the final revocation",
+};
+const aaveCloseoutReceipts: ReceiptItem[] = aaveCloseout.closeoutTransactions.map(tx => ({
+  id: tx.id, label: closeoutLabels[tx.id] ?? tx.id, href: tx.explorerUrl,
+  blockNumber: Number(tx.block), amounts: null,
+}));
 
 function ReceiptList({ title, receipts }: { title: string; receipts: ReceiptItem[] }) {
   if (!receipts.length) return null;
@@ -84,7 +96,7 @@ export function MainnetPilotAvailability({ focus }: { focus?: "swap" }) {
       id: "aave-reserve",
       title: "Founder pilot: Aave V3 USDC (circuit #6)",
       status: AAVE_PILOT_VERIFIED ? ("restricted-pilot" as const) : ("live-readonly" as const),
-      badge: AAVE_PILOT_VERIFIED ? "Executed · founder pilot (closeout pending)" : "Read-only",
+      badge: AAVE_PILOT_VERIFIED ? "Founder pilot · closed" : "Read-only",
       detail: AAVE_PILOT_VERIFIED
         ? "Founder-owned MainnetAaveAccount (0x4Cad…90d6) executed bounded USDC supply (1.00 USDC), partial withdraw (0.50 USDC), and mined native #6 AavePolicyDenied & BudgetExceeded rejections; borrowing is disabled and public mainnet writes remain disabled."
         : "Inspect native USDC reserve liquidity. Borrowing requires a separate release.",
@@ -210,12 +222,13 @@ export function MainnetPilotAvailability({ focus }: { focus?: "swap" }) {
           <section className="rounded-control border border-line bg-subtle p-4 text-[0.8125rem]" data-testid="mainnet-aave-pilot">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="font-semibold">Aave V3 pilot (chain 196 · circuit #6)</h3>
-              <Badge tone="warning">Executed · closeout pending</Badge>
+              <Badge tone="warning">Founder pilot · closed</Badge>
             </div>
             <p className="mt-1 text-muted">
-              Founder-owned <Mono>MainnetAaveAccount</Mono> (<Mono>0x4Cad…90d6</Mono>) executed bounded USDC supply (1.00 USDC), partial withdraw (0.50 USDC), and mined native #6 <Mono>AavePolicyDenied</Mono> &amp; <Mono>BudgetExceeded</Mono> rejections. Borrowing is disabled; founder closeout is pending and public mainnet writes remain disabled.
+              Founder-owned <Mono>MainnetAaveAccount</Mono> (<Mono>0x4Cad…90d6</Mono>) executed bounded USDC supply (1.00 USDC), partial withdraw (0.50 USDC), and mined native #6 <Mono>AavePolicyDenied</Mono> &amp; <Mono>BudgetExceeded</Mono> rejections. The owner revoked the operator and recovered the funds. At block {Number(aaveCloseout.finalReconciliation.blockNumber).toLocaleString("en-US")} the account held zero USDC and zero aUSDC. Borrowing and public mainnet writes remain disabled.
             </p>
             <ReceiptList title="Aave V3 pilot receipts" receipts={AAVE_RECEIPTS} />
+            <ReceiptList title="Owner closeout receipts" receipts={aaveCloseoutReceipts} />
           </section>
         )}
 

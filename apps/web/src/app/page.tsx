@@ -170,7 +170,7 @@ export default function LandingPage() {
         <section className="page pb-[calc(var(--space-section)/2)]" aria-label="Network and availability" data-testid="landing-status">
           <dl className="grid gap-x-10 gap-y-8 md:grid-cols-2">
             <StatusItem tone="success" label="X Layer Mainnet · chain 196">
-              {mainnetReads} {circuitCount} native TapeOut circuits (#2–#6) published on CPU #410; verified founder pilots on Uniswap V3 (#4, closed), Spark spUSDC (#5, closed), and Aave V3 USDC (#6, closeout pending). Founder accounts are closed to public deposits and public browser writes remain disabled.
+              {mainnetReads} {circuitCount} native TapeOut circuits (#2–#6) published on CPU #410; verified founder pilots on Uniswap V3 (#4, closed), Spark spUSDC (#5, closed), and Aave V3 USDC (#6, closed). Founder accounts are closed to public deposits and public browser writes remain disabled.
             </StatusItem>
             <StatusItem tone="warning" label="X Layer Testnet · chain 1952">
               {deployed ? "Testnet contracts use mock tokens, a mock price feed and a development reference processor. Test tokens have no monetary value." : "This build has no verified testnet deployment. Example data is labelled and transactions are disabled."}
