@@ -6,6 +6,8 @@ import { join } from 'node:path';
 import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
 import { openRunner } from './runner.mjs';
 import { control } from './web-control.mjs';
+import { fetchOwnerJobHistory } from './job-history-bridge.mjs';
+import { readJobHistory } from '../../apps/web/src/lib/intelligence/job-history.ts';
 
 function fixture(path = ':memory:') {
   const owner = privateKeyToAccount(generatePrivateKey());
@@ -60,4 +62,106 @@ test('tampering, a wrong wallet, origin changes and expired challenges fail clos
   await assert.rejects(f.challenge({...f.enrollment,mode:'bounded-independent'}),/Invalid schedule/);
   await assert.rejects(f.challenge({...f.enrollment,calldata:'0x'}),/Invalid monitoring request/);
   await assert.rejects(f.challenge({...f.scope,operation:'revoke'}),/Unknown monitoring operation/);
+});
+
+test('owner-scoped jobHistory bridge attaches verified execution history and prevents cross-user disclosure', async t => {
+  const f = fixture();
+  t.after(() => f.ctx.store.close());
+  const txHash = '0x' + 'a'.repeat(64);
+  const foreignAccount = '0x' + '9'.repeat(40);
+  const now = 1796309249647;
+
+  const mockFetch = async (url) => {
+    if (url === 'http://127.0.0.1:8788/v1/jobs') {
+      return new Response(JSON.stringify({
+        schemaVersion: 1,
+        chainId: 1952,
+        jobs: [
+          {
+            jobId: 'foreign-job',
+            chainId: 1952,
+            account: foreignAccount,
+            operator: f.other.address,
+            portfolioHash: f.enrollment.portfolioHash,
+            state: 'active',
+            lastEvaluatedAt: now,
+            nextRunAt: now + 5000,
+            updatedAt: now + 1000,
+          },
+          {
+            jobId: 'owner-job-01',
+            chainId: 1952,
+            account: f.scope.account,
+            operator: f.other.address,
+            portfolioHash: f.enrollment.portfolioHash,
+            state: 'active',
+            lastEvaluatedAt: now,
+            nextRunAt: now + 5000,
+            updatedAt: now,
+          },
+        ],
+      }), { status: 200 });
+    }
+    if (url === 'http://127.0.0.1:8788/v1/decisions?jobId=owner-job-01&limit=20') {
+      return new Response(JSON.stringify({
+        schemaVersion: 1,
+        chainId: 1952,
+        jobId: 'owner-job-01',
+        items: [
+          {
+            decisionId: '0x' + 'b'.repeat(64),
+            jobId: 'owner-job-01',
+            chainId: 1952,
+            account: f.scope.account,
+            operator: f.other.address,
+            evaluatedAt: now,
+            blockNumber: '47850406',
+            outcome: 'executed',
+            txHash,
+            receiptStatus: 'success',
+          },
+          {
+            decisionId: '0x' + 'c'.repeat(64),
+            jobId: 'owner-job-01',
+            chainId: 1952,
+            account: foreignAccount, // must be filtered out
+            operator: f.other.address,
+            evaluatedAt: now - 5000,
+            blockNumber: '47850400',
+            outcome: 'no-op',
+            txHash: null,
+            receiptStatus: null,
+          },
+        ],
+      }), { status: 200 });
+    }
+    return new Response('Not found', { status: 404 });
+  };
+
+  f.ctx.fetchJobHistory = (snapshot) => fetchOwnerJobHistory(snapshot, {
+    baseUrl: 'http://127.0.0.1:8788',
+    fetchImpl: mockFetch,
+  });
+
+  const enrolled = await f.run(f.enrollment);
+  assert.ok(enrolled.jobHistory, 'expected owner-scoped jobHistory to be attached');
+  const validated = readJobHistory(enrolled.jobHistory, enrolled.snapshot);
+  assert.ok(validated, 'jobHistory must satisfy frontend readJobHistory validator');
+  assert.equal(validated.job.jobId, 'owner-job-01');
+  assert.equal(validated.decisions.length, 1);
+  assert.equal(validated.decisions[0].txHash, txHash);
+
+  // Non-loopback upstream URL must fail closed without calling fetch.
+  const blocked = await fetchOwnerJobHistory(enrolled.snapshot, {
+    baseUrl: 'https://evil.example',
+    fetchImpl: async () => { throw new Error('must not fetch non-loopback'); },
+  });
+  assert.equal(blocked, undefined);
+
+  // Mismatched portfolioHash must fail closed (no cross-plan leakage).
+  const wrongPlan = await fetchOwnerJobHistory({ ...enrolled.snapshot, portfolioHash: '0x' + 'f'.repeat(64) }, {
+    baseUrl: 'http://127.0.0.1:8788',
+    fetchImpl: mockFetch,
+  });
+  assert.equal(wrongPlan, undefined);
 });

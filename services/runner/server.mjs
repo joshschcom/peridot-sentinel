@@ -1,8 +1,9 @@
 import { createServer } from 'node:http';
 import { observe } from './chain.mjs';
+import { fetchOwnerJobHistory } from './job-history-bridge.mjs';
 
 /** Aggregate status is public. Mutating routes require the separately configured signed-control handler. */
-export function createRunnerServer(store, control) {
+export function createRunnerServer(store, control, { fetchJobHistory } = {}) {
   return createServer(async (request, response) => {
     response.setHeader('cache-control','no-store');
     response.setHeader('content-type','application/json; charset=utf-8');
@@ -11,7 +12,7 @@ export function createRunnerServer(store, control) {
         response.end(JSON.stringify(store.health()));
         return;
       }
-      if (control && await control(request, response, { store, observe })) return;
+      if (control && await control(request, response, { store, observe, fetchJobHistory })) return;
       response.writeHead(404);
       response.end(JSON.stringify({error:'Not found'}));
     } catch {
@@ -23,5 +24,9 @@ export function createRunnerServer(store, control) {
 
 export async function createConfiguredRunnerServer(store, env = process.env) {
   const control = env.SENTINEL_RUNNER_WEB_CONTROL === '1' ? (await import('./web-control.mjs')).handleControl : undefined;
-  return createRunnerServer(store, control);
+  const loopbackUrl = env.SENTINEL_AUTOMATION_RUNNER_LOOPBACK_URL;
+  const fetchJobHistory = loopbackUrl
+    ? (snapshot) => fetchOwnerJobHistory(snapshot, { baseUrl: loopbackUrl })
+    : undefined;
+  return createRunnerServer(store, control, { fetchJobHistory });
 }

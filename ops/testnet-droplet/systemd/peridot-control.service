@@ -15,6 +15,7 @@ Environment=NODE_ENV=production
 Environment=SENTINEL_RUNNER_PORT=8789
 Environment=SENTINEL_RUNNER_DB=/var/lib/peridot-runner/control/runner.sqlite
 Environment=SENTINEL_RUNNER_WEB_CONTROL=1
+Environment=SENTINEL_AUTOMATION_RUNNER_LOOPBACK_URL=http://127.0.0.1:8788
 # Supplies SENTINEL_RUNNER_APP_ORIGIN (e.g. https://peridot-sentinel-testnet.vercel.app)
 EnvironmentFile=/etc/peridot-config/control.env
 

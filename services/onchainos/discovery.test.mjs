@@ -83,3 +83,25 @@ test('a tampered discovery path is refused without spending a call', async()=>{
   const result=await provider.read({...discoveryPlan('196'),path:'/api/v6/dex/swap'})
   assert.equal(result.status,'unavailable');assert.equal(f.calls.length,0)
 })
+
+test('normalizes OKX hot-token wrappers, native sentinels, negative-exponent prices, and bounded >30 result lists', () => {
+  const nativeRow = { ...token, tokenContractAddress: '0x' + 'e'.repeat(40), tokenSymbol: 'OKB' }
+  const microRow = { ...token, tokenContractAddress: '0x' + 'cd'.repeat(20), price: '3.45e-7', volume: undefined, volume24h: '1200.5', change: undefined, priceChange24h: '-1.25' }
+  const wrapped = [{ list: [nativeRow, microRow] }]
+  const out = normalizeDiscovery(wrapped, '196', start)
+  assert.equal(out.length, 1, 'native sentinel row should be skipped cleanly')
+  assert.equal(out[0].priceUsd, '0.000000345')
+  assert.equal(out[0].volumeUsd, '1200.5')
+  assert.equal(out[0].changePct, '-1.25')
+
+  const fiftyRows = Array.from({ length: 50 }, (_, i) => ({
+    ...token,
+    tokenContractAddress: '0x' + (i + 1).toString(16).padStart(40, '0'),
+  }))
+  assert.equal(normalizeDiscovery(fiftyRows, '196', start).length, 30)
+  const tooMany = Array.from({ length: 101 }, (_, i) => ({
+    ...token,
+    tokenContractAddress: '0x' + (i + 1).toString(16).padStart(40, '0'),
+  }))
+  assert.throws(() => normalizeDiscovery(tooMany, '196', start))
+})

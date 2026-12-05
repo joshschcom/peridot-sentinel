@@ -1,0 +1,91 @@
+{
+  "schema": "peridot-demo-video-01-readiness-1952-v1",
+  "verifiedAtUtc": "2026-12-05T15:19:15.915Z",
+  "chainId": 1952,
+  "owner": "0xBAE105b3680391E43cF22576DCE70625b2c6B01b",
+  "sentinelAccount": "0x5385267A2AbBd59716c2DD1fE5dE5AeB6B506BbF",
+  "controller": "0xEB9FCDe8C3502BcBb9dfF2A031AC9402baE7a951",
+  "operator": "0x2c7E78e47deBC84eFac28D336f98d54b4c1FCE88",
+  "portfolioHash": "0xdad5da9d611211858d1a8312e08b1282af2d95d25c81dc0bece3f55694dd66f9",
+  "jobId": "demo-video-01-auto-repay",
+  "runnerOrigin": "https://167-99-242-24.sslip.io",
+  "appOrigin": "https://peridot-sentinel-testnet.vercel.app",
+  "lifecycleVerification": {
+    "genuineNoOp": {
+      "jobId": "demo-video-01-auto-repay",
+      "account": "0x5385267a2abbd59716c2dd1fe5de5aeb6b506bbf",
+      "operator": "0x2c7e78e47debc84efac28d336f98d54b4c1fce88",
+      "chainId": 1952,
+      "decisionId": "0xf5e964574f8ef857a391866125a8e9128c6cae5ad0d52236cb9a2f84e70b6ad5",
+      "outcome": "no-op",
+      "evaluatedAt": 1796483959370,
+      "txHash": null,
+      "blockNumber": "48025122",
+      "receiptStatus": null
+    },
+    "triggerBorrowTx": {
+      "hash": "0xdfc8409626e4dcfa338afeb56a8c56ea8482e32dc69afd2ed54bf9f750bc5e00",
+      "blockNumber": "48025128"
+    },
+    "headlessAutoRepay": {
+      "jobId": "demo-video-01-auto-repay",
+      "account": "0x5385267a2abbd59716c2dd1fe5de5aeb6b506bbf",
+      "operator": "0x2c7e78e47debc84efac28d336f98d54b4c1fce88",
+      "chainId": 1952,
+      "decisionId": "0x5bde25c2c1896d1bad5ecac1a84d9aa5fc550b1a02183124075901fe8bad5acf",
+      "outcome": "executed",
+      "evaluatedAt": 1796483966559,
+      "txHash": "0xaf12c058e53a1f6f2c569c49abb4b45a68f88c91ad80773126e2d06e4716e973",
+      "blockNumber": "48025135",
+      "receiptStatus": "success"
+    },
+    "headlessAutoRepayDualRpcMatched": true,
+    "ownerRevokeTx": {
+      "hash": "0x4251198c04a277aaac083b9fefdee09e1d2baab3e83db31ba00decb1baca9ddc",
+      "blockNumber": "48025141"
+    },
+    "runnerHaltDecision": {
+      "jobId": "demo-video-01-auto-repay",
+      "account": "0x5385267a2abbd59716c2dd1fe5de5aeb6b506bbf",
+      "operator": "0x2c7e78e47debc84efac28d336f98d54b4c1fce88",
+      "chainId": 1952,
+      "decisionId": "0x99924e759c6667d9035b96d4a7612692c2d3f9ae369524987c60e88c6e86de21",
+      "outcome": "blocked-revoked",
+      "evaluatedAt": 1796483978231,
+      "txHash": null,
+      "blockNumber": "48025141",
+      "receiptStatus": null
+    },
+    "jobStateAfterRevoke": "revoked",
+    "ownerWithdrawRecoveryTx": {
+      "hash": "0x3a0a0b59f5d00473428f87b9f940083de7d990712124f4a20b2aeb37345c534c",
+      "blockNumber": "48025148"
+    },
+    "frontendReadJobHistoryValidated": true
+  },
+  "pristineStateAfterReset": {
+    "grantTx": {
+      "hash": "0x6843bb97f2a7956fbeeb234a4ef7e40173a39886dc29203789c92138f164f96e",
+      "blockNumber": "48025161"
+    },
+    "grantExpiryIso": "2026-12-12T15:19:55.000Z",
+    "jobState": "active",
+    "decisionCountReturned": 4,
+    "latestNoOp": {
+      "jobId": "demo-video-01-auto-repay",
+      "account": "0x5385267a2abbd59716c2dd1fe5de5aeb6b506bbf",
+      "operator": "0x2c7e78e47debc84efac28d336f98d54b4c1fce88",
+      "chainId": 1952,
+      "decisionId": "0xbe1488322e2340b4eec20b9e5c971600b1ea2eec1c4644644afc226858886cd6",
+      "outcome": "no-op",
+      "evaluatedAt": 1796484008233,
+      "txHash": null,
+      "blockNumber": "48025170",
+      "receiptStatus": null
+    },
+    "currentLtvBps": 2813,
+    "debtRaw": "45000001",
+    "idleMusdRaw": "79999998",
+    "ownerGasWei": "24925659916282996"
+  }
+}

@@ -8,17 +8,40 @@ const cacheByFetch = new WeakMap()
 const MAX_AGE = 60_000
 const MAX_HISTORY = 15 * MAX_AGE
 
+const NATIVE_EVM_SENTINEL = /^0xe{40}$/i
+const NATIVE_SOL_SENTINEL = '11111111111111111111111111111111'
+
 export function tokenIdentity(chain, value) {
   const valid = address(chain, value)
   if (chain !== '501' && /^0x(?:0{40}|e{40})$/i.test(valid)) throw Error('Expected token contract')
   return chain === '501' ? valid : valid.toLowerCase()
 }
 
-function metric(value, signed = false, integer = false) {
+function expandNegativeScientific(value) {
+  const match = /^(\d{1,18})(?:\.(\d{1,18}))?[eE]-(\d{1,2})$/.exec(value)
+  if (!match) return null
+  const [, whole, frac = '', expStr] = match
+  const exp = Number(expStr)
+  if (exp < 1 || exp > 36) return null
+  const digits = whole + frac
+  const shift = exp - whole.length
+  if (shift >= 0) return '0.' + '0'.repeat(shift) + digits
+  const pos = whole.length - exp
+  return digits.slice(0, pos) + '.' + digits.slice(pos)
+}
+
+function metric(value, { signed = false, integer = false, allowSmallSci = false } = {}) {
   if (value === null || value === undefined || value === '') return null
-  const pattern = integer ? /^\d{1,78}$/ : signed ? /^-?\d{1,78}(\.\d{1,36})?$/ : /^\d{1,78}(\.\d{1,36})?$/
-  if (typeof value !== 'string' || !pattern.test(value)) throw Error('Invalid metric')
-  return value
+  if (typeof value !== 'string') throw Error('Invalid metric')
+  let normalized = value
+  if (allowSmallSci && /[eE]-/.test(value)) {
+    const expanded = expandNegativeScientific(value)
+    if (!expanded) throw Error('Invalid metric')
+    normalized = expanded
+  }
+  const pattern = integer ? /^\d{1,78}$/ : signed ? /^-?\d{1,78}(\.\d{1,54})?$/ : /^\d{1,78}(\.\d{1,54})?$/
+  if (!pattern.test(normalized)) throw Error('Invalid metric')
+  return normalized
 }
 
 function holdingPercentage(value) {
@@ -36,29 +59,57 @@ function decimalChanged(current, prior) {
   return canonical(current) !== canonical(prior)
 }
 
-export function normalizeDiscovery(rows, chain, now, keys = []) {
-  if (!Array.isArray(rows) || rows.length > 30) throw Error('Invalid list')
+function unwrapRows(input) {
+  if (!Array.isArray(input)) throw Error('Invalid list')
+  if (input.length === 1 && input[0] && typeof input[0] === 'object' && !Array.isArray(input[0])) {
+    if (Array.isArray(input[0].list)) return input[0].list
+    if (Array.isArray(input[0].data)) return input[0].data
+  }
+  return input
+}
+
+function isNativeSentinel(chain, rawAddr) {
+  if (rawAddr === '') return true
+  if (typeof rawAddr !== 'string') return false
+  if (chain === '501') return rawAddr === NATIVE_SOL_SENTINEL
+  return NATIVE_EVM_SENTINEL.test(rawAddr)
+}
+
+export function normalizeDiscovery(rawRows, chain, now, keys = []) {
+  const rows = unwrapRows(rawRows)
+  if (!Array.isArray(rows) || rows.length > 100) throw Error('Invalid list')
   const identities = new Set()
-  return rows.map(row => {
+  const items = []
+  for (const row of rows) {
+    if (items.length >= 30) break
     if (row?.chainIndex !== chain) throw Error('Wrong chain')
+    if (isNativeSentinel(chain, row.tokenContractAddress)) continue
     const address = tokenIdentity(chain, row.tokenContractAddress)
     const id = chain + ':' + address
     if (identities.has(id)) throw Error('Duplicate token')
     identities.add(id)
     const symbol = row.tokenSymbol
     const safeSymbol = typeof symbol === 'string' && /^[a-zA-Z0-9$][a-zA-Z0-9._$+-]{0,20}$/.test(symbol)
-    const level = ['0','1','2','3','4','5'].includes(row.riskLevelControl) ? row.riskLevelControl : '0'
+    const rawLevel = row.riskLevelControl ?? row.riskControlLevel
+    const level = ['0','1','2','3','4','5'].includes(rawLevel) ? rawLevel : '0'
     const riskFlags = level >= '2' ? ['provider-risk-level-' + level] : []
     const time = typeof row.firstTradeTime === 'string' && /^\d{13}$/.test(row.firstTradeTime) ? Number(row.firstTradeTime) : null
+    const rawVolume = row.volume ?? row.volume24h
+    const rawChange = row.change ?? row.priceChange24h
     const item = {id,chain,address,symbol:safeSymbol ? symbol : 'UNKNOWN',
-      priceUsd:metric(row.price),liquidityUsd:metric(row.liquidity),volumeUsd:metric(row.volume),changePct:metric(row.change,true),
-      holders:metric(row.holders,false,true),top10HoldPct:holdingPercentage(row.top10HoldPercent),
+      priceUsd:metric(row.price, { allowSmallSci: true }),
+      liquidityUsd:metric(row.liquidity),
+      volumeUsd:metric(rawVolume),
+      changePct:metric(rawChange, { signed: true }),
+      holders:metric(row.holders, { integer: true }),
+      top10HoldPct:holdingPercentage(row.top10HoldPercent),
       firstTradeAt:time && time <= now ? new Date(time).toISOString() : null,providerAt:null,
       risk:riskFlags.length ? 'flagged' : 'unknown',riskFlags}
     // Never echo a credential through a display field even if the vendor returned it.
     if (keys.some(key => typeof key === 'string' && key.length && JSON.stringify(item).includes(key))) throw Error('Invalid response')
-    return item
-  })
+    items.push(item)
+  }
+  return items
 }
 
 function cacheFor(request, now, env) {

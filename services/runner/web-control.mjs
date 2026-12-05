@@ -48,7 +48,7 @@ function challengeKey(db) {
   db.prepare('INSERT OR IGNORE INTO web_control_instance VALUES(1,?)').run(randomBytes(32));
   return read.get().csrfKey;
 }
-export async function control(body,{store,observe,origin,now=Date.now}) {
+export async function control(body,{store,observe,origin,now=Date.now,fetchJobHistory}) {
   if (typeof origin !== 'string' || !URL.canParse(origin) || new URL(origin).origin !== origin ||
     !(origin.startsWith('https://') || ['localhost','127.0.0.1','[::1]'].includes(new URL(origin).hostname) && origin.startsWith('http://'))) {
     reject('The operator has not configured the application origin.',503);
@@ -74,11 +74,15 @@ export async function control(body,{store,observe,origin,now=Date.now}) {
   // Burn a verified request before any RPC or asynchronous mutation, across workers and restarts.
   store.db.prepare('DELETE FROM web_control_used WHERE expires<=?').run(now());
   if (!store.db.prepare('INSERT OR IGNORE INTO web_control_used VALUES(?,?)').run(c.nonce,c.expires).changes) reject('Request already used.',409);
-  if (s.operation==='enroll') return {snapshot:await store.enroll(s,observe)};
-  const enrolled=store.snapshot(s.account);
-  if (!enrolled || enrolled.owner.toLowerCase()!==s.owner) reject('No matching owner enrollment.',403);
-  if (s.operation==='status') return {snapshot:enrolled};
-  return {snapshot:await store.setStatus(s.account,s.operation==='pause'?'paused':'monitoring',observe)};
+  let snapshot;
+  if (s.operation==='enroll') snapshot = await store.enroll(s,observe);
+  else {
+    const enrolled=store.snapshot(s.account);
+    if (!enrolled || enrolled.owner.toLowerCase()!==s.owner) reject('No matching owner enrollment.',403);
+    snapshot = s.operation==='status' ? enrolled : await store.setStatus(s.account,s.operation==='pause'?'paused':'monitoring',observe);
+  }
+  const jobHistory = typeof fetchJobHistory === 'function' ? await fetchJobHistory(snapshot).catch(() => undefined) : undefined;
+  return { snapshot, ...(jobHistory ? { jobHistory } : {}) };
 }
 
 export async function handleControl(req,res,context) {
