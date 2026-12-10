@@ -131,7 +131,7 @@ export function EvidencePage({ art }: { art?: React.ReactNode }) {
             items={[
               "Testnet (chain 1952) uses mock tokens with no value, a mock price feed, and mock swap/vault venues evaluated by a development reference processor (not TapeOut).",
               "Reconciled continuous automation (services/runner + services/automation-runner) is verified on testnet (1952) only; persistent hosted mainnet automation remains disabled.",
-              "Not independently audited. Founder-owned mainnet pilots executed on X Layer Mainnet (196) on Uniswap V3 (#4, closed and 0-wei reconciled), Spark spUSDC (#5, closed and post-revoke verified), and Aave V3 USDC (#6, executed with founder closeout pending).",
+              "Not independently audited. Founder-owned mainnet pilots executed on X Layer Mainnet (196) on Uniswap V3 (#4, closed and 0-wei reconciled), Spark spUSDC (#5, closed and post-revoke verified), and Aave V3 USDC (#6, closed with zero USDC and aUSDC remaining).",
               "Public mainnet browser writes remain strictly disabled and no third-party deposits are invited. Aave borrowing, managed third-party vaults, liquidity positions, and hosted mainnet AI execution are not available.",
               "Automation is not a guarantee: prices, liquidity, and network conditions can prevent an action in time.",
             ]}
@@ -303,7 +303,7 @@ function StatusList() {
       tone: "done",
       label: "Funded mainnet pilot",
       title: "Mainnet pilot scope and user funds",
-      body: "Founder-owned mainnet pilots executed on X Layer Mainnet (196) for Uniswap V3 (#4, closed & 0-wei reconciled), Spark spUSDC (#5, closed & post-revoke verified), and Aave V3 USDC (#6, executed, founder closeout pending). Third-party deposits are not invited, public mainnet browser writes remain strictly disabled, and nothing here has been independently audited.",
+      body: "Founder-owned mainnet pilots executed on X Layer Mainnet (196) for Uniswap V3 (#4, closed & 0-wei reconciled), Spark spUSDC (#5, closed & post-revoke verified), and Aave V3 USDC (#6, closed with zero USDC and aUSDC remaining). Third-party deposits are not invited, public mainnet browser writes remain strictly disabled, and nothing here has been independently audited.",
     },
   ];
   const dot: Record<StatusTone, DotTone> = { done: "success", simulated: "warning", pending: "neutral", none: "neutral" };
