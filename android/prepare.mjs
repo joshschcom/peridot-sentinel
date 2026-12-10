@@ -70,6 +70,20 @@ export async function prepare(env = process.env) {
     // Official regeneration removes obsolete generated Java/resource paths from this dedicated output directory.
     await generator.removeTwaProject(target);
     await generator.createTwaProject(target, model, new ConsoleLog("sentinel"));
+    const activitySource = await readFile(join(directory, "launcher/LauncherActivity.java.template"), "utf8");
+    const androidMain = join(target, "app/src/main");
+    await writeFile(join(androidMain, "java", ...manifest.packageId.split("."), "LauncherActivity.java"),
+      activitySource.replace("__PACKAGE__", manifest.packageId));
+    const xmlPath = join(androidMain, "AndroidManifest.xml");
+    const xml = await readFile(xmlPath, "utf8");
+    const entry = '<activity android:name="LauncherActivity"';
+    if (!xml.includes(entry)) throw new Error("Missing Bubblewrap launcher activity.");
+    const visibility = `<queries>
+        <intent><action android:name="android.support.customtabs.action.CustomTabsService" /></intent>
+        <intent><action android:name="android.intent.action.VIEW" /><category android:name="android.intent.category.BROWSABLE" /><data android:scheme="http" /></intent>
+    </queries>`;
+    if (!xml.includes("<application")) throw new Error("Missing Bubblewrap application.");
+    await writeFile(xmlPath, xml.replace("<application", visibility + "\n    <application").replace(entry, entry + '\n            android:theme="@android:style/Theme.Material.Light.NoActionBar"'));
     await writeFile(join(target, "twa-manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
   } finally { fetchUtils.fetch = previous; }
   console.log(`Generated ${manifest.packageId} for https://${manifest.host}${manifest.startUrl} at ${target}`);
